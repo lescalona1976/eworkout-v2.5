@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 14:06 (Costa Rica). Luis vuelve hacia las 16:30–17:00.
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 14:09 (Costa Rica). Luis vuelve hacia las 16:30–17:00.
 
 ## Dónde estamos
 
@@ -59,9 +59,10 @@
    **Hecho el 8-Dic:** las pantallas de Caballos en Flutter, con drift y la cola de sincronía, y los ajustes de Luis al probarlas
    (bitácora del 8-Dic, de 13:40 a 14:06). Luis las probó en el simulador y las aprobó.
 
-   **Siguiente (cuando vuelva Luis):** decidir el tramo que sigue. Lo natural es **Trabajos** (el cronómetro y sus archivos), que
-   reusa el motor de la sincronía y trae el almacenamiento de archivos, la foto del caballo y el orden «Último trabajo». Antes
-   se puede cerrar algún abierto de Caballos de la lista de abajo.
+   **Siguiente (cuando vuelva Luis):** el tramo 4, **Trabajos**. Su 360 está listo:
+   [sesiones/360_TRABAJOS_20261208.md](sesiones/360_TRABAJOS_20261208.md). Propone partirlo en cinco tramos (1 datos, lista,
+   detalle y archivos; 2 cronómetro; 3 calendario; 4 Tendencias; 5 en vivo). **Luis responde su § 9** (once abiertos; del 1 al
+   6 bloquean la parte 1). Después van la maqueta y `api_v2/04-TRABAJOS.md` con la migración 003.
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):
    - los enlaces del sistema (AASA, `assetlinks.json`, dominios asociados e intent filters) para que el teléfono abra `/h/<código>`;
