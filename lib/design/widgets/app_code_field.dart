@@ -68,7 +68,9 @@ class _AppCodeFieldState extends State<AppCodeField> {
                     borderRadius: BorderRadius.circular(AppRadius.field),
                     border: Border.all(
                       // La casilla que sigue, marcada mientras el campo tiene el foco.
-                      color: _focus.hasFocus && i == text.length.clamp(0, widget.length - 1) ? colors.primary : colors.line,
+                      color: _focus.hasFocus && i == text.length.clamp(0, widget.length - 1)
+                          ? colors.primary
+                          : colors.line,
                       width: _focus.hasFocus && i == text.length.clamp(0, widget.length - 1)
                           ? AppSize.focusBorderWidth
                           : AppSize.borderWidth,

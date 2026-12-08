@@ -32,7 +32,10 @@ class AppLanguageSwitch extends StatelessWidget {
       container: true,
       child: Container(
         padding: const EdgeInsets.all(AppSpace.xxs),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.pill), border: Border.all(color: border)),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: border),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -1,6 +1,6 @@
 # 360 del arranque, el ícono, la bienvenida y el acceso en la app (7-Dic-2026)
 
-> **Estado:** en implementación. Luis aprobó la maqueta 4 (acceso) y la maqueta 5 (arranque, ícono y bienvenida) con «Sí a todo».
+> **Estado:** implementado el 7-Dic en tres commits locales (fases 1 a 3); falta la prueba de Luis en el teléfono. Luis aprobó la maqueta 4 (acceso) y la maqueta 5 (arranque, ícono y bienvenida) con «Sí a todo».
 > Fuentes: `maqueta_acceso_entrega4_20261207.html`, `maqueta_arranque_entrega5_20261207.html`, `360_ACCESO_20261207.md`,
 > `docs/api_v2/01-ACCESO.md` y el doc 01 del 7-Dic.
 

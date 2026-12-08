@@ -68,7 +68,9 @@ class _AppTextFieldState extends State<AppTextField> {
         Padding(
           padding: const EdgeInsets.only(bottom: AppSpace.xs),
           // La etiqueta visible no se lee dos veces: el campo la anuncia como su nombre.
-          child: ExcludeSemantics(child: Text(widget.label, style: AppText.label.copyWith(color: colors.muted))),
+          child: ExcludeSemantics(
+            child: Text(widget.label, style: AppText.label.copyWith(color: colors.muted)),
+          ),
         ),
         Semantics(
           label: widget.label,
@@ -87,7 +89,9 @@ class _AppTextFieldState extends State<AppTextField> {
             obscureText: isPassword && _obscured,
             autocorrect: widget.kind == AppFieldKind.text,
             enableSuggestions: !isPassword && widget.kind != AppFieldKind.email,
-            inputFormatters: widget.kind == AppFieldKind.email ? [FilteringTextInputFormatter.deny(RegExp(r'\s'))] : null,
+            inputFormatters: widget.kind == AppFieldKind.email
+                ? [FilteringTextInputFormatter.deny(RegExp(r'\s'))]
+                : null,
             style: AppText.body.copyWith(color: colors.ink),
             decoration: InputDecoration(
               isDense: true,

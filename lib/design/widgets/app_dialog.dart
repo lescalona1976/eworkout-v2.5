@@ -37,7 +37,10 @@ Future<bool> showAppDialog({
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Semantics(header: true, child: Text(title, style: AppText.title.copyWith(color: colors.ink))),
+                  Semantics(
+                    header: true,
+                    child: Text(title, style: AppText.title.copyWith(color: colors.ink)),
+                  ),
                   const SizedBox(height: AppSpace.s),
                   Text(message, style: AppText.small.copyWith(color: colors.muted)),
                   const SizedBox(height: AppSpace.l),

@@ -757,6 +757,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ahora no'**
   String get notNow;
+
+  /// Solo fuera de producción: el API manda el código en la respuesta (devCode).
+  ///
+  /// In es, this message translates to:
+  /// **'Código de prueba (solo en desarrollo): {code}'**
+  String devCodeHint(String code);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

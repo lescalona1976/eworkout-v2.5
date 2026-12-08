@@ -122,9 +122,12 @@ class AppButton extends StatelessWidget {
 // El botón cuadrado de ícono, de 38 × 38 con contorno (la regla de 38 de eAuction y la maqueta). Lleva su texto para el lector
 // de pantalla.
 class AppIconButton extends StatelessWidget {
-  const AppIconButton({super.key, required this.icon, required this.onPressed, required this.semanticLabel});
+  const AppIconButton({super.key, this.icon, this.glyph, required this.onPressed, required this.semanticLabel})
+    : assert(icon != null || glyph != null, 'AppIconButton lleva ícono o glifo');
 
-  final IconData icon;
+  final IconData? icon;
+  // Un glifo propio en lugar del ícono de Material: la carita de Face ID (eAuction `FaceIdIcon`).
+  final Widget? glyph;
   final VoidCallback? onPressed;
   final String semanticLabel;
 
@@ -147,7 +150,7 @@ class AppIconButton extends StatelessWidget {
             side: BorderSide(color: colors.primary, width: AppSize.borderWidth),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.buttonCompact)),
           ),
-          child: Icon(icon, size: AppSize.iconXl),
+          child: glyph ?? Icon(icon, size: AppSize.iconXl),
         ),
       ),
     );

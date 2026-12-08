@@ -110,5 +110,14 @@
   "updateAction": "Update",
   "kickedTitle": "Signed out from another phone",
   "kickedBody": "Your account signed in on another phone and this session was closed. What is saved here is not lost. Sign in again to continue.",
-  "notNow": "Not now"
+  "notNow": "Not now",
+  "devCodeHint": "Test code (development only): {code}",
+  "@devCodeHint": {
+    "description": "Solo fuera de producción: el API manda el código en la respuesta (devCode).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

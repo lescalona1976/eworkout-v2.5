@@ -183,5 +183,14 @@
   "updateAction": "Actualizar",
   "kickedTitle": "Sesión cerrada desde otro teléfono",
   "kickedBody": "Tu cuenta entró en otro teléfono y esta sesión se cerró. Lo guardado aquí no se pierde. Inicia sesión de nuevo para seguir.",
-  "notNow": "Ahora no"
+  "notNow": "Ahora no",
+  "devCodeHint": "Código de prueba (solo en desarrollo): {code}",
+  "@devCodeHint": {
+    "description": "Solo fuera de producción: el API manda el código en la respuesta (devCode).",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

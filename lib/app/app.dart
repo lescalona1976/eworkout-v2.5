@@ -1,9 +1,17 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../core/session/app_notices.dart';
 import '../core/storage/preferences.dart';
 import '../design/theme.dart';
+import '../design/widgets/app_dialog.dart';
 import '../l10n/app_localizations.dart';
+import 'config.dart';
 import 'router.dart';
 
 class EworkoutApp extends ConsumerWidget {
@@ -26,6 +34,86 @@ class EworkoutApp extends ConsumerWidget {
       darkTheme: AppTheme.build(Brightness.dark),
       // La franja de conectividad (`ConnectivityHost`) está lista pero sin montar: el API 2.0 aún no tiene `/v2/health` (404 el
       // 7-Dic) y la franja quedaría fija en «servidor caído». Se monta aquí, como en eAuction, cuando exista.
+      builder: (context, child) => AppNoticeHost(child: child ?? const SizedBox.shrink()),
     );
+  }
+}
+
+// Los avisos globales (eAuction `app.dart`): la actualización obligatoria y la expulsión de la sesión, una sola vez y sobre toda
+// la app.
+class AppNoticeHost extends ConsumerWidget {
+  const AppNoticeHost({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<AppNotice?>(appNoticeProvider, (previous, next) {
+      if (next == null || next == previous) return;
+      unawaited(_show(ref, next));
+    });
+    return child;
+  }
+
+  Future<void> _show(WidgetRef ref, AppNotice notice) async {
+    await _pastSplash(ref.read(routerProvider));
+    switch (notice) {
+      case AppNotice.updateRequired:
+        await _showUpdate();
+      case AppNotice.sessionKicked:
+        await _showKicked(ref);
+    }
+  }
+
+  // Un aviso que llega durante el arranque espera a que termine: la navegación del arranque reemplaza la pantalla y se llevaría
+  // el diálogo con ella.
+  static Future<void> _pastSplash(GoRouter router) async {
+    bool onSplash() => router.routerDelegate.currentConfiguration.uri.path == AppRoutes.splash;
+    if (!onSplash()) return;
+    final done = Completer<void>();
+    void check() {
+      if (!onSplash() && !done.isCompleted) done.complete();
+    }
+
+    router.routerDelegate.addListener(check);
+    await done.future;
+    router.routerDelegate.removeListener(check);
+    // Un cuadro más, para que la pantalla nueva ya esté montada.
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
+  // No se puede cerrar: tras ir a la tienda y volver, aparece de nuevo.
+  static Future<void> _showUpdate() async {
+    while (true) {
+      final context = rootNavigatorKey.currentContext;
+      if (context == null || !context.mounted) return;
+      final l10n = AppLocalizations.of(context);
+      await showAppDialog(
+        context: context,
+        title: l10n.updateTitle,
+        message: l10n.updateBody,
+        primaryLabel: l10n.updateAction,
+        primaryIcon: Icons.system_update_rounded,
+        dismissible: false,
+      );
+      final store = Uri.parse(Platform.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl);
+      await launchUrl(store, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  // Sin invitado, la guardia del router ya llevó al login: el aviso solo explica por qué.
+  static Future<void> _showKicked(WidgetRef ref) async {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await showAppDialog(
+      context: context,
+      title: l10n.kickedTitle,
+      message: l10n.kickedBody,
+      primaryLabel: l10n.signIn,
+      primaryIcon: Icons.login_rounded,
+    );
+    ref.read(appNoticeProvider.notifier).dismiss();
+    ref.read(routerProvider).go(AppRoutes.login);
   }
 }

@@ -235,12 +235,18 @@ class _OnboardingVideoState extends State<OnboardingVideo> {
       );
     }
     if (!_ready || controller == null) {
-      return const Center(child: AppSpinner(size: AppSpinnerSize.large, color: AppPalette.white));
+      return const Center(
+        child: AppSpinner(size: AppSpinnerSize.large, color: AppPalette.white),
+      );
     }
     return FittedBox(
       fit: BoxFit.contain,
       clipBehavior: Clip.hardEdge,
-      child: SizedBox(width: controller.value.size.width, height: controller.value.size.height, child: VideoPlayer(controller)),
+      child: SizedBox(
+        width: controller.value.size.width,
+        height: controller.value.size.height,
+        child: VideoPlayer(controller),
+      ),
     );
   }
 }

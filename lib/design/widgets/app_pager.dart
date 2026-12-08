@@ -19,8 +19,12 @@ class AppPager extends StatelessWidget {
   final ValueChanged<int> onPageChanged;
 
   @override
-  Widget build(BuildContext context) =>
-      PageView.builder(controller: controller, itemCount: itemCount, onPageChanged: onPageChanged, itemBuilder: itemBuilder);
+  Widget build(BuildContext context) => PageView.builder(
+    controller: controller,
+    itemCount: itemCount,
+    onPageChanged: onPageChanged,
+    itemBuilder: itemBuilder,
+  );
 }
 
 // Los puntos del carrusel: el activo, alargado y dorado (maqueta 5).
@@ -63,7 +67,10 @@ class AppCounterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: AppSpace.xxs),
-      decoration: BoxDecoration(color: AppPalette.counterBackground, borderRadius: BorderRadius.circular(AppRadius.pill)),
+      decoration: BoxDecoration(
+        color: AppPalette.counterBackground,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+      ),
       child: Text(text, style: AppText.counter.copyWith(color: AppPalette.white)),
     );
   }

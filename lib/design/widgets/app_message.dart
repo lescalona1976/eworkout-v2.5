@@ -34,7 +34,9 @@ class AppMessage extends StatelessWidget {
           children: [
             Icon(icon, size: AppSize.iconSmall, color: tone),
             const SizedBox(width: AppSpace.s),
-            Expanded(child: Text(text, style: AppText.small.copyWith(color: ink))),
+            Expanded(
+              child: Text(text, style: AppText.small.copyWith(color: ink)),
+            ),
           ],
         ),
       ),

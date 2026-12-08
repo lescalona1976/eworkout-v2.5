@@ -374,4 +374,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get notNow => 'Ahora no';
+
+  @override
+  String devCodeHint(String code) {
+    return 'Código de prueba (solo en desarrollo): $code';
+  }
 }

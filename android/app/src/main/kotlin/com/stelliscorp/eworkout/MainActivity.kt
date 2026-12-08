@@ -1,5 +1,6 @@
 package com.stelliscorp.eworkout
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity : FlutterActivity()
+// FlutterFragmentActivity: la biometría (local_auth) necesita una actividad con fragmentos (eAuction).
+class MainActivity : FlutterFragmentActivity()

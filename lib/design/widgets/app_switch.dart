@@ -28,7 +28,13 @@ class AppSwitch extends StatelessWidget {
 
 // Un renglón con texto a la izquierda y el interruptor a la derecha; todo el renglón responde.
 class AppSwitchRow extends StatelessWidget {
-  const AppSwitchRow({super.key, required this.label, required this.value, required this.onChanged, this.onDark = false});
+  const AppSwitchRow({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.onDark = false,
+  });
 
   final String label;
   final bool value;

@@ -14,7 +14,12 @@ import '../support/app_harness.dart';
 void main() {
   Future<void> pumpApp(WidgetTester tester, Brightness brightness) async {
     // Directo a las pestañas: el arranque y el acceso tienen sus propias pruebas. En inglés, como antes del selector.
-    await TestPhone().pump(tester, brightness: brightness, initialLocation: AppRoutes.home, preferenceValues: {'ew2_language': 'en'});
+    await TestPhone().pump(
+      tester,
+      brightness: brightness,
+      initialLocation: AppRoutes.home,
+      preferenceValues: {'ew2_language': 'en'},
+    );
     await tester.pumpAndSettle();
   }
 

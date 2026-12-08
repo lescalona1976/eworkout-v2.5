@@ -6,6 +6,8 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Equitime Chronometer uses Face ID so you can sign in without typing your password.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Equitime Chronometer</string>
 	<key>CFBundleExecutable</key>

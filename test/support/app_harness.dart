@@ -40,7 +40,7 @@ class TestPhone {
       dioProvider.overrideWithValue(api.dio()),
       networkProbeProvider.overrideWithValue(network),
       routerProvider.overrideWith((ref) {
-        final router = buildRouter(initialLocation: initialLocation);
+        final router = buildRouter(initialLocation: initialLocation, ref: ref);
         ref.onDispose(router.dispose);
         return router;
       }),
@@ -56,6 +56,10 @@ class TestPhone {
   }) async {
     tester.platformDispatcher.platformBrightnessTestValue = brightness;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
+    // Un teléfono de verdad (390 × 844 puntos), para que el login y sus formularios quepan como en la maqueta.
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     final values = {'ew2_language': 'es', ...preferenceValues};
     await tester.pumpWidget(
       ProviderScope(
