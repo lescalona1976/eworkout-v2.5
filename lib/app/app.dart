@@ -10,6 +10,7 @@ import '../core/session/app_notices.dart';
 import '../core/storage/preferences.dart';
 import '../design/theme.dart';
 import '../design/widgets/app_dialog.dart';
+import '../features/more/chronometer_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'config.dart';
 import 'connectivity_host.dart';
@@ -20,6 +21,8 @@ class EworkoutApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Las preferencias del cronómetro viven con la app: se sincronizan solas al entrar y al volver la señal (local primero).
+    ref.listen(chronometerPreferencesProvider, (_, _) {});
     return MaterialApp.router(
       title: 'Equitime Chronometer',
       debugShowCheckedModeBanner: false,
@@ -29,8 +32,8 @@ class EworkoutApp extends ConsumerWidget {
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      // Claro u oscuro, el del teléfono. La elección en Más llega con su tramo, como en eAuction.
-      themeMode: ThemeMode.system,
+      // Claro, oscuro o el del teléfono: lo que se elija en Más › Apariencia (como eAuction; Sistema por defecto).
+      themeMode: ref.watch(themeModeProvider),
       theme: AppTheme.build(Brightness.light),
       darkTheme: AppTheme.build(Brightness.dark),
       // Arriba de todo, la franja de conectividad; debajo, los avisos globales y la app (eAuction `app.dart`). Montada el 7-Dic a

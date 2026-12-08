@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,14 @@ class AppPreferences {
   static const _biometricKey = 'ew2_biometric';
   // Si ya se leyó lo que dejó la 2.3.1 en este teléfono: se hace una sola vez.
   static const _legacyImportedKey = 'ew2_legacyImported';
+  // Sistema, claro u oscuro (Más, como eAuction `ea2_themeMode`).
+  static const _themeModeKey = 'ew2_themeMode';
+  // Las 12 preferencias del cronómetro (02-MAS, 3.5): local primero. El JSON con sus tipos, la hora del teléfono en que se
+  // cambiaron, si falta subirlas a la cuenta y de qué cuenta son (para no subir las de una cuenta a otra).
+  static const _chronometerKey = 'ew2_chronometer';
+  static const _chronometerUpdatedAtKey = 'ew2_chronometerUpdatedAt';
+  static const _chronometerPendingKey = 'ew2_chronometerPending';
+  static const _chronometerOwnerKey = 'ew2_chronometerOwner';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
   bool get onboardingEnabled => _prefs.getBool(_onboardingKey) ?? true;
@@ -30,6 +39,29 @@ class AppPreferences {
 
   bool get legacyImported => _prefs.getBool(_legacyImportedKey) ?? false;
   Future<void> setLegacyImported() => _prefs.setBool(_legacyImportedKey, true);
+
+  String? get themeMode => _prefs.getString(_themeModeKey);
+  Future<void> setThemeMode(String value) => _prefs.setString(_themeModeKey, value);
+
+  String? get chronometerJson => _prefs.getString(_chronometerKey);
+  DateTime? get chronometerUpdatedAt => DateTime.tryParse(_prefs.getString(_chronometerUpdatedAtKey) ?? '');
+  bool get chronometerPending => _prefs.getBool(_chronometerPendingKey) ?? false;
+  String? get chronometerOwner => _prefs.getString(_chronometerOwnerKey);
+
+  // Se escribe todo junto: los valores, su hora, si falta subirlos y de quién son. Sin hora ni dueño, se borran.
+  Future<void> saveChronometer({
+    required String json,
+    required DateTime? updatedAt,
+    required bool pending,
+    required String? owner,
+  }) async {
+    await _prefs.setString(_chronometerKey, json);
+    updatedAt == null
+        ? await _prefs.remove(_chronometerUpdatedAtKey)
+        : await _prefs.setString(_chronometerUpdatedAtKey, updatedAt.toUtc().toIso8601String());
+    await _prefs.setBool(_chronometerPendingKey, pending);
+    owner == null ? await _prefs.remove(_chronometerOwnerKey) : await _prefs.setString(_chronometerOwnerKey, owner);
+  }
 }
 
 // Se crea en main.dart, antes de arrancar, y se inyecta aquí.
@@ -80,3 +112,20 @@ class BiometricEnabledController extends Notifier<bool> {
 }
 
 final biometricEnabledProvider = NotifierProvider<BiometricEnabledController, bool>(BiometricEnabledController.new);
+
+// La apariencia (Más, como eAuction, decisión 23): Sistema por defecto; se aplica al instante y se guarda en el teléfono.
+class ThemeModeController extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() => switch (ref.watch(preferencesProvider).themeMode) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
+
+  Future<void> select(ThemeMode mode) async {
+    state = mode;
+    await ref.read(preferencesProvider).setThemeMode(mode.name);
+  }
+}
+
+final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);

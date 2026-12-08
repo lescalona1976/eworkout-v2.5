@@ -198,5 +198,191 @@
         "type": "String"
       }
     }
-  }
+  },
+  "languageSpanish": "Español",
+  "languageEnglish": "English",
+  "signOut": "Cerrar sesión",
+  "moreAppearanceTitle": "Apariencia",
+  "moreAppearanceHint": "Clara, oscura o como el teléfono.",
+  "moreAppearanceSystem": "Sistema",
+  "moreAppearanceLight": "Claro",
+  "moreAppearanceDark": "Oscuro",
+  "moreLanguageHint": "La app cambia al instante; se guarda en este teléfono.",
+  "moreSectionAccount": "Tu cuenta",
+  "moreSectionApp": "La app",
+  "moreSectionInfo": "Información",
+  "moreChangePassword": "Cambiar clave",
+  "moreDevices": "Mis aparatos y accesos",
+  "moreDevicesCount": "{count, plural, =1{1 aparato} other{{count} aparatos}}",
+  "@moreDevicesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "morePermissions": "Permisos del teléfono",
+  "moreWelcome": "Bienvenida al abrir",
+  "moreAbout": "Acerca de",
+  "morePrivacy": "Privacidad",
+  "moreTerms": "Términos",
+  "moreClearCache": "Limpiar caché",
+  "moreCacheCleared": "Caché limpia: se liberaron {size}.",
+  "@moreCacheCleared": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "moreDeleteAccount": "Borrar cuenta",
+  "profileTitle": "Perfil",
+  "profileSubtitle": "Tus datos",
+  "profileFirstName": "Nombre",
+  "profileLastName": "Apellido",
+  "profilePhone": "Teléfono (opcional)",
+  "profileSave": "Guardar",
+  "profileSaved": "Perfil guardado.",
+  "profilePhoto": "Tu foto",
+  "profilePhotoHint": "Se ve en tu perfil y en lo que compartes.",
+  "profilePhotoCamera": "Tomar foto",
+  "profilePhotoGallery": "Elegir de tus fotos",
+  "profilePhotoRemove": "Quitar la foto",
+  "profileBiometric": "Entrar con {method}",
+  "@profileBiometric": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordChangeTitle": "Cambiar clave",
+  "passwordChangeHint": "Escribe tu clave actual y la nueva, de 6 caracteres o más. Los demás aparatos deberán entrar con la nueva.",
+  "passwordCurrent": "Clave actual",
+  "passwordNew": "Clave nueva",
+  "passwordRepeat": "Repite la clave nueva",
+  "passwordMismatch": "Las claves no coinciden.",
+  "passwordChangeAction": "Cambiar",
+  "passwordChanged": "Clave cambiada.",
+  "passwordWrong": "La clave actual no es correcta.",
+  "deleteAccountTitle": "Borrar tu cuenta",
+  "deleteAccountPassword": "Escribe tu clave para confirmar",
+  "deleteAccountAction": "Borrar",
+  "deleteAccountDone": "Tu cuenta se borró.",
+  "devicesTitle": "Mis aparatos y accesos",
+  "devicesSection": "Aparatos con sesión",
+  "devicesThis": "Este aparato",
+  "devicesHint": "Para liberar un aparato, cierra la sesión desde ese teléfono, o entra desde otro y elige cuál liberar.",
+  "loginsSection": "Últimos accesos",
+  "devicesEmpty": "Sin datos todavía.",
+  "permissionsTitle": "Permisos del teléfono",
+  "permissionsSubtitle": "Para qué los usa la app",
+  "permOnUse": "Se pide al usarlo",
+  "permOpenSettings": "Abrir ajustes del teléfono",
+  "permissionsHint": "Cada permiso se pide la primera vez que hace falta. Para cambiarlo después, abre los ajustes del teléfono.",
+  "aboutTitle": "Acerca de",
+  "aboutVersion": "Versión {version}",
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutParagraph1": "La información contenida en esta aplicación está sujeta a cambios sin previo aviso.",
+  "aboutParagraph2": "Esta publicación se proporciona 'tal cual' y no incluye ninguna garantía, expresa o implícita, o garantía de comerciabilidad, idoneidad para el propósito o ausencia de infracción. GELFENSTEIN FARM™ no es responsable por errores u omisiones de naturaleza técnica o editorial que pueda contener esta publicación, ni por daños directos, consecuentes, incidentales o de cualquier otro tipo que puedan resultar del suministro o uso de esta publicación, incluso cuando GELFENSTEIN FARM™ haya sido previamente advertido de la posibilidad de tales daños.",
+  "aboutParagraph3": "Esta publicación contiene información protegida por derechos de autor. Con la excepción de una copia para distribución interna, no se permite la fotocopia o reproducción de ninguna parte de esta publicación en ningún formato, sin la autorización previa por escrito de GELFENSTEIN FARM™.",
+  "aboutParagraph4": "La garantía exclusiva de los productos GELFENSTEIN FARM™, cuando exista, se describe en la documentación que acompaña a cada producto. GELFENSTEIN FARM™ no ofrece garantía para productos distintos de los suyos. Los nombres de productos mencionados aquí pueden ser marcas comerciales o marcas comerciales registradas de sus respectivos fabricantes.",
+  "aboutLicenses": "Licencias de código abierto",
+  "aboutCopyright": "© {year} Gelfenstein Farm",
+  "@aboutCopyright": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesRelease": "Liberar",
+  "devicesReleaseTitle": "Liberar {device}",
+  "@devicesReleaseTitle": {
+    "placeholders": {
+      "device": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesReleaseHint": "Ese aparato pierde la sesión y deja de recibir avisos. Escribe tu clave para confirmar.",
+  "devicesReleased": "Aparato liberado.",
+  "loginsHint": "Los del último mes.",
+  "moreSectionChronometer": "Cronómetro",
+  "moreChronometer": "Preferencias del cronómetro",
+  "moreChronometerHint": "Superficie, colores, sonidos y botones",
+  "moreSupport": "Soporte y sugerencias",
+  "helpMore": "Aquí están tu perfil, tu clave, tus aparatos, las preferencias del cronómetro, la apariencia, el idioma y la información de la app. Abajo, cerrar sesión y borrar la cuenta.",
+  "profileEmailReadOnly": "El correo es con lo que entras y no se cambia aquí. Si lo necesitas, escríbenos desde «Soporte y sugerencias».",
+  "deleteAccountHint": "Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. No se puede deshacer.",
+  "signOutPendingTitle": "Hay cambios sin subir",
+  "signOutPendingBody": "Tus preferencias del cronómetro aún no llegan a tu cuenta porque no hay conexión. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, se usarán las de esa cuenta.",
+  "errorStorageUnavailable": "Todavía no se pueden subir fotos. Prueba más adelante.",
+  "aboutWhat": "Equitime Cronómetro registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.",
+  "permNotifications": "Notificaciones",
+  "permNotificationsWhy": "Trabajos agendados y compartidos",
+  "permCamera": "Cámara",
+  "permCameraWhy": "Tu foto y las fotos y videos del trabajo",
+  "permMicrophone": "Micrófono",
+  "permMicrophoneWhy": "Notas de voz y el sonido de los videos",
+  "permPhotos": "Fotos",
+  "permPhotosWhy": "Elegir fotos y guardar videos",
+  "permLocation": "Ubicación",
+  "permLocationWhy": "El clima del trabajo",
+  "permAlarms": "Alarmas y recordatorios",
+  "permAlarmsWhy": "Los avisos de los trabajos agendados",
+  "supportTitle": "Soporte",
+  "supportSubtitle": "Cuéntanos qué pasó o qué te gustaría ver",
+  "supportHint": "Escribe tu mensaje (10 a 1000 caracteres)",
+  "supportTooShort": "Escribe al menos 10 caracteres.",
+  "supportReplyTo": "Te respondemos a {email}.",
+  "@supportReplyTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "supportSent": "Mensaje enviado. Te llegó una copia al correo con la solicitud n.º {number}.",
+  "@supportSent": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "supportSend": "Enviar",
+  "prefSubtitle": "Se guardan en este teléfono y en tu cuenta",
+  "prefPending": "Guardadas en este teléfono. Suben a tu cuenta cuando vuelva la conexión.",
+  "prefSurface": "Superficie",
+  "surfaceDirt": "Arena",
+  "surfaceTurf": "Grama",
+  "surfaceArtificial": "Sintética",
+  "prefUnassignedCoat": "Caballo sin asignar",
+  "coatUnassigned": "Sin asignar",
+  "coatBlack": "Negro",
+  "coatChestnut": "Alazán",
+  "coatBrown": "Castaño",
+  "coatGrey": "Tordillo",
+  "coatWhite": "Blanco",
+  "prefColors": "Colores",
+  "prefColorHint": "Toca un color para usarlo.",
+  "prefWorkoutColor": "Recorrido del trabajo",
+  "prefLapColor": "Lapso",
+  "prefPartialColor": "Tiempo parcial",
+  "prefTotalColor": "Tiempo total",
+  "prefSpeedColor": "Velocidad",
+  "prefSounds": "Sonidos y controles",
+  "prefFirstCall": "Primera llamada",
+  "prefPaddock": "Desfile",
+  "prefHorseRunning": "Caballo corriendo",
+  "prefSaveOnStop": "Guardar el trabajo al detener",
+  "prefVolumeButtons": "Usar los botones de volumen",
+  "prefVolumeButtonsHint": "Arriba: inicia o marca lapso. Abajo: detiene o guarda."
 }

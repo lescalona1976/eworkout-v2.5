@@ -12,6 +12,7 @@ _AuthUser _$AuthUserFromJson(Map<String, dynamic> json) => _AuthUser(
   lastName: json['lastName'] as String? ?? '',
   email: json['email'] as String? ?? '',
   phoneNumber: json['phoneNumber'] as String? ?? '',
+  profileMedia: json['profileMedia'],
 );
 
 Map<String, dynamic> _$AuthUserToJson(_AuthUser instance) => <String, dynamic>{
@@ -20,6 +21,7 @@ Map<String, dynamic> _$AuthUserToJson(_AuthUser instance) => <String, dynamic>{
   'lastName': instance.lastName,
   'email': instance.email,
   'phoneNumber': instance.phoneNumber,
+  'profileMedia': instance.profileMedia,
 };
 
 _AuthResult _$AuthResultFromJson(Map<String, dynamic> json) => _AuthResult(

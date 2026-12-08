@@ -18,7 +18,12 @@ import 'fakes.dart';
 class TestPhone {
   TestPhone({Map<String, String>? secure, BiometricKind biometric = BiometricKind.none})
     : store = FakeSecureStore(secure),
-      biometrics = FakeBiometrics(available: biometric);
+      biometrics = FakeBiometrics(available: biometric) {
+    // Al entrar, la app baja las preferencias del cronómetro (Más, local primero): la cuenta de prueba no tiene ninguna.
+    api.on('GET /me/preferences', [
+      const FakeReply(200, {'chronometer': <String, Object>{}, 'updatedAt': null}),
+    ]);
+  }
 
   final FakeSecureStore store;
   final FakeBiometrics biometrics;

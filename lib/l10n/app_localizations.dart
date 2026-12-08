@@ -799,6 +799,786 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Código de prueba (solo en desarrollo): {code}'**
   String devCodeHint(String code);
+
+  /// No description provided for @languageSpanish.
+  ///
+  /// In es, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In es, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @signOut.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar sesión'**
+  String get signOut;
+
+  /// No description provided for @moreAppearanceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Apariencia'**
+  String get moreAppearanceTitle;
+
+  /// No description provided for @moreAppearanceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Clara, oscura o como el teléfono.'**
+  String get moreAppearanceHint;
+
+  /// No description provided for @moreAppearanceSystem.
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get moreAppearanceSystem;
+
+  /// No description provided for @moreAppearanceLight.
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get moreAppearanceLight;
+
+  /// No description provided for @moreAppearanceDark.
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get moreAppearanceDark;
+
+  /// No description provided for @moreLanguageHint.
+  ///
+  /// In es, this message translates to:
+  /// **'La app cambia al instante; se guarda en este teléfono.'**
+  String get moreLanguageHint;
+
+  /// No description provided for @moreSectionAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta'**
+  String get moreSectionAccount;
+
+  /// No description provided for @moreSectionApp.
+  ///
+  /// In es, this message translates to:
+  /// **'La app'**
+  String get moreSectionApp;
+
+  /// No description provided for @moreSectionInfo.
+  ///
+  /// In es, this message translates to:
+  /// **'Información'**
+  String get moreSectionInfo;
+
+  /// No description provided for @moreChangePassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar clave'**
+  String get moreChangePassword;
+
+  /// No description provided for @moreDevices.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis aparatos y accesos'**
+  String get moreDevices;
+
+  /// No description provided for @moreDevicesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 aparato} other{{count} aparatos}}'**
+  String moreDevicesCount(int count);
+
+  /// No description provided for @morePermissions.
+  ///
+  /// In es, this message translates to:
+  /// **'Permisos del teléfono'**
+  String get morePermissions;
+
+  /// No description provided for @moreWelcome.
+  ///
+  /// In es, this message translates to:
+  /// **'Bienvenida al abrir'**
+  String get moreWelcome;
+
+  /// No description provided for @moreAbout.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de'**
+  String get moreAbout;
+
+  /// No description provided for @morePrivacy.
+  ///
+  /// In es, this message translates to:
+  /// **'Privacidad'**
+  String get morePrivacy;
+
+  /// No description provided for @moreTerms.
+  ///
+  /// In es, this message translates to:
+  /// **'Términos'**
+  String get moreTerms;
+
+  /// No description provided for @moreClearCache.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar caché'**
+  String get moreClearCache;
+
+  /// No description provided for @moreCacheCleared.
+  ///
+  /// In es, this message translates to:
+  /// **'Caché limpia: se liberaron {size}.'**
+  String moreCacheCleared(String size);
+
+  /// No description provided for @moreDeleteAccount.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar cuenta'**
+  String get moreDeleteAccount;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil'**
+  String get profileTitle;
+
+  /// No description provided for @profileSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get profileSubtitle;
+
+  /// No description provided for @profileFirstName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get profileFirstName;
+
+  /// No description provided for @profileLastName.
+  ///
+  /// In es, this message translates to:
+  /// **'Apellido'**
+  String get profileLastName;
+
+  /// No description provided for @profilePhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Teléfono (opcional)'**
+  String get profilePhone;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil guardado.'**
+  String get profileSaved;
+
+  /// No description provided for @profilePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu foto'**
+  String get profilePhoto;
+
+  /// No description provided for @profilePhotoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ve en tu perfil y en lo que compartes.'**
+  String get profilePhotoHint;
+
+  /// No description provided for @profilePhotoCamera.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get profilePhotoCamera;
+
+  /// No description provided for @profilePhotoGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir de tus fotos'**
+  String get profilePhotoGallery;
+
+  /// No description provided for @profilePhotoRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar la foto'**
+  String get profilePhotoRemove;
+
+  /// No description provided for @profileBiometric.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar con {method}'**
+  String profileBiometric(String method);
+
+  /// No description provided for @passwordChangeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar clave'**
+  String get passwordChangeTitle;
+
+  /// No description provided for @passwordChangeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu clave actual y la nueva, de 6 caracteres o más. Los demás aparatos deberán entrar con la nueva.'**
+  String get passwordChangeHint;
+
+  /// No description provided for @passwordCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave actual'**
+  String get passwordCurrent;
+
+  /// No description provided for @passwordNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave nueva'**
+  String get passwordNew;
+
+  /// No description provided for @passwordRepeat.
+  ///
+  /// In es, this message translates to:
+  /// **'Repite la clave nueva'**
+  String get passwordRepeat;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In es, this message translates to:
+  /// **'Las claves no coinciden.'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordChangeAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get passwordChangeAction;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Clave cambiada.'**
+  String get passwordChanged;
+
+  /// No description provided for @passwordWrong.
+  ///
+  /// In es, this message translates to:
+  /// **'La clave actual no es correcta.'**
+  String get passwordWrong;
+
+  /// No description provided for @deleteAccountTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar tu cuenta'**
+  String get deleteAccountTitle;
+
+  /// No description provided for @deleteAccountPassword.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu clave para confirmar'**
+  String get deleteAccountPassword;
+
+  /// No description provided for @deleteAccountAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get deleteAccountAction;
+
+  /// No description provided for @deleteAccountDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se borró.'**
+  String get deleteAccountDone;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Mis aparatos y accesos'**
+  String get devicesTitle;
+
+  /// No description provided for @devicesSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparatos con sesión'**
+  String get devicesSection;
+
+  /// No description provided for @devicesThis.
+  ///
+  /// In es, this message translates to:
+  /// **'Este aparato'**
+  String get devicesThis;
+
+  /// No description provided for @devicesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para liberar un aparato, cierra la sesión desde ese teléfono, o entra desde otro y elige cuál liberar.'**
+  String get devicesHint;
+
+  /// No description provided for @loginsSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos accesos'**
+  String get loginsSection;
+
+  /// No description provided for @devicesEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin datos todavía.'**
+  String get devicesEmpty;
+
+  /// No description provided for @permissionsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Permisos del teléfono'**
+  String get permissionsTitle;
+
+  /// No description provided for @permissionsSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para qué los usa la app'**
+  String get permissionsSubtitle;
+
+  /// No description provided for @permOnUse.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pide al usarlo'**
+  String get permOnUse;
+
+  /// No description provided for @permOpenSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir ajustes del teléfono'**
+  String get permOpenSettings;
+
+  /// No description provided for @permissionsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Cada permiso se pide la primera vez que hace falta. Para cambiarlo después, abre los ajustes del teléfono.'**
+  String get permissionsHint;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutParagraph1.
+  ///
+  /// In es, this message translates to:
+  /// **'La información contenida en esta aplicación está sujeta a cambios sin previo aviso.'**
+  String get aboutParagraph1;
+
+  /// No description provided for @aboutParagraph2.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta publicación se proporciona \'tal cual\' y no incluye ninguna garantía, expresa o implícita, o garantía de comerciabilidad, idoneidad para el propósito o ausencia de infracción. GELFENSTEIN FARM™ no es responsable por errores u omisiones de naturaleza técnica o editorial que pueda contener esta publicación, ni por daños directos, consecuentes, incidentales o de cualquier otro tipo que puedan resultar del suministro o uso de esta publicación, incluso cuando GELFENSTEIN FARM™ haya sido previamente advertido de la posibilidad de tales daños.'**
+  String get aboutParagraph2;
+
+  /// No description provided for @aboutParagraph3.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta publicación contiene información protegida por derechos de autor. Con la excepción de una copia para distribución interna, no se permite la fotocopia o reproducción de ninguna parte de esta publicación en ningún formato, sin la autorización previa por escrito de GELFENSTEIN FARM™.'**
+  String get aboutParagraph3;
+
+  /// No description provided for @aboutParagraph4.
+  ///
+  /// In es, this message translates to:
+  /// **'La garantía exclusiva de los productos GELFENSTEIN FARM™, cuando exista, se describe en la documentación que acompaña a cada producto. GELFENSTEIN FARM™ no ofrece garantía para productos distintos de los suyos. Los nombres de productos mencionados aquí pueden ser marcas comerciales o marcas comerciales registradas de sus respectivos fabricantes.'**
+  String get aboutParagraph4;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In es, this message translates to:
+  /// **'Licencias de código abierto'**
+  String get aboutLicenses;
+
+  /// No description provided for @aboutCopyright.
+  ///
+  /// In es, this message translates to:
+  /// **'© {year} Gelfenstein Farm'**
+  String aboutCopyright(String year);
+
+  /// No description provided for @devicesRelease.
+  ///
+  /// In es, this message translates to:
+  /// **'Liberar'**
+  String get devicesRelease;
+
+  /// No description provided for @devicesReleaseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Liberar {device}'**
+  String devicesReleaseTitle(String device);
+
+  /// No description provided for @devicesReleaseHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Ese aparato pierde la sesión y deja de recibir avisos. Escribe tu clave para confirmar.'**
+  String get devicesReleaseHint;
+
+  /// No description provided for @devicesReleased.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparato liberado.'**
+  String get devicesReleased;
+
+  /// No description provided for @loginsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los del último mes.'**
+  String get loginsHint;
+
+  /// No description provided for @moreSectionChronometer.
+  ///
+  /// In es, this message translates to:
+  /// **'Cronómetro'**
+  String get moreSectionChronometer;
+
+  /// No description provided for @moreChronometer.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencias del cronómetro'**
+  String get moreChronometer;
+
+  /// No description provided for @moreChronometerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Superficie, colores, sonidos y botones'**
+  String get moreChronometerHint;
+
+  /// No description provided for @moreSupport.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte y sugerencias'**
+  String get moreSupport;
+
+  /// No description provided for @helpMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí están tu perfil, tu clave, tus aparatos, las preferencias del cronómetro, la apariencia, el idioma y la información de la app. Abajo, cerrar sesión y borrar la cuenta.'**
+  String get helpMore;
+
+  /// No description provided for @profileEmailReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'El correo es con lo que entras y no se cambia aquí. Si lo necesitas, escríbenos desde «Soporte y sugerencias».'**
+  String get profileEmailReadOnly;
+
+  /// No description provided for @deleteAccountHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. No se puede deshacer.'**
+  String get deleteAccountHint;
+
+  /// No description provided for @signOutPendingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hay cambios sin subir'**
+  String get signOutPendingTitle;
+
+  /// No description provided for @signOutPendingBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus preferencias del cronómetro aún no llegan a tu cuenta porque no hay conexión. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, se usarán las de esa cuenta.'**
+  String get signOutPendingBody;
+
+  /// No description provided for @errorStorageUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no se pueden subir fotos. Prueba más adelante.'**
+  String get errorStorageUnavailable;
+
+  /// No description provided for @aboutWhat.
+  ///
+  /// In es, this message translates to:
+  /// **'Equitime Cronómetro registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.'**
+  String get aboutWhat;
+
+  /// No description provided for @permNotifications.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get permNotifications;
+
+  /// No description provided for @permNotificationsWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos agendados y compartidos'**
+  String get permNotificationsWhy;
+
+  /// No description provided for @permCamera.
+  ///
+  /// In es, this message translates to:
+  /// **'Cámara'**
+  String get permCamera;
+
+  /// No description provided for @permCameraWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu foto y las fotos y videos del trabajo'**
+  String get permCameraWhy;
+
+  /// No description provided for @permMicrophone.
+  ///
+  /// In es, this message translates to:
+  /// **'Micrófono'**
+  String get permMicrophone;
+
+  /// No description provided for @permMicrophoneWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas de voz y el sonido de los videos'**
+  String get permMicrophoneWhy;
+
+  /// No description provided for @permPhotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos'**
+  String get permPhotos;
+
+  /// No description provided for @permPhotosWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir fotos y guardar videos'**
+  String get permPhotosWhy;
+
+  /// No description provided for @permLocation.
+  ///
+  /// In es, this message translates to:
+  /// **'Ubicación'**
+  String get permLocation;
+
+  /// No description provided for @permLocationWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'El clima del trabajo'**
+  String get permLocationWhy;
+
+  /// No description provided for @permAlarms.
+  ///
+  /// In es, this message translates to:
+  /// **'Alarmas y recordatorios'**
+  String get permAlarms;
+
+  /// No description provided for @permAlarmsWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Los avisos de los trabajos agendados'**
+  String get permAlarmsWhy;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Soporte'**
+  String get supportTitle;
+
+  /// No description provided for @supportSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuéntanos qué pasó o qué te gustaría ver'**
+  String get supportSubtitle;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu mensaje (10 a 1000 caracteres)'**
+  String get supportHint;
+
+  /// No description provided for @supportTooShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos 10 caracteres.'**
+  String get supportTooShort;
+
+  /// No description provided for @supportReplyTo.
+  ///
+  /// In es, this message translates to:
+  /// **'Te respondemos a {email}.'**
+  String supportReplyTo(String email);
+
+  /// No description provided for @supportSent.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensaje enviado. Te llegó una copia al correo con la solicitud n.º {number}.'**
+  String supportSent(String number);
+
+  /// No description provided for @supportSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar'**
+  String get supportSend;
+
+  /// No description provided for @prefSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guardan en este teléfono y en tu cuenta'**
+  String get prefSubtitle;
+
+  /// No description provided for @prefPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardadas en este teléfono. Suben a tu cuenta cuando vuelva la conexión.'**
+  String get prefPending;
+
+  /// No description provided for @prefSurface.
+  ///
+  /// In es, this message translates to:
+  /// **'Superficie'**
+  String get prefSurface;
+
+  /// No description provided for @surfaceDirt.
+  ///
+  /// In es, this message translates to:
+  /// **'Arena'**
+  String get surfaceDirt;
+
+  /// No description provided for @surfaceTurf.
+  ///
+  /// In es, this message translates to:
+  /// **'Grama'**
+  String get surfaceTurf;
+
+  /// No description provided for @surfaceArtificial.
+  ///
+  /// In es, this message translates to:
+  /// **'Sintética'**
+  String get surfaceArtificial;
+
+  /// No description provided for @prefUnassignedCoat.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo sin asignar'**
+  String get prefUnassignedCoat;
+
+  /// No description provided for @coatUnassigned.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin asignar'**
+  String get coatUnassigned;
+
+  /// No description provided for @coatBlack.
+  ///
+  /// In es, this message translates to:
+  /// **'Negro'**
+  String get coatBlack;
+
+  /// No description provided for @coatChestnut.
+  ///
+  /// In es, this message translates to:
+  /// **'Alazán'**
+  String get coatChestnut;
+
+  /// No description provided for @coatBrown.
+  ///
+  /// In es, this message translates to:
+  /// **'Castaño'**
+  String get coatBrown;
+
+  /// No description provided for @coatGrey.
+  ///
+  /// In es, this message translates to:
+  /// **'Tordillo'**
+  String get coatGrey;
+
+  /// No description provided for @coatWhite.
+  ///
+  /// In es, this message translates to:
+  /// **'Blanco'**
+  String get coatWhite;
+
+  /// No description provided for @prefColors.
+  ///
+  /// In es, this message translates to:
+  /// **'Colores'**
+  String get prefColors;
+
+  /// No description provided for @prefColorHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca un color para usarlo.'**
+  String get prefColorHint;
+
+  /// No description provided for @prefWorkoutColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Recorrido del trabajo'**
+  String get prefWorkoutColor;
+
+  /// No description provided for @prefLapColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Lapso'**
+  String get prefLapColor;
+
+  /// No description provided for @prefPartialColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo parcial'**
+  String get prefPartialColor;
+
+  /// No description provided for @prefTotalColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Tiempo total'**
+  String get prefTotalColor;
+
+  /// No description provided for @prefSpeedColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Velocidad'**
+  String get prefSpeedColor;
+
+  /// No description provided for @prefSounds.
+  ///
+  /// In es, this message translates to:
+  /// **'Sonidos y controles'**
+  String get prefSounds;
+
+  /// No description provided for @prefFirstCall.
+  ///
+  /// In es, this message translates to:
+  /// **'Primera llamada'**
+  String get prefFirstCall;
+
+  /// No description provided for @prefPaddock.
+  ///
+  /// In es, this message translates to:
+  /// **'Desfile'**
+  String get prefPaddock;
+
+  /// No description provided for @prefHorseRunning.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo corriendo'**
+  String get prefHorseRunning;
+
+  /// No description provided for @prefSaveOnStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar el trabajo al detener'**
+  String get prefSaveOnStop;
+
+  /// No description provided for @prefVolumeButtons.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar los botones de volumen'**
+  String get prefVolumeButtons;
+
+  /// No description provided for @prefVolumeButtonsHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Arriba: inicia o marca lapso. Abajo: detiene o guarda.'**
+  String get prefVolumeButtonsHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

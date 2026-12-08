@@ -1,11 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'preferences.dart';
 
-// Lo que la 2.3.1 dejó en este teléfono y la 2.5 respeta al actualizarse (maqueta 5 y doc 01, 7-Dic): el idioma (`wa_language`) y
-// si la introducción estaba apagada (`wa_isonboarding`). Se lee una sola vez, en el primer arranque de la 2.5. Lo que el usuario
-// ya eligió en la 2.5 manda.
+// Lo que la 2.3.1 dejó en este teléfono y la 2.5 respeta al actualizarse (maqueta 5 y doc 01, 7-Dic): el idioma (`wa_language`),
+// si la introducción estaba apagada (`wa_isonboarding`) y las 12 preferencias del cronómetro (Luis, 8-Dic, recomendación 3). Se
+// lee una sola vez, en el primer arranque de la 2.5. Lo que el usuario ya eligió en la 2.5 manda.
 abstract interface class LegacyReader {
   Future<String?> read(String key);
 }
@@ -32,6 +34,21 @@ class SecureLegacyReader implements LegacyReader {
 abstract final class LegacyV231 {
   static const languageKey = 'wa_language';
   static const onboardingKey = 'wa_isonboarding';
+  // Las preferencias del cronómetro, con las mismas claves sin prefijo (`cmp_preferences.dart`), guardadas como texto.
+  static const chronometerKeys = [
+    'workoutSurface',
+    'unassignedHorseColor',
+    'workoutColor',
+    'lapFontColor',
+    'partialFontColor',
+    'totalFontColor',
+    'speedFontColor',
+    'isFirstCall',
+    'isPaddock',
+    'isHorseRunning',
+    'isSaveOnStop',
+    'useVolumeButtons',
+  ];
 
   static Future<void> importOnce(AppPreferences preferences, LegacyReader reader) async {
     if (preferences.legacyImported) return;
@@ -43,6 +60,16 @@ abstract final class LegacyV231 {
     final onboarding = await reader.read(onboardingKey);
     if (!preferences.hasOnboardingChoice && onboarding == 'false') {
       await preferences.setOnboardingEnabled(false);
+    }
+    // Tal cual, como texto: `ChronometerPreferences.fromJson` las entiende y las sube con su tipo. Quedan por subir, sin hora y
+    // sin dueño, para que no le ganen a lo que la cuenta ya tenga de otro teléfono.
+    final chronometer = <String, String>{};
+    for (final key in chronometerKeys) {
+      final value = await reader.read(key);
+      if (value != null) chronometer[key] = value;
+    }
+    if (preferences.chronometerJson == null && chronometer.isNotEmpty) {
+      await preferences.saveChronometer(json: jsonEncode(chronometer), updatedAt: null, pending: true, owner: null);
     }
     await preferences.setLegacyImported();
   }

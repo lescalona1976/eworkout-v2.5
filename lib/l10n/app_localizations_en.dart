@@ -398,4 +398,423 @@ class AppLocalizationsEn extends AppLocalizations {
   String devCodeHint(String code) {
     return 'Test code (development only): $code';
   }
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get moreAppearanceTitle => 'Appearance';
+
+  @override
+  String get moreAppearanceHint => 'Light, dark or like your phone.';
+
+  @override
+  String get moreAppearanceSystem => 'System';
+
+  @override
+  String get moreAppearanceLight => 'Light';
+
+  @override
+  String get moreAppearanceDark => 'Dark';
+
+  @override
+  String get moreLanguageHint => 'The app changes right away; it is saved on this phone.';
+
+  @override
+  String get moreSectionAccount => 'Your account';
+
+  @override
+  String get moreSectionApp => 'The app';
+
+  @override
+  String get moreSectionInfo => 'Information';
+
+  @override
+  String get moreChangePassword => 'Change password';
+
+  @override
+  String get moreDevices => 'My devices and sign-ins';
+
+  @override
+  String moreDevicesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count devices', one: '1 device');
+    return '$_temp0';
+  }
+
+  @override
+  String get morePermissions => 'Phone permissions';
+
+  @override
+  String get moreWelcome => 'Welcome on launch';
+
+  @override
+  String get moreAbout => 'About';
+
+  @override
+  String get morePrivacy => 'Privacy';
+
+  @override
+  String get moreTerms => 'Terms';
+
+  @override
+  String get moreClearCache => 'Clear cache';
+
+  @override
+  String moreCacheCleared(String size) {
+    return 'Cache cleared: $size freed.';
+  }
+
+  @override
+  String get moreDeleteAccount => 'Delete account';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get profileSubtitle => 'Your details';
+
+  @override
+  String get profileFirstName => 'First name';
+
+  @override
+  String get profileLastName => 'Last name';
+
+  @override
+  String get profilePhone => 'Phone (optional)';
+
+  @override
+  String get profileSave => 'Save';
+
+  @override
+  String get profileSaved => 'Profile saved.';
+
+  @override
+  String get profilePhoto => 'Your photo';
+
+  @override
+  String get profilePhotoHint => 'It shows on your profile and on what you share.';
+
+  @override
+  String get profilePhotoCamera => 'Take a photo';
+
+  @override
+  String get profilePhotoGallery => 'Choose from your photos';
+
+  @override
+  String get profilePhotoRemove => 'Remove the photo';
+
+  @override
+  String profileBiometric(String method) {
+    return 'Sign in with $method';
+  }
+
+  @override
+  String get passwordChangeTitle => 'Change password';
+
+  @override
+  String get passwordChangeHint =>
+      'Type your current password and the new one, 6 characters or more. Your other devices will need to sign in with the new one.';
+
+  @override
+  String get passwordCurrent => 'Current password';
+
+  @override
+  String get passwordNew => 'New password';
+
+  @override
+  String get passwordRepeat => 'Repeat the new password';
+
+  @override
+  String get passwordMismatch => 'The passwords don\'t match.';
+
+  @override
+  String get passwordChangeAction => 'Change';
+
+  @override
+  String get passwordChanged => 'Password changed.';
+
+  @override
+  String get passwordWrong => 'The current password is not correct.';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account';
+
+  @override
+  String get deleteAccountPassword => 'Type your password to confirm';
+
+  @override
+  String get deleteAccountAction => 'Delete';
+
+  @override
+  String get deleteAccountDone => 'Your account was deleted.';
+
+  @override
+  String get devicesTitle => 'My devices and sign-ins';
+
+  @override
+  String get devicesSection => 'Devices signed in';
+
+  @override
+  String get devicesThis => 'This device';
+
+  @override
+  String get devicesHint =>
+      'To free a device, sign out from that phone, or sign in from another one and choose which to free.';
+
+  @override
+  String get loginsSection => 'Recent sign-ins';
+
+  @override
+  String get devicesEmpty => 'No data yet.';
+
+  @override
+  String get permissionsTitle => 'Phone permissions';
+
+  @override
+  String get permissionsSubtitle => 'What the app uses them for';
+
+  @override
+  String get permOnUse => 'Asked when used';
+
+  @override
+  String get permOpenSettings => 'Open phone settings';
+
+  @override
+  String get permissionsHint =>
+      'Each permission is asked the first time it is needed. To change it later, open the phone settings.';
+
+  @override
+  String get aboutTitle => 'About';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutParagraph1 => 'The information contained in this App is subject to change without prior notice.';
+
+  @override
+  String get aboutParagraph2 =>
+      'This publication is provided \'as is\' and does not include any express or implied warranties, or warranties of merchantability, fitness for purpose, or non-infringement. GELFENSTEIN FARM™ is not liable for errors or omissions of a technical or editorial nature that may be contained in this publication, nor for direct, consequential, incidental, or any other damages that may result from the furnishing or use of this publication, even where GELFENSTEIN FARM™ has been previously advised of the possibility of such damages.';
+
+  @override
+  String get aboutParagraph3 =>
+      'This publication contains information protected by copyright. With the exception of one copy for internal distribution, no part of this publication may be photocopied or reproduced, in whole or in part, in any form, without prior written permission from GELFENSTEIN FARM™.';
+
+  @override
+  String get aboutParagraph4 =>
+      'The exclusive warranty for GELFENSTEIN FARM™ products, if any, is described in the documentation that accompanies each product. GELFENSTEIN FARM™ does not offer warranties for products other than its own. Product names mentioned herein may be trademarks or registered trademarks of their respective manufacturers.';
+
+  @override
+  String get aboutLicenses => 'Open source licenses';
+
+  @override
+  String aboutCopyright(String year) {
+    return '© $year Gelfenstein Farm';
+  }
+
+  @override
+  String get devicesRelease => 'Free';
+
+  @override
+  String devicesReleaseTitle(String device) {
+    return 'Free $device';
+  }
+
+  @override
+  String get devicesReleaseHint =>
+      'That device loses its session and stops receiving alerts. Type your password to confirm.';
+
+  @override
+  String get devicesReleased => 'Device freed.';
+
+  @override
+  String get loginsHint => 'From the last month.';
+
+  @override
+  String get moreSectionChronometer => 'Chronometer';
+
+  @override
+  String get moreChronometer => 'Chronometer preferences';
+
+  @override
+  String get moreChronometerHint => 'Surface, colors, sounds and buttons';
+
+  @override
+  String get moreSupport => 'Support and suggestions';
+
+  @override
+  String get helpMore =>
+      'Here are your profile, your password, your devices, the chronometer preferences, the appearance, the language and the app information. At the bottom, sign out and delete the account.';
+
+  @override
+  String get profileEmailReadOnly =>
+      'Your email is how you sign in and is not changed here. If you need to, write to us from \"Support and suggestions\".';
+
+  @override
+  String get deleteAccountHint =>
+      'Your profile, the horses nobody else uses, your workouts and your devices will be deleted. What you shared with others stays for them. This cannot be undone.';
+
+  @override
+  String get signOutPendingTitle => 'Some changes are not uploaded';
+
+  @override
+  String get signOutPendingBody =>
+      'Your chronometer preferences have not reached your account because there is no connection. They stay on this phone and upload when you sign in again with this account. If another account signs in, that account\'s preferences will be used.';
+
+  @override
+  String get errorStorageUnavailable => 'Photos cannot be uploaded yet. Try again later.';
+
+  @override
+  String get aboutWhat =>
+      'Equitime Chronometer records your horses\' workouts: lap times, speed, route, weather, notes, photos and videos, and shares them with your team.';
+
+  @override
+  String get permNotifications => 'Notifications';
+
+  @override
+  String get permNotificationsWhy => 'Scheduled and shared workouts';
+
+  @override
+  String get permCamera => 'Camera';
+
+  @override
+  String get permCameraWhy => 'Your photo and workout photos and videos';
+
+  @override
+  String get permMicrophone => 'Microphone';
+
+  @override
+  String get permMicrophoneWhy => 'Voice notes and video sound';
+
+  @override
+  String get permPhotos => 'Photos';
+
+  @override
+  String get permPhotosWhy => 'Choose photos and save videos';
+
+  @override
+  String get permLocation => 'Location';
+
+  @override
+  String get permLocationWhy => 'Weather for the workout';
+
+  @override
+  String get permAlarms => 'Alarms and reminders';
+
+  @override
+  String get permAlarmsWhy => 'Alerts for scheduled workouts';
+
+  @override
+  String get supportTitle => 'Support';
+
+  @override
+  String get supportSubtitle => 'Tell us what happened or what you would like to see';
+
+  @override
+  String get supportHint => 'Write your message (10 to 1000 characters)';
+
+  @override
+  String get supportTooShort => 'Write at least 10 characters.';
+
+  @override
+  String supportReplyTo(String email) {
+    return 'We reply to $email.';
+  }
+
+  @override
+  String supportSent(String number) {
+    return 'Message sent. A copy reached your email with request no. $number.';
+  }
+
+  @override
+  String get supportSend => 'Send';
+
+  @override
+  String get prefSubtitle => 'Saved on this phone and in your account';
+
+  @override
+  String get prefPending => 'Saved on this phone. They upload to your account when the connection is back.';
+
+  @override
+  String get prefSurface => 'Surface';
+
+  @override
+  String get surfaceDirt => 'Dirt';
+
+  @override
+  String get surfaceTurf => 'Turf';
+
+  @override
+  String get surfaceArtificial => 'Synthetic';
+
+  @override
+  String get prefUnassignedCoat => 'Unassigned horse';
+
+  @override
+  String get coatUnassigned => 'Unassigned';
+
+  @override
+  String get coatBlack => 'Black';
+
+  @override
+  String get coatChestnut => 'Chestnut';
+
+  @override
+  String get coatBrown => 'Brown / Dark Brown';
+
+  @override
+  String get coatGrey => 'Grey / Roan';
+
+  @override
+  String get coatWhite => 'White';
+
+  @override
+  String get prefColors => 'Colors';
+
+  @override
+  String get prefColorHint => 'Tap a color to use it.';
+
+  @override
+  String get prefWorkoutColor => 'Workout route';
+
+  @override
+  String get prefLapColor => 'Lap';
+
+  @override
+  String get prefPartialColor => 'Split time';
+
+  @override
+  String get prefTotalColor => 'Total time';
+
+  @override
+  String get prefSpeedColor => 'Speed';
+
+  @override
+  String get prefSounds => 'Sounds and controls';
+
+  @override
+  String get prefFirstCall => 'First call';
+
+  @override
+  String get prefPaddock => 'Post parade';
+
+  @override
+  String get prefHorseRunning => 'Horse running';
+
+  @override
+  String get prefSaveOnStop => 'Save the workout when stopping';
+
+  @override
+  String get prefVolumeButtons => 'Use the volume buttons';
+
+  @override
+  String get prefVolumeButtonsHint => 'Up: start or mark a lap. Down: stop or save.';
 }

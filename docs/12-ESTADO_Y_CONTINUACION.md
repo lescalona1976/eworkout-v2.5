@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 7-Dic-2026, 21:47 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 10:20 (Costa Rica).
 
 ## Dónde estamos
 
@@ -12,9 +12,10 @@
   - las 5 pestañas, por ahora en blanco;
   - **el arranque, el ícono y la bienvenida** (maqueta 5);
   - **el acceso conectado al API** (maqueta 4): login, olvidé mi clave, crear cuenta, verificar el código, límite de aparatos, Face ID o huella y la renovación de la sesión;
-  - **la conectividad igual a eAuction**: la franja, `AppAsyncView` y `load_state`.
+  - **la conectividad igual a eAuction**: la franja, `AppAsyncView` y `load_state`;
+  - **«Más» (tramo 2, 8-Dic)**, según la maqueta aprobada sin el cuadro 3: la lista por secciones de eAuction, Perfil (correo de solo lectura), Cambiar clave, Mis aparatos y accesos, Preferencias del cronómetro (las 12 de la 2.3.1, local primero y sincronizadas con `/me/preferences`), Apariencia, Idioma, Permisos, Bienvenida, Acerca de, Soporte, Privacidad, Términos, Limpiar caché, Cerrar sesión y Borrar cuenta. La foto responde «todavía no se pueden subir fotos» (503 del API) hasta que haya almacenamiento.
 
-  Analyze está limpio y pasan **56 pruebas**.
+  Analyze está limpio y pasan **81 pruebas**. Commit local, sin push: lo revisa Claude antes.
 - **Luis lo probó en el simulador de iPhone el 7-Dic:**
   - funcionan crear cuenta, verificar con el código de prueba, olvidé mi clave y el login hasta las 5 pestañas;
   - la bienvenida no sale en ese simulador porque tiene los datos de la 2.3.1, que la tenía apagada: es lo aprobado (ver 01).
@@ -32,7 +33,11 @@
 
 **8-Dic:** el CI del API quedó activo (Luis lo creó por la web; `0b01126`).
 
-1. **El tramo siguiente al acceso:** propuesto Caballos más la base de la sincronización, a decidir por Luis.
+1. **«Más» en el teléfono:** Luis lo prueba en el simulador con `scripts/dev.sh`. Hay paquetes nuevos (`image_picker`, `path_provider`): en iOS, `pod install` corre solo con `fvm flutter run`. Abiertos de este tramo, en la bitácora del 8-Dic (10:20):
+   - mostrar la foto: falta saber cómo arma la 2.3.1 la dirección desde `profileMedia` (decisión 1); hasta entonces, las iniciales;
+   - el estado real de cada permiso llega con el tramo que lo usa;
+   - limpiar las listas `idUserShared` al borrar la cuenta (decisión 3), pendiente en el API.
+2. **El tramo siguiente:** propuesto Caballos más la base de la sincronización, a decidir por Luis.
 
 1. **Luis prueba en un teléfono físico**, cuando tenga uno:
    - el ícono y el arranque nativo;

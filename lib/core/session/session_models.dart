@@ -13,9 +13,21 @@ abstract class AuthUser with _$AuthUser {
     @Default('') String lastName,
     @Default('') String email,
     @Default('') String phoneNumber,
+    // La foto: la lista JSON de la 2.3.1 (`[{type, filename, …}]`), a veces como texto (02-MAS, sección 6). Se guarda tal cual;
+    // aquí solo se mira si hay foto, para ofrecer quitarla.
+    Object? profileMedia,
   }) = _AuthUser;
 
+  const AuthUser._();
+
   factory AuthUser.fromJson(Map<String, dynamic> json) => _$AuthUserFromJson(json);
+
+  bool get hasPhoto => switch (profileMedia) {
+    null => false,
+    final String text => text.trim().isNotEmpty && text.trim() != '[]' && text.trim() != 'null',
+    final List<Object?> list => list.isNotEmpty,
+    _ => true,
+  };
 }
 
 // La respuesta del login, de verificar el correo y de la renovación.

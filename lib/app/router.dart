@@ -9,6 +9,13 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/verify_email_screen.dart';
 import '../features/chronometer/chronometer_screen.dart';
+import '../features/more/screens/about_screen.dart';
+import '../features/more/screens/chronometer_preferences_screen.dart';
+import '../features/more/screens/devices_screen.dart';
+import '../features/more/screens/more_screen.dart';
+import '../features/more/screens/permissions_screen.dart';
+import '../features/more/screens/profile_screen.dart';
+import '../features/more/screens/support_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/splash_screen.dart';
 import '../l10n/app_localizations.dart';
@@ -31,6 +38,13 @@ abstract final class AppRoutes {
   static const trends = '/trends';
   static const calendar = '/calendar';
   static const more = '/more';
+  // Las páginas de Más, dentro de su pestaña (como eAuction): la barra de abajo sigue a la vista.
+  static const moreProfile = '/more/profile';
+  static const moreDevices = '/more/devices';
+  static const moreChronometer = '/more/chronometer';
+  static const morePermissions = '/more/permissions';
+  static const moreAbout = '/more/about';
+  static const moreSupport = '/more/support';
   // El cronómetro a pantalla completa, fuera de la barra.
   static const chronometer = '/chronometer';
 
@@ -112,7 +126,23 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
           _branch(AppRoutes.horses, (l10n) => l10n.navHorses),
           _branch(AppRoutes.trends, (l10n) => l10n.navTrends),
           _branch(AppRoutes.calendar, (l10n) => l10n.navCalendar),
-          _branch(AppRoutes.more, (l10n) => l10n.navMore),
+          // Más (tramo 2, maqueta del 8-Dic), con sus páginas como en eAuction.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.more,
+                builder: (context, state) => const MoreScreen(),
+                routes: [
+                  GoRoute(path: 'profile', builder: (context, state) => const ProfileScreen()),
+                  GoRoute(path: 'devices', builder: (context, state) => const DevicesScreen()),
+                  GoRoute(path: 'chronometer', builder: (context, state) => const ChronometerPreferencesScreen()),
+                  GoRoute(path: 'permissions', builder: (context, state) => const PermissionsScreen()),
+                  GoRoute(path: 'about', builder: (context, state) => const AboutScreen()),
+                  GoRoute(path: 'support', builder: (context, state) => const SupportScreen()),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(path: AppRoutes.chronometer, builder: (context, state) => const ChronometerScreen()),

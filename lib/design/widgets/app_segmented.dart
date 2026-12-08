@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+
+import '../tokens.dart';
+
+// Elegir una de pocas opciones, lado a lado, cada una con su ícono y su nombre: la apariencia, el idioma y la superficie. El de
+// eAuction 2.0 (`app_segmented.dart`), sin sus variantes de la galería.
+class AppSegmented<T> extends StatelessWidget {
+  const AppSegmented({super.key, required this.options, required this.value, required this.onChanged});
+
+  final List<(T value, IconData icon, String label)> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.xxs),
+      decoration: BoxDecoration(color: colors.surfaceMid, borderRadius: BorderRadius.circular(AppRadius.field)),
+      child: Row(
+        children: [
+          for (final (option, icon, label) in options)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: option == value,
+                label: label,
+                excludeSemantics: true,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(option),
+                  child: AnimatedContainer(
+                    duration: AppDuration.quick,
+                    height: AppSize.segmented,
+                    decoration: BoxDecoration(
+                      color: option == value ? colors.card : null,
+                      borderRadius: BorderRadius.circular(AppRadius.s),
+                      border: option == value ? Border.all(color: colors.primary, width: AppSize.borderWidth) : null,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(icon, size: AppSize.iconL, color: option == value ? colors.primary : colors.muted),
+                        const SizedBox(width: AppSpace.sm),
+                        Flexible(
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.chip.copyWith(color: option == value ? colors.primary : colors.muted),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// Una opción en forma de píldora, para elegir entre más opciones de las que caben lado a lado (el pelaje del caballo sin asignar).
+// La de eAuction (`AppFilterChip`), sin su cuenta: con [leading] a la izquierda (la muestra del pelaje) y ✓ en la elegida, para no
+// depender solo del color.
+class AppChoiceChip extends StatelessWidget {
+  const AppChoiceChip({super.key, required this.label, required this.selected, required this.onTap, this.leading});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final Widget? leading;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final ink = selected ? colors.onPrimaryContainer : colors.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? colors.primaryContainer : colors.card,
+        shape: StadiumBorder(
+          side: BorderSide(color: selected ? colors.primary : colors.line, width: AppSize.borderWidth),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.control),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.ms),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (leading != null) ...[leading!, const SizedBox(width: AppSpace.sm)],
+                  Text(label, style: AppText.chip.copyWith(color: ink)),
+                  if (selected) ...[
+                    const SizedBox(width: AppSpace.xs),
+                    Icon(Icons.check_rounded, size: AppSize.iconM, color: colors.primary),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -27,12 +27,16 @@ dependencies:
   freezed_annotation: ^3.1.0
   # La misma que resuelve eAuction 2.0. La 18.2.0 salió el 7-Dic y la 18.1.5 el 30-Nov: no pasan la regla de las dos semanas.
   go_router: 18.1.4
+  # La foto del perfil en Más: la cámara o las fotos (eAuction 2.0, la misma 1.2.4; 360 de Más, aprobado el 8-Dic).
+  image_picker: ^1.2.4
   intl: ^0.20.3
   json_annotation: ^4.12.0
   # Face ID o la huella: solo abre la sesión guardada, nunca guarda la clave (eAuction 2.0).
   local_auth: ^3.0.2
   # La bienvenida y el idioma elegido, antes del primer cuadro (eAuction 2.0).
   shared_preferences: ^2.5.6
+  # La caché que limpia Más (la carpeta temporal), como eAuction 2.0 (la misma 2.1.6, que ya venía con drift_flutter).
+  path_provider: ^2.1.6
   # Los términos y la privacidad, en el navegador.
   url_launcher: ^6.3.3
   # El identificador del aparato, que se crea una vez.

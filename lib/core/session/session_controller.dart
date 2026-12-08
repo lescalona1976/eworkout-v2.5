@@ -166,6 +166,22 @@ class SessionController extends Notifier<SessionState> {
     state = const SessionState(SessionStatus.signedOut);
   }
 
+  // El perfil cambió en Más (`PATCH /me`, la foto): la sesión y lo guardado quedan al día.
+  Future<void> updateUser(AuthUser user) async {
+    if (!state.isSignedIn) return;
+    await _store.write(SecureStore.userKey, jsonEncode(user.toJson()));
+    state = SessionState(SessionStatus.signedIn, user);
+  }
+
+  // La cuenta se borró (`DELETE /me`): el API ya cerró todo, así que no hay logout que llamar (eAuction `accountDeleted`). Queda
+  // como recién instalada: vuelve la bienvenida y se apaga la biometría.
+  Future<void> accountDeleted() async {
+    await _clear();
+    await ref.read(onboardingEnabledProvider.notifier).set(true);
+    await ref.read(biometricEnabledProvider.notifier).set(false);
+    state = const SessionState(SessionStatus.signedOut);
+  }
+
   Future<void> _save(AuthResult result) async {
     _accessToken = result.token;
     _accessExpiresAt = DateTime.now().add(Duration(seconds: result.expiresIn)).subtract(_expiryMargin);

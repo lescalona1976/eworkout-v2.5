@@ -45,6 +45,41 @@ abstract final class AppPalette {
   static const launch = Color(0xFFFFFFFF);
 }
 
+// Los colores del cronómetro que elige el usuario en Más (las preferencias de la 2.3.1, `cmp_preferences.dart`). Se guardan como
+// entero ARGB, el formato que ya usa la 2.3.1 y que guarda el API (02-MAS, 3.5).
+abstract final class AppChronometerPalette {
+  // El negro opaco: el valor por defecto de la 2.3.1 para el recorrido y las cuatro cifras.
+  static const defaultInk = Color(0xFF000000);
+
+  // Las muestras de la hoja de color: el negro de la 2.3.1 y los tonos 500 de Material, los que ofrecía su `MaterialPicker`
+  // en la primera fila. Doce, para que quepan en dos filas a la vista de un usuario mayor.
+  static const options = [
+    Color(0xFF000000),
+    Color(0xFF9E9E9E),
+    Color(0xFF795548),
+    Color(0xFFF44336),
+    Color(0xFFE91E63),
+    Color(0xFF9C27B0),
+    Color(0xFF3F51B5),
+    Color(0xFF2196F3),
+    Color(0xFF009688),
+    Color(0xFF4CAF50),
+    Color(0xFFFF9800),
+    Color(0xFFFFEB3B),
+  ];
+
+  // Los pelajes del caballo sin asignar, con los colores de la 2.3.1 (`app_constants.dart:93-98`).
+  static const coatUnassigned = Color(0xFF3A4DB0);
+  static const coatBlack = Color(0xFF272726);
+  static const coatChestnut = Color(0xFFDDAD6B);
+  static const coatBrown = Color(0xFFA55231);
+  static const coatGrey = Color(0xFF8E8E8E);
+  static const coatWhite = Color(0xFFF7F7F7);
+
+  // El color guardado (entero ARGB) como color de pantalla: las pantallas no escriben colores, los piden aquí.
+  static Color fromArgb(int value) => Color(value);
+}
+
 // Los colores que cambian entre claro y oscuro. Son el esquema de Material 3 que genera la semilla #DAA520, tal cual los fija la
 // maqueta de la entrega 2 (calculados con material_color_utilities, variante TonalSpot). Se leen con `context.colors`.
 @immutable
@@ -343,6 +378,8 @@ abstract final class AppRadius {
   static const navBar = 20.0;
   static const sheet = 24.0;
   static const pill = 999.0;
+  // Las esquinas de abajo de la barra de arriba de una pestaña (eAuction, la 1.0: 12,5; maqueta de Más).
+  static const bar = 12.5;
 }
 
 abstract final class AppSize {
@@ -399,6 +436,21 @@ abstract final class AppSize {
   static const deviceIcon = 40.0;
   // Cada casilla del código de 6 cifras (maqueta 4: 54 de alto).
   static const codeBox = 54.0;
+  // Más (maqueta del 8-Dic, de eAuction): el valor de una fila sin pisar el nombre, la foto en la tarjeta y en el perfil, el
+  // botón de la cámara sobre la foto y las iniciales en proporción al círculo.
+  static const menuValueMax = 150.0;
+  static const avatarCard = 54.0;
+  static const avatarProfile = 88.0;
+  static const avatarBadge = 26.0;
+  static const avatarInitialsFactor = 0.36;
+  // Cada opción de la hoja de apariencia o de idioma (`AppSegmented`).
+  static const segmented = 36.0;
+  // La muestra de color de una preferencia del cronómetro (maqueta: 26) y la de la hoja de color, del alto de un toque.
+  static const swatch = 26.0;
+  static const swatchPick = 44.0;
+  // El cuadro del mensaje de soporte: de 5 a 10 renglones.
+  static const supportMinLines = 5;
+  static const supportMaxLines = 10;
 }
 
 abstract final class AppDuration {
@@ -410,4 +462,7 @@ abstract final class AppDuration {
   static const splashMinimum = Duration(seconds: 2);
   // El paso de una página de la bienvenida a la siguiente.
   static const page = Duration(milliseconds: 300);
+  // El aviso corto (`showAppToast`), el de eAuction: se va solo, o se queda más con «OK» si explica algo.
+  static const toast = Duration(seconds: 2);
+  static const toastLong = Duration(seconds: 8);
 }

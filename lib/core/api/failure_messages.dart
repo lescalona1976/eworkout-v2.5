@@ -35,6 +35,8 @@ String? failureMessage(AppLocalizations l10n, ApiFailure failure, {NetworkStatus
         ApiFailure.resendTooSoon => l10n.errorResendTooSoon,
         'RESEND_DAILY_LIMIT' => l10n.errorResendDailyLimit,
         'MAIL_UNAVAILABLE' => l10n.errorMailUnavailable,
+        // Más (02-MAS, 3.7): la foto, mientras el API no tenga dónde guardarla.
+        'STORAGE_UNAVAILABLE' => l10n.errorStorageUnavailable,
         'VALIDATION_FAILED' => l10n.errorValidation,
         'INTERNAL_ERROR' => l10n.errorServer,
         _ => l10n.errorGeneric,

@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+
+import '../tokens.dart';
+
+// Las filas de Más, las de eAuction 2.0 (`app_menu.dart`, decisión 46): un grupo con su título y filas con el recuadro de su
+// ícono, el nombre, un valor y la flecha (o lo que vaya a la derecha, como un interruptor). Sin la insignia de avisos: llega con
+// el tramo de notificaciones.
+class AppMenuGroup extends StatelessWidget {
+  const AppMenuGroup({super.key, this.title, required this.children});
+
+  final String? title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final title = this.title;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null) AppMenuTitle(title),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.card,
+            borderRadius: BorderRadius.circular(AppRadius.tile),
+            border: Border.all(color: colors.line),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.tile),
+            child: Column(
+              children: [
+                for (final (index, child) in children.indexed) ...[
+                  if (index > 0) Divider(height: AppSpace.hair, thickness: AppSpace.hair, color: colors.line),
+                  child,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// El título de una sección, en mayúsculas pequeñas.
+class AppMenuTitle extends StatelessWidget {
+  const AppMenuTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: AppSpace.xs, bottom: AppSpace.sm),
+    child: Semantics(
+      header: true,
+      child: Text(text.toUpperCase(), style: AppText.label.copyWith(color: context.colors.muted)),
+    ),
+  );
+}
+
+class AppMenuRow extends StatelessWidget {
+  const AppMenuRow({
+    super.key,
+    required this.icon,
+    this.glyph,
+    required this.label,
+    this.subtitle,
+    this.value,
+    this.trailing,
+    this.onTap,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  // Un dibujo propio en lugar de [icon]: el cronómetro de Karelis en la fila de sus preferencias.
+  final Widget? glyph;
+  final String label;
+  // Una línea más pequeña bajo el nombre, completa, sin truncar el nombre.
+  final String? subtitle;
+  final String? value;
+  // En lugar de la flecha: un interruptor, un estado.
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final tint = danger ? colors.error : colors.primary;
+    final value = this.value;
+    final subtitle = this.subtitle;
+    return Semantics(
+      button: onTap != null,
+      label: [label, ?subtitle, ?value].join(', '),
+      excludeSemantics: trailing == null,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: AppSize.touch),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.ms, vertical: AppSpace.s),
+            child: Row(
+              children: [
+                Container(
+                  width: AppSize.control,
+                  height: AppSize.control,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: colors.surfaceMid, borderRadius: BorderRadius.circular(AppRadius.s)),
+                  child: IconTheme(
+                    data: IconThemeData(color: tint, size: AppSize.iconXl),
+                    child: glyph ?? Icon(icon),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.ms),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(label, style: AppText.link.copyWith(color: danger ? colors.error : colors.ink)),
+                      if (subtitle != null && subtitle.isNotEmpty)
+                        Text(subtitle, style: AppText.small.copyWith(color: colors.muted)),
+                    ],
+                  ),
+                ),
+                // El valor ocupa lo que mide (con tope), para que las flechas queden en la misma columna (eAuction, Luis 16-Nov).
+                if (value != null && value.isNotEmpty) ...[
+                  const SizedBox(width: AppSpace.s),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: AppSize.menuValueMax),
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: AppText.small.copyWith(color: colors.muted),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.xs),
+                ],
+                // Sin flecha, su lugar queda: valores y flechas en la misma columna en todas las filas.
+                trailing ??
+                    (onTap == null
+                        ? const SizedBox(width: AppSize.iconXl)
+                        : Icon(Icons.chevron_right_rounded, color: colors.muted, size: AppSize.iconXl)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
