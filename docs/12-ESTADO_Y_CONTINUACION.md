@@ -1,12 +1,23 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 7-Dic-2026, 20:02 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 7-Dic-2026, 21:47 (Costa Rica).
 
 ## Dónde estamos
 
 - **Meta (Luis, 7-Dic):** API 2.0 y 2.5 en la primera semana de enero de 2027. No se parcha más el API 1.
 - **Método (como eAuction):** tramos verticales: documento → base de prueba → endpoints del API 2.0 con Postman → pantallas → prueba de Luis.
-- **Base de la app hecha:** el proyecto Flutter con el tema dorado, los tokens, los componentes `App*` iniciales, drift, el cliente del API, la conectividad y la barra de 5 pestañas. Analyze está limpio y pasan 14 pruebas.
+- **La app** (`lescalona1976/eworkout-v2.5`) tiene:
+  - el tema dorado, los tokens y los componentes `App*`;
+  - drift y el cliente del API;
+  - las 5 pestañas, por ahora en blanco;
+  - **el arranque, el ícono y la bienvenida** (maqueta 5);
+  - **el acceso conectado al API** (maqueta 4): login, olvidé mi clave, crear cuenta, verificar el código, límite de aparatos, Face ID o huella y la renovación de la sesión;
+  - **la conectividad igual a eAuction**: la franja, `AppAsyncView` y `load_state`.
+
+  Analyze está limpio y pasan **56 pruebas**.
+- **Luis lo probó en el simulador de iPhone el 7-Dic:**
+  - funcionan crear cuenta, verificar con el código de prueba, olvidé mi clave y el login hasta las 5 pestañas;
+  - la bienvenida no sale en ese simulador porque tiene los datos de la 2.3.1, que la tenía apagada: es lo aprobado (ver 01).
 - **Tramo 1, acceso:**
   - **El diseño:** maqueta 4 aprobada ([sesiones/maqueta_acceso_entrega4_20261207.html](sesiones/maqueta_acceso_entrega4_20261207.html)), con su 360 en [sesiones/360_ACCESO_20261207.md](sesiones/360_ACCESO_20261207.md).
   - **El documento de los endpoints**, aprobado: [api_v2/01-ACCESO.md](api_v2/01-ACCESO.md).
@@ -19,14 +30,29 @@
 
 ## Siguiente paso
 
-1. **Luis prueba en el teléfono el arranque, el ícono, la bienvenida y el acceso** (hechos el 7-Dic: maquetas 4 y 5, 48 pruebas, en GitHub).
-   - Primero borrar la app del teléfono.
-   - Correr `scripts/dev.sh --lan` en el API y luego `fvm flutter run --dart-define=API_BASE_URL=http://<IP>:4400`.
-   - Lo que queda abierto está en `sesiones/360_ARRANQUE_Y_ACCESO_APP_20261207.md`.
+1. **Luis prueba en un teléfono físico**, cuando tenga uno:
+   - el ícono y el arranque nativo;
+   - la bienvenida;
+   - modo avión: la franja «Sin conexión a internet» y la entrada con sesión sin red;
+   - el límite de aparatos entre dos teléfonos;
+   - Face ID o huella;
+   - importar `wa_language` y `wa_isonboarding` en un Android que tenga la 2.3.1.
+
+   Para correrlo:
+   - en el API, `scripts/dev.sh --lan`;
+   - en la app, `fvm flutter run --dart-define=API_BASE_URL=http://<IP de la Mac>:4400`.
+
+   En el simulador de iPhone basta `scripts/dev.sh` y `http://127.0.0.1:4400`; en el emulador de Android, `http://10.0.2.2:4400`.
+
+   Los abiertos de la app están en `sesiones/360_ARRANQUE_Y_ACCESO_APP_20261207.md`:
+   - el «?» con los videos de ayuda;
+   - si se hereda el id del aparato de la 2.3.1;
+   - el botón de cerrar sesión, que va en Más.
 2. **Pendientes del tramo 1:**
    - los ids de Iván y Karelis en `user_device_limit`;
    - el logo para los correos;
-   - la comparación en vivo con el API 1.
+   - la comparación en vivo con el API 1;
+   - subir el CI del API (`.github/workflows/ci.yml`): está en la Mac, excluido en `.git/info/exclude`, hasta que el token tenga el permiso `workflow`.
 3. **Al lanzar:**
    - la migración 001 en producción;
    - la copia `v1-prod` de los 8 usuarios, con el sí de Luis.
