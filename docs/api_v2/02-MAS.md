@@ -288,6 +288,8 @@ En `echronometer_test`, las 6 tablas de la migración 001 tienen llave a `user`,
 
 ## 9. Abierto, para Luis
 
+> **Decidido el 8-Dic-2026 a las 10:05 (Luis aprobó las cinco recomendaciones; ver `01-DECISIONES.md`).** 1: mismo bucket con prefijo `app/`. 2: se quedan. 3: se limpian (pendiente en `DELETE /me`). 4: se vacían luego con script auditado. 5: al retirar el API 1.
+
 1. **El almacenamiento de las fotos.** Propuesta:
    - el mismo bucket del API 1, para que la 2.3.1 vea la foto que suba la 2.5;
    - el prefijo `app/`, como eAuction: `app/<carpeta>/avatar/<uuid>.<ext>`.

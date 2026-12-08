@@ -83,12 +83,15 @@ flutter:
 
 # El ícono de la app (maqueta 5, Luis 7-Dic): el cronómetro con la «E» y el caballo de la 2.3.1, recortado nítido del logo de
 # 2048 px (`splash_android.png`), sobre blanco. La misma configuración de eAuction 2.0, con blanco en vez de índigo.
+# Corregido el 8-Dic: el primer recorte perdió la transparencia y el fondo de la «E» salió negro. Ahora el logo se pinta
+# sobre blanco y llena el cuadro como el de la 2.3.1; en Android el adaptativo lleva el logo más chico, dentro de la zona
+# segura, sobre transparente (`app_icon_foreground.png`).
 flutter_launcher_icons:
   image_path: "assets/brand/app_icon.png"
   android: "launcher_icon"
   min_sdk_android: 24
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/brand/app_icon.png"
+  adaptive_icon_foreground: "assets/brand/app_icon_foreground.png"
   ios: true
   remove_alpha_ios: true
   background_color_ios: "#FFFFFF"
