@@ -90,7 +90,8 @@ class HorseCard extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  if (!blocked) _FavoriteButton(item: item),
+                  // La estrella y «⋯» separados como los accesos directos (Luis, 8-Dic).
+                  if (!blocked) ...[_FavoriteButton(item: item), const SizedBox(width: AppSpace.m)],
                   _MoreButton(item: item),
                 ],
               ),

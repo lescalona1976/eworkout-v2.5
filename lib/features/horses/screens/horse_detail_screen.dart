@@ -66,7 +66,8 @@ class _HorseDetailScreenState extends ConsumerState<HorseDetailScreen> {
                   const Spacer(),
                   if (item != null && item.level.canSee) ...[
                     HorseFavoriteButton(item: item),
-                    const SizedBox(width: AppSpace.s),
+                    // La misma separación de los accesos directos: los botones no se tocan (Luis, 8-Dic).
+                    const SizedBox(width: AppSpace.m),
                   ],
                   if (item != null) ...[
                     AppIconButton(
@@ -74,7 +75,7 @@ class _HorseDetailScreenState extends ConsumerState<HorseDetailScreen> {
                       semanticLabel: l10n.horseMoreActions,
                       onPressed: () => showHorseMoreSheet(context, ref, item),
                     ),
-                    const SizedBox(width: AppSpace.s),
+                    const SizedBox(width: AppSpace.m),
                   ],
                   const AppHeaderLogo(),
                 ],
