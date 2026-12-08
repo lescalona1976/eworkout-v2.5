@@ -1,0 +1,541 @@
+# API 2.0, tramo 4: Trabajos
+
+> **Estado:** documentado el 8-Dic-2026 (17:19). El ensayo en seco de la migración 003 en `echronometer_test` dio 27 de 27
+> (sección 10). **Falta el sí de Luis** para aplicarla, y después la 003b, que corre root.
+>
+> **Sale de:**
+> - `sesiones/360_TRABAJOS_20261208.md` (§ 5, 6, 11, 12, 13 y 23);
+> - las decisiones de Luis del 8-Dic (`01-DECISIONES.md`): N1 a N10, el carrusel, los tipos de la 2.3.1 y el bloqueado en solo
+>   lectura;
+> - el molde de `03-CABALLOS.md`.
+>
+> **Regla de oro:** cada endpoint lleva su par del API actual y su comparación con cifras.
+>
+> **Fuera de este documento:** el cronómetro en vivo (`workoutstream`, la parte 2), las estadísticas (Tendencias) y el calendario.
+
+## 1. Fuentes leídas
+
+**El droplet** (`~/api_echronometer/src`, leído el 8-Dic, solo lectura):
+- `controllers/workout.controller.js`, copiado para leer. Leídos completos:
+  - las constantes y los esquemas Joi (43-207);
+  - `checkWorkoutPermission` (256-297);
+  - `createUserWorkoutRelationships` (324-361);
+  - la consulta de `searchWorkouts` (363-662);
+  - `reconcileDuplicateWorkout` (678-775) y `createWorkout` (776-925);
+  - `updateWorkout` (1004-1138) y `deleteWorkout` (1140-1237);
+  - `toggleWorkoutStatus` (1239-1323);
+  - `assignHorseToWorkout` (1547-1657);
+  - `shareWorkoutLink` (1779-1855) y `getSharedWorkout` (1857-2093).
+- Solo buscado: quién escribe en `workouttime` en todo `src/`. Hay 9 lugares (sección 7.3). Dos borran con una subconsulta sobre
+  `workout` (`horse.controller.js:739`, `migration.controller.js:365`), y eso decide los triggers (sección 7.2).
+
+**La base `echronometer_test`** (copia de producción del 7-Dic, solo lectura):
+- `SHOW CREATE TABLE` de `workout`, `workouttime`, `userhorseworkout` y `shareworkout`;
+- los 4 triggers de velocidad y la función `calculate_lap_speed_mph`;
+- las cifras de la sección 6.
+
+**La 2.3.1** (`../../v2.0/eworkout`, solo lectura):
+- `services/api_database_service.dart:1450-1759`: las 15 rutas de trabajos que usa;
+- `services/sync_service.dart:683-1454`: la cola;
+- `features/workouts/data/workout_repository.dart:982-1070`: los lapsos;
+- `features/workouts/chronometer_page.dart:4040-4095`: ejecutar un trabajo agendado;
+- `models/mdl_media.dart`: `visibility`.
+
+**eAuction 2.0** (`api_eauction_v2`): `src/modules/workouts/` (`routes`, `schema` y `service`). Es el precedente de los acumulados,
+de los lapsos que no se editan y del borrado de un archivo.
+
+**El API 2.0 de eWorkout:** `src/modules/horses/` (el molde del módulo y de `/sync/changes`), `src/modules/files/` (las subidas,
+hechas en el tramo de Más) y `src/modules/me/me.repository.ts` (el borrado de cuenta).
+
+## 2. Qué cambia frente al API actual
+
+| Tema | API actual (`/api/workout/*`) | API 2.0 (`/v2/...`) | Por qué |
+|---|---|---|---|
+| Bajar | `GET /` y `POST /search`: 20 por página, tope de 100, sin bajas | `GET /sync/changes`, con los tipos `workout` y `comment` y las bajas | Doc 06, § 4.2 |
+| Quién ve | El Guest ve **todos** los trabajos del caballo. El bloqueado ve los anteriores a `registerDate`, que el API pisa (`searchWorkouts`, líneas 509-516) | Ventana por acceso: el Guest desde `firstAccessAt`; el bloqueado hasta `accessChangedAt` | Luis, 8-Dic (360, § 11.1 y 11.3) |
+| Crear | `POST /` acepta el id del teléfono, pero **no comprueba el acceso al caballo**. La «transacción» va sobre el pool (línea 807) | `PUT /workouts/:id`: solo el Owner y el Trainer del caballo, en una transacción real | 360, § 11.6 |
+| Lapsos | Van con el alta o con `POST /:id/times`, de a uno. El PUT los ignora | Viajan con el trabajo, como acumulados. Se escriben **una sola vez** | eAuction; 2.3.1 |
+| Editar | `PUT /:id` reemplaza **todo**, también `media`. `updatedBy` viene del cliente. Edita cualquier Owner o Trainer, o el creador | Solo lo que cambia, con `baseVersion` y 409. Edita el Owner, cualquiera; el Trainer, los suyos | N1 (Luis, 8-Dic) |
+| Borrar | El creador borra **de verdad**; cualquier otro solo quita su fila de `userhorseworkout` | El Owner, cualquiera; el Trainer, los suyos. Borra de verdad, con la baja para todos los aparatos | Luis, 8-Dic (360, § 11.1) |
+| Comentarios | Uno por trabajo; la 2.3.1 lo muestra aunque sea privado | El del creador sigue en `workout.comments`; cada otra persona, el suyo en `workoutcomment`. El privado solo le llega a quien lo escribió | N2 |
+| Archivos | La app manda el JSON `media` entero en el PUT | Se suben con `/files/uploads` y el servidor los anota. Cada uno lleva `audience` | N3, N4; eAuction |
+| Asignar caballo | `POST /:id/horse` con **cualquier** acceso al caballo, también bloqueado | En el `PUT`, solo a un trabajo sin caballo y solo si soy Owner o Trainer del caballo | 360, § 12 |
+| Enlace | `POST /:id/shared-link` con el id del teléfono; muestra **todos** los archivos | El servidor genera el código y guarda su huella. Solo archivos públicos. Se reutiliza | N6, N7 |
+| Errores | `{success, message}` | `{error:{code, message, details?}}` | Regla del API 2.0 |
+
+## 3. Quién ve y quién hace qué
+
+**La ventana** (Luis, 8-Dic; 360, § 11.3). Se mide con `workout.date`, la fecha del trabajo, como el API actual
+(`searchWorkouts`, línea 514):
+
+| Mi acceso al caballo | Veo los trabajos |
+|---|---|
+| Owner o Trainer | Todos |
+| Guest | Con `date` desde mi `firstAccessAt` |
+| Bloqueado o suspendido | Con `date` anterior a mi `accessChangedAt`. Solo lectura |
+| Sin acceso | Ninguno |
+| Trabajo sin caballo | Solo su creador, con todo |
+
+**Sin caballo** es cualquiera de estas tres formas, que el API 2.0 entrega como `idHorse: null` sin tocar la base:
+- `idHorse` vacío (581 hoy);
+- el UUID de ceros (1.528);
+- un caballo que ya no existe (6).
+
+**La matriz** (360, § 11.6, con N1 a N10 aprobadas):
+
+| Acción | Owner | Trainer | Guest | Bloqueado |
+|---|---|---|---|---|
+| Recibirlo en `/sync/changes` | ✅ | ✅ | En su ventana | En su ventana |
+| Crear en el caballo | ✅ | ✅ | — | — |
+| Editar, asignar caballo y subir archivos | ✅, todos | Los suyos | — | — |
+| Borrar | ✅, todos | Los suyos | — | — |
+| Favorito y «Nuevo» | ✅ | ✅ | ✅ | — |
+| Comentario propio | ✅ | ✅ | ✅ | — |
+| Ver un comentario ajeno | Si es visible | Si es visible | Si es visible | Si es visible |
+| Ver un archivo `public` o `team` | ✅ | ✅ | ✅ | ✅ |
+| Ver un archivo `private` | Siempre | Si lo subió | Si lo subió | — |
+| Cambiar quién ve un archivo, o borrarlo | ✅ | Si lo subió | — | — |
+| Compartir por enlace | ✅ | Los suyos | — | — |
+
+- «Los suyos» es `createdBy` = yo. El permiso sale del acceso que tengo **hoy**: un Trainer que pasa a Guest ya no edita lo que hizo.
+- En un trabajo sin caballo, el creador hace todo.
+- **El servidor manda; el teléfono solo esconde botones.**
+
+## 4. Los endpoints
+
+Igual que en Caballos:
+- Todos van con sesión y vuelven a leer la fila del usuario (`requireActiveUser`).
+- Los cuerpos se validan con zod `.strict()`.
+- Los ids nacen en el teléfono.
+
+**Códigos nuevos:**
+
+| Código | HTTP | Cuándo |
+|---|---|---|
+| `WORKOUT_NOT_FOUND` | 404 | El trabajo no existe o no lo veo. No se distingue |
+| `PARENT_NOT_FOUND` | 404 | Creo un trabajo en un caballo que el servidor aún no tiene. El teléfono espera a que suba el caballo (doc 06, § 4.1) |
+| `LAPS_LOCKED` | 409 | Mando lapsos distintos a un trabajo que ya tiene lapsos |
+| `HORSE_LOCKED` | 409 | Quiero cambiar el caballo de un trabajo que ya tiene uno |
+| `FILE_NOT_FOUND` | 404 | El archivo no está en ese trabajo |
+
+Se reusan `FORBIDDEN`, `ACCESS_BLOCKED`, `VERSION_CONFLICT`, `HORSE_NOT_FOUND`, `SHARE_LINK_NOT_FOUND` y `VALIDATION_FAILED`.
+
+### 4.1 `GET /v2/sync/changes`: los tipos nuevos
+
+Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cursor y el mismo margen de 2 segundos.
+
+```json
+{ "kind": "workout", "id": "…", "at": "…", "workout": { … }, "laps": [ … ], "me": { "isFavorite": false, "isNew": true } }
+{ "kind": "comment", "id": "…", "at": "…", "comment": { "id", "idWorkout", "idUser", "comments", "isVisibleComments", "updatedAt" } }
+{ "kind": "removed", "id": "…", "at": "…", "idWorkout": "…", "reason": "workout" }
+```
+
+**El trabajo:**
+
+```json
+"workout": { "id", "idHorse", "date", "trainer", "jockey", "racecourse", "surface", "distance", "workoutType", "workoutTime",
+             "trackCondition", "weatherData", "media", "customColor", "isCalendar", "comments", "isVisibleComments",
+             "sessionId", "actualDistanceFurlongs", "registerDate", "createdBy", "updatedBy", "version", "updatedAt" }
+```
+
+- **`date`** sale como está: la hora del teléfono sin zona, como la guarda la 2.3.1.
+- **`comments`** viaja solo si es visible o si soy el creador. Si no, sale vacío.
+- **`media`** sale filtrado: un archivo `private` solo me llega si lo subí o si soy Owner. Cada archivo lleva:
+  - `audience`: si falta, `public`, que es como se comportan hoy (N3);
+  - `moment`: `during` o `after`, sacado de `visibility` con la regla de la sección 6.4.
+- **`laps`:** `[{ "lap": 1, "timeMs": 6530, "totalMs": 6530, "speedMph": 68.51 }, …]`, de la vuelta 1 en adelante. El teléfono
+  los muestra al revés (Luis, 8-Dic).
+  - Se normalizan al leer, con la regla de la sección 7.4.
+  - La velocidad la calcula el servidor a 200 m por lapso, igual que el trigger de la base. Si el lapso dura menos de 5 s, sale
+    `null` y el teléfono muestra «—» (N8).
+- **`me`:** mis marcas, de `userhorseworkout`. Sin fila, `isFavorite: false` e `isNew: false`.
+
+**De dónde sale cada cambio:**
+- **`workout`:** su `at` es el mayor de tres horas:
+  - la del trabajo (`workout.updatedAt`, que también mueven los lapsos nuevos, con la 003b);
+  - la de mi acceso al caballo (`userhorse.updatedAt`), porque cuando mi ventana crece entran trabajos que no cambiaron;
+  - la de mis marcas (`userhorseworkout.updatedAt`).
+- **Cuando mi ventana se achica** (me bloquean, o paso de Owner a Guest), el teléfono recibe el cambio del caballo con mi acceso
+  nuevo y **borra él mismo** los trabajos que quedaron fuera. Tiene `date` y la regla, así que no hace falta una baja por cada uno.
+- **`comment`:** un comentario ajeno que veo, o uno mío. Si pasa a privado, llega con `comments` vacío y el teléfono lo quita.
+- **`removed` con `reason: "workout"`:** una baja de `sync_tombstone` que me nombra. Sale de:
+  - el borrado, del API 2.0 o del trigger;
+  - el cambio de caballo, si no tengo acceso al nuevo (trigger).
+- **`removed` con `reason: "comment"`:** un comentario ajeno que se borró.
+
+**Cifras:** el que más trabajos ve tiene 991 y 5.400 lapsos (doc 06, § 4.1). Su descarga completa son 5 páginas de 200.
+
+**Par del API actual:** `GET /api/workout/` y `POST /search`. Lo que corrige:
+- el tope de 100;
+- la falta de bajas;
+- la descarga que pisaba lo pendiente;
+- la ventana del Guest y del bloqueado.
+
+### 4.2 `PUT /v2/workouts/:id`
+
+**Para qué:** crear o editar un trabajo. Es idempotente.
+
+**Entrada:**
+
+```json
+{ "baseVersion": 0, "idHorse": "…", "date": "2026-12-08T06:42:10", "laps": [6.53, 7.73, 8.27],
+  "trainer": "…", "jockey": "…", "racecourse": "…", "surface": "Dirt", "distance": "05 Furlongs", "workoutType": "Breezing",
+  "trackCondition": "good", "weatherData": { … }, "customColor": "4292927712", "isCalendar": 0,
+  "comments": "…", "isVisibleComments": 1, "sessionId": null, "actualDistanceFurlongs": null }
+```
+
+- **`baseVersion`:** 0 si el teléfono nunca lo subió; si no, la `version` que vio.
+- **`laps`:** los acumulados desde la raya, en segundos con centésimas, cada uno mayor que el anterior. El servidor deriva:
+  - el parcial;
+  - `workoutTime`, que es el último acumulado;
+  - los formatos de la 2.3.1: `lap = "01"`, y `time` y `total` como `HH:MM:SS.CC`;
+  - la velocidad, que la pone el trigger de la base.
+- **Validación**, con los valores del API actual (líneas 53-66):
+  - `surface`: `Artificial`, `Dirt` o `Turf`;
+  - `distance`: de `01 Furlongs` a `10 Furlongs`, `Gate A` o `Gate B`;
+  - `workoutType`: `Gallop`, `Handily`, `Breezing` o `Work` (Luis, 8-Dic: los de la 2.3.1);
+  - `trackCondition`: `fast`, `good`, `yielding`, `soft`, `heavy` o `frozen`;
+  - `date`: fecha y hora local sin zona;
+  - `laps`: de 1 a 30. El máximo de la base es 18;
+  - `comments`: hasta 999;
+  - `actualDistanceFurlongs`: de 1 a 10 o `null`;
+  - `weatherData`: el esquema estricto de eAuction.
+- **No admite:** `media`, `status`, `speed`, `createdBy`, `updatedBy` ni `registerDate`.
+
+**Qué hace:**
+
+| Caso | Respuesta |
+|---|---|
+| No existe, `baseVersion` 0, con caballo y soy Owner o Trainer | **Crea** el trabajo, sus lapsos y las filas de `userhorseworkout` de todos los usuarios del caballo, como el API actual (`createUserWorkoutRelationships`). Pone `isNew = 0` en mi acceso al caballo. 201 |
+| No existe, `baseVersion` 0, sin caballo | Crea el trabajo; solo lo veo yo. 201 |
+| No existe y el caballo no está en el servidor | 404 `PARENT_NOT_FOUND` |
+| No existe y en el caballo soy Guest o estoy bloqueado | 403 `FORBIDDEN` o `ACCESS_BLOCKED` |
+| No existe y `baseVersion` > 0 | 404 `WORKOUT_NOT_FOUND`: lo borraron. El teléfono lo manda a cuarentena |
+| Existe y no lo veo | 404 `WORKOUT_NOT_FOUND` |
+| Existe y no lo puedo editar | 403 `FORBIDDEN` o `ACCESS_BLOCKED` |
+| Existe y `baseVersion` = `version` | Escribe solo lo que vino, `updatedBy` = yo. 200 |
+| Reintento del alta: `baseVersion` 0, lo creé yo y es igual a lo guardado | 200 con la copia del servidor, sin escribir |
+| Otra `baseVersion` | 409 `VERSION_CONFLICT`, con la copia del servidor |
+
+**Los lapsos se escriben una sola vez,** como en eAuction (`workouts.schema.ts`, «todo menos las vueltas») y la 2.3.1, que no tiene
+pantalla para editarlos:
+- al crear el trabajo;
+- o al ejecutar uno agendado, que no tiene lapsos (`chronometer_page.dart:4084`: `isCalendar` pasa de 1 a 0).
+
+Si el trabajo ya tiene lapsos, mandar los mismos es un reintento y da 200; mandar otros da 409 `LAPS_LOCKED`.
+
+**El caballo:** `idHorse` solo cambia de vacío a un caballo («Asignar», Luis, 8-Dic), y solo si en él soy Owner o Trainer.
+Cambiarlo a otro caballo da 409 `HORSE_LOCKED`. Al asignar se crean las filas de `userhorseworkout` de los usuarios del caballo.
+
+**El comentario del creador:** si lo manda el creador, va a `workout.comments`, que lee la 2.3.1. Si lo manda otra persona, da 400:
+el suyo va por 4.4.
+
+**El aviso:** el alta de un trabajo ejecutado o agendado avisa a los usuarios del caballo, como el API actual (`notifyWorkoutScheduled`
+y `notifyWorkoutExecuted`, líneas 867 y 879; `updateWorkout` también avisa al ejecutar un agendado, línea 1104). Así no se pierde esa función mientras convivan las dos apps. Se implementa leyendo ese
+servicio en el droplet.
+
+**Responde** el trabajo, sus lapsos y mis marcas, con la forma de 4.1.
+
+**Par del API actual:**
+- `POST /api/workout/` y `PUT /api/workout/:id`;
+- `POST /:id/times` y `POST /:id/horse`.
+
+Lo que corrige:
+- crear en un caballo sin acceso;
+- el reemplazo total que borraba `media`;
+- `updatedBy` del cliente;
+- los lapsos ignorados en el PUT;
+- el 409 eterno de `reconcileDuplicateWorkout`;
+- asignar caballo estando bloqueado.
+
+### 4.3 `PUT /v2/workouts/:id/me`
+
+**Para qué:** mis marcas sobre el trabajo.
+
+**Entrada:** `{ "isFavorite": true, "isNew": false }`, al menos uno.
+
+**Quién:** quien lo ve, salvo el bloqueado (403 `ACCESS_BLOCKED`).
+
+**Qué hace:** escribe en **todas** mis filas de ese trabajo (hay 195 repetidas). Si no tengo ninguna, crea una. Es idempotente.
+
+- **`rating`** no entra: la 2.3.1 no tiene pantalla para calificar. Las 3.618 calificaciones quedan en la base y no se tocan.
+- El favorito solo se usa hoy en el calendario de la 2.3.1.
+
+**Par del API actual:** `POST /:id/status`.
+
+### 4.4 `PUT /v2/workouts/:id/comments/me` y `DELETE /v2/workouts/:id/comments/me`
+
+**Para qué:** mi comentario en un trabajo que no creé (N2).
+
+**Entrada:** `{ "id": "…", "comments": "…", "isVisibleComments": 0 }`. El `id` nace en el teléfono. **Privado por defecto.**
+
+**Quién:** quien ve el trabajo, también el Guest. El bloqueado no comenta. El creador escribe el suyo con 4.2.
+
+**Qué hace:** crea o reemplaza mi fila de `workoutcomment`. Gana el último: es solo mío. `DELETE` la borra y anota la baja.
+
+**Par del API actual:** no existe. Hoy hay un solo comentario por trabajo.
+
+### 4.5 `DELETE /v2/workouts/:id`
+
+**Para qué:** borrar el trabajo para todos.
+
+**Quién:** el Owner, cualquiera; el Trainer, los suyos; en un trabajo sin caballo, el creador.
+
+**Qué borra, en una transacción real:**
+- `shareworkout` y `userhorseworkout` del trabajo;
+- el trabajo, con sus lapsos y comentarios en cascada;
+- y anota una baja para cada usuario que lo veía, con la copia del trabajo y sus lapsos.
+
+Los archivos de Spaces **no se borran**, como en eAuction: el borrado de archivos tiene su interruptor (`SPACES_DELETE_ENABLED`).
+
+**Responde** 200 `{ "removed": true }`. Si ya no existía, 200 `{ "removed": false }`: reintentar es seguro.
+
+**Par del API actual:** `DELETE /api/workout/:id`. Lo que corrige:
+- el no creador que creía borrar y solo se lo quitaba a sí mismo;
+- el Trainer que borraba trabajos de otro Trainer;
+- la baja que no llegaba a los otros aparatos.
+
+### 4.6 Los archivos del trabajo
+
+El mecanismo de subida ya existe (02-MAS, foto del perfil). Se suma el destino `workout`, como hizo eAuction el 8-Nov:
+foto de 25 MB, video de 500 MB y audio de 50 MB, sin HEIC.
+
+1. **`POST /v2/files/uploads`** con `{ purpose: "workout", contentType, size, idWorkout }`. Solo quien puede editar el trabajo.
+2. El teléfono sube directo a Spaces.
+3. **`POST /v2/files/uploads/complete`** con `{ ticket, audience, moment }`. El servidor anota el archivo en `workout.media`:
+
+   ```json
+   { "filename": "https://…/app/<carpeta>/workout/<uuid>.m4a", "key": "app/…", "type": "audio/mp4",
+     "visibility": "team", "audience": "team", "uploadedAt": "…", "uploadedBy": "<yo>", "description": "" }
+   ```
+
+   - `filename` lleva la URL completa, que es lo que lee la 2.3.1.
+   - `visibility` se escribe con el sentido de la 2.3.1: `team` si es `during` y `additional` si es `after`. Fotos y videos, `public`.
+   - `audience`: `team` por defecto (N4).
+
+4. **`PUT /v2/workouts/:id/files/audience`** con `{ ref, audience }`: quien lo subió o el Owner.
+5. **`DELETE /v2/workouts/:id/files?ref=`**: quien lo subió o el Owner. Lo quita de `media`, como eAuction (`DELETE /:id/files`).
+
+Cada cambio en `media` sube la versión del trabajo, y el teléfono lo recibe por 4.1.
+
+**Par del API actual:** la 2.3.1 sube con `POST /api/utilities/uploadfile` y manda el `media` entero en el PUT. Lo que corrige: la clave
+pisada, el tipo forzado y el archivo que nunca se borraba de la lista.
+
+### 4.7 `POST /v2/workouts/:id/share-links` y `GET /v2/share-links/workout/:code`
+
+**Para qué:** mandar el trabajo a alguien sin cuenta (N6, N7).
+
+**Entrada:** `{ "photos": true, "videos": false, "audios": false, "details": true }`. Son los interruptores de la 2.3.1:
+`sharePhoto`, `shareVideo`, `shareAudio` y `shareMoreI`. `shareBasicI` va siempre en 1.
+
+**Quién:** el Owner, cualquiera; el Trainer, los suyos. El Guest no comparte (Luis).
+
+**Qué hace:**
+- Si yo ya generé un enlace con la misma combinación, **devuelve el mismo** (N7).
+- Si no, crea una fila en `shareworkout`, con `tokenHash` y un `id` nuevo.
+- El código es un HMAC de 128 bits sobre el trabajo, el usuario y los interruptores. Así se repite sin guardarlo en claro, y se busca
+  por su huella, como en eAuction.
+- **No vence**, como en la 2.3.1: es un trabajo terminado que se manda al dueño o al cliente.
+- Responde `{ "url": "…/v2/w/<código>" }`.
+
+**El `GET` es público** (sin sesión). Devuelve:
+- los datos básicos del trabajo, y los detalles si se pidieron;
+- los lapsos;
+- **solo los archivos con `audience = public`** de los tipos elegidos.
+
+**Par del API actual:**
+- `POST /:id/shared-link` y `GET /share?ref=`;
+- los enlaces viejos siguen sirviendo por el API actual.
+
+Lo que corrige:
+- los `ref` repetidos;
+- los archivos privados y de equipo que se veían por el enlace.
+
+### 4.8 Sin equivalente en el API 2.0
+
+| Ruta del API actual | Por qué |
+|---|---|
+| `GET /:id`, `GET /:id/times` | Se resuelve en el teléfono, con `/sync/changes` |
+| `PUT` y `DELETE /:id/times/:timeId` | Los lapsos no se editan (4.2). La 2.3.1 nunca encola esas llamadas |
+| `POST /:id/share`, `GET /:id/shared-users` | Compartir con un usuario: 94 de las 95 filas no tienen destinatario |
+| `POST /:id/notify` | El aviso lo da el servidor al crear (4.2) |
+| `GET /stats/summary`, `GET /:id/stats` | Van con Tendencias |
+| `/stream/*` | Van con el cronómetro (parte 2) |
+| `/fetchallworkouts`, `/setworkout`, `/setworkoutstatus`, `/deleteworkout` y las demás legadas | Rutas viejas o sin uso |
+
+## 5. El precedente de eAuction y las diferencias
+
+| Punto | eAuction 2.0 | Aquí |
+|---|---|---|
+| Lapsos | La app manda los acumulados; el servidor deriva parcial, velocidad y etiqueta. No se editan | Igual, y además se pueden poner una vez en un trabajo agendado |
+| Crear | `POST /` con el id del teléfono | `PUT /:id` con `baseVersion`, como Caballos (doc 06) |
+| Editar | `PATCH /:id`, todo menos las vueltas | Igual, dentro del `PUT` y con 409 |
+| Distancias | 9 salidas | Las 12 del API actual |
+| Archivos | Columnas CSV de 999 caracteres | El JSON `media`, que no tiene tope |
+| Comentario | Uno, del dueño del workout | Uno por persona (N2) |
+| Lista | En línea, por subasta | Local primero: `/sync/changes` |
+
+## 6. Cifras de `echronometer_test` (copia del 7-Dic, leídas el 8-Dic)
+
+### 6.1 Trabajos
+- **3.597 trabajos**, todos con `status = 1`: el API actual borra de verdad.
+- 163 agendados (`isCalendar = 1`); 27 ejecutados sin lapsos.
+- **Sin caballo:** 581 vacíos, 1.528 con el UUID de ceros y 6 de un caballo que no existe: **2.115 (59 %)**.
+- 8 de un creador que ya no existe.
+- 17 con sesión de varios caballos y 68 con `actualDistanceFurlongs`.
+- 649 con clima, 1.380 con archivos y 237 con comentario (184 visibles).
+- `workoutType`:
+  - Breezing 3.565 (la 2.3.1 lo fija al ejecutar un agendado: `chronometer_page.dart:4063`);
+  - vacío 25;
+  - Handily 7.
+- `surface`: Dirt 2.146, Artificial 779, Turf 636 y vacío 36.
+- `distance`:
+  - 05 Furlongs 2.458, 04 Furlongs 472, 03 Furlongs 205, 02 Furlongs 138 y 01 Furlongs 97;
+  - Gate A 94 y Gate B 83;
+  - 06 Furlongs 33, 08 Furlongs 1 y vacío 16.
+- `trackCondition`: good 3.556, fast 40 y heavy 1.
+- El que más creó tiene 680.
+
+### 6.2 Lapsos
+- **18.283 lapsos** en 3.408 trabajos. El número de vuelta más alto es 18.
+- Formato de `lap`: `"01"` en 3.749; `"Lap nº 01"` o vacío en 14.534.
+- `time`: `HH:MM:SS.CC` en 18.277 y 6 negativos (como `00:00:00.-24`).
+- 20 sin número de vuelta.
+- **399 grupos repetidos** de (trabajo, vuelta), en 81 trabajos: 359 son copias exactas y 40 tienen otro tiempo.
+- La velocidad del trigger es 200 m por lapso: 6,53 s dan 68,5 mph. Es la decisión de Luis.
+
+### 6.3 Marcas, enlaces y comentarios
+- `userhorseworkout`: 5.309 filas.
+  - 195 repetidas de (`idUser`, `idWorkout`).
+  - 120 favoritos y 3.618 con calificación.
+  - 22 trabajos sin fila de su creador.
+- `shareworkout`: 95 enlaces de 49 trabajos; 94 sin destinatario.
+- Comentarios: 3.413 con `isVisibleComments = 0` (56 con texto) y 184 visibles (181 con texto).
+
+### 6.4 Archivos
+- 2.004 trabajos con `media`, todos como lista JSON.
+- `visibility`: `public` 1.795, `team` 765 y `additional` 187.
+- **`moment`, la regla para lo viejo** (360, § 23):
+  - `team` = durante;
+  - `additional` guardado a menos de 5 s de otro archivo del mismo trabajo = durante (23);
+  - el resto de `additional` = después (164);
+  - fotos y videos no llevan momento.
+- En 10 archivos quien subió no es el creador.
+
+## 7. La base: migración 003
+
+**Archivos** (`api_echronometer_v2`):
+- `migrations/003_workouts.sql`: la puede aplicar el usuario de la copia;
+- `migrations/003b_workouts_triggers.sql`: los triggers, con root;
+- `scripts/check-003.mjs`: `dry-run` (solo lee) y `verify` (después de aplicar);
+- `scripts/droplet/m003b_triggers_test.sh` (app): aplica la 003b con el método de la 002b.
+
+**Todo es aditivo:** columnas, índices y una tabla nuevas. **No hay relleno:** ninguna fila existente cambia de valor.
+
+### 7.1 `003_workouts.sql`
+
+| # | Cambio | Para qué | Efecto en el API actual |
+|---|---|---|---|
+| 1 | `workout`: `updatedAt DATETIME(3)` automático, `version INT DEFAULT 1` y los índices (`updatedAt`, `id`) y (`createdBy`, `updatedAt`, `id`) | El cursor, los conflictos y los trabajos sin caballo | Ninguno: no los conoce y los llena la base |
+| 2 | `userhorseworkout`: `updatedAt` automático y el índice (`idUser`, `idWorkout`) | El cursor de mis marcas | Ninguno |
+| 3 | `shareworkout`: `tokenHash CHAR(64) NULL` UNIQUE, `updatedAt` y el índice (`idWorkout`, `idUser`) | Los enlaces del API 2.0 y su reutilización | Sus filas quedan con `NULL`: son los enlaces viejos |
+| 4 | Tabla `workoutcomment`: (`idWorkout`, `idUser`) UNIQUE, llaves en cascada a `workout` y a `user` | Un comentario por persona (N2) | Ninguno. Se borra solo con el trabajo y con la cuenta |
+
+**Por qué no hay regla única** en `userhorseworkout` (195 repetidas) ni en `workouttime` (399 grupos): ponerla exige borrar filas,
+y la base solo crece. El API 2.0 vive con ellas (4.3 y 7.4).
+
+### 7.2 `003b_workouts_triggers.sql`: los triggers
+
+| Trigger | Qué hace |
+|---|---|
+| `trg_workout_version` (BEFORE UPDATE) | `version + 1` en cada cambio, también los del API actual y del panel |
+| `trg_workouttime_touch_insert` (AFTER INSERT en `workouttime`) | Mueve `workout.updatedAt`: la 2.3.1 sube los lapsos en llamadas aparte, a veces mucho después |
+| `trg_workouttime_touch_update` (AFTER UPDATE en `workouttime`) | Lo mismo, para un lapso cambiado |
+| `trg_workout_tombstone` (BEFORE DELETE) | Anota la baja con la copia del trabajo **y de sus lapsos**, y una por cada usuario del caballo y el creador |
+| `trg_workout_horse_change` (AFTER UPDATE) | Si el trabajo cambia de caballo, anota la baja a quienes tenían el caballo anterior y no el nuevo |
+
+- **No hay trigger en la baja de un lapso, a propósito.** El API actual borra lapsos con
+  `DELETE FROM workouttime WHERE idWorkout IN (SELECT id FROM workout …)` (`horse.controller.js:739`, `migration.controller.js:365`).
+  Un trigger que tocara `workout` ahí haría fallar el borrado del caballo y de la cuenta (error 1442 de MySQL). La 2.3.1 nunca borra
+  un lapso suelto: su cola solo encola altas (`workout_repository.dart:1056`).
+- **Efecto colateral de los de lapsos:** al mover `workout`, también se mueve `lastAccessDate`, que tiene `ON UPDATE`. El API actual
+  la devuelve, pero no ordena ni filtra por ella.
+- **Necesitan root**, como la 002b. Sin ellos, el API 2.0 funciona, pero no ve las versiones, los lapsos tardíos ni las bajas que
+  hacen el API actual y el panel.
+
+### 7.3 Quién escribe hoy en estas tablas, y cómo le afecta la 003
+
+| Dónde (API actual) | Qué hace | Con la 003 y la 003b |
+|---|---|---|
+| `createWorkout` | `INSERT` del trabajo, sus lapsos y `userhorseworkout` | Igual. Con la 003b, cada lapso mueve el trabajo: la versión sube de 1 a 1 + lapsos |
+| `updateWorkout`, `assignHorseToWorkout` | `UPDATE` | Igual. Con la 003b, suben la versión y avisan del cambio de caballo |
+| `createWorkoutTime`, `updateWorkoutTime`, `migration.service.js:497` | `INSERT` o `UPDATE` de un lapso | Igual; mueven el trabajo |
+| `deleteWorkoutTime` | `DELETE` de un lapso | Igual; sin trigger. Nadie lo llama |
+| `deleteWorkout`, `deleteHorse`, borrado de cuenta | `DELETE` | Igual. Con la 003b, anotan la baja para la 2.5 |
+| `toggleWorkoutStatus` | `UPDATE` o `INSERT` de `userhorseworkout` | Igual; mueve mis marcas |
+| `shareWorkoutLink` | `INSERT` en `shareworkout` | Igual. Queda sin `tokenHash`: es un enlace viejo |
+
+**El API 2.0 ya escrito** (Caballos y Más) borra lapsos con una lista de ids (`horses.repository.ts:283`, `me.repository.ts:250`), no
+con subconsulta, así que tampoco choca. Al implementar Trabajos, borra el trabajo y deja que la cascada borre los lapsos, para que la
+baja guarde su copia.
+
+### 7.4 Los lapsos se normalizan al leer
+
+Como eAuction, que convierte al leer (`toHundredths`), y sin columnas nuevas que solo un trigger mantendría al día:
+
+1. El número de vuelta sale de los dígitos de `lap` (`"Lap nº 03"` → 3).
+2. Las copias exactas (mismo número, `time` y `total`) se cuentan una vez: son los 359 grupos.
+3. El orden es el del acumulado (`total`). Así se ordenan las 20 vueltas sin número y los 40 grupos con otro tiempo, y las vueltas se
+   numeran 1, 2, 3…
+4. `timeMs` se recalcula como diferencia de acumulados. Así se corrigen los 6 negativos sin tocar la base.
+
+La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos con repetidos, para que Luis vea unos cuantos.
+
+## 8. Resuelto por precedente
+
+| Punto | Se aplica | Fuente |
+|---|---|---|
+| Ids del teléfono, `PUT` idempotente, `baseVersion` y 409 con la copia | Igual | Doc 06; Caballos |
+| El trabajo viaja con sus lapsos, y el servidor deriva parcial y velocidad | Igual | eAuction, `workouts.schema.ts`; doc 06, § 4.1 |
+| Los lapsos no se editan | Una sola vez, también al ejecutar un agendado | eAuction; `chronometer_page.dart:4084` |
+| Borrado físico, con baja | Igual | API actual (`deleteWorkout`); doc 06, abierto 3 |
+| Sin caballo: tres formas, una sola en la 2.5 (`null`) | Sin tocar la base | Doc 06, abierto 4; 360, § 11.5 |
+| Ventana del bloqueado por la fecha del trabajo | `workout.date` | API actual, `searchWorkouts`, línea 514 |
+| Las filas de `userhorseworkout` de todos los usuarios del caballo al crear | Se siguen escribiendo: la 2.3.1 las usa para «Nuevo» | API actual, `createUserWorkoutRelationships` |
+| El aviso al crear | Se conserva, también al ejecutar un agendado | API actual, líneas 867, 879 y 1104; no perder funciones de la 2.3.1 |
+| `rating` | No entra: la 2.3.1 no tiene pantalla | Lectura de la 2.3.1 |
+| Enlace con huella y código de 128 bits | Igual, sin vencimiento y reutilizable | eAuction, `shares`; N7 |
+| Archivos: el mecanismo de Más, un destino más; el JSON `media` con `filename` y `key` | Igual | eAuction (8-Nov); 360, § 4.2 |
+| La base solo crece | Columnas, índices y una tabla; sin relleno | Doc 01, 7-Dic |
+
+## 9. Abierto, para Luis
+
+1. **Aplicar la 003 en `echronometer_test`.** El ensayo en seco dio 27 de 27 (sección 10).
+2. **Aplicar la 003b** con `scripts/droplet/m003b_triggers_test.sh --apply`, después de la 003, con el método de la 002b.
+3. **Las bajas dobles.** Como en Caballos (03, § 9.2), con los triggers una baja del API 2.0 queda anotada dos veces. Al teléfono no le
+   afecta. Se corrige en el lanzamiento, con la 003b obligatoria.
+
+## 10. Pruebas y certificación
+
+### Ensayo en seco (8-Dic-2026, 17:19)
+
+`check-003.mjs dry-run` en `echronometer_test`: **27 de 27**, sin escribir nada.
+- `sync_tombstone` existe (la 002 está aplicada).
+- Ninguna pieza de la 003 existe todavía.
+- `workout.id` y `user.id` son `varchar(36)` con la misma intercalación, así que las llaves de `workoutcomment` se pueden crear.
+- El usuario de la copia tiene ALTER, CREATE, INDEX y REFERENCES. No puede crear triggers: la 003b la corre root.
+- Lo que hay:
+  - 3.597 trabajos;
+  - 5.309 marcas, 195 repetidas;
+  - 95 enlaces;
+  - 18.283 lapsos.
+- Huellas de `workout`, `userhorseworkout` y `shareworkout`, para comparar con `verify`: `3597/1348707629`, `5309/721402496` y
+  `95/966141034`.
+- Triggers que ya hay: los 2 de velocidad de `workouttime`.
+
+### Lo que falta
+
+1. Con el sí de Luis: `test-db.mjs migrate migrations/003_workouts.sql` y `check-003.mjs verify`. Las huellas deben salir iguales.
+2. La 003b con root, y su comprobación.
+3. Implementar el módulo y `certify-workouts.mjs`, con cada celda de la matriz de la sección 3 probada con usuarios `cert-*` de
+   correo `@example.invalid`, como `certify-horses`.

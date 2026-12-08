@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 14:09 (Costa Rica). Luis vuelve hacia las 16:30–17:00.
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 17:24 (Costa Rica).
 
 ## Dónde estamos
 
@@ -71,10 +71,11 @@
      - los avisos van en Más;
      - «⇇ Trabajos» es la primera herramienta de abajo;
      - **las tres barras de abajo son una sola pieza**;
-   - **la maqueta de Trabajos, entrega 2,** está en [sesiones/maqueta_trabajos_entrega2_20261208.html](sesiones/maqueta_trabajos_entrega2_20261208.html), con 14 cuadros y la fuente de cada uno. Espera el sí de Luis y sus 4 respuestas (360 § 22). Después:
-     - el sí de Luis;
-     - `api_v2/04-TRABAJOS.md` con la migración 003;
-     - las pantallas.
+   - **la maqueta de Trabajos, entrega 2.1,** está en [sesiones/maqueta_trabajos_entrega2_20261208.html](sesiones/maqueta_trabajos_entrega2_20261208.html), con 14 cuadros y la fuente de cada uno; Luis respondió sus 4 preguntas (360 § 23);
+   - **[api_v2/04-TRABAJOS.md](api_v2/04-TRABAJOS.md) está escrito (8-Dic, 17:19)**, con la migración 003 (`api_echronometer_v2/migrations/003_workouts.sql`), la 003b de triggers y `scripts/check-003.mjs`:
+     - el ensayo en seco en `echronometer_test` dio **27 de 27**, sin escribir nada;
+     - **espera el sí de Luis** para aplicar la 003 y, después, la 003b con `scripts/droplet/m003b_triggers_test.sh --apply` (root, método de la 002b);
+     - después: el módulo `workouts` del API 2.0, `certify-workouts.mjs` y las pantallas.
    - **Al construir:** `ChronometerScreen` ya no es provisional a pantalla completa con barra. La pestaña 0 abre el cronómetro sin barra. La palabra «Entrenar» (`horseTrain`) pasa a «Cronómetro».
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):
