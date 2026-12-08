@@ -30,6 +30,12 @@
 
 ## Siguiente paso
 
+**Lo primero el 8-Dic (Luis):**
+1. **Activar el CI del API.** Hay dos caminos:
+   - Luis crea `.github/workflows/ci.yml` desde la web de GitHub en `echronometer-api-v2` (15 líneas; el contenido está en la Mac);
+   - o le da al token el permiso `workflow`, y Claude lo sube con un push. Al subirlo, quitar la línea de `.git/info/exclude`.
+2. **Seguir con el tramo siguiente al acceso.**
+
 1. **Luis prueba en un teléfono físico**, cuando tenga uno:
    - el ícono y el arranque nativo;
    - la bienvenida;
