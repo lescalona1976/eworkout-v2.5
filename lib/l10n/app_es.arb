@@ -521,6 +521,8 @@
   "horseDeleteAllHint": "Solo el Owner",
   "horseFavoriteAdd": "Marcar como favorito",
   "horseFavoriteRemove": "Quitar de favoritos",
+  "horseFavoriteAdded": "Agregado a favoritos.",
+  "horseFavoriteRemoved": "Quitado de favoritos.",
   "horseRemoveTitle": "¿Quitar {name} de tu lista?",
   "@horseRemoveTitle": {
     "placeholders": {
@@ -587,7 +589,7 @@
   "horseGone": "Este caballo ya no está en tu lista.",
   "horseNewTitle": "Nuevo caballo",
   "horseEditTitle": "Editar caballo",
-  "horseFormSubtitle": "Se guarda en tu teléfono y se sube solo",
+  "horseFormSubtitle": "Los datos de tu caballo",
   "horsePhotoLater": "La foto llega con el almacenamiento de archivos de Trabajos.",
   "horseName": "Nombre *",
   "horseNameRequired": "Escribe el nombre, con al menos 2 letras.",
@@ -606,8 +608,8 @@
   "horseWeightInvalid": "Escribe un peso entre 0 y 9999,99.",
   "horseHeightInvalid": "Escribe una alzada entre 0 y 99,99.",
   "horseSave": "Guardar",
-  "horseSaved": "Cambios guardados. Se suben solos.",
-  "horseCreated": "{name} está en tu lista. Se sube solo.",
+  "horseSaved": "Cambios guardados.",
+  "horseCreated": "{name} está en tu lista.",
   "@horseCreated": {
     "placeholders": {
       "name": {

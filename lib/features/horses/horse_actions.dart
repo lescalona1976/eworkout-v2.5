@@ -367,3 +367,18 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
     );
   }
 }
+
+// La estrella, en la tarjeta y en la ficha. Se guarda al instante en el teléfono y se confirma con el aviso corto, como toda acción
+// hecha: «Agregado a favoritos» o «Quitado de favoritos», con red o sin ella. Al usuario le importa que el cambio quedó hecho, no si
+// ya subió: la sincronía es cosa de la app (Luis, 8-Dic).
+Future<void> toggleFavorite(BuildContext context, WidgetRef ref, HorseItem item) async {
+  final l10n = AppLocalizations.of(context);
+  final next = !item.isFavorite;
+  await ref.read(horsesActionsProvider).setFavorite(item.id, next);
+  if (!context.mounted) return;
+  showAppToast(
+    context,
+    next ? l10n.horseFavoriteAdded : l10n.horseFavoriteRemoved,
+    icon: next ? Icons.star_rounded : Icons.star_border_rounded,
+  );
+}

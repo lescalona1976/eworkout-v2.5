@@ -1916,6 +1916,18 @@ abstract class AppLocalizations {
   /// **'Quitar de favoritos'**
   String get horseFavoriteRemove;
 
+  /// No description provided for @horseFavoriteAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregado a favoritos.'**
+  String get horseFavoriteAdded;
+
+  /// No description provided for @horseFavoriteRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitado de favoritos.'**
+  String get horseFavoriteRemoved;
+
   /// No description provided for @horseRemoveTitle.
   ///
   /// In es, this message translates to:
@@ -2045,7 +2057,7 @@ abstract class AppLocalizations {
   /// No description provided for @horseFormSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Se guarda en tu teléfono y se sube solo'**
+  /// **'Los datos de tu caballo'**
   String get horseFormSubtitle;
 
   /// No description provided for @horsePhotoLater.
@@ -2159,13 +2171,13 @@ abstract class AppLocalizations {
   /// No description provided for @horseSaved.
   ///
   /// In es, this message translates to:
-  /// **'Cambios guardados. Se suben solos.'**
+  /// **'Cambios guardados.'**
   String get horseSaved;
 
   /// No description provided for @horseCreated.
   ///
   /// In es, this message translates to:
-  /// **'{name} está en tu lista. Se sube solo.'**
+  /// **'{name} está en tu lista.'**
   String horseCreated(String name);
 
   /// No description provided for @horsePickDate.

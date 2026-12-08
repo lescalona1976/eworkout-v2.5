@@ -63,6 +63,7 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
     final horses = ref.watch(horsesProvider);
     final pending = ref.watch(pendingCountProvider).value ?? 0;
     final offline = ref.watch(connectivityProvider).isDown;
+    final stuck = (ref.watch(pendingChangesProvider).value ?? const []).any((change) => change.quarantined);
     final all = horses.value ?? const <HorseItem>[];
     final query = _search.text.trim().toLowerCase();
     final shown = [
@@ -156,7 +157,8 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
                                 active: _filter == HorsesFilter.fresh,
                                 onTap: () => setState(() => _filter = HorsesFilter.fresh),
                               ),
-                            if (pending > 0)
+                            // Solo cuando de verdad quedó atrás (sin red o con un error), no mientras sube (Luis, 8-Dic).
+                            if (pending > 0 && (offline || stuck))
                               AppPillChip(
                                 icon: Icons.cloud_upload_outlined,
                                 label: l10n.horsesPendingChip(pending),

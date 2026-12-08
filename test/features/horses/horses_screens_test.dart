@@ -77,6 +77,8 @@ void main() {
   Finder card(String name) => find.ancestor(of: find.text(name), matching: find.byType(HorseCard));
 
   Finder inCard(String name, String text) => find.descendant(of: card(name), matching: find.text(text));
+  // Los accesos directos de la tarjeta son solo ícono (Luis, 8-Dic): se buscan por su nombre, el del aviso al mantener el dedo.
+  Finder shortcutIn(String name, String label) => find.descendant(of: card(name), matching: find.byTooltip(label));
 
   // La lista se arma al bajar: lo de abajo aparece desplazándose.
   Future<void> reveal(WidgetTester tester, String name) async {
@@ -106,20 +108,27 @@ void main() {
     expect(names.take(3), ['Rayo del Bajío', 'Sombra Negra', 'Luna Tormenta']);
 
     for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseTrends, l10n.horseUsers, l10n.horseShare]) {
-      expect(inCard('Luna Tormenta', text), findsOneWidget, reason: 'Owner: $text');
+      expect(shortcutIn('Luna Tormenta', text), findsOneWidget, reason: 'Owner: $text');
     }
-    expect(inCard('Luna Tormenta', l10n.horseWorkouts), findsNothing);
+    expect(shortcutIn('Luna Tormenta', l10n.horseWorkouts), findsNothing);
 
     for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseWorkouts, l10n.horseTrends]) {
-      expect(inCard('Rayo del Bajío', text), findsOneWidget, reason: 'Trainer: $text');
+      expect(shortcutIn('Rayo del Bajío', text), findsOneWidget, reason: 'Trainer: $text');
     }
-    expect(inCard('Rayo del Bajío', l10n.horseShare), findsNothing);
-    expect(inCard('Rayo del Bajío', l10n.horseUsers), findsNothing);
+    // Solo ícono: ningún texto de acceso directo dentro de la tarjeta, y todos en una sola fila.
+    expect(inCard('Rayo del Bajío', l10n.horseEdit), findsNothing);
+    final rows = {
+      for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseWorkouts, l10n.horseTrends])
+        tester.getTopLeft(shortcutIn('Rayo del Bajío', text)).dy,
+    };
+    expect(rows, hasLength(1));
+    expect(shortcutIn('Rayo del Bajío', l10n.horseShare), findsNothing);
+    expect(shortcutIn('Rayo del Bajío', l10n.horseUsers), findsNothing);
 
-    expect(inCard('Sombra Negra', l10n.horseWorkouts), findsOneWidget);
-    expect(inCard('Sombra Negra', l10n.horseTrends), findsOneWidget);
-    expect(inCard('Sombra Negra', l10n.horseTrain), findsNothing);
-    expect(inCard('Sombra Negra', l10n.horseEdit), findsNothing);
+    expect(shortcutIn('Sombra Negra', l10n.horseWorkouts), findsOneWidget);
+    expect(shortcutIn('Sombra Negra', l10n.horseTrends), findsOneWidget);
+    expect(shortcutIn('Sombra Negra', l10n.horseTrain), findsNothing);
+    expect(shortcutIn('Sombra Negra', l10n.horseEdit), findsNothing);
     expect(inCard('Sombra Negra', l10n.horseNewBadge), findsOneWidget);
     expect(find.textContaining('Ves sus trabajos desde el'), findsOneWidget);
     // Traducidos: «Castrado · … · Negro».
@@ -127,7 +136,7 @@ void main() {
 
     await reveal(tester, 'Plata Gris');
     expect(find.textContaining('Bloqueado desde'), findsOneWidget);
-    expect(inCard('Plata Gris', l10n.horseTrain), findsNothing);
+    expect(shortcutIn('Plata Gris', l10n.horseTrain), findsNothing);
     // El caballo se dibuja con los íconos de Karelis, nunca con una pata.
     expect(find.byIcon(Icons.pets), findsNothing);
   });
@@ -202,19 +211,19 @@ void main() {
 
     testWidgets('sin trabajos, un toque va a entrenar', (tester) async {
       await openHorses(tester);
-      await tapAndWait(tester, inCard('Luna Tormenta', l10n.horseTrain));
+      await tapAndWait(tester, shortcutIn('Luna Tormenta', l10n.horseTrain));
       expect(location(tester).path, '/chronometer');
     });
 
     testWidgets('con trabajos, un toque va a sus trabajos; el doble toque, a entrenar', (tester) async {
       await openHorses(tester, extraOverrides: [horseHasWorkoutsProvider.overrideWith((ref, id) => true)]);
-      await tapAndWait(tester, inCard('Luna Tormenta', l10n.horseTrain));
+      await tapAndWait(tester, shortcutIn('Luna Tormenta', l10n.horseTrain));
       expect(location(tester).toString(), '/horses/h1?tab=workouts');
       expect(find.text(l10n.horseComingWithWorkouts), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel(l10n.back).first);
       await tester.pumpAndSettle();
-      final train = inCard('Luna Tormenta', l10n.horseTrain);
+      final train = shortcutIn('Luna Tormenta', l10n.horseTrain);
       await tester.tap(train);
       await tester.pump(const Duration(milliseconds: 60));
       await tester.tap(train);
@@ -224,10 +233,29 @@ void main() {
 
     testWidgets('sin permiso para entrenar, el botón no está (Guest y bloqueado)', (tester) async {
       await openHorses(tester);
-      expect(inCard('Sombra Negra', l10n.horseTrain), findsNothing);
+      expect(shortcutIn('Sombra Negra', l10n.horseTrain), findsNothing);
       await reveal(tester, 'Plata Gris');
-      expect(inCard('Plata Gris', l10n.horseTrain), findsNothing);
+      expect(shortcutIn('Plata Gris', l10n.horseTrain), findsNothing);
     });
+  });
+
+  testWidgets('la estrella es un botón y confirma con el aviso corto; con red no sale «Por subir»', (tester) async {
+    await openHorses(
+      tester,
+      prepare: (phone) => phone.api.on('PUT /horses/h2/me', [
+        FakeReply(200, savedHorse(id: 'h2', accessId: 'a-h2', name: 'Rayo del Bajío', version: 2, isFavorite: false)),
+      ]),
+    );
+    // Rayo del Bajío ya es favorito: la estrella lo quita.
+    final star = find.descendant(of: card('Rayo del Bajío'), matching: find.byTooltip(l10n.horseFavoriteRemove));
+    expect(star, findsOneWidget);
+    await tester.tap(star);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.horseFavoriteRemoved), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+    // Con red, lo que sube no deja marcas en la lista (Luis, 8-Dic).
+    expect(find.text(l10n.horsePendingBadge), findsNothing);
+    expect(find.textContaining(l10n.horsesPendingChip(1)), findsNothing);
   });
 
   testWidgets('sin red: el alta se guarda en el teléfono, se ve «Por subir» y su pantalla lo explica', (tester) async {
@@ -345,9 +373,9 @@ void main() {
 
   testWidgets('usuarios sin red: «Necesita conexión», nunca «Sin usuarios»', (tester) async {
     await openHorses(tester);
-    await tester.ensureVisible(inCard('Luna Tormenta', l10n.horseUsers));
+    await tester.ensureVisible(shortcutIn('Luna Tormenta', l10n.horseUsers));
     await tester.pumpAndSettle();
-    await tester.tap(inCard('Luna Tormenta', l10n.horseUsers));
+    await tester.tap(shortcutIn('Luna Tormenta', l10n.horseUsers));
     await tester.pumpAndSettle();
     expect(find.text(l10n.horseNeedsConnectionTitle), findsOneWidget);
     expect(find.text(l10n.horseUsersEmpty), findsNothing);
@@ -370,9 +398,9 @@ void main() {
         ]);
       },
     );
-    await tester.ensureVisible(inCard('Luna Tormenta', l10n.horseUsers));
+    await tester.ensureVisible(shortcutIn('Luna Tormenta', l10n.horseUsers));
     await tester.pumpAndSettle();
-    await tester.tap(inCard('Luna Tormenta', l10n.horseUsers));
+    await tester.tap(shortcutIn('Luna Tormenta', l10n.horseUsers));
     await tester.pumpAndSettle();
     expect(find.text(l10n.horseUsersYou), findsOneWidget);
     expect(find.text('Mario R.'), findsOneWidget);

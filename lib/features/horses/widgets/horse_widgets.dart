@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/session/profile_photo.dart';
 import '../../../design/tokens.dart';
@@ -6,6 +7,7 @@ import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_initials_circle.dart';
 import '../../../design/widgets/app_nav_bar.dart';
 import '../../../l10n/app_localizations.dart';
+import '../horse_actions.dart';
 import '../horse_labels.dart';
 import '../horse_models.dart';
 
@@ -96,15 +98,24 @@ List<HorseShortcut> detailShortcuts(AccessLevel level) => switch (level) {
   _ => const [],
 };
 
-// Un botón de 38 con ícono y texto. «Entrenar» lleva el cronómetro de Karelis y responde también al doble toque (la 2.3.1,
+// Un botón de 38 con ícono y texto (la ficha), o solo con el ícono ([iconOnly], la tarjeta: Luis, 8-Dic, «que quepan todos en una
+// sola línea… solo íconos, en forma de botón»). Sin texto, el nombre sale al mantener el dedo y lo lee el lector de pantalla.
+// «Entrenar» lleva el cronómetro de Karelis y responde también al doble toque (la 2.3.1,
 // `horselist_page.dart`, `_handleHorseDoubleTap`; Luis, 8-Dic): el doble toque va solo en este botón, nunca en toda la
 // tarjeta, para que tocar la tarjeta abra la ficha al instante.
 class HorseShortcutButton extends StatelessWidget {
-  const HorseShortcutButton({super.key, required this.shortcut, required this.onTap, this.onDoubleTap});
+  const HorseShortcutButton({
+    super.key,
+    required this.shortcut,
+    required this.onTap,
+    this.onDoubleTap,
+    this.iconOnly = false,
+  });
 
   final HorseShortcut shortcut;
   final VoidCallback onTap;
   final VoidCallback? onDoubleTap;
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +128,18 @@ class HorseShortcutButton extends StatelessWidget {
       HorseShortcut.users => (l10n.horseUsers, Icons.group_outlined, null),
       HorseShortcut.share => (l10n.horseShare, Icons.ios_share_rounded, null),
     };
+    if (iconOnly) {
+      final square = Tooltip(
+        message: label,
+        child: AppIconButton(
+          icon: icon,
+          glyph: karelis == null ? null : AppKarelisIcon(karelis, size: AppSize.iconXl),
+          semanticLabel: label,
+          onPressed: onTap,
+        ),
+      );
+      return onDoubleTap == null ? square : GestureDetector(onDoubleTap: onDoubleTap, child: square);
+    }
     final button = AppButton(
       label: label,
       icon: icon,
@@ -130,6 +153,27 @@ class HorseShortcutButton extends StatelessWidget {
     return Tooltip(
       message: l10n.horseTrainHint,
       child: GestureDetector(onDoubleTap: onDoubleTap, child: button),
+    );
+  }
+}
+
+// La estrella en forma de botón de 38 (Luis, 8-Dic): llena y dorada si es favorito. La usan la tarjeta y la ficha.
+class HorseFavoriteButton extends ConsumerWidget {
+  const HorseFavoriteButton({super.key, required this.item});
+
+  final HorseItem item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final label = item.isFavorite ? l10n.horseFavoriteRemove : l10n.horseFavoriteAdd;
+    return Tooltip(
+      message: label,
+      child: AppIconButton(
+        icon: item.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+        semanticLabel: label,
+        onPressed: () => toggleFavorite(context, ref, item),
+      ),
     );
   }
 }

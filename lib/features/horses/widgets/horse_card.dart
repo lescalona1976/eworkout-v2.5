@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../horse_actions.dart';
 import '../horse_labels.dart';
 import '../horse_models.dart';
-import '../horses_providers.dart';
 import 'horse_widgets.dart';
 
 // La tarjeta del caballo (360, 4.2; maqueta, entrega 2): la foto o las iniciales, el nombre con «Nuevo» y «Por subir», el
@@ -28,6 +28,7 @@ class HorseCard extends ConsumerWidget {
     final blocked = level == AccessLevel.blocked;
     final pedigreeText = blocked ? null : pedigree(l10n, item.horse.sire, item.horse.dame);
     final shortcuts = cardShortcuts(level);
+    final offline = ref.watch(connectivityProvider).isDown;
 
     return Material(
       color: colors.card,
@@ -76,7 +77,8 @@ class HorseCard extends ConsumerWidget {
                             if (!blocked) AccessBadge(level: level),
                             if (item.isNew && !blocked)
                               HorseTag(label: l10n.horseNewBadge, background: colors.primary, ink: colors.onPrimary),
-                            if (item.pending)
+                            // «Por subir» solo cuando de verdad quedó atrás: sin red o con un error. Mientras sube, nada parpadea (Luis, 8-Dic).
+                            if (item.quarantined || (item.pending && offline))
                               HorseTag(
                                 icon: item.quarantined ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
                                 label: l10n.horsePendingBadge,
@@ -118,12 +120,13 @@ class HorseCard extends ConsumerWidget {
               ],
               if (shortcuts.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.m),
-                Wrap(
-                  spacing: AppSpace.s,
-                  runSpacing: AppSpace.s,
+                // Una sola fila de botones de solo ícono (Luis, 8-Dic).
+                Row(
+                  spacing: AppSpace.m,
                   children: [
                     for (final shortcut in shortcuts)
                       HorseShortcutButton(
+                        iconOnly: true,
                         shortcut: shortcut,
                         onTap: () => runShortcut(context, ref, item, shortcut),
                         onDoubleTap: shortcut == HorseShortcut.train
@@ -141,27 +144,14 @@ class HorseCard extends ConsumerWidget {
   }
 }
 
-// La estrella, para todos menos el bloqueado (360, 4.2).
+// La estrella, para todos menos el bloqueado (360, 4.2), en forma de botón de 38 como los demás (Luis, 8-Dic).
 class _FavoriteButton extends ConsumerWidget {
   const _FavoriteButton({required this.item});
 
   final HorseItem item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    return IconButton(
-      tooltip: item.isFavorite ? l10n.horseFavoriteRemove : l10n.horseFavoriteAdd,
-      constraints: const BoxConstraints.tightFor(width: AppSize.touch, height: AppSize.touch),
-      onPressed: () => ref.read(horsesActionsProvider).setFavorite(item.id, !item.isFavorite),
-      icon: Icon(
-        item.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-        color: item.isFavorite ? colors.primary : colors.muted,
-        size: AppSize.iconXl,
-      ),
-    );
-  }
+  Widget build(BuildContext context, WidgetRef ref) => HorseFavoriteButton(item: item);
 }
 
 class _MoreButton extends ConsumerWidget {

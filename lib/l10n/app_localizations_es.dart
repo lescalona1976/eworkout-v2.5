@@ -1016,6 +1016,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get horseFavoriteRemove => 'Quitar de favoritos';
 
   @override
+  String get horseFavoriteAdded => 'Agregado a favoritos.';
+
+  @override
+  String get horseFavoriteRemoved => 'Quitado de favoritos.';
+
+  @override
   String horseRemoveTitle(String name) {
     return '¿Quitar $name de tu lista?';
   }
@@ -1091,7 +1097,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get horseEditTitle => 'Editar caballo';
 
   @override
-  String get horseFormSubtitle => 'Se guarda en tu teléfono y se sube solo';
+  String get horseFormSubtitle => 'Los datos de tu caballo';
 
   @override
   String get horsePhotoLater => 'La foto llega con el almacenamiento de archivos de Trabajos.';
@@ -1148,11 +1154,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get horseSave => 'Guardar';
 
   @override
-  String get horseSaved => 'Cambios guardados. Se suben solos.';
+  String get horseSaved => 'Cambios guardados.';
 
   @override
   String horseCreated(String name) {
-    return '$name está en tu lista. Se sube solo.';
+    return '$name está en tu lista.';
   }
 
   @override

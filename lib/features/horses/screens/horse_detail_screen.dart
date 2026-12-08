@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_async_view.dart';
 import '../../../design/widgets/app_bar_back_button.dart';
@@ -64,11 +65,7 @@ class _HorseDetailScreenState extends ConsumerState<HorseDetailScreen> {
                   AppBarBackButton(onPressed: () => Navigator.of(context).maybePop(), label: l10n.back),
                   const Spacer(),
                   if (item != null && item.level.canSee) ...[
-                    AppIconButton(
-                      icon: item.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                      semanticLabel: item.isFavorite ? l10n.horseFavoriteRemove : l10n.horseFavoriteAdd,
-                      onPressed: () => ref.read(horsesActionsProvider).setFavorite(item.id, !item.isFavorite),
-                    ),
+                    HorseFavoriteButton(item: item),
                     const SizedBox(width: AppSpace.s),
                   ],
                   if (item != null) ...[
@@ -144,7 +141,7 @@ class _Body extends ConsumerWidget {
                           runSpacing: AppSpace.xs,
                           children: [
                             AccessBadge(level: item.level),
-                            if (item.pending)
+                            if (item.quarantined || (item.pending && ref.watch(connectivityProvider).isDown))
                               HorseTag(
                                 icon: item.quarantined ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
                                 label: l10n.horsePendingBadge,

@@ -1017,6 +1017,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get horseFavoriteRemove => 'Remove from favourites';
 
   @override
+  String get horseFavoriteAdded => 'Added to favorites.';
+
+  @override
+  String get horseFavoriteRemoved => 'Removed from favorites.';
+
+  @override
   String horseRemoveTitle(String name) {
     return 'Remove $name from your list?';
   }
@@ -1092,7 +1098,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get horseEditTitle => 'Edit horse';
 
   @override
-  String get horseFormSubtitle => 'Saved on your phone and uploaded by itself';
+  String get horseFormSubtitle => 'Your horse\'s details';
 
   @override
   String get horsePhotoLater => 'The photo arrives with the file storage of Workouts.';
@@ -1149,11 +1155,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get horseSave => 'Save';
 
   @override
-  String get horseSaved => 'Changes saved. They upload by themselves.';
+  String get horseSaved => 'Changes saved.';
 
   @override
   String horseCreated(String name) {
-    return '$name is on your list. It uploads by itself.';
+    return '$name is on your list.';
   }
 
   @override
