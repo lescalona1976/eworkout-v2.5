@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eWorkout 2.5 · Entrega 3: acceso completo y el cronómetro sin doble barra</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Entrega 3 (7-Dic-2026). Las piezas comunes viven en maqueta_assets/eworkout_maqueta.css (las mismas de la
+   entrega 2): cada maqueta reutiliza las piezas, como la app reutilizará sus App*. Aquí solo lo nuevo. */
+/* La página de formulario de eAuction (AppFormPage): volver encerrado y logo a la derecha, título, texto y campos */
+.formbar{display:flex;align-items:center;justify-content:space-between;padding:6px 14px}
+.back{display:flex;align-items:center;gap:6px;height:38px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:13px;font-weight:600;color:var(--primary);background:var(--card)}
+.back .i{font-size:18px}
+.formbar img{width:38px;height:38px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 0 0 2px var(--gold)}
+.banner{height:92px;margin:0 14px;border-radius:16px;background:url(maqueta_assets/fondo_16.jpg) center 35%/cover;position:relative;overflow:hidden}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,19,11,.75),rgba(120,89,12,.25))}
+.banner span{position:absolute;z-index:1;left:14px;bottom:10px;color:#fff;font-weight:700;font-size:13px}
+.form{padding:10px 18px 18px;display:grid;gap:11px;align-content:start;flex:1}
+.form h3{margin:0;font-size:21px} .form p.sub{margin:-4px 0 0;color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:12.5px}
+.check .i{color:var(--primary);font-size:22px} .check a{color:var(--primary);font-weight:600}
+.msg{display:flex;gap:10px;align-items:flex-start;background:#E4F1E2;color:#1F4D1C;border-radius:12px;padding:10px 12px;font-size:13px}
+[data-theme="dark"] .msg{background:#173325;color:#CDEBCB}
+.msg .i{font-size:22px}
+.alt{display:flex;justify-content:center;gap:6px;font-size:13px;color:var(--muted)} .alt a{color:var(--primary);font-weight:700}
+/* Opción A: el cronómetro a pantalla completa, sin pestañas */
+.cbar{display:flex;align-items:center;gap:8px;padding:6px 12px}
+.cbar .menu{display:flex;align-items:center;gap:6px;height:38px;border:1.5px solid var(--primary);border-radius:10px;padding:0 10px;font-size:13px;font-weight:700;color:var(--primary)}
+.cbar .menu img{width:24px;height:24px}
+.cbar h4{flex:1;margin:0;font-size:16px;text-align:center}
+.cbar .ab{border:1.5px solid var(--line)}
+.toolsrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 10px 16px}
+.toolsrow .fb{border-radius:12px;background:var(--sLow);padding:6px 0}
+/* Trabajos: la lista con el botón «Cronometrar» */
+.list{display:grid;gap:8px}
+.wk{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.wk img{width:34px;height:34px}
+.wk b{font-size:14px} .wk small{display:block;color:var(--muted);font-size:12px}
+.wk em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums;color:var(--primary)}
+.fab{position:absolute;right:14px;bottom:92px;display:flex;align-items:center;gap:8px;height:52px;border-radius:16px;padding:0 16px 0 10px;background:var(--primary);color:var(--onPrimary);font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.fab img{width:34px;height:34px;background:#fff;border-radius:10px;padding:2px}
+/* Opción B: las herramientas suben, una sola barra abajo */
+.toolchips{display:flex;gap:6px;flex-wrap:wrap}
+.toolchips span{display:inline-flex;align-items:center;gap:5px;height:34px;border-radius:10px;padding:0 9px;font-size:12px;font-weight:600;background:var(--sLow);border:1px solid var(--line)}
+.toolchips .i{font-size:17px;color:var(--primary)}
+.opt-tag{display:inline-block;font-size:11px;font-weight:800;border-radius:99px;padding:2px 9px;background:var(--primary);color:var(--onPrimary);margin-right:6px}
+.rec{outline:3px solid var(--gold);outline-offset:6px;border-radius:30px}
+.device.short{height:720px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="track" viewBox="0 0 320 196">
+  <!-- La pista de la 2.3.1 (ClockPainter): óvalo de tierra, interior verde, separador blanco, Gate A y Gate B con sus
+       3 rayas, postes verdes y la meta en rojo. El trazado es el de la maqueta aprobada de eAuction (12-Nov). -->
+  <g fill="none">
+    <path d="M225 35H310M10 155H95" stroke="var(--edge)" stroke-width="28"/>
+    <path d="M225 35H95A60 60 0 0 0 95 155H225A60 60 0 0 0 225 35Z" stroke="var(--edge)" stroke-width="28"/>
+    <path d="M225 35H308M12 155H95" stroke="var(--dirt)" stroke-width="24"/>
+    <path d="M225 35H95A60 60 0 0 0 95 155H225A60 60 0 0 0 225 35Z" stroke="var(--dirt)" stroke-width="24"/>
+  </g>
+  <path d="M225 49H95A46 46 0 0 0 95 141H225A46 46 0 0 0 225 49Z" fill="var(--infield)" stroke="var(--turf)" stroke-width="7"/>
+  <path d="M225 47.5H95A47.5 47.5 0 0 0 95 142.5H225A47.5 47.5 0 0 0 225 47.5Z" fill="none" stroke="var(--rail)" stroke-width="1.5"/>
+  <g stroke="var(--rail)" stroke-width="2"><path d="M300 26H310M300 35H310M300 44H310"/><path d="M10 146H20M10 155H20M10 164H20"/></g>
+  <g font-family="Poppins,system-ui,sans-serif" font-size="9.5" font-weight="700" fill="var(--ink)">
+    <text x="292" y="14" text-anchor="middle">Gate A</text><text x="28" y="188" text-anchor="middle">Gate B</text>
+  </g>
+  <g stroke="var(--rail)" stroke-width="1.5">
+    <circle cx="190" cy="49" r="4.5" fill="var(--poleG)"/><circle cx="130" cy="49" r="4.5" fill="var(--poleG)"/>
+    <circle cx="62.5" cy="62.5" r="4.5" fill="var(--poleG)"/><circle cx="62.5" cy="127.5" r="4.5" fill="var(--poleG)"/>
+    <circle cx="130" cy="141" r="4.5" fill="var(--poleG)"/><circle cx="190" cy="141" r="6" fill="var(--poleR)"/>
+    <circle cx="257.5" cy="127.5" r="4.5" fill="var(--poleG)"/><circle cx="257.5" cy="62.5" r="4.5" fill="var(--poleG)"/>
+  </g>
+  <g font-family="Poppins,system-ui,sans-serif" font-size="9.5" font-weight="700" fill="var(--trackInk)" text-anchor="middle">
+    <text x="190" y="66">5F</text><text x="130" y="66">4F</text><text x="84" y="74">3F</text><text x="84" y="122">2F</text>
+    <text x="130" y="131">1F</text><text x="190" y="129" fill="var(--poleR)" font-weight="800">META</text>
+    <text x="234" y="122">6F</text><text x="234" y="74">7F</text>
+  </g>
+</symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>eWorkout 2.5 · Entrega 3: el acceso completo y el cronómetro sin doble barra</h1>
+  <p class="lead">Las pantallas de <b>olvidaste tu clave</b> y <b>crear cuenta</b>, como en eAuction 2.0 y adaptadas: la página de formulario lleva volver, el logo y una franja con la foto de fondo, para que sigan la pantalla de entrar. Además van dos formas de resolver lo que observaste: que el cronómetro no quede con dos barras una encima de otra.</p>
+</header>
+
+<div class="bar">
+  <b>Tema</b>
+  <div class="seg" id="theme"><button data-v="light" class="on">Claro</button><button data-v="dark">Oscuro</button></div>
+</div>
+
+<section>
+  <h2>1 · Acceso: olvidaste tu clave y crear cuenta</h2>
+  <div class="phones">
+    <div class="ph">
+      <div class="cap">¿Olvidaste tu clave?<small>Como eAuction: llega una clave temporal válida por 24 horas. El mensaje no dice si el correo tiene cuenta (corrige el defecto del API viejo).</small></div>
+      <div class="device short">
+        <div class="status"><span>9:41</span><span>5G</span></div>
+        <div class="formbar"><span class="back"><i class="i">&#xF004D;</i>Volver</span><img src="maqueta_assets/logo_full.png" alt=""></div>
+        <div class="banner"><span>Equitime Chronometer</span></div>
+        <div class="form">
+          <h3>¿Olvidaste tu clave?</h3>
+          <p class="sub">Escribe tu correo y te enviamos una clave temporal, válida por 24 horas.</p>
+          <div class="field"><label>Correo</label><div class="in focus"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+          <div class="btn p"><i class="i">&#xF048A;</i>Enviar</div>
+          <div class="alt">¿Ya la recordaste? <a>Entrar</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap">Clave enviada<small>La misma pantalla, con el aviso en verde y el botón para volver. Sin diálogos que cerrar a mano.</small></div>
+      <div class="device short">
+        <div class="status"><span>9:41</span><span>5G</span></div>
+        <div class="formbar"><span class="back"><i class="i">&#xF004D;</i>Volver</span><img src="maqueta_assets/logo_full.png" alt=""></div>
+        <div class="banner"><span>Equitime Chronometer</span></div>
+        <div class="form">
+          <h3>¿Olvidaste tu clave?</h3>
+          <div class="msg"><i class="i">&#xF0AB2;</i><span>Si <b>luis@ejemplo.com</b> tiene cuenta, te llega una clave temporal en unos minutos. Revisa también el correo no deseado.</span></div>
+          <div class="btn p"><i class="i">&#xF0342;</i>Volver a entrar</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap">Crear cuenta<small>Los campos de la 2.3.1: nombre, apellido, correo, clave y teléfono opcional. Términos con enlaces, y la huella para la próxima vez.</small></div>
+      <div class="device short">
+        <div class="status"><span>9:41</span><span>5G</span></div>
+        <div class="formbar"><span class="back"><i class="i">&#xF004D;</i>Volver</span><img src="maqueta_assets/logo_full.png" alt=""></div>
+        <div class="banner"><span>Equitime Chronometer</span></div>
+        <div class="form">
+          <h3>Crear cuenta</h3>
+          <p class="sub">Para guardar tus trabajos en la nube y compartirlos con tu equipo.</p>
+          <div class="two">
+            <div class="field"><label>Nombre</label><div class="in"><span>Luis</span></div></div>
+            <div class="field"><label>Apellido</label><div class="in"><span>Escalona</span></div></div>
+          </div>
+          <div class="field"><label>Correo</label><div class="in"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+          <div class="field"><label>Clave (6 caracteres o más)</label><div class="in"><i class="i">&#xF0341;</i><span>••••••••</span><i class="i">&#xF0208;</i></div></div>
+          <div class="field"><label>Teléfono (opcional)</label><div class="in"><i class="i">&#xF0DF0;</i><span style="color:var(--outline)">+506</span></div></div>
+          <div class="check"><i class="i">&#xF0132;</i><span>Acepto los <a>términos</a> y la <a>política de privacidad</a></span></div>
+          <div class="check"><i class="i">&#xF0131;</i><span>Entrar con la huella la próxima vez</span></div>
+          <div class="btn p"><i class="i">&#xF0801;</i>Crear cuenta</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2 · El cronómetro sin doble barra</h2>
+  <p class="lead" style="margin-bottom:14px">Al entrar se cae en el cronómetro, como en la 2.3.1. Las dos opciones evitan que la barra de herramientas y la de pestañas queden juntas.</p>
+  <div class="phones">
+    <div class="ph">
+      <div class="cap"><span class="opt-tag">A · recomendada</span>Cronómetro a pantalla completa<small>Sin barra de pestañas, como la 2.3.1 y el cronómetro de eAuction. Abajo solo sus herramientas. Arriba a la izquierda, un botón grande «Menú» lleva a las pestañas.</small></div>
+      <div class="device rec">
+        <div class="status"><span>9:41</span><span>5G</span></div>
+        <div class="cbar"><span class="menu"><img src="maqueta_assets/more_karelis.png" alt="">Menú</span><h4>Cronómetro</h4><span class="ab"><i class="i">&#xF009C;</i></span></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick"><img src="maqueta_assets/caballo_karelis.png" alt="">Sin asignar<i class="i" style="font-size:16px;color:var(--outline)">&#xF0140;</i></span>
+            <span class="pick"><i class="i">&#xF0509;</i>Dirt</span>
+            <span class="pick"><span class="dot"></span>Trazo</span>
+          </div>
+          <div class="wx"><i class="i">&#xF0595;</i><b>27 °C</b> · parcialmente nublado</div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/><image href="maqueta_assets/horse_running_unassigned_right.gif" x="172" y="15" width="38" height="38"/></svg>
+          <div class="startl"><span>Salida: <b>5F</b> · 5 lapsos</span><span>toca la pista</span></div>
+          <div class="clock">00:00.00<small>Listo · 0 lapsos</small></div>
+          <div class="tap"><i class="i">&#xF0741;</i>Comenzar<small>toca la pantalla o el botón de volumen</small></div>
+        </div>
+        <div class="toolsrow">
+          <span class="fb"><i class="i">&#xF0100;</i>Cámara</span><span class="fb"><i class="i">&#xF036C;</i>Nota de voz</span>
+          <span class="fb"><i class="i">&#xF0188;</i>Comentario</span><span class="fb"><i class="i">&#xF062E;</i>Ajustes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap"><span class="opt-tag">A</span>«Menú» lleva a las pestañas<small>La primera pestaña son los trabajos, con el ícono del cronómetro, como en la 2.3.1. Para cronometrar, el botón «Cronometrar», que se ve siempre (el «Agregar entrenamiento» de la 2.3.1, ahora a la vista).</small></div>
+      <div class="device">
+        <div class="status"><span>9:43</span><span>5G</span></div>
+        <div class="appbar"><img class="logo" src="maqueta_assets/logo_full.png" alt=""><h4>Trabajos</h4><span class="ab"><i class="i">&#xF009C;</i></span></div>
+        <div class="body">
+          <div class="list">
+            <div class="wk"><img src="maqueta_assets/caballo_karelis.png" alt=""><div><b>Midnight Run</b><small>Hoy · 5F · Dirt · Breezing</small></div><em>1:01.20</em></div>
+            <div class="wk"><img src="maqueta_assets/caballo_karelis.png" alt=""><div><b>Sin asignar</b><small>Ayer · 4F · Turf</small></div><em>48.60</em></div>
+            <div class="wk"><img src="maqueta_assets/caballo_karelis.png" alt=""><div><b>Bella Luna</b><small>5 dic · 3F · Dirt · Handily</small></div><em>36.10</em></div>
+            <div class="wk"><img src="maqueta_assets/calendario_karelis.png" alt=""><div><b>Midnight Run</b><small>Programado · 9 dic, 6:00</small></div><em>—</em></div>
+          </div>
+        </div>
+        <div class="fab"><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronometrar</div>
+        <div class="nav">
+          <div class="on"><span><img src="maqueta_assets/cronometro_karelis.png" alt=""></span>Trabajos</div>
+          <div><span><img src="maqueta_assets/caballo_karelis.png" alt=""></span>Caballos</div>
+          <div><span><img src="maqueta_assets/tendencia_karelis.png" alt=""></span>Tendencias</div>
+          <div><span><img src="maqueta_assets/calendario_karelis.png" alt=""></span>Calendario</div>
+          <div><span><img src="maqueta_assets/more_karelis.png" alt=""></span>Más</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap"><span class="opt-tag">B</span>Cronómetro como pestaña<small>Una sola barra abajo, la de pestañas. Las herramientas suben a una fila bajo el título. Al arrancar, la barra se esconde y aparecen los gestos.</small></div>
+      <div class="device">
+        <div class="status"><span>9:41</span><span>5G</span></div>
+        <div class="appbar"><img class="logo" src="maqueta_assets/logo_full.png" alt=""><h4>Cronómetro</h4><span class="ab"><i class="i">&#xF009C;</i></span></div>
+        <div class="body">
+          <div class="toolchips"><span><i class="i">&#xF0100;</i>Cámara</span><span><i class="i">&#xF036C;</i>Nota</span><span><i class="i">&#xF0188;</i>Comentario</span><span><i class="i">&#xF062E;</i>Ajustes</span></div>
+          <div class="picks">
+            <span class="pick"><img src="maqueta_assets/caballo_karelis.png" alt="">Sin asignar<i class="i" style="font-size:16px;color:var(--outline)">&#xF0140;</i></span>
+            <span class="pick"><i class="i">&#xF0509;</i>Dirt</span>
+            <span class="pick"><span class="dot"></span>Trazo</span>
+          </div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/><image href="maqueta_assets/horse_running_unassigned_right.gif" x="172" y="15" width="38" height="38"/></svg>
+          <div class="clock">00:00.00<small>Listo · 0 lapsos</small></div>
+          <div class="tap"><i class="i">&#xF0741;</i>Comenzar<small>toca la pantalla o el botón de volumen</small></div>
+        </div>
+        <div class="nav">
+          <div class="on"><span><img src="maqueta_assets/cronometro_karelis.png" alt=""></span>Cronómetro</div>
+          <div><span><img src="maqueta_assets/caballo_karelis.png" alt=""></span>Caballos</div>
+          <div><span><img src="maqueta_assets/tendencia_karelis.png" alt=""></span>Tendencias</div>
+          <div><span><img src="maqueta_assets/calendario_karelis.png" alt=""></span>Calendario</div>
+          <div><span><img src="maqueta_assets/more_karelis.png" alt=""></span>Más</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="q">
+  <h2>Para decidir en esta entrega</h2>
+  <ol>
+    <li><b>A o B.</b> Recomiendo la <b>A</b>:
+      <ul>
+        <li>el cronómetro queda limpio, con letra y botones grandes;</li>
+        <li>es como ya lo conocen los usuarios de la 2.3.1;</li>
+        <li>es como se hizo en eAuction.</li>
+      </ul>
+      Con la B, el cronómetro se aprieta para que quepan las herramientas arriba.</li>
+    <li><b>Con la A, ¿dónde caes al entrar?</b> En el cronómetro, como hoy (propuesta), o en Trabajos.</li>
+    <li><b>La franja con la foto</b> en olvidaste tu clave y crear cuenta: en eAuction esas páginas no llevan foto. Aquí la puse para que sigan la pantalla de entrar. ¿Se queda?</li>
+    <li><b>Las fotos de fondo:</b> ¿cuántas de las 58 de la 2.3.1 se conservan? En eAuction se eligieron 10.</li>
+  </ol>
+</section>
+</div>
+<script>
+const seg = document.getElementById("theme");
+seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  document.body.setAttribute("data-theme", b.dataset.v);
+});
+</script>
+</body>
+</html>

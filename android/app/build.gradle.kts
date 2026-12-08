@@ -1,0 +1,44 @@
+plugins {
+    id("com.android.application")
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+android {
+    namespace = "com.stelliscorp.eworkout"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        // El mismo identificador de la 2.3.1: la 2.5 la actualiza en las tiendas.
+        applicationId = "com.stelliscorp.eworkout"
+        // El mismo mínimo de la 2.3.1 (Android 7.0).
+        minSdk = 24
+        targetSdk = flutter.targetSdkVersion
+        // La versión y el build salen del pubspec (2.5.0+250).
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        release {
+            // Provisional: la firma de publicación se configura aparte, sin credenciales en el repositorio.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+flutter {
+    source = "../.."
+}

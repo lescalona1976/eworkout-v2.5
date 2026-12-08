@@ -1,0 +1,27 @@
+{
+  "@@locale": "en",
+
+  "appName": "EQUITIME CHRONOMETER",
+
+  "navChronometer": "Chronometer",
+  "navHorses": "Horses",
+  "navTrends": "Trends",
+  "navCalendar": "Calendar",
+  "navMore": "More",
+  "navComingSoon": "Coming soon",
+
+  "chronometerTitle": "Chronometer",
+
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "close": "Close",
+
+  "networkOffline": "No signal. Everything is saved on the phone.",
+  "networkServerDown": "Can't reach the server. Everything is saved on the phone.",
+  "networkBack": "Connection restored",
+
+  "errorNoConnection": "No internet connection.",
+  "errorTimeout": "The server took too long to respond.",
+  "errorServer": "The server had a problem. Please try again.",
+  "errorGeneric": "Something went wrong. Please try again."
+}

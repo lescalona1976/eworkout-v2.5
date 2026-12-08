@@ -1,0 +1,65 @@
+name: eworkout
+description: "Equitime Chronometer: el cronómetro de trabajos de caballos de Gelfenstein Farm."
+publish_to: 'none'
+# El nombre y el build, iguales a `AppConfig.appVersion` (lo vigila test/app/app_version_test.dart). El 250 es mayor que el
+# 152 de la 2.3.1 publicada (doc 01, 7-Dic).
+version: 2.5.0+250
+
+environment:
+  sdk: ^3.13.7
+
+# La pila de eAuction 2.0, con sus mismas versiones (doc 01, «Resuelto por precedente»), más drift para la base local.
+dependencies:
+  connectivity_plus: ^7.3.2
+  dio: ^5.11.1
+  # La base local (decisión del 7-Dic: local primero). La 2.35.4 es del 8-Nov y la 0.3.1 de drift_flutter, del 11-Jul: las dos
+  # pasan la regla de las dos semanas de eAuction.
+  drift: ^2.35.4
+  drift_flutter: ^0.3.1
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
+  freezed_annotation: ^3.1.0
+  # La misma que resuelve eAuction 2.0. La 18.2.0 salió el 7-Dic y la 18.1.5 el 30-Nov: no pasan la regla de las dos semanas.
+  go_router: 18.1.4
+  intl: ^0.20.3
+  json_annotation: ^4.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.17.1
+  # El generador de drift va con la misma línea 2.35 del paquete (la 2.35.3, del 8-Nov).
+  drift_dev: ^2.35.3
+  freezed: ^4.0.3
+  json_serializable: ^6.15.2
+
+flutter:
+  uses-material-design: true
+  # Los textos en español e inglés salen de lib/l10n (gen_l10n).
+  generate: true
+
+  assets:
+    # Los logos de la 2.3.1.
+    - assets/brand/
+    # Los íconos de Karelis para la barra de abajo (no se negocian, doc 01, 7-Dic).
+    - assets/nav/
+    # El cronómetro: los GIF del caballo por pelaje y dirección, y los postes de la pista (de la 2.3.1).
+    - assets/chronometer/
+
+  # Poppins, la letra de la 2.3.1 y de eAuction 2.0, dentro de la app para no depender de internet (OFL).
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700

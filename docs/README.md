@@ -1,0 +1,25 @@
+# Documentación de eWorkout 2.5
+
+**Para retomar el trabajo, empieza por [12-ESTADO_Y_CONTINUACION.md](12-ESTADO_Y_CONTINUACION.md).**
+
+La numeración sigue la de eAuction 2.0, para que cada documento tenga su par.
+
+| Documento | Contenido | Estado |
+|---|---|---|
+| [01-DECISIONES.md](01-DECISIONES.md) | Decisiones tomadas y pendientes | Vivo |
+| [02-INVENTARIO_V231.md](02-INVENTARIO_V231.md) | Qué hace la 2.3.1: pantallas, funciones, reglas, datos locales, sincronización y deuda, más las preguntas consolidadas. Partes en [inventario_231/](inventario_231/) | Hecho, 7-Dic-2026 |
+| 03-BASES_TECNICAS.md | Pila, arquitectura, conectividad, errores y diseño, partiendo de eAuction 2.0 | Por escribir |
+| [04-INVENTARIO_BACKEND.md](04-INVENTARIO_BACKEND.md) | `api_echronometer` vivo en el droplet, la base `echronometer`, el panel PHP, riesgos y datos dañados. Partes en [inventario_backend/](inventario_backend/) | Hecho, 7-Dic-2026 |
+| 05-API_V2.md | API 2.0: decisión, convivencia bajo `/v2`, paridad y fases | Por escribir |
+| [api_v2/01-ACCESO.md](api_v2/01-ACCESO.md) | API 2.0, tramo 1: login, alta, código de correo, clave olvidada, renovación, cierre, ranuras, convivencia con la 2.3.1, migración 001 y cifras | Propuesta, 7-Dic-2026 |
+| [06-SINCRONIZACION.md](06-SINCRONIZACION.md) | Local primero: base drift, outbox, contrato con el API 2.0, conflictos, sesión y cuenta, base aditiva (A11: registro de bajas), paso desde la 2.3.1. Propio de eWorkout | Propuesta, 7-Dic-2026 |
+| [12-ESTADO_Y_CONTINUACION.md](12-ESTADO_Y_CONTINUACION.md) | Dónde estamos, cómo retomar, pendientes y riesgos | Vivo |
+| [lectura_231/](lectura_231/) | Síntesis de la lectura completa de la documentación de la 2.3.1 (Mac y droplet), en 12 lotes | Hecho, 7-Dic-2026 |
+| [sesiones/](sesiones/) | Una bitácora por jornada: `TRABAJO_YYYYMMDD.md` | Vivo |
+
+## Convenciones
+
+- Cada jornada se cierra actualizando su bitácora, y las decisiones nuevas pasan a `01-DECISIONES.md`.
+- Los documentos nuevos siguen la numeración del índice, y este índice se actualiza el mismo día.
+- Los respaldos locales van a `../backups/`, con el nombre `<archivo>.backup_YYYYMMDD_tema`. No se versionan.
+- Aquí no se escriben credenciales. Si hacen falta, se nombra el servicio y dónde se gestionan.

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Acceso como eAuction 2.0 · entrega 4 · 7-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Entrega 4: el acceso calcado de eAuction 2.0 (login_screen, AppFormPage, AppBackdrop), con el dorado de la 2.5.
+   Fuente del 360: 360_ACCESO_20261207.md */
+.device{height:760px}
+/* AppBackdrop: foto + velo degradado (stops 0, .4, 1 como eAuction) */
+.bd{position:absolute;inset:0;background-position:center;background-size:cover}
+.bd::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(92,67,0,.35) 0%,rgba(23,19,11,.55) 40%,rgba(23,19,11,.92) 100%)}
+.login{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;color:#fff;overflow:auto}
+.login .status{color:#fff}
+/* AppLanguageSwitch onDark: pastilla con borde, opción elegida blanca */
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 12px 0}
+.hlp{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.45);display:grid;place-items:center;color:#fff}
+.hlp .i{font-size:22px}
+.ls{display:flex;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:2px;height:38px}
+.ls span{min-width:40px;display:grid;place-items:center;border-radius:99px;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.85);padding:0 8px}
+.ls span.on{background:#fff;color:#17130B}
+.brand{display:grid;justify-items:center;padding:12px 16px 16px}
+/* AppLogo 76, radio = 18 % del tamaño, con sombra */
+.brand .lg{width:128px;height:128px;border-radius:24px;background:#fff;padding:10px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+.brand .lg img{width:100%;height:100%;object-fit:contain;display:block}
+.brand b{margin-top:8px;font-size:22px;letter-spacing:1.2px;font-weight:700;text-align:center;line-height:1.15}
+.brand small{margin-top:10px;font-size:15px;font-weight:600;color:#fff;text-align:center}
+/* La tarjeta de abajo: radio 24 arriba */
+.sheet{margin-top:auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:20px 16px 24px;display:grid;gap:12px}
+.sheet h3{margin:0;font-size:22px}
+.lnk{color:var(--primary);font-weight:600;font-size:13.5px;padding:6px 4px}
+.r{justify-self:end}
+.or{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.sq38{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--primary);color:var(--primary);display:grid;place-items:center;flex:none}
+.sq38 .i{font-size:26px}
+.msg{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:10px 12px;font-size:13px}
+.msg .i{font-size:18px}
+.msg.err{background:var(--errorC);color:var(--error)} .msg.ok{background:#D7F0D2;color:#1E5A22}
+[data-theme="dark"] .msg.ok{background:#1F3A1D;color:#B1CFA9}
+.off{opacity:.55}
+/* AppFormPage */
+.fp{display:flex;flex-direction:column;height:100%;background:var(--surface)}
+.hdr{display:flex;align-items:center;padding:4px 16px 4px 12px}
+.back{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.back .i{font-size:22px}
+/* AppHeaderLogo: placa blanca, marco azul fino, 38 */
+.fhelp{margin-left:auto;margin-right:8px;width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--primary)}
+.fhelp .i{font-size:22px}
+.hlogo{width:38px;height:38px;border-radius:7px;background:#fff;border:1.5px solid #283583;display:grid;place-items:center;overflow:hidden}
+.hlogo img{width:32px;height:32px}
+.fbody{padding:4px 16px 24px;display:grid;gap:12px;align-content:start;overflow:auto}
+.fbody h3{margin:0;font-size:26px;line-height:1.1}
+.fbody .sub{font-size:13.5px;color:var(--muted);margin-top:-6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;gap:10px;align-items:center;font-size:13px}
+.chk .box{width:20px;height:20px;border-radius:4px;border:2px solid var(--muted);flex:none}
+.chk a{color:var(--primary);font-weight:600}
+.sw2{display:flex;align-items:center;justify-content:space-between;font-size:13.5px}
+.tg{width:44px;height:26px;border-radius:99px;background:var(--line);position:relative}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.center{text-align:center;font-size:13px;color:var(--muted)}
+.banner{display:flex;align-items:center;gap:8px;background:var(--offline);color:#fff;font-size:12.5px;font-weight:600;padding:7px 14px;position:relative;z-index:2}
+.code{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.code span{height:54px;border:1.5px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:24px;font-weight:700;background:var(--card)}
+.code span.cur{border-color:var(--primary);box-shadow:0 0 0 3px var(--primaryC)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--primaryC);color:var(--onPrimaryC);margin-left:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Acceso de la 2.5, con el estándar de eAuction 2.0 <span class="tag">entrega 4</span></h1>
+    <p class="lead">Reemplaza el acceso de la entrega 3. Se calcó de las pantallas de eAuction 2.0 (<code>login_screen</code>,
+      <code>AppFormPage</code>, <code>AppBackdrop</code>, <code>AppHeaderLogo</code>, volver encerrado) y solo se cambió el color al dorado de la 2.3.1.
+      <b>La foto va solo en iniciar sesión</b>: son las 10 ilustraciones aprobadas en eAuction (las mismas de la 2.3.1, mismo md5) y cambia al azar cada vez que se abre. Prueba el botón «Abrir el login otra vez».
+      El 360 está en <code>360_ACCESO_20261207.md</code>.</p>
+  </header>
+
+  <div class="bar">
+    <b>Tema</b>
+    <div class="seg" id="theme"><button class="on" data-t="light">Claro</button><button data-t="dark">Oscuro</button></div>
+    <button class="btn o sm" id="again" type="button"><i class="i">&#xF049F;</i>Abrir el login otra vez</button>
+    <b id="which"></b>
+  </div>
+
+  <div class="phones">
+    <!-- 1. Iniciar sesión -->
+    <div class="ph">
+      <div class="cap">1 · Iniciar sesión<small>AppBackdrop (foto al azar + velo), idioma, logo grande, tarjeta abajo</small></div>
+      <div class="device">
+        <div class="bd js-bg"></div>
+        <div class="login">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="top"><div class="hlp" title="Ayuda: Inicia sesión"><i class="i">&#xF0625;</i></div><div class="ls" aria-label="Idioma"><span class="on">ES</span><span>EN</span></div></div>
+          <div class="brand">
+            <div class="lg"><img src="maqueta_assets/logo_full_blue.png" alt="Equitime Cronómetro"></div>
+            <small>Bienvenido a Equitime Cronómetro</small>
+          </div>
+          <div class="sheet">
+            <h3>Iniciar sesión</h3>
+            <div class="field"><label>Correo electrónico</label><div class="in"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+            <div class="field"><label>Clave</label><div class="in focus"><i class="i">&#xF0341;</i><span>••••••••</span><i class="i">&#xF0208;</i></div></div>
+            <span class="lnk r">¿Olvidaste tu clave?</span>
+            <div class="row">
+              <div class="btn p"><i class="i">&#xF0342;</i>Entrar</div>
+              <div class="sq38" title="Huella"><i class="i">&#xF0237;</i></div>
+            </div>
+            <div class="or">o</div>
+            <span class="lnk" style="justify-self:center">Crear cuenta</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Iniciar sesión sin red -->
+    <div class="ph">
+      <div class="cap">2 · Iniciar sesión sin señal<small>La primera vez hace falta red; con sesión guardada la app abre directo, sin login</small></div>
+      <div class="device">
+        <div class="bd js-bg"></div>
+        <div class="login">
+          <div class="status"><span>9:41</span><span>✈︎</span></div>
+          <div class="banner"><i class="i">&#xF05AA;</i>Sin conexión a internet</div>
+          <div class="top"><div class="hlp" title="Ayuda: Inicia sesión"><i class="i">&#xF0625;</i></div><div class="ls" aria-label="Idioma"><span class="on">ES</span><span>EN</span></div></div>
+          <div class="brand">
+            <div class="lg"><img src="maqueta_assets/logo_full_blue.png" alt=""></div>
+            <small>Bienvenido a Equitime Cronómetro</small>
+          </div>
+          <div class="sheet">
+            <h3>Iniciar sesión</h3>
+            <div class="msg err"><i class="i">&#xF05AA;</i><span>Sin conexión. Para entrar la primera vez hace falta señal; lo que escribiste no se borra.</span></div>
+            <div class="field"><label>Correo electrónico</label><div class="in"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+            <div class="field"><label>Clave</label><div class="in"><i class="i">&#xF0341;</i><span>••••••••</span><i class="i">&#xF0208;</i></div></div>
+            <span class="lnk r">¿Olvidaste tu clave?</span>
+            <div class="row"><div class="btn p"><i class="i">&#xF0342;</i>Entrar</div><div class="sq38"><i class="i">&#xF0237;</i></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Olvidé mi clave -->
+    <div class="ph">
+      <div class="cap">3 · ¿Olvidaste tu clave?<small>AppFormPage: volver encerrado a la izquierda, logo de cabecera a la derecha, sin foto</small></div>
+      <div class="device">
+        <div class="fp">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="hdr"><div class="back"><i class="i">&#xF004D;</i></div><div class="fhelp" title="Ayuda"><i class="i">&#xF0625;</i></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt="Equitime Cronómetro"></div></div>
+          <div class="fbody">
+            <h3>¿Olvidaste tu clave?</h3>
+            <div class="sub">Escribe tu correo y te mandamos una clave temporal, válida por 24 horas.</div>
+            <div class="field"><label>Correo electrónico</label><div class="in focus"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+            <div class="btn p"><i class="i">&#xF048A;</i>Enviar</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Clave enviada -->
+    <div class="ph">
+      <div class="cap">4 · Clave enviada<small>La misma página: aviso verde y «Volver a iniciar sesión» con contorno</small></div>
+      <div class="device">
+        <div class="fp">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="hdr"><div class="back"><i class="i">&#xF004D;</i></div><div class="fhelp" title="Ayuda"><i class="i">&#xF0625;</i></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+          <div class="fbody">
+            <h3>¿Olvidaste tu clave?</h3>
+            <div class="sub">Escribe tu correo y te mandamos una clave temporal, válida por 24 horas.</div>
+            <div class="field off"><label>Correo electrónico</label><div class="in"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+            <div class="msg ok"><i class="i">&#xF0AB2;</i><span>Si luis@ejemplo.com tiene cuenta, en unos minutos le llega la clave temporal. Revisa también el correo no deseado.</span></div>
+            <div class="btn o"><i class="i">&#xF0342;</i>Volver a iniciar sesión</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Crear cuenta -->
+    <div class="ph">
+      <div class="cap">5 · Crear cuenta<small>AppFormPage, los campos de la 2.3.1 y de eAuction</small></div>
+      <div class="device">
+        <div class="fp">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="hdr"><div class="back"><i class="i">&#xF004D;</i></div><div class="fhelp" title="Ayuda"><i class="i">&#xF0625;</i></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+          <div class="fbody">
+            <h3>Crear cuenta</h3>
+            <div class="sub">Con tu cuenta, tus trabajos se respaldan en la nube y pasan a tu próximo teléfono.</div>
+            <div class="two">
+              <div class="field"><label>Nombre</label><div class="in"><span>Luis</span></div></div>
+              <div class="field"><label>Apellido</label><div class="in"><span>Escalona</span></div></div>
+            </div>
+            <div class="field"><label>Correo electrónico</label><div class="in"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+            <div class="field"><label>Clave (mínimo 6 caracteres)</label><div class="in"><i class="i">&#xF0341;</i><span>••••••••</span><i class="i">&#xF0208;</i></div></div>
+            <div class="field"><label>Teléfono (opcional)</label><div class="in"><i class="i">&#xF0DF0;</i><span></span></div></div>
+            <div class="chk"><div class="box"></div><span>Acepto los <a>términos y condiciones</a> y la <a>política de privacidad</a></span></div>
+            <div class="sw2"><span>Usar la huella la próxima vez</span><div class="tg"></div></div>
+            <div class="btn p"><i class="i">&#xF0801;</i>Crear cuenta</div>
+            <div class="note">Al crearla te mandamos un código de 6 cifras para verificar el correo.</div>
+            <div class="center">¿Ya tienes cuenta? <span class="lnk">Inicia sesión</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 6. Verificar el correo -->
+    <div class="ph">
+      <div class="cap">6 · Verifica tu correo <span class="tag">nuevo</span><small>Sin plazo de gracia: se verifica antes de entrar, con un código que se escribe en la app</small></div>
+      <div class="device">
+        <div class="fp">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="hdr"><div class="back"><i class="i">&#xF004D;</i></div><div class="fhelp" title="Ayuda"><i class="i">&#xF0625;</i></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+          <div class="fbody">
+            <h3>Verifica tu correo</h3>
+            <div class="sub">Escribe el código de 6 cifras que mandamos a <b>luis@ejemplo.com</b>. Vence en 15 minutos.</div>
+            <div class="code"><span>4</span><span>8</span><span>1</span><span class="cur"></span><span></span><span></span></div>
+            <div class="btn p"><i class="i">&#xF0AB2;</i>Verificar</div>
+            <div class="row" style="justify-content:space-between">
+              <span class="lnk">Reenviar código (1:42)</span>
+              <span class="lnk">¿Correo equivocado? Cámbialo</span>
+            </div>
+            <div class="note">Si no llega, revisa el correo no deseado. Tus datos no se pierden: la cuenta queda creada y puedes verificarla cuando vuelvas.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="q">
+    <h2>Cambios de esta vuelta (Luis, 7-Dic)</h2>
+    <ol>
+      <li><b>El logo entero:</b> el cuadrado con el nombre dentro, en placa blanca de 128 con margen; ya no se recorta. Como el nombre va en el logo, no se repite debajo.</li>
+      <li><b>El lema:</b> «Bienvenido a Equitime Cronómetro» / «Welcome to Equitime Chronometer» (el de la 2.3.1 y el correo de bienvenida; las tiendas no tienen subtítulo).</li>
+      <li><b>La ayuda en todas las pantallas:</b> «?» de 38. En el login, arriba a la izquierda; en las páginas de formulario, antes del logo (la ranura de eAuction). Abre el video de ayuda de esa pantalla (16 videos en la tabla <code>help</code>).</li>
+      <li><b>Verificar el correo de una vez:</b> pantalla 6, con código de 6 cifras, sin plazo de gracia.</li>
+    </ol>
+    <h2 style="margin-top:12px">Para decidir</h2>
+    <ol>
+      <li>¿Código de 6 cifras escrito en la app (recomendado) o el enlace por correo de la 2.3.1?</li>
+      <li>¿Qué hacemos con las 471 cuentas fantasma (sin verificar, sin datos y sin entrar en 180 días)?</li>
+    </ol>
+  </section>
+</div>
+
+<script>
+// Los 10 fondos aprobados en eAuction el 10-Nov; uno al azar cada vez que se abre el login, sin repetir el anterior.
+const BG=[11,16,24,29,30,31,43,48,50,54];let last=-1;
+function pick(){let n;do{n=BG[Math.floor(Math.random()*BG.length)]}while(n===last&&BG.length>1);last=n;
+  document.querySelectorAll('.js-bg').forEach(e=>e.style.backgroundImage=`url(maqueta_assets/bg_${n}.jpg)`);
+  document.getElementById('which').textContent=`Fondo de ahora: bg_${n}`}
+pick();document.getElementById('again').onclick=pick;
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#theme button').forEach(x=>x.classList.toggle('on',x===b));
+  document.documentElement.dataset.theme=b.dataset.t==='dark'?'dark':''});
+</script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eWorkout 2.5 · Tramo 0 y 1: base visual y acceso</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+/* Maqueta del 7-Dic-2026. Mismo lenguaje que las maquetas aprobadas de eAuction 2.0 (docs/sesiones/maqueta_*.html).
+   Íconos: la fuente de Material Design Icons (la misma del paquete de la app), por código. */
+@font-face{font-family:mdi;src:url(maqueta_assets/mdi.ttf) format("truetype")}
+:root{--page:#EEF1F5;--screen:#F6F8FB;--card:#FFFFFF;--ink:#15202B;--muted:#5B6673;--line:#DDE3EA;--soft:#EEF2F7;
+--brand:#273382;--mode:#273382;--onMode:#FFFFFF;--sel:#E6E9F7;--accent:#273382;
+--bad:#B3261E;--badS:#FDE7E7;--ok:#2E7D32;--okS:#E7F5EC;--warn:#8A5300;--warnS:#FFF4E0;
+--offline:#B3261E;--server:#8A5300;--back:#2E7D32;
+--veilTop:rgba(39,51,130,.35);--veilMid:rgba(13,20,40,.55);--veilBot:rgba(13,20,40,.92);
+--body:"Poppins",system-ui,sans-serif}
+/* Opción B: dorado. El dorado no aguanta letra blanca (contraste 2,2): lleva letra oscura. */
+[data-brand="gold"]{--mode:#DAA520;--onMode:#1B1608;--sel:#FBF1D9;--accent:#DAA520}
+/* Opción C: índigo de la marca con acentos dorados (cifras, selección, insignias). */
+[data-brand="mix"]{--mode:#273382;--onMode:#FFFFFF;--sel:#E6E9F7;--accent:#C8931A}
+[data-theme="dark"]{--page:#0B131C;--screen:#101923;--card:#17222E;--ink:#E8EDF2;--muted:#9AA7B4;--line:#283544;--soft:#1D2A38;
+--mode:#8C9BE8;--onMode:#0B131C;--sel:#1E2647;--accent:#8C9BE8;--badS:#4A1719;--okS:#173325;--warnS:#3A2E14;--bad:#FF8A7A;--warn:#F2B866;color-scheme:dark}
+[data-theme="dark"][data-brand="gold"]{--mode:#E5B53A;--onMode:#1B1608;--sel:#3A3016;--accent:#E5B53A}
+[data-theme="dark"][data-brand="mix"]{--mode:#8C9BE8;--onMode:#0B131C;--sel:#1E2647;--accent:#E5B53A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;padding:24px 16px 56px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+h1{font-size:22px;margin:0} h2{font-size:17px;margin:0 0 6px} p.lead{margin:6px 0 0;color:var(--muted);max-width:90ch}
+.i{font-family:mdi;font-style:normal;font-weight:normal;line-height:1;font-size:20px;display:inline-block;vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--page);padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+.bar b{font-size:12.5px;color:var(--muted);margin-right:4px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:none;color:var(--muted);padding:6px 12px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--mode);color:var(--onMode)}
+.phones{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.ph{width:340px;max-width:100%;display:grid;gap:8px}
+.cap{font-weight:700;font-size:13px} .cap small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.device{border-radius:30px;overflow:hidden;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.12);background:var(--screen);height:690px;position:relative;display:flex;flex-direction:column}
+.status{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:11.5px;font-weight:600}
+/* Acceso */
+.hero{position:absolute;inset:0;background:url(maqueta_assets/fondo_16.jpg) center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--veilTop) 0%,var(--veilMid) 45%,var(--veilBot) 100%)}
+.access{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;color:#fff}
+.access .status{color:#fff}
+.lang{align-self:flex-end;margin:6px 14px 0;display:flex;align-items:center;gap:6px;border:1.5px solid rgba(255,255,255,.5);border-radius:10px;padding:0 10px;height:38px;font-size:13px;font-weight:600}
+.plate{margin:14px auto 0;background:#fff;border-radius:22px;padding:10px 14px;width:132px}
+.plate img{width:100%;display:block}
+.tagline{text-align:center;font-size:13px;color:rgba(255,255,255,.85);margin-top:10px}
+.panel{margin-top:auto;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 18px 22px;display:grid;gap:12px}
+.panel h3{margin:0;font-size:20px}
+.field{display:grid;gap:4px} .field label{font-size:12px;font-weight:600;color:var(--muted)}
+.in{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;height:48px;padding:0 12px;font-size:15px}
+.in .i{color:var(--muted)} .in span{flex:1} .in.focus{border-color:var(--mode);box-shadow:0 0 0 3px var(--sel)}
+.in .ph-t{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center}
+.btn{height:48px;border-radius:12px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;flex:1}
+.btn.p{background:var(--mode);color:var(--onMode)} .btn.o{border:1.5px solid var(--mode);color:var(--mode)}
+.btn.d{background:var(--bad);color:#fff} .btn.sm{height:38px;font-size:13.5px;border-radius:10px;flex:none;padding:0 14px}
+.sq{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--mode);color:var(--mode);display:grid;place-items:center;flex:none}
+.sq .i{font-size:26px}
+.links{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600}
+.links a{color:var(--mode);text-decoration:none;display:flex;align-items:center;gap:4px}
+.note{font-size:12px;color:var(--muted)}
+/* Hojas */
+.dim{position:absolute;inset:0;background:rgba(5,10,20,.55);z-index:2}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--card);border-radius:24px 24px 0 0;padding:10px 18px 22px;display:grid;gap:12px}
+.grab{width:38px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 2px}
+.sh{display:flex;gap:12px;align-items:flex-start} .sh h4{margin:0;font-size:17px} .sh p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.hic{width:46px;height:46px;border-radius:12px;background:var(--sel);color:var(--mode);display:grid;place-items:center;flex:none}
+.hic .i{font-size:26px} .hic.w{background:var(--warnS);color:var(--warn)}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--soft)}
+.opt.on{background:var(--sel);outline:1.5px solid var(--mode)}
+.rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted)} .opt.on .rd{border:6px solid var(--mode)}
+.opt b{font-size:14px} .opt small{display:block;color:var(--muted);font-size:12px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat div{background:var(--soft);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:20px;color:var(--accent)} .stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+/* Inicio provisional sin red */
+.net{display:flex;align-items:center;gap:8px;color:#fff;font-size:12.5px;font-weight:600;padding:8px 14px}
+.net.off{background:var(--offline)} .net.srv{background:var(--server)} .net.back{background:var(--back)}
+.appbar{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.appbar h4{margin:0;font-size:17px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;background:var(--sel);color:var(--mode)}
+.chip.w{background:var(--warnS);color:var(--warn)}
+.body{padding:4px 14px;display:grid;gap:12px;flex:1;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+.clock{text-align:center;font-weight:700;font-size:46px;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1.1}
+.clock small{display:block;font-size:13px;color:var(--muted);font-weight:500}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--card);padding:6px 0 14px}
+.nav div{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted)}
+.nav div .i{font-size:24px} .nav div.on{color:var(--mode)}
+/* Piezas */
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}
+.pc h3{margin:0;font-size:14px}
+.sw{display:flex;gap:8px;flex-wrap:wrap}
+.sw div{width:84px;border-radius:12px;overflow:hidden;border:1px solid var(--line);font-size:11px}
+.sw div i{display:block;height:44px} .sw div span{display:block;padding:4px 6px;font-weight:600}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--sel);border-top-color:var(--mode);animation:r 1s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.q ol{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}
+.dec{font-size:13px;color:var(--muted)} .dec b{color:var(--ink)}
+</style>
+</head>
+<body data-brand="indigo">
+<div class="wrap">
+<header>
+  <h1>eWorkout 2.5 · Base visual y acceso</h1>
+  <p class="lead">Tramos 0 y 1. Primera maqueta de la 2.5, con el mismo lenguaje de eAuction 2.0: letra Poppins, botones de 38 o 48 de alto con ícono, hojas modales y la franja de conectividad. Arriba eliges el color de la marca y el tema; todo cambia a la vez.</p>
+</header>
+
+<div class="bar">
+  <b>Color</b>
+  <div class="seg" id="brand">
+    <button data-v="indigo" class="on">A · Índigo del logo</button>
+    <button data-v="gold">B · Dorado de la 2.3.1</button>
+    <button data-v="mix">C · Índigo con acentos dorados</button>
+  </div>
+  <b>Tema</b>
+  <div class="seg" id="theme">
+    <button data-v="light" class="on">Claro</button>
+    <button data-v="dark">Oscuro</button>
+  </div>
+</div>
+
+<section>
+  <h2>1 · Acceso</h2>
+  <div class="phones">
+    <div class="ph">
+      <div class="cap">Entrar<small>Sin «Recordarme»: la sesión siempre se recuerda (precedente eAuction, 17-Nov). La huella o el Face ID van junto a «Entrar», sin guardar la clave.</small></div>
+      <div class="device">
+        <div class="hero"></div>
+        <div class="access">
+          <div class="status"><span>9:41</span><span>5G</span></div>
+          <div class="lang"><i class="i">&#xF05CA;</i>ES · EN</div>
+          <div class="plate"><img src="maqueta_assets/logo_full.png" alt="Equitime Chronometer"></div>
+          <div class="tagline">El cronómetro de tus trabajos</div>
+          <div class="panel">
+            <h3>Entrar</h3>
+            <div class="field"><label>Correo</label><div class="in focus"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+            <div class="field"><label>Clave</label><div class="in"><i class="i">&#xF0341;</i><span>••••••••</span><i class="i">&#xF0208;</i></div></div>
+            <div class="row">
+              <div class="btn p"><i class="i">&#xF0342;</i>Entrar</div>
+              <div class="sq" title="Entrar con la huella o el Face ID"><i class="i">&#xF0237;</i></div>
+            </div>
+            <div class="links"><a><i class="i">&#xF0773;</i>¿Olvidaste tu clave?</a><a><i class="i">&#xF0801;</i>Crear cuenta</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap">Límite de teléfonos<small>409 <code>DEVICE_LIMIT</code>, como eAuction: una cuenta, un teléfono. Viene marcado el que lleva más tiempo sin usarse.</small></div>
+      <div class="device">
+        <div class="hero"></div>
+        <div class="access"><div class="status"><span>9:41</span><span>5G</span></div><div class="plate"><img src="maqueta_assets/logo_full.png" alt=""></div></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh"><div class="hic w"><i class="i">&#xF011C;</i></div><div><h4>Tu cuenta ya está en otro teléfono</h4><p>Puedes usarla en un solo teléfono. Para entrar aquí, libera el otro. Lo que tengas allá ya está en la nube y no se pierde.</p></div></div>
+          <div class="opt on"><div class="rd"></div><div><b>iPhone de Luis</b><small>Último uso: 2 de diciembre</small></div></div>
+          <div class="row"><div class="btn o sm" style="flex:1"><i class="i">&#xF0156;</i>Cancelar</div><div class="btn p sm" style="flex:1.4"><i class="i">&#xF0342;</i>Liberar y entrar</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap">Otra cuenta en este teléfono<small>Decisión del 7-Dic: lo del usuario anterior primero se sube completo y después se borra del teléfono. Sin señal, no se cambia de cuenta.</small></div>
+      <div class="device">
+        <div class="hero"></div>
+        <div class="access"><div class="status"><span>9:41</span><span>5G</span></div><div class="plate"><img src="maqueta_assets/logo_full.png" alt=""></div></div>
+        <div class="dim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh"><div class="hic"><i class="i">&#xF04CB;</i></div><div><h4>Este teléfono tiene datos de Ana Pérez</h4><p>Antes de entrar con tu cuenta, subimos a la nube lo que Ana no ha subido. Después se borra de este teléfono; Ana lo recupera al entrar en el suyo.</p></div></div>
+          <div class="stat"><div><b>3</b><span>trabajos</span></div><div><b>2</b><span>videos</span></div><div><b>1</b><span>caballo</span></div></div>
+          <div class="row"><div class="btn o sm" style="flex:1"><i class="i">&#xF0156;</i>Cancelar</div><div class="btn p sm" style="flex:1.4"><i class="i">&#xF0B7E;</i>Subir y continuar</div></div>
+          <div class="note">Si no hay señal: «Conéctate para subir lo de Ana. Mientras tanto, nada se borra.»</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap">Abrir sin señal<small>Con la sesión guardada, la app abre y el cronómetro funciona. Lo hecho se guarda en el teléfono y sube solo al volver la señal. Un 401 nunca borra nada.</small></div>
+      <div class="device">
+        <div class="status"><span>9:41</span><span><i class="i" style="font-size:14px">&#xF05AA;</i></span></div>
+        <div class="net off"><i class="i">&#xF05AA;</i>Sin señal. Todo se guarda en el teléfono.</div>
+        <div class="appbar"><h4>Cronómetro</h4><span class="chip w"><i class="i" style="font-size:16px">&#xF0164;</i>3 por subir</span></div>
+        <div class="body">
+          <div class="card"><div class="clock">00:00.00<small>Listo para empezar</small></div></div>
+          <div class="note">El cronómetro de verdad viene en el tramo 3; aquí solo se muestra que la app abre sin red.</div>
+        </div>
+        <div class="nav"><div class="on"><i class="i">&#xF051B;</i>Cronómetro</div><div><i class="i">&#xF15C1;</i>Caballos</div><div><i class="i">&#xF00ED;</i>Calendario</div><div><i class="i">&#xF0013;</i>Más</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2 · Piezas de la base</h2>
+  <div class="pieces">
+    <div class="pc"><h3>Colores del tema</h3>
+      <div class="sw">
+        <div><i style="background:var(--brand)"></i><span>Marca #273382</span></div>
+        <div><i style="background:var(--mode)"></i><span>Acción</span></div>
+        <div><i style="background:var(--accent)"></i><span>Acento</span></div>
+        <div><i style="background:var(--screen)"></i><span>Fondo</span></div>
+        <div><i style="background:var(--card)"></i><span>Tarjeta</span></div>
+      </div>
+      <div class="note">La marca sale del logo y no cambia. La acción y el acento son los que eliges arriba.</div>
+    </div>
+    <div class="pc"><h3>Botones (todo botón con texto lleva ícono)</h3>
+      <div class="row"><div class="btn p sm"><i class="i">&#xF0342;</i>Principal</div><div class="btn o sm"><i class="i">&#xF0156;</i>Cancelar</div></div>
+      <div class="row"><div class="btn d sm"><i class="i">&#xF0A7A;</i>Eliminar</div><div class="sq" style="width:38px;height:38px;border-radius:10px"><i class="i" style="font-size:22px">&#xF0625;</i></div></div>
+      <div class="note">38 de alto en hojas y barras; 48 en el acceso, para dedos grandes y usuarios mayores.</div>
+    </div>
+    <div class="pc"><h3>Esperas y conectividad</h3>
+      <div class="row"><div class="spin"></div><span class="note">AppSpinner: nunca shimmer.</span></div>
+      <div class="net off" style="border-radius:10px"><i class="i">&#xF05AA;</i>Sin señal. Todo se guarda en el teléfono.</div>
+      <div class="net srv" style="border-radius:10px"><i class="i">&#xF048F;</i>El servidor no responde. Seguimos guardando.</div>
+      <div class="net back" style="border-radius:10px"><i class="i">&#xF1BEC;</i>Señal de vuelta. Subiendo 3 trabajos…</div>
+    </div>
+  </div>
+</section>
+
+<section class="q">
+  <h2>Para decidir en esta maqueta</h2>
+  <ol>
+    <li><b>Color:</b> A, B o C. Recomiendo <b>C</b>: el índigo es el del logo y el de eAuction, y el dorado de la 2.3.1 queda en las cifras y lo seleccionado. El dorado solo (B) no aguanta letra blanca.</li>
+    <li><b>¿Se puede usar el cronómetro sin cuenta?</b> Con «local primero» es posible: se guarda en el teléfono y sube al crear la cuenta. La 2.3.1 exige entrar. eAuction deja entrar como invitado.</li>
+    <li><b>La introducción con videos:</b> eAuction la muestra en cada arranque hasta que el usuario la apaga, y vuelve al cerrar sesión. ¿Igual aquí?</li>
+    <li><b>Las fotos de fondo:</b> en eAuction se eligieron 10 de 58. ¿Hacemos lo mismo aquí?</li>
+  </ol>
+  <p class="dec">Ya resuelto por precedente: sin «Recordarme»; biometría sin guardar la clave; «¿Olvidaste tu clave?» con clave temporal; límite de teléfonos con hoja; abrir sin red; modo oscuro; idioma ES/EN en el acceso.</p>
+</section>
+</div>
+<script>
+for (const [id, attr] of [["brand","data-brand"],["theme","data-theme"]]) {
+  const seg = document.getElementById(id);
+  seg.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    document.body.setAttribute(attr, b.dataset.v);
+  });
+}
+</script>
+</body>
+</html>

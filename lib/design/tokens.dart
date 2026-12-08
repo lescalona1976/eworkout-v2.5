@@ -1,0 +1,353 @@
+import 'package:flutter/material.dart';
+
+// Los únicos colores, letras y medidas de la app. Ninguna pantalla escribe los suyos (regla 2 del doc 03 de eAuction):
+// lo vigila test/design/design_rules_test.dart.
+
+// Los colores fijos: iguales en claro y oscuro.
+abstract final class AppPalette {
+  // El dorado de la marca de la 2.3.1, la semilla del esquema (doc 01, 7-Dic). Solo en rellenos y trazos, nunca como letra:
+  // su contraste sobre blanco es 2,2.
+  static const gold = Color(0xFFDAA520);
+
+  static const white = Color(0xFFFFFFFF);
+  static const black = Color(0xFF000000);
+
+  // La sombra detrás de una hoja abierta.
+  static const scrim = Color(0x8C0F0C07);
+  // La sombra suave sobre la barra de abajo (maqueta de la entrega 2).
+  static const barShadow = Color(0x0F000000);
+
+  // La franja de conectividad, igual en claro y oscuro, con letra blanca (contraste AA). Los de eAuction y de la maqueta.
+  static const networkOffline = Color(0xFFB3261E);
+  static const networkServerDown = Color(0xFF8A5300);
+  static const networkBack = Color(0xFF2E7D32);
+
+  // La placa clara detrás de los íconos de Karelis en oscuro: su azul no se ve sobre el café casi negro (maqueta, entrega 2).
+  static const karelisPlate = Color(0xFFF4EFE6);
+}
+
+// Los colores que cambian entre claro y oscuro. Son el esquema de Material 3 que genera la semilla #DAA520, tal cual los fija la
+// maqueta de la entrega 2 (calculados con material_color_utilities, variante TonalSpot). Se leen con `context.colors`.
+@immutable
+class AppColors extends ThemeExtension<AppColors> {
+  const AppColors({
+    required this.primary,
+    required this.onPrimary,
+    required this.primaryContainer,
+    required this.onPrimaryContainer,
+    required this.secondary,
+    required this.secondaryContainer,
+    required this.onSecondaryContainer,
+    required this.tertiary,
+    required this.tertiaryContainer,
+    required this.screen,
+    required this.surfaceLow,
+    required this.surfaceMid,
+    required this.surfaceHigh,
+    required this.card,
+    required this.ink,
+    required this.muted,
+    required this.outline,
+    required this.line,
+    required this.error,
+    required this.onError,
+    required this.errorContainer,
+  });
+
+  // La acción principal: café dorado en claro (#78590C, contraste 6,4 con blanco) y dorado claro en oscuro.
+  final Color primary;
+  final Color onPrimary;
+  // La crema: lo elegido, la pestaña activa, el último lapso.
+  final Color primaryContainer;
+  final Color onPrimaryContainer;
+  // El marrón y la arena.
+  final Color secondary;
+  final Color secondaryContainer;
+  final Color onSecondaryContainer;
+  // El verde.
+  final Color tertiary;
+  final Color tertiaryContainer;
+  // El fondo de la pantalla (el marfil) y sus tres escalones de superficie.
+  final Color screen;
+  final Color surfaceLow;
+  final Color surfaceMid;
+  final Color surfaceHigh;
+  final Color card;
+  // El texto y el texto secundario.
+  final Color ink;
+  final Color muted;
+  // El borde de un campo y la línea divisoria.
+  final Color outline;
+  final Color line;
+  // Eliminar y los errores.
+  final Color error;
+  final Color onError;
+  final Color errorContainer;
+
+  static const light = AppColors(
+    primary: Color(0xFF78590C),
+    onPrimary: Color(0xFFFFFFFF),
+    primaryContainer: Color(0xFFFFDEA0),
+    onPrimaryContainer: Color(0xFF261900),
+    secondary: Color(0xFF6C5C3F),
+    secondaryContainer: Color(0xFFF5E0BB),
+    onSecondaryContainer: Color(0xFF241A04),
+    tertiary: Color(0xFF4B6546),
+    tertiaryContainer: Color(0xFFCCEBC3),
+    screen: Color(0xFFFFF8F2),
+    surfaceLow: Color(0xFFFDF2E5),
+    surfaceMid: Color(0xFFF7ECDF),
+    surfaceHigh: Color(0xFFF1E7D9),
+    card: Color(0xFFFFFFFF),
+    ink: Color(0xFF1F1B13),
+    muted: Color(0xFF4D4639),
+    outline: Color(0xFF7F7667),
+    line: Color(0xFFD0C5B4),
+    error: Color(0xFFBA1A1A),
+    onError: Color(0xFFFFFFFF),
+    errorContainer: Color(0xFFFFDAD6),
+  );
+
+  static const dark = AppColors(
+    primary: Color(0xFFEAC16C),
+    onPrimary: Color(0xFF402D00),
+    primaryContainer: Color(0xFF5C4300),
+    onPrimaryContainer: Color(0xFFFFDEA0),
+    secondary: Color(0xFFD8C4A0),
+    secondaryContainer: Color(0xFF53452A),
+    onSecondaryContainer: Color(0xFFF5E0BB),
+    tertiary: Color(0xFFB1CFA9),
+    tertiaryContainer: Color(0xFF344D30),
+    screen: Color(0xFF17130B),
+    surfaceLow: Color(0xFF1F1B13),
+    surfaceMid: Color(0xFF241F17),
+    surfaceHigh: Color(0xFF2E2921),
+    card: Color(0xFF241F17),
+    ink: Color(0xFFEBE1D4),
+    muted: Color(0xFFD0C5B4),
+    outline: Color(0xFF998F80),
+    line: Color(0xFF4D4639),
+    error: Color(0xFFFFB4AB),
+    // En oscuro el rojo es claro: la letra va oscura para que contraste (el de Material 3; eAuction hace lo mismo).
+    onError: Color(0xFF690005),
+    errorContainer: Color(0xFF93000A),
+  );
+
+  @override
+  AppColors copyWith({
+    Color? primary,
+    Color? onPrimary,
+    Color? primaryContainer,
+    Color? onPrimaryContainer,
+    Color? secondary,
+    Color? secondaryContainer,
+    Color? onSecondaryContainer,
+    Color? tertiary,
+    Color? tertiaryContainer,
+    Color? screen,
+    Color? surfaceLow,
+    Color? surfaceMid,
+    Color? surfaceHigh,
+    Color? card,
+    Color? ink,
+    Color? muted,
+    Color? outline,
+    Color? line,
+    Color? error,
+    Color? onError,
+    Color? errorContainer,
+  }) => AppColors(
+    primary: primary ?? this.primary,
+    onPrimary: onPrimary ?? this.onPrimary,
+    primaryContainer: primaryContainer ?? this.primaryContainer,
+    onPrimaryContainer: onPrimaryContainer ?? this.onPrimaryContainer,
+    secondary: secondary ?? this.secondary,
+    secondaryContainer: secondaryContainer ?? this.secondaryContainer,
+    onSecondaryContainer: onSecondaryContainer ?? this.onSecondaryContainer,
+    tertiary: tertiary ?? this.tertiary,
+    tertiaryContainer: tertiaryContainer ?? this.tertiaryContainer,
+    screen: screen ?? this.screen,
+    surfaceLow: surfaceLow ?? this.surfaceLow,
+    surfaceMid: surfaceMid ?? this.surfaceMid,
+    surfaceHigh: surfaceHigh ?? this.surfaceHigh,
+    card: card ?? this.card,
+    ink: ink ?? this.ink,
+    muted: muted ?? this.muted,
+    outline: outline ?? this.outline,
+    line: line ?? this.line,
+    error: error ?? this.error,
+    onError: onError ?? this.onError,
+    errorContainer: errorContainer ?? this.errorContainer,
+  );
+
+  @override
+  AppColors lerp(AppColors? other, double t) {
+    if (other == null) return this;
+    Color mix(Color a, Color b) => Color.lerp(a, b, t)!;
+    return AppColors(
+      primary: mix(primary, other.primary),
+      onPrimary: mix(onPrimary, other.onPrimary),
+      primaryContainer: mix(primaryContainer, other.primaryContainer),
+      onPrimaryContainer: mix(onPrimaryContainer, other.onPrimaryContainer),
+      secondary: mix(secondary, other.secondary),
+      secondaryContainer: mix(secondaryContainer, other.secondaryContainer),
+      onSecondaryContainer: mix(onSecondaryContainer, other.onSecondaryContainer),
+      tertiary: mix(tertiary, other.tertiary),
+      tertiaryContainer: mix(tertiaryContainer, other.tertiaryContainer),
+      screen: mix(screen, other.screen),
+      surfaceLow: mix(surfaceLow, other.surfaceLow),
+      surfaceMid: mix(surfaceMid, other.surfaceMid),
+      surfaceHigh: mix(surfaceHigh, other.surfaceHigh),
+      card: mix(card, other.card),
+      ink: mix(ink, other.ink),
+      muted: mix(muted, other.muted),
+      outline: mix(outline, other.outline),
+      line: mix(line, other.line),
+      error: mix(error, other.error),
+      onError: mix(onError, other.onError),
+      errorContainer: mix(errorContainer, other.errorContainer),
+    );
+  }
+}
+
+extension AppColorsContext on BuildContext {
+  AppColors get colors => Theme.of(this).extension<AppColors>()!;
+  bool get isDark => Theme.of(this).brightness == Brightness.dark;
+}
+
+abstract final class AppFonts {
+  // Poppins en toda la app, como la 2.3.1 y eAuction 2.0.
+  static const body = 'Poppins';
+  // Las mismas escalas de eAuction (Luis e Iván, 20 y 21-Nov): los títulos al 90 % y el texto normal un 4 % más grande.
+  static const displayScale = 0.9;
+  static const bodyScale = 1.04;
+}
+
+// Los estilos de letra. Una pantalla los usa tal cual, o con `copyWith(color:)`.
+abstract final class AppText {
+  static const headline = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w700,
+    fontSize: 26 * AppFonts.displayScale,
+    height: 1.1,
+  );
+  static const title = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w700,
+    fontSize: 22 * AppFonts.displayScale,
+    height: 1.15,
+  );
+  static const barTitle = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w700,
+    fontSize: 17 * AppFonts.displayScale,
+    letterSpacing: 0.7,
+  );
+  static const body = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w400,
+    fontSize: 15 * AppFonts.bodyScale,
+    height: 1.45,
+  );
+  static const small = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w400,
+    fontSize: 13.5 * AppFonts.bodyScale,
+    height: 1.4,
+  );
+  static const label = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w600,
+    fontSize: 12.5 * AppFonts.bodyScale,
+  );
+  // El botón de 48 y el compacto de 38 (maqueta: 15 y 13,5).
+  static const button = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w600,
+    fontSize: 15.5 * AppFonts.bodyScale,
+  );
+  static const buttonCompact = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w600,
+    fontSize: 13.5 * AppFonts.bodyScale,
+  );
+  // La etiqueta de cada botón de la barra de abajo.
+  static const navLabel = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w600,
+    fontSize: 11 * AppFonts.bodyScale,
+  );
+}
+
+// La escala única de espacios, la de eAuction (auditoría de la interfaz, 14-Nov). Fuera de lib/design no se escriben números
+// ni cuentas con estos valores (`design_rules_test`).
+abstract final class AppSpace {
+  static const hair = 1.0;
+  static const xxs = 2.0;
+  static const xs = 4.0;
+  static const sm = 6.0;
+  static const s = 8.0;
+  static const ms = 10.0;
+  static const m = 12.0;
+  static const ml = 14.0;
+  static const l = 16.0;
+  static const xl = 24.0;
+  static const xxl = 32.0;
+}
+
+abstract final class AppRadius {
+  static const xs = 4.0;
+  static const s = 8.0;
+  // La placa clara de un ícono de Karelis en oscuro (maqueta: 9).
+  static const plate = 9.0;
+  static const sm = 10.0;
+  static const field = 12.0;
+  static const tile = 14.0;
+  // El botón de 48 y el compacto de 38 (maqueta de la entrega 2: 12 y 10).
+  static const button = 12.0;
+  static const buttonCompact = 10.0;
+  static const card = 18.0;
+  // Las esquinas de arriba de la barra de abajo (maqueta: 20).
+  static const navBar = 20.0;
+  static const sheet = 24.0;
+  static const pill = 999.0;
+}
+
+abstract final class AppSize {
+  // Objetivo táctil mínimo y alto del botón grande.
+  static const touch = 48.0;
+  // REGLA (eAuction, Luis 14-Nov; CLAUDE.md): todo botón mide 38 × 38; el botón compacto con texto también mide 38 de alto.
+  static const control = 38.0;
+  static const borderWidth = 1.5;
+  static const grabWidth = 38.0;
+  static const grabHeight = 4.0;
+  // La escala de íconos.
+  static const iconS = 14.0;
+  static const iconM = 16.0;
+  static const iconL = 18.0;
+  static const iconSmall = 20.0;
+  static const iconXl = 24.0;
+  static const iconTileGlyph = 26.0;
+  static const iconHero = 36.0;
+  static const hairline = 1.0;
+  // El recuadro del ícono de una hoja (`AppIconTile`).
+  static const iconTile = 44.0;
+  // La barra de abajo (maqueta de la entrega 2): su alto sin el borde seguro, la pastilla detrás del ícono activo y el ícono
+  // de Karelis.
+  static const navBar = 66.0;
+  static const navPill = Size(44, 34);
+  static const navIcon = 28.0;
+  // Los PNG de Karelis miden 1080 × 1080: se decodifican a este ancho para no cargar la imagen entera en memoria.
+  static const navIconCache = 96;
+  // El relleno de la placa clara en oscuro.
+  static const navPlatePadding = 2.0;
+  static const progressStroke = 2.4;
+  static const progress = 20.0;
+}
+
+abstract final class AppDuration {
+  static const quick = Duration(milliseconds: 180);
+  static const nav = Duration(milliseconds: 200);
+  // «Conexión restablecida» se ve un momento y se va; los avisos de falla se quedan mientras dure.
+  static const networkBackNotice = Duration(seconds: 3);
+}

@@ -1,0 +1,13 @@
+include: package:flutter_lints/flutter.yaml
+
+# Ancho de línea del proyecto: 120 columnas, igual en el formateador y en el editor.
+formatter:
+  page_width: 120
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - lib/**/*.g.dart
+    - lib/**/*.freezed.dart

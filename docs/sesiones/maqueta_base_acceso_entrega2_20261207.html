@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eWorkout 2.5 · Entrega 2: dorado de la 2.3.1, íconos de Karelis y cronómetro</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<style>
+/* Entrega 2 (7-Dic-2026). Cambios pedidos por Luis sobre la entrega 1:
+   - color B, con la paleta REAL de la 2.3.1: Material 3 la genera desde la semilla #DAA520
+     (modulecontroller.dart:143-152, colorSchemeSeed). Calculada con material_color_utilities 0.11.1, la versión
+     que resuelve el pubspec.lock de la 2.3.1, variante TonalSpot (la de ColorScheme.fromSeed);
+   - la barra de 5 pestañas de la 2.3.1, con los íconos de Karelis;
+   - el cronómetro de verdad: la pista con el caballo corriendo, como la maqueta de eAuction (12-Nov). */
+@font-face{font-family:mdi;src:url(maqueta_assets/mdi.ttf) format("truetype")}
+:root{
+  /* Esquema claro generado por Material 3 desde #DAA520 */
+  --primary:#78590C;--onPrimary:#FFFFFF;--primaryC:#FFDEA0;--onPrimaryC:#261900;
+  --secondary:#6C5C3F;--secondaryC:#F5E0BB;--onSecondaryC:#241A04;
+  --tertiary:#4B6546;--tertiaryC:#CCEBC3;
+  --surface:#FFF8F2;--sLow:#FDF2E5;--sMid:#F7ECDF;--sHigh:#F1E7D9;
+  --ink:#1F1B13;--muted:#4D4639;--outline:#7F7667;--line:#D0C5B4;--error:#BA1A1A;--errorC:#FFDAD6;
+  /* El dorado de la marca de la 2.3.1, tal cual: solo en rellenos y trazos, nunca como letra (contraste 2,2 sobre blanco) */
+  --gold:#DAA520;--card:#FFFFFF;--page:#EFE9E0;
+  /* Pista: los colores de dominio de la 2.3.1 (app_constants.dart:88-98) */
+  --dirt:#8C705C;--turf:#7B9C58;--infield:#80AA5E;--edge:#272726;--rail:#FFFFFF;--poleG:#2E7D32;--poleR:#C62828;--trackInk:#1F1B13;
+  --offline:#B3261E;--server:#8A5300;--back:#2E7D32;
+  --veilTop:rgba(120,89,12,.30);--veilMid:rgba(36,26,4,.55);--veilBot:rgba(23,19,11,.93);
+  --body:"Poppins",system-ui,sans-serif}
+[data-theme="dark"]{
+  /* Esquema oscuro generado por Material 3 desde #DAA520 */
+  --primary:#EAC16C;--onPrimary:#402D00;--primaryC:#5C4300;--onPrimaryC:#FFDEA0;
+  --secondary:#D8C4A0;--secondaryC:#53452A;--onSecondaryC:#F5E0BB;
+  --tertiary:#B1CFA9;--tertiaryC:#344D30;
+  --surface:#17130B;--sLow:#1F1B13;--sMid:#241F17;--sHigh:#2E2921;
+  --ink:#EBE1D4;--muted:#D0C5B4;--outline:#998F80;--line:#4D4639;--error:#FFB4AB;--errorC:#93000A;
+  --card:#241F17;--page:#0F0C07;--infield:#5E8446;--trackInk:#17130B;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.45;padding:24px 16px 56px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:28px}
+h1{font-size:22px;margin:0} h2{font-size:17px;margin:0 0 6px} p.lead{margin:6px 0 0;color:var(--muted);max-width:92ch}
+.i{font-family:mdi;font-style:normal;font-weight:normal;line-height:1;font-size:20px;display:inline-block;vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--page);padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+.bar b{font-size:12.5px;color:var(--muted)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:none;color:var(--muted);padding:6px 14px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--primary);color:var(--onPrimary)}
+.phones{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.ph{width:340px;max-width:100%;display:grid;gap:8px}
+.cap{font-weight:700;font-size:13px} .cap small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.device{border-radius:30px;overflow:hidden;border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.14);background:var(--surface);height:780px;position:relative;display:flex;flex-direction:column}
+.status{height:26px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:11.5px;font-weight:600}
+/* Acceso */
+.hero{position:absolute;inset:0;background:url(maqueta_assets/fondo_16.jpg) center/cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--veilTop) 0%,var(--veilMid) 45%,var(--veilBot) 100%)}
+.access{position:relative;z-index:1;display:flex;flex-direction:column;height:100%;color:#fff}
+.access .status{color:#fff}
+.lang{align-self:flex-end;margin:6px 14px 0;display:flex;align-items:center;gap:6px;border:1.5px solid rgba(255,255,255,.5);border-radius:10px;padding:0 10px;height:38px;font-size:13px;font-weight:600}
+.plate{margin:14px auto 0;background:#fff;border-radius:22px;padding:10px 14px;width:132px;box-shadow:0 0 0 3px var(--gold)}
+.plate img{width:100%;display:block}
+.tagline{text-align:center;font-size:13px;color:rgba(255,255,255,.88);margin-top:12px}
+.panel{margin-top:auto;background:var(--card);color:var(--ink);border-radius:26px 26px 0 0;padding:20px 18px 22px;display:grid;gap:12px;border-top:3px solid var(--gold)}
+.panel h3{margin:0;font-size:20px}
+.field{display:grid;gap:4px} .field label{font-size:12px;font-weight:600;color:var(--muted)}
+.in{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;height:48px;padding:0 12px;font-size:15px;background:var(--card)}
+.in .i{color:var(--outline)} .in span{flex:1} .in.focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primaryC)}
+.row{display:flex;gap:10px;align-items:center}
+.btn{height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;flex:1;white-space:nowrap}
+.btn.p{background:var(--primary);color:var(--onPrimary)} .btn.o{border:1.5px solid var(--primary);color:var(--primary)}
+.btn.d{background:var(--error);color:#fff} .btn.sm{height:38px;font-size:13.5px;border-radius:10px;flex:none;padding:0 14px}
+.sq{width:48px;height:48px;border-radius:12px;border:1.5px solid var(--primary);color:var(--primary);display:grid;place-items:center;flex:none}
+.sq .i{font-size:26px}
+.links{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600}
+.links a{color:var(--primary);display:flex;align-items:center;gap:4px}
+.note{font-size:12px;color:var(--muted)}
+/* Pantallas de la app */
+.net{display:flex;align-items:center;gap:8px;color:#fff;font-size:12.5px;font-weight:600;padding:7px 14px}
+.net.off{background:var(--offline)}
+.appbar{display:flex;align-items:center;gap:10px;padding:8px 14px}
+.appbar img.logo{width:36px;height:36px;border-radius:50%;background:#fff;padding:3px;box-shadow:0 0 0 2px var(--gold)}
+.appbar h4{margin:0;font-size:17px;flex:1}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;background:var(--primaryC);color:var(--onPrimaryC)}
+.chip.w{background:#FFE7C2;color:#6B4400}
+.ab{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--primary)}
+.body{padding:2px 14px;display:grid;grid-auto-rows:max-content;gap:10px;flex:1;align-content:start;overflow:hidden}
+.picks{display:flex;gap:6px;flex-wrap:wrap}
+.pick{display:inline-flex;align-items:center;gap:6px;height:38px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:13px;font-weight:600;background:var(--card)}
+.pick .i{font-size:18px;color:var(--primary)} .pick img{width:22px;height:22px}
+.pick .dot{width:14px;height:14px;border-radius:50%;background:var(--gold);border:1.5px solid var(--edge)}
+.wx{display:flex;align-items:center;gap:8px;background:var(--sMid);border-radius:12px;padding:6px 10px;font-size:12.5px}
+.wx .i{color:var(--secondary);font-size:18px} .wx b{white-space:nowrap}
+.track{width:100%;height:auto;aspect-ratio:320/196;display:block;flex:none}
+.startl{display:flex;justify-content:space-between;background:var(--primaryC);color:var(--onPrimaryC);border-radius:10px;padding:6px 10px;font-size:12.5px}
+.clock{text-align:center;font-weight:700;font-size:44px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.clock small{display:block;font-size:12.5px;color:var(--muted);font-weight:500;margin-top:4px}
+.tap{border:2px dashed var(--primary);border-radius:16px;padding:12px;text-align:center;color:var(--primary);font-weight:700;background:var(--sLow)}
+.tap .i{font-size:28px;display:block;margin:0 auto 2px} .tap small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.foot{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.fb{display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0}
+.fb .i{font-size:22px;color:var(--primary)}
+.laps{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.laps th{font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);text-align:right;padding:4px 6px;font-weight:700}
+.laps th:first-child,.laps td:first-child{text-align:left}
+.laps td{text-align:right;padding:6px;border-top:1px solid var(--line)}
+.laps tr.last td{background:var(--primaryC);color:var(--onPrimaryC)}
+.gest{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--primary);border-radius:14px;overflow:hidden}
+.gest div{text-align:center;padding:8px;color:var(--primary);font-weight:700;font-size:13px}
+.gest div+div{border-left:1px solid var(--line)} .gest .i{font-size:24px;display:block;margin:0 auto}
+.gest small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+/* La barra de 5 pestañas de la 2.3.1 con los íconos de Karelis */
+.nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:8px 2px 16px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.nav div{display:grid;justify-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted)}
+.nav div span{width:44px;height:34px;border-radius:12px;display:grid;place-items:center}
+.nav img{width:28px;height:28px;display:block}
+.nav div.on{color:var(--primary)} .nav div.on span{background:var(--primaryC)}
+[data-theme="dark"] .nav img{background:#F4EFE6;border-radius:9px;padding:2px}
+/* Piezas */
+.pieces{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}
+.pc h3{margin:0;font-size:14px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sw div{border-radius:10px;overflow:hidden;border:1px solid var(--line);font-size:10.5px}
+.sw div i{display:block;height:38px} .sw div span{display:block;padding:3px 5px;font-weight:600;line-height:1.25}
+.karelis{display:flex;gap:10px;flex-wrap:wrap}
+.karelis figure{margin:0;display:grid;justify-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--muted)}
+.karelis img{width:56px;height:56px;background:#fff;border-radius:12px;padding:4px;border:1px solid var(--line)}
+.karelis figure.nn img{box-shadow:0 0 0 2.5px var(--gold)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.q ol{margin:6px 0 0;padding-left:20px;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="track" viewBox="0 0 320 196">
+  <!-- La pista de la 2.3.1 (ClockPainter): óvalo de tierra, interior verde, separador blanco, Gate A y Gate B con sus
+       3 rayas, postes verdes y la meta en rojo. El trazado es el de la maqueta aprobada de eAuction (12-Nov). -->
+  <g fill="none">
+    <path d="M225 35H310M10 155H95" stroke="var(--edge)" stroke-width="28"/>
+    <path d="M225 35H95A60 60 0 0 0 95 155H225A60 60 0 0 0 225 35Z" stroke="var(--edge)" stroke-width="28"/>
+    <path d="M225 35H308M12 155H95" stroke="var(--dirt)" stroke-width="24"/>
+    <path d="M225 35H95A60 60 0 0 0 95 155H225A60 60 0 0 0 225 35Z" stroke="var(--dirt)" stroke-width="24"/>
+  </g>
+  <path d="M225 49H95A46 46 0 0 0 95 141H225A46 46 0 0 0 225 49Z" fill="var(--infield)" stroke="var(--turf)" stroke-width="7"/>
+  <path d="M225 47.5H95A47.5 47.5 0 0 0 95 142.5H225A47.5 47.5 0 0 0 225 47.5Z" fill="none" stroke="var(--rail)" stroke-width="1.5"/>
+  <g stroke="var(--rail)" stroke-width="2"><path d="M300 26H310M300 35H310M300 44H310"/><path d="M10 146H20M10 155H20M10 164H20"/></g>
+  <g font-family="Poppins,system-ui,sans-serif" font-size="9.5" font-weight="700" fill="var(--ink)">
+    <text x="292" y="14" text-anchor="middle">Gate A</text><text x="28" y="188" text-anchor="middle">Gate B</text>
+  </g>
+  <g stroke="var(--rail)" stroke-width="1.5">
+    <circle cx="190" cy="49" r="4.5" fill="var(--poleG)"/><circle cx="130" cy="49" r="4.5" fill="var(--poleG)"/>
+    <circle cx="62.5" cy="62.5" r="4.5" fill="var(--poleG)"/><circle cx="62.5" cy="127.5" r="4.5" fill="var(--poleG)"/>
+    <circle cx="130" cy="141" r="4.5" fill="var(--poleG)"/><circle cx="190" cy="141" r="6" fill="var(--poleR)"/>
+    <circle cx="257.5" cy="127.5" r="4.5" fill="var(--poleG)"/><circle cx="257.5" cy="62.5" r="4.5" fill="var(--poleG)"/>
+  </g>
+  <g font-family="Poppins,system-ui,sans-serif" font-size="9.5" font-weight="700" fill="var(--trackInk)" text-anchor="middle">
+    <text x="190" y="66">5F</text><text x="130" y="66">4F</text><text x="84" y="74">3F</text><text x="84" y="122">2F</text>
+    <text x="130" y="131">1F</text><text x="190" y="129" fill="var(--poleR)" font-weight="800">META</text>
+    <text x="234" y="122">6F</text><text x="234" y="74">7F</text>
+  </g>
+</symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <h1>eWorkout 2.5 · Entrega 2: el dorado de la 2.3.1, los íconos de Karelis y el cronómetro</h1>
+  <p class="lead">Mismo acceso que la entrega 1, ahora con la <b>paleta real de la 2.3.1</b>. No está escrita en el código: Material 3 la genera desde el dorado <code>#DAA520</code>, y de ahí salen el dorado oscuro, los marrones y el marfil. Se suman la barra de 5 pestañas con los íconos de Karelis y el cronómetro con la pista y el caballo corriendo, como en eAuction. El caballo es el GIF de la 2.3.1.</p>
+</header>
+
+<div class="bar">
+  <b>Tema</b>
+  <div class="seg" id="theme"><button data-v="light" class="on">Claro</button><button data-v="dark">Oscuro</button></div>
+</div>
+
+<section>
+  <h2>1 · Acceso y cronómetro</h2>
+  <div class="phones">
+    <div class="ph">
+      <div class="cap">Entrar<small>Igual que la entrega 1, en dorado. La placa del logo y el borde del panel llevan el dorado de la marca.</small></div>
+      <div class="device">
+        <div class="hero"></div>
+        <div class="access">
+          <div class="status"><span>9:41</span><span>5G</span></div>
+          <div class="lang"><i class="i">&#xF05CA;</i>ES · EN</div>
+          <div class="plate"><img src="maqueta_assets/logo_full.png" alt="Equitime Chronometer"></div>
+          <div class="tagline">Welcome to Equitime Chronometer</div>
+          <div class="panel">
+            <h3>Entrar</h3>
+            <div class="field"><label>Correo</label><div class="in focus"><i class="i">&#xF01F0;</i><span>luis@ejemplo.com</span></div></div>
+            <div class="field"><label>Clave</label><div class="in"><i class="i">&#xF0341;</i><span>••••••••</span><i class="i">&#xF0208;</i></div></div>
+            <div class="row"><div class="btn p"><i class="i">&#xF0342;</i>Entrar</div><div class="sq"><i class="i">&#xF0237;</i></div></div>
+            <div class="links"><a><i class="i">&#xF0773;</i>¿Olvidaste tu clave?</a><a><i class="i">&#xF0801;</i>Crear cuenta</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap">Cronómetro, listo para arrancar<small>Abre aunque no haya señal (franja roja). El caballo espera en su salida; se toca la pista para moverla, como en la 2.3.1. Abajo, la barra de 5 pestañas.</small></div>
+      <div class="device">
+        <div class="status"><span>9:41</span><span><i class="i" style="font-size:14px">&#xF05AA;</i></span></div>
+        <div class="net off"><i class="i">&#xF05AA;</i>Sin señal. Todo se guarda en el teléfono.</div>
+        <div class="appbar"><img class="logo" src="maqueta_assets/logo_full.png" alt=""><h4>Cronómetro</h4><span class="chip w"><i class="i" style="font-size:15px">&#xF0164;</i>3 por subir</span></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick"><img src="maqueta_assets/caballo_karelis.png" alt="">Sin asignar<i class="i" style="font-size:16px;color:var(--outline)">&#xF0140;</i></span>
+            <span class="pick"><i class="i">&#xF0509;</i>Dirt</span>
+            <span class="pick"><span class="dot"></span>Trazo</span>
+          </div>
+          <div class="wx"><i class="i">&#xF0595;</i><b>27 °C</b> · parcialmente nublado · viento 8 mph</div>
+          <svg class="track" viewBox="0 0 320 196" role="img" aria-label="Caballo en la salida de 5F"><use href="#track"/>
+            <image href="maqueta_assets/horse_running_unassigned_right.gif" x="172" y="15" width="38" height="38"/></svg>
+          <div class="startl"><span>Salida: <b>5F</b> · 5 lapsos hasta la meta</span><span>toca la pista</span></div>
+          <div class="clock">00:00.00<small>Listo · 0 lapsos</small></div>
+          <div class="tap"><i class="i">&#xF0741;</i>Comenzar<small>toca la pantalla o el botón de volumen</small></div>
+          <div class="foot">
+            <span class="fb"><i class="i">&#xF0100;</i>Cámara</span><span class="fb"><i class="i">&#xF036C;</i>Nota de voz</span>
+            <span class="fb"><i class="i">&#xF0188;</i>Comentario</span><span class="fb"><i class="i">&#xF062E;</i>Ajustes</span>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="on"><span><img src="maqueta_assets/cronometro_karelis.png" alt=""></span>Cronómetro</div>
+          <div><span><img src="maqueta_assets/caballo_karelis.png" alt=""></span>Caballos</div>
+          <div><span><img src="maqueta_assets/tendencia_karelis.png" alt=""></span>Tendencias</div>
+          <div><span><img src="maqueta_assets/calendario_karelis.png" alt=""></span>Calendario</div>
+          <div><span><img src="maqueta_assets/more_karelis.png" alt=""></span>Más</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ph">
+      <div class="cap">Cronómetro, corriendo<small>Salió en 5F y va por el lapso 4. El caballo corre sobre la pista y la ruta se pinta en el color del trabajo. La barra de pestañas se esconde mientras corre, para no tocarla sin querer.</small></div>
+      <div class="device">
+        <div class="status"><span>9:42</span><span>5G</span></div>
+        <div class="appbar"><img class="logo" src="maqueta_assets/logo_full.png" alt=""><h4>Lapso 4 de 5</h4><span class="chip"><i class="i" style="font-size:15px">&#xF011C;</i>pantalla encendida</span></div>
+        <div class="body">
+          <svg class="track" viewBox="0 0 320 196" role="img" aria-label="Ruta desde 5F hasta 1F"><use href="#track"/>
+            <path d="M190 35H95A60 60 0 0 0 95 155H130" fill="none" stroke="var(--gold)" stroke-width="4.5" stroke-linecap="round"/>
+            <image href="maqueta_assets/horse_running_unassigned_right.gif" x="112" y="136" width="38" height="38"/></svg>
+          <div class="clock">0:47.40<small>en marcha</small></div>
+          <table class="laps"><thead><tr><th>Lapso</th><th>Parcial</th><th>Total</th><th>mph</th></tr></thead><tbody>
+            <tr class="last"><td>Lap nº 04</td><td>11.80</td><td>47.40</td><td>37.9</td></tr>
+            <tr><td>Lap nº 03</td><td>11.75</td><td>35.60</td><td>38.1</td></tr>
+            <tr><td>Lap nº 02</td><td>11.75</td><td>23.85</td><td>38.1</td></tr>
+            <tr><td>Lap nº 01</td><td>12.10</td><td>12.10</td><td>37.0</td></tr>
+          </tbody></table>
+          <div class="gest"><div><i class="i">&#xF0741;</i>Lapso<small>toca la pantalla</small></div><div><i class="i">&#xF0740;</i>Detener<small>desliza arriba</small></div></div>
+          <div class="note">Al llegar al último lapso posible (8 menos el punto de salida), termina y guarda solo, como en la 2.3.1.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2 · Piezas de la base</h2>
+  <div class="pieces">
+    <div class="pc"><h3>La paleta de la 2.3.1 (Material 3 desde #DAA520)</h3>
+      <div class="sw">
+        <div><i style="background:#DAA520"></i><span>Marca<br>#DAA520</span></div>
+        <div><i style="background:var(--primary)"></i><span>Principal<br>#78590C</span></div>
+        <div><i style="background:var(--secondary)"></i><span>Marrón<br>#6C5C3F</span></div>
+        <div><i style="background:var(--primaryC)"></i><span>Crema<br>#FFDEA0</span></div>
+        <div><i style="background:var(--secondaryC)"></i><span>Arena<br>#F5E0BB</span></div>
+        <div><i style="background:var(--surface)"></i><span>Marfil<br>#FFF8F2</span></div>
+        <div><i style="background:var(--tertiary)"></i><span>Verde<br>#4B6546</span></div>
+        <div><i style="background:var(--ink)"></i><span>Texto<br>#1F1B13</span></div>
+      </div>
+      <div class="note">El tema cambia los valores. En oscuro, el principal pasa a dorado claro <code>#EAC16C</code> sobre café casi negro <code>#17130B</code>.</div>
+    </div>
+    <div class="pc"><h3>Los íconos de Karelis (no se tocan)</h3>
+      <div class="karelis">
+        <figure class="nn"><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</figure>
+        <figure class="nn"><img src="maqueta_assets/caballo_karelis.png" alt="">Caballo</figure>
+        <figure class="nn"><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</figure>
+        <figure><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</figure>
+        <figure><img src="maqueta_assets/more_karelis.png" alt="">Más</figure>
+      </div>
+      <div class="note">Con borde dorado, los 3 que Luis marcó como no negociables. <b>Calendario y Más también los hizo Karelis</b>, con el mismo estilo; están en la 2.3.1 pero no se usan (allí van íconos de HugeIcons). En oscuro van sobre una placa clara, porque el azul no se ve sobre el fondo oscuro.</div>
+    </div>
+    <div class="pc"><h3>Botones y esperas</h3>
+      <div class="row"><div class="btn p sm"><i class="i">&#xF0342;</i>Principal</div><div class="btn o sm"><i class="i">&#xF0156;</i>Cancelar</div></div>
+      <div class="row"><div class="btn d sm"><i class="i">&#xF0A7A;</i>Eliminar</div><div class="sq" style="width:38px;height:38px;border-radius:10px"><i class="i" style="font-size:22px">&#xF0625;</i></div></div>
+      <div class="note">El principal es <code>#78590C</code> con letra blanca (contraste 6,4:1). El dorado <code>#DAA520</code> solo va en trazos y rellenos.</div>
+    </div>
+  </div>
+</section>
+
+<section class="q">
+  <h2>Para decidir en esta entrega</h2>
+  <ol>
+    <li><b>¿La paleta es la que ves en tu teléfono con la 2.3.1?</b> Sale del mismo cálculo que hace Flutter. Si «Luxury» es otra, dime dónde la viste: en el código, <code>_luxuryColors</code> son los pastel de las tarjetas de Tendencias (azul, verde, lila, salmón).</li>
+    <li><b>La primera pestaña:</b> en la 2.3.1, el ícono del cronómetro abre el <b>carrusel de trabajos</b>, y el cronómetro no tiene barra. Propongo que esa pestaña abra el <b>cronómetro</b>, y que los trabajos se vean en el carrusel (desde el cronómetro y desde cada caballo). ¿O se queda como en la 2.3.1?</li>
+    <li><b>«Welcome to Equitime Chronometer»:</b> lo puse como lema del acceso. ¿Te referías a eso, o es una pieza de Karelis (imagen o video de bienvenida)?</li>
+    <li><b>Modo oscuro con los íconos de Karelis:</b> ¿placa clara detrás, como en la maqueta, o le pedimos a Karelis una versión clara?</li>
+  </ol>
+</section>
+</div>
+<script>
+const seg = document.getElementById("theme");
+seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+  document.body.setAttribute("data-theme", b.dataset.v);
+});
+</script>
+</body>
+</html>
