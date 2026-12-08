@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Solo en depuración: deja hablar por http con el API local de la Mac (scripts/dev.sh --lan). La versión de las tiendas
+         no lleva esto y sigue exigiendo https. -->
+    <application android:usesCleartextTraffic="true"/>
 </manifest>
