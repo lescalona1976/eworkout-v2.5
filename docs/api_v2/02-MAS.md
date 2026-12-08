@@ -366,4 +366,4 @@ Tras la limpieza, las huellas también coinciden.
 - la clave mala y la buena;
 - borrar con la clave vieja, borrar y el perfil ya borrado.
 
-El ejecutor `postman-e2e.mjs` ahora llena también las variables de las cabeceras (el token). **`npm run postman:e2e`: 35 de 35.** No se corrió `postman:sync`.
+El ejecutor `postman-e2e.mjs` ahora llena también las variables de las cabeceras (el token). **`npm run postman:e2e`: 35 de 35.** Publicada en Postman el 8-Dic a las 10:00, con el sí de Luis: `postman:sync` actualizó la colección `d00f…`, que ya tiene 35 peticiones (de la 0 a la 34), y conservó el entorno «Equitime Chronometer Local». Antes se borró el duplicado `39f9…`.
