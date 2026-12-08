@@ -320,7 +320,7 @@ void main() {
       expect(container.read(sessionProvider).status, isNot(SessionStatus.signedIn));
     });
 
-    testWidgets('olvidé mi clave: trae el correo del login y muestra el aviso verde', (tester) async {
+    testWidgets('olvidé mi clave: trae el correo del login, confirma con el aviso corto y vuelve al login', (tester) async {
       final phone = await openLogin(tester);
       phone.api.on('POST /auth/password/forgot', [
         const FakeReply(200, {'sent': true}),
@@ -331,7 +331,7 @@ void main() {
       await tapText(tester, l10n.send);
       expect(bodyOf(phone, 'POST /auth/password/forgot')['email'], 'luis@ejemplo.com');
       expect(find.text(l10n.forgotSent('luis@ejemplo.com')), findsOneWidget);
-      await tapText(tester, l10n.backToSignIn);
+      expect(find.byType(SnackBar), findsOneWidget);
       expect(location(tester), AppRoutes.login);
     });
   });

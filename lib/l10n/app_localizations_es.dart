@@ -262,9 +262,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get backToSignIn => 'Volver a iniciar sesión';
-
-  @override
   String get back => 'Volver';
 
   @override

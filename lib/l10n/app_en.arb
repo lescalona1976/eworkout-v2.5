@@ -76,7 +76,6 @@
   "forgotBody": "Enter your email and we will send you a temporary password, valid for 24 hours.",
   "send": "Send",
   "forgotSent": "If {email} has an account, the temporary password arrives in a few minutes. Check your spam folder too.",
-  "backToSignIn": "Back to sign in",
   "back": "Back",
   "verifyTitle": "Verify your email",
   "verifyBody": "Type the 6-digit code we sent to {email}. It expires in 15 minutes.",

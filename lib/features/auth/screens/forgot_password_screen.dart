@@ -12,13 +12,15 @@ import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_help_button.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_sheet.dart';
 import '../auth_providers.dart';
 import '../auth_rules.dart';
 
 // ¿Olvidaste tu clave? (maqueta 4, cuadros 3 y 4), de eAuction `forgot_password_screen.dart`: un paso; el API manda una clave
-// temporal de 24 horas. La misma página muestra el aviso verde y «Volver a iniciar sesión».
+// temporal de 24 horas. Al enviarla, el aviso corto (con «OK», porque explica qué hacer) y de vuelta a iniciar sesión: toda
+// confirmación de una acción va en aviso corto, no en un mensaje fijo en la página (Luis, 8-Dic).
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key, this.initialEmail = ''});
 
@@ -32,7 +34,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _form = GlobalKey<FormState>();
   late final _email = TextEditingController(text: widget.initialEmail);
   bool _busy = false;
-  String? _sentTo;
   String? _error;
 
   @override
@@ -51,7 +52,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
     try {
       await ref.read(authActionsProvider).forgotPassword(email);
-      if (mounted) setState(() => _sentTo = email);
+      if (!mounted) return;
+      showAppToast(context, AppLocalizations.of(context).forgotSent(email), long: true);
+      _back();
     } on ApiFailure catch (failure) {
       if (!mounted) return;
       final network = ref.read(connectivityProvider);
@@ -66,8 +69,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final sent = _sentTo != null;
-
     return AppFormPage(
       title: l10n.forgotPassword,
       subtitle: l10n.forgotBody,
@@ -82,7 +83,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             controller: _email,
             kind: AppFieldKind.email,
             autofocus: widget.initialEmail.isEmpty,
-            enabled: !_busy && !sent,
+            enabled: !_busy,
             textInputAction: TextInputAction.send,
             onSubmitted: (_) => _send(),
             validator: (value) => AuthRules.email(l10n, value),
@@ -93,17 +94,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           AppMessage(text: _error!, kind: AppMessageKind.error),
           const SizedBox(height: AppSpace.m),
         ],
-        if (sent) ...[
-          AppMessage(text: l10n.forgotSent(_sentTo!), kind: AppMessageKind.success),
-          const SizedBox(height: AppSpace.m),
-          AppButton(
-            label: l10n.backToSignIn,
-            icon: Icons.login_rounded,
-            variant: AppButtonVariant.outline,
-            onPressed: _back,
-          ),
-        ] else
-          AppButton(label: l10n.send, icon: Icons.send_rounded, loading: _busy, onPressed: _send),
+        AppButton(label: l10n.send, icon: Icons.send_rounded, loading: _busy, onPressed: _send),
       ],
     );
   }

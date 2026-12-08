@@ -16,6 +16,7 @@ import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_help_button.dart';
 import '../../../design/widgets/app_link_button.dart';
 import '../../../design/widgets/app_message.dart';
+import '../../../design/widgets/app_toast.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
@@ -43,7 +44,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
   bool _busy = false;
   bool _resending = false;
   String? _error;
-  String? _notice;
 
   @override
   void initState() {
@@ -79,7 +79,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     setState(() {
       _busy = true;
       _error = null;
-      _notice = null;
     });
     try {
       await ref.read(authActionsProvider).verifyEmail(email: _pending.email, code: code);
@@ -102,16 +101,14 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     setState(() {
       _resending = true;
       _error = null;
-      _notice = null;
     });
     try {
       final pending = await ref.read(authActionsProvider).resendCode(_pending.email);
       if (!mounted) return;
       _code.clear();
-      setState(() {
-        _pending = pending;
-        _notice = AppLocalizations.of(context).codeResent;
-      });
+      setState(() => _pending = pending);
+      // Toda confirmación de una acción va en aviso corto, no fija en la página (Luis, 8-Dic).
+      showAppToast(context, AppLocalizations.of(context).codeResent);
       _startWait(pending.resendAfterSeconds);
     } on ApiFailure catch (failure) {
       if (!mounted) return;
@@ -134,8 +131,8 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     setState(() {
       _pending = pending;
       _error = null;
-      _notice = AppLocalizations.of(context).codeResent;
     });
+    showAppToast(context, AppLocalizations.of(context).codeResent);
     _startWait(pending.resendAfterSeconds);
   }
 
@@ -170,10 +167,6 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
         const SizedBox(height: AppSpace.l),
         if (_error != null) ...[
           AppMessage(text: _error!, kind: AppMessageKind.error),
-          const SizedBox(height: AppSpace.m),
-        ],
-        if (_notice != null) ...[
-          AppMessage(text: _notice!, kind: AppMessageKind.success),
           const SizedBox(height: AppSpace.m),
         ],
         ListenableBuilder(

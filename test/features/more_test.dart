@@ -281,6 +281,8 @@ void main() {
     await tapVisible(tester, find.text(l10n.supportSend));
     expect(bodyOf(phone, 'POST /me/support'), {'message': 'El cronómetro no guarda el lapso.'});
     expect(find.text(l10n.supportSent('1765206000')), findsOneWidget);
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(SupportScreen), findsNothing);
   });
 
   testWidgets('la apariencia se elige en su hoja y se guarda en el teléfono', (tester) async {

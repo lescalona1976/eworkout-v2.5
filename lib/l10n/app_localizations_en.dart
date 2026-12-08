@@ -263,9 +263,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get backToSignIn => 'Back to sign in';
-
-  @override
   String get back => 'Back';
 
   @override

@@ -548,12 +548,6 @@ abstract class AppLocalizations {
   /// **'Si {email} tiene cuenta, en unos minutos le llega la clave temporal. Revisa también el correo no deseado.'**
   String forgotSent(String email);
 
-  /// No description provided for @backToSignIn.
-  ///
-  /// In es, this message translates to:
-  /// **'Volver a iniciar sesión'**
-  String get backToSignIn;
-
   /// No description provided for @back.
   ///
   /// In es, this message translates to:
