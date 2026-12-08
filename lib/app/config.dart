@@ -12,6 +12,23 @@ abstract final class AppConfig {
   // `test/app/app_version_test.dart` vigila que sean iguales. El build 250 es mayor que el 152 de la 2.3.1 (doc 01).
   static const appVersion = '2.5.0+250';
 
+  // Los 7 videos de la bienvenida, los de la 2.3.1, en español e inglés (maqueta 5, Luis 7-Dic). Hoy los sirve el API 1; al
+  // apagarlo hay que mudarlos, y antes de publicar se cambian por videos de la 2.5. Son verticales de 1080 × 1920 (ffprobe, 7-Dic).
+  static const onboardingVideoBase = 'https://api.echronometer.gelfensteinfarm.com/assets/onboarding/videos';
+  static const onboardingVideoCount = 7;
+  static const onboardingVideoAspectRatio = 9 / 16;
+
+  static String onboardingVideoUrl(int index, String languageCode) =>
+      '$onboardingVideoBase/${index}_onboarding_${languageCode == 'es' ? 'es' : 'en'}.mp4';
+
+  // Los términos y la privacidad, los de la 2.3.1 (`signup_page.dart:119`, `settings_page.dart:276`): los sirve el API 1.
+  static const termsUrl = 'https://api.echronometer.gelfensteinfarm.com/termsandconditions';
+  static const privacyUrl = 'https://api.echronometer.gelfensteinfarm.com/privacypolicy';
+
+  // Las fichas de las tiendas, para la actualización obligatoria (las canónicas de la 2.3.1, confirmadas con Apple el 7-Dic).
+  static const appStoreUrl = 'https://apps.apple.com/app/id6444242846';
+  static const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.stelliscorp.eworkout';
+
   // Conectividad, como eAuction (360_CONECTIVIDAD_20261110.md): la consulta a `/health` es corta, y mientras no haya conexión
   // se vuelve a preguntar cada 10 s.
   static const healthTimeout = Duration(seconds: 5);

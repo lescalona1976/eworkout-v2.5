@@ -1,0 +1,67 @@
+import 'package:eworkout/app/app.dart';
+import 'package:eworkout/app/router.dart';
+import 'package:eworkout/core/api/api_client.dart';
+import 'package:eworkout/core/network/connectivity_controller.dart';
+import 'package:eworkout/core/session/biometrics.dart';
+import 'package:eworkout/core/session/device_identity.dart';
+import 'package:eworkout/core/storage/preferences.dart';
+import 'package:eworkout/core/storage/secure_store.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'fakes.dart';
+
+// El teléfono de las pruebas, como `TestPhone` de eAuction: lo que una prueba puede preparar y luego revisar.
+class TestPhone {
+  TestPhone({Map<String, String>? secure, BiometricKind biometric = BiometricKind.none})
+    : store = FakeSecureStore(secure),
+      biometrics = FakeBiometrics(available: biometric);
+
+  final FakeSecureStore store;
+  final FakeBiometrics biometrics;
+  final FakeApi api = FakeApi();
+  final FakeNetworkProbe network = FakeNetworkProbe();
+  late AppPreferences preferences;
+
+  Future<List<Override>> overrides({
+    Map<String, Object> preferenceValues = const {},
+    String initialLocation = AppRoutes.splash,
+  }) async {
+    SharedPreferences.setMockInitialValues(preferenceValues);
+    preferences = AppPreferences(await SharedPreferences.getInstance());
+    return [
+      preferencesProvider.overrideWithValue(preferences),
+      secureStoreProvider.overrideWithValue(store),
+      deviceIdentityProvider.overrideWithValue(FakeDeviceIdentity()),
+      biometricsProvider.overrideWithValue(biometrics),
+      dioProvider.overrideWithValue(api.dio()),
+      networkProbeProvider.overrideWithValue(network),
+      routerProvider.overrideWith((ref) {
+        final router = buildRouter(initialLocation: initialLocation);
+        ref.onDispose(router.dispose);
+        return router;
+      }),
+    ];
+  }
+
+  // Arma la app entera en el teléfono de prueba, en español salvo que se pida otro idioma.
+  Future<void> pump(
+    WidgetTester tester, {
+    Map<String, Object> preferenceValues = const {},
+    String initialLocation = AppRoutes.splash,
+    Brightness brightness = Brightness.light,
+  }) async {
+    tester.platformDispatcher.platformBrightnessTestValue = brightness;
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final values = {'ew2_language': 'es', ...preferenceValues};
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: await overrides(preferenceValues: values, initialLocation: initialLocation),
+        child: const EworkoutApp(),
+      ),
+    );
+  }
+}

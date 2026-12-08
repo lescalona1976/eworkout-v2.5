@@ -14,6 +14,8 @@ enum AppButtonVariant {
   danger,
   // Contorno rojo: el botón que lleva a eliminar, antes de confirmar.
   dangerOutline,
+  // Sobre fondo oscuro (la bienvenida): relleno blanco con el texto del fondo, como eAuction.
+  light,
 }
 
 // Los dos altos de botón de la maqueta: 48 (el grande, a lo ancho) y 38 (el compacto, el de la regla de 38 × 38).
@@ -28,17 +30,23 @@ class AppButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.leading,
+    this.trailingIcon,
     this.variant = AppButtonVariant.primary,
     this.size = AppButtonSize.regular,
     this.loading = false,
     this.expand = true,
-  }) : assert(icon != null || leading != null, 'AppButton: todo botón con texto lleva su ícono (CLAUDE.md, Diseño).');
+  }) : assert(
+         icon != null || leading != null || trailingIcon != null,
+         'AppButton: todo botón con texto lleva su ícono (CLAUDE.md, Diseño).',
+       );
 
   final String label;
   final VoidCallback? onPressed;
   // El ícono antes del texto; `leading` lo reemplaza cuando hace falta un dibujo que no es de Material.
   final IconData? icon;
   final Widget? leading;
+  // El ícono después del texto: «Siguiente ›» de la bienvenida (eAuction).
+  final IconData? trailingIcon;
   final AppButtonVariant variant;
   final AppButtonSize size;
   final bool loading;
@@ -53,6 +61,7 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.text => (Colors.transparent, colors.primary, null),
       AppButtonVariant.danger => (colors.error, colors.onError, null),
       AppButtonVariant.dangerOutline => (Colors.transparent, colors.error, colors.error),
+      AppButtonVariant.light => (AppPalette.white, AppPalette.night, null),
     };
     final compact = size == AppButtonSize.compact;
     final height = compact ? AppSize.control : AppSize.touch;
@@ -63,8 +72,10 @@ class AppButton extends StatelessWidget {
         : Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              leading ?? Icon(icon, size: compact ? AppSize.iconL : AppSize.iconSmall),
-              const SizedBox(width: AppSpace.s),
+              if (leading != null || icon != null) ...[
+                leading ?? Icon(icon, size: compact ? AppSize.iconL : AppSize.iconSmall),
+                const SizedBox(width: AppSpace.s),
+              ],
               // Siempre en una línea: si no cabe, se achica en vez de partirse (eAuction, 16-Nov).
               Flexible(
                 child: FittedBox(
@@ -72,6 +83,10 @@ class AppButton extends StatelessWidget {
                   child: Text(label, maxLines: 1, softWrap: false, textAlign: TextAlign.center),
                 ),
               ),
+              if (trailingIcon != null) ...[
+                const SizedBox(width: AppSpace.xs),
+                Icon(trailingIcon, size: compact ? AppSize.iconL : AppSize.iconSmall),
+              ],
             ],
           );
 

@@ -1,0 +1,190 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:eworkout/core/network/connectivity_controller.dart';
+import 'package:eworkout/core/session/biometrics.dart';
+import 'package:eworkout/core/session/device_identity.dart';
+import 'package:eworkout/core/storage/legacy_v231.dart';
+import 'package:eworkout/core/storage/secure_store.dart';
+
+// Dobles de prueba, los de eAuction (`test/helpers/fakes.dart`): el teléfono (almacenamiento, aparato, biometría) y el API, sin red
+// ni plugins.
+
+class FakeSecureStore implements SecureStore {
+  FakeSecureStore([Map<String, String>? initial]) : values = {...?initial};
+
+  final Map<String, String> values;
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+}
+
+class FakeDeviceIdentity implements DeviceIdentity {
+  static const profile = DeviceProfile(
+    deviceId: 'device-test-1',
+    platform: 'iOS',
+    brand: 'Apple',
+    model: 'iPhone 15',
+    osVersion: 'iOS 18.1',
+  );
+
+  @override
+  Future<DeviceProfile> load() async => profile;
+}
+
+class FakeBiometrics implements Biometrics {
+  FakeBiometrics({this.available = BiometricKind.none, this.succeeds = true});
+
+  BiometricKind available;
+  bool succeeds;
+  int prompts = 0;
+
+  @override
+  Future<BiometricKind> kind() async => available;
+
+  @override
+  Future<bool> authenticate(String reason) async {
+    prompts++;
+    return succeeds;
+  }
+}
+
+// La sonda de red de las pruebas: interfaz y `/health` a voluntad, sin plataforma.
+class FakeNetworkProbe implements NetworkProbe {
+  FakeNetworkProbe({this.interface = true, this.server = true, this.wifi = true});
+
+  bool interface;
+  bool server;
+  bool wifi;
+  final _wifiChanges = StreamController<bool>.broadcast();
+
+  void setWifi(bool value) {
+    wifi = value;
+    _wifiChanges.add(value);
+  }
+
+  @override
+  Future<bool> onWifi() async => wifi;
+
+  @override
+  Stream<bool> wifiChanges() => _wifiChanges.stream;
+  int healthChecks = 0;
+  final _changes = StreamController<bool>.broadcast();
+
+  void setInterface(bool value) {
+    interface = value;
+    _changes.add(value);
+  }
+
+  @override
+  Future<bool> hasInterface() async => interface;
+
+  @override
+  Stream<bool> interfaceChanges() => _changes.stream;
+
+  @override
+  Future<bool> serverResponds() async {
+    healthChecks++;
+    return server;
+  }
+}
+
+// Una respuesta del API simulado.
+class FakeReply {
+  const FakeReply(this.status, this.body, {this.delay});
+
+  final int status;
+  final Object body;
+  // Para ver la espera: la respuesta tarda esto (en el reloj de la prueba).
+  final Duration? delay;
+
+  static FakeReply error(int status, String code, {Object? details}) => FakeReply(status, {
+    'error': {'code': code, 'message': 'test', 'details': ?details},
+  });
+}
+
+// Responde según «VERBO /ruta». Cada ruta tiene su cola: la primera respuesta se usa primero y
+// la última se repite.
+class FakeApi implements HttpClientAdapter {
+  final Map<String, List<FakeReply>> replies = {};
+  final List<RequestOptions> requests = [];
+
+  // Respuestas que dependen del cuerpo (los gráficos de Tendencias van todos a `POST /hips/charts`): mandan sobre la cola.
+  final Map<String, FakeReply? Function(RequestOptions request)> handlers = {};
+
+  void on(String route, List<FakeReply> queue) => replies[route] = [...queue];
+
+  void handle(String route, FakeReply? Function(RequestOptions request) handler) => handlers[route] = handler;
+
+  List<RequestOptions> calls(String route) =>
+      requests.where((request) => '${request.method} ${request.path}' == route).toList();
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    requests.add(options);
+    final route = '${options.method} ${options.path}';
+    final handled = handlers[route]?.call(options);
+    final queue = replies[route];
+    if (handled == null && (queue == null || queue.isEmpty)) {
+      throw DioException.connectionError(requestOptions: options, reason: 'Sin respuesta para $route');
+    }
+    final reply = handled ?? (queue!.length > 1 ? queue.removeAt(0) : queue.first);
+    if (reply.delay case final delay?) await Future<void>.delayed(delay);
+    // Un archivo (una imagen de S3): sus bytes tal cual.
+    final body = reply.body;
+    if (body is Uint8List) return ResponseBody.fromBytes(body, reply.status);
+    return ResponseBody.fromString(
+      jsonEncode(reply.body),
+      reply.status,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+
+  Dio dio() =>
+      Dio(BaseOptions(baseUrl: 'https://api.test/v2', contentType: Headers.jsonContentType))..httpClientAdapter = this;
+}
+
+Map<String, Object> authResultJson({String firstName = 'Luis', String refreshToken = 'refresh-token-0123456789'}) => {
+  'token': 'access-token',
+  'refreshToken': refreshToken,
+  'expiresIn': 3600,
+  'user': {
+    'id': 'user-1',
+    'firstName': firstName,
+    'lastName': 'Escalona',
+    'email': 'luis@ejemplo.com',
+    'phoneNumber': '',
+    'profileMedia': null,
+    'emailVerified': 1,
+    // Campos que el API manda y la app no usa: el parseo los ignora.
+    'registerDate': '2026-01-01 00:00:00',
+    'status': 1,
+  },
+};
+
+// Lo que dejó la 2.3.1 en el teléfono.
+class FakeLegacyReader implements LegacyReader {
+  FakeLegacyReader([this.values = const {}]);
+
+  final Map<String, String> values;
+
+  @override
+  Future<String?> read(String key) async => values[key];
+}

@@ -1,27 +1,187 @@
 {
   "@@locale": "es",
-
   "appName": "EQUITIME CRONÓMETRO",
-
   "navChronometer": "Cronómetro",
   "navHorses": "Caballos",
   "navTrends": "Tendencias",
   "navCalendar": "Calendario",
   "navMore": "Más",
   "navComingSoon": "En construcción",
-
   "chronometerTitle": "Cronómetro",
-
   "cancel": "Cancelar",
   "delete": "Eliminar",
   "close": "Cerrar",
-
   "networkOffline": "Sin señal. Todo se guarda en el teléfono.",
   "networkServerDown": "No hay comunicación con el servidor. Todo se guarda en el teléfono.",
   "networkBack": "Conexión restablecida",
-
   "errorNoConnection": "Sin conexión a internet.",
   "errorTimeout": "El servidor tardó demasiado en responder.",
   "errorServer": "El servidor tuvo un problema. Intenta de nuevo.",
-  "errorGeneric": "Algo salió mal. Intenta de nuevo."
+  "errorGeneric": "Algo salió mal. Intenta de nuevo.",
+  "tagline": "Bienvenido a Equitime Cronómetro",
+  "languageLabel": "Idioma",
+  "welcomeTitle": "BIENVENIDA",
+  "showOnStartup": "Mostrar al iniciar",
+  "skip": "Saltar",
+  "next": "Siguiente",
+  "getStarted": "Empezar",
+  "pageCount": "{current} / {total}",
+  "@pageCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "videoUnavailable": "No se pudo cargar el video.",
+  "signInTitle": "Iniciar sesión",
+  "email": "Correo electrónico",
+  "password": "Clave",
+  "showPassword": "Ver la clave",
+  "hidePassword": "Ocultar la clave",
+  "forgotPassword": "¿Olvidaste tu clave?",
+  "signIn": "Entrar",
+  "or": "o",
+  "createAccount": "Crear cuenta",
+  "help": "Ayuda",
+  "helpLogin": "Escribe el correo y la clave de tu cuenta de Equitime Cronómetro y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.",
+  "helpForgot": "Escribe el correo de tu cuenta. Te mandamos una clave temporal que vale 24 horas; entra con ella y cámbiala cuando quieras.",
+  "helpRegister": "Llena tus datos y acepta los términos. Te mandamos un código de 6 cifras para verificar tu correo antes de entrar.",
+  "helpVerify": "Abre el correo que te mandamos y escribe aquí el código de 6 cifras. Si no llega, revisa el correo no deseado o pide otro código.",
+  "helpVideosSoon": "Pronto: el video de ayuda de cada pantalla.",
+  "biometricFace": "Face ID",
+  "biometricTouch": "Touch ID",
+  "biometricFingerprint": "la huella",
+  "biometricReason": "Confirma que eres tú para entrar",
+  "biometricEnableReason": "Confirma que eres tú para activar el acceso rápido",
+  "biometricEnabledHint": "Listo: la próxima vez entrarás con {method}. Esta vez, con tu clave.",
+  "@biometricEnabledHint": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionLocked": "Tu sesión está guardada. Usa {method} para entrar, o escribe tu clave.",
+  "@sessionLocked": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "biometricNextTime": "Entrar con {method} la próxima vez",
+  "@biometricNextTime": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceLimitTitle": "Tu cuenta ya está abierta en otro teléfono",
+  "deviceLimitBody": "{count, plural, =1{Puedes usarla en 1 teléfono a la vez.} other{Puedes usarla en {count} teléfonos a la vez.}} Libera uno para entrar en este. Lo guardado en el otro teléfono no se pierde.",
+  "@deviceLimitBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deviceLastUsed": "Último uso: {date}",
+  "@deviceLastUsed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceUnknown": "Teléfono",
+  "releaseAndSignIn": "Liberar y entrar aquí",
+  "registerSubtitle": "Con tu cuenta, tus trabajos se respaldan en la nube y pasan a tu próximo teléfono.",
+  "firstName": "Nombre",
+  "lastName": "Apellido",
+  "passwordWithRule": "Clave (mínimo 6 caracteres)",
+  "phoneOptional": "Teléfono (opcional)",
+  "acceptTermsPrefix": "Acepto los ",
+  "termsLink": "términos y condiciones",
+  "acceptTermsMiddle": " y la ",
+  "privacyLink": "política de privacidad",
+  "registerCodeNote": "Al crearla te mandamos un código de 6 cifras para verificar el correo.",
+  "alreadyHaveAccount": "¿Ya tienes cuenta?",
+  "signInLink": "Inicia sesión",
+  "forgotBody": "Escribe tu correo y te mandamos una clave temporal, válida por 24 horas.",
+  "send": "Enviar",
+  "forgotSent": "Si {email} tiene cuenta, en unos minutos le llega la clave temporal. Revisa también el correo no deseado.",
+  "@forgotSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "backToSignIn": "Volver a iniciar sesión",
+  "back": "Volver",
+  "verifyTitle": "Verifica tu correo",
+  "verifyBody": "Escribe el código de 6 cifras que mandamos a {email}. Vence en 15 minutos.",
+  "@verifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyCodeLabel": "Código de 6 cifras",
+  "verify": "Verificar",
+  "resendCode": "Reenviar código",
+  "resendCodeIn": "Reenviar código ({time})",
+  "@resendCodeIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "codeResent": "Te mandamos un código nuevo.",
+  "wrongEmail": "¿Correo equivocado?",
+  "changeEmailLink": "Cámbialo",
+  "changeEmailTitle": "Cambiar el correo",
+  "changeEmailBody": "Escribe el correo correcto y tu clave. Te mandamos ahí un código nuevo.",
+  "newEmail": "Correo nuevo",
+  "change": "Cambiar",
+  "verifyNote": "Si no llega, revisa el correo no deseado. Tus datos no se pierden: la cuenta queda creada y puedes verificarla cuando vuelvas.",
+  "verifyAttemptsLeft": "El código no es correcto. Te quedan {count} intentos.",
+  "@verifyAttemptsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requiredField": "Este dato es obligatorio.",
+  "invalidEmail": "Escribe un correo válido.",
+  "passwordTooShort": "La clave debe tener 6 caracteres o más.",
+  "acceptTermsRequired": "Acepta los términos y la política de privacidad para continuar.",
+  "errorInvalidCredentials": "El correo o la clave no coinciden.",
+  "errorAccountDisabled": "Esta cuenta está desactivada. Escríbenos si crees que es un error.",
+  "errorTooManyAttempts": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
+  "errorEmailNotFound": "No hay una cuenta con ese correo. Revisa que esté bien escrito.",
+  "errorEmailAlreadyUsed": "Ya existe una cuenta con ese correo. Inicia sesión o recupera tu clave.",
+  "errorEmailAlreadyVerified": "Este correo ya está verificado. Inicia sesión.",
+  "errorSameEmail": "El correo nuevo es igual al de ahora.",
+  "errorInvalidCode": "El código no es correcto.",
+  "errorCodeExpired": "El código venció. Pide uno nuevo.",
+  "errorResendTooSoon": "Espera un poco antes de pedir otro código.",
+  "errorResendDailyLimit": "Pediste demasiados códigos hoy. Prueba mañana.",
+  "errorMailUnavailable": "No pudimos mandar el correo ahora. Prueba más tarde.",
+  "errorValidation": "Revisa los datos y vuelve a probar.",
+  "errorFirstSignInOffline": "Sin conexión. Para entrar la primera vez hace falta señal; lo que escribiste no se borra.",
+  "updateTitle": "Actualización necesaria",
+  "updateBody": "Esta versión de Equitime Cronómetro ya no funciona. Actualízala para seguir.",
+  "updateAction": "Actualizar",
+  "kickedTitle": "Sesión cerrada desde otro teléfono",
+  "kickedBody": "Tu cuenta entró en otro teléfono y esta sesión se cerró. Lo guardado aquí no se pierde. Inicia sesión de nuevo para seguir.",
+  "notNow": "Ahora no"
 }

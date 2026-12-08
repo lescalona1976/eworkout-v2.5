@@ -1,0 +1,49 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import 'preferences.dart';
+
+// Lo que la 2.3.1 dejó en este teléfono y la 2.5 respeta al actualizarse (maqueta 5 y doc 01, 7-Dic): el idioma (`wa_language`) y
+// si la introducción estaba apagada (`wa_isonboarding`). Se lee una sola vez, en el primer arranque de la 2.5. Lo que el usuario
+// ya eligió en la 2.5 manda.
+abstract interface class LegacyReader {
+  Future<String?> read(String key);
+}
+
+// La 2.3.1 escribió con estas opciones (`general_provider.dart:16`): en Android, `encryptedSharedPreferences`, que
+// `flutter_secure_storage` 11 migra solo; en iOS, `first_unlock`.
+class SecureLegacyReader implements LegacyReader {
+  const SecureLegacyReader();
+
+  static const _storage = FlutterSecureStorage(iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock));
+
+  @override
+  Future<String?> read(String key) async {
+    try {
+      return await _storage.read(key: key);
+    } catch (error) {
+      // Leer lo viejo nunca impide arrancar.
+      debugPrint('SecureLegacyReader.read $key => $error');
+      return null;
+    }
+  }
+}
+
+abstract final class LegacyV231 {
+  static const languageKey = 'wa_language';
+  static const onboardingKey = 'wa_isonboarding';
+
+  static Future<void> importOnce(AppPreferences preferences, LegacyReader reader) async {
+    if (preferences.legacyImported) return;
+    final language = await reader.read(languageKey);
+    if (preferences.languageCode == null && (language == 'es' || language == 'en')) {
+      await preferences.setLanguageCode(language!);
+    }
+    // Solo un «false» explícito apaga la bienvenida: sin valor, la 2.3.1 también la mostraba.
+    final onboarding = await reader.read(onboardingKey);
+    if (!preferences.hasOnboardingChoice && onboarding == 'false') {
+      await preferences.setOnboardingEnabled(false);
+    }
+    await preferences.setLegacyImported();
+  }
+}

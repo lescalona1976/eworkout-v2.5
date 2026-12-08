@@ -77,7 +77,8 @@ void main() {
   });
 
   // Todo botón con texto lleva ícono (CLAUDE.md, Diseño). `AppButton` lo exige al construirse; esto lo revisa en el código,
-  // aunque ninguna prueba dibuje esa pantalla. A diferencia de eAuction, aquí no hay excepción para los botones de solo texto.
+  // aunque ninguna prueba dibuje esa pantalla. A diferencia de eAuction, `AppButton` no tiene variante de solo texto: los enlaces
+  // de texto de la maqueta 4 («¿Olvidaste tu clave?», «Crear cuenta») son otro componente, `AppLinkButton`.
   test('todo AppButton lleva ícono', () {
     final offenders = <String>[];
     for (final file in _sources('lib')) {
@@ -104,7 +105,7 @@ void main() {
         }
         final args = top.toString();
         if (!args.contains('label:')) continue;
-        if (!RegExp(r'\b(icon|leading):').hasMatch(args)) {
+        if (!RegExp(r'\b(icon|leading|trailingIcon):').hasMatch(args)) {
           offenders.add('$path:${source.substring(0, match.start).split('\n').length}');
         }
       }

@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/config.dart';
 import '../network/connectivity_controller.dart';
+import '../session/app_notices.dart';
+import '../session/device_identity.dart';
+import '../session/session_controller.dart';
 import 'api_failure.dart';
 
 // Lo que el cliente necesita de la sesión. Se pasa como interfaz para que el cliente no dependa de la sesión, y para probarlo
@@ -104,34 +107,10 @@ class ApiClient {
   }
 }
 
-// Provisional, mientras no exista la sesión: sin token y sin avisos. La sesión lo reemplaza sobrescribiendo
-// `apiSessionHooksProvider`.
-class NoSessionHooks implements ApiSessionHooks {
-  const NoSessionHooks();
-
-  @override
-  Future<String?> accessToken() async => null;
-
-  @override
-  Future<bool> refreshAccess() async => false;
-
-  @override
-  void onSessionKicked() {}
-
-  @override
-  void onUpdateRequired() {}
-
-  @override
-  Future<String> userAgent() async => 'eWorkout/${AppConfig.appVersion}';
-}
-
-final apiSessionHooksProvider = Provider<ApiSessionHooks>((ref) => const NoSessionHooks());
-
 final dioProvider = Provider<Dio>((ref) => ApiClient.buildDio());
 
 final apiClientProvider = Provider<ApiClient>(
-  (ref) =>
-      ApiClient(dio: ref.watch(dioProvider), hooks: ref.watch(apiSessionHooksProvider), network: _RiverpodNetwork(ref)),
+  (ref) => ApiClient(dio: ref.watch(dioProvider), hooks: _RiverpodHooks(ref), network: _RiverpodNetwork(ref)),
 );
 
 class _RiverpodNetwork implements ApiNetworkObserver {
@@ -144,4 +123,26 @@ class _RiverpodNetwork implements ApiNetworkObserver {
 
   @override
   void onFailure(ApiFailure failure) => _ref.read(connectivityProvider.notifier).reportFailure(failure);
+}
+
+// Une el cliente con la sesión y los avisos sin crear un ciclo: los lee en el momento de usarlos (eAuction).
+class _RiverpodHooks implements ApiSessionHooks {
+  _RiverpodHooks(this._ref);
+
+  final Ref _ref;
+
+  @override
+  Future<String?> accessToken() => _ref.read(sessionProvider.notifier).validAccessToken();
+
+  @override
+  Future<bool> refreshAccess() => _ref.read(sessionProvider.notifier).refreshAccess();
+
+  @override
+  void onSessionKicked() => _ref.read(sessionProvider.notifier).onKicked();
+
+  @override
+  void onUpdateRequired() => _ref.read(appNoticeProvider.notifier).show(AppNotice.updateRequired);
+
+  @override
+  Future<String> userAgent() async => (await _ref.read(deviceIdentityProvider).load()).userAgent;
 }

@@ -1,4 +1,3 @@
-import 'package:eworkout/app/app.dart';
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_button.dart';
 import 'package:eworkout/design/widgets/app_nav_bar.dart';
@@ -8,14 +7,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/app_harness.dart';
+
 // Prueba de humo del esqueleto: la app arranca en claro y en oscuro con la paleta dorada de la maqueta, la barra de 5 pestañas
 // navega, el cronómetro abre a pantalla completa y la hoja de confirmar responde.
 void main() {
   Future<void> pumpApp(WidgetTester tester, Brightness brightness) async {
-    tester.platformDispatcher.platformBrightnessTestValue = brightness;
-    tester.platformDispatcher.localesTestValue = const [Locale('es')];
-    addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(const ProviderScope(child: EworkoutApp()));
+    // Directo a las pestañas: el arranque y el acceso tienen sus propias pruebas. En inglés, como antes del selector.
+    await TestPhone().pump(tester, brightness: brightness, initialLocation: AppRoutes.home, preferenceValues: {'ew2_language': 'en'});
     await tester.pumpAndSettle();
   }
 

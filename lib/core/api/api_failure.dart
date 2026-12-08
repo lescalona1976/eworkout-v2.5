@@ -31,6 +31,12 @@ class ApiFailure implements Exception {
   static const accountDisabled = 'ACCOUNT_DISABLED';
   static const deviceLimit = 'DEVICE_LIMIT';
   static const updateRequired = 'UPDATE_REQUIRED';
+  // El acceso del API 2.0 (01-ACCESO.md, messages.ts).
+  static const emailNotVerified = 'EMAIL_NOT_VERIFIED';
+  static const emailAlreadyVerified = 'EMAIL_ALREADY_VERIFIED';
+  static const invalidCode = 'INVALID_CODE';
+  static const codeExpired = 'CODE_EXPIRED';
+  static const resendTooSoon = 'RESEND_TOO_SOON';
 
   bool hasCode(String value) => code == value;
 

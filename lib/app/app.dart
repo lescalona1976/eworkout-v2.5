@@ -1,8 +1,7 @@
-import 'dart:ui' show PlatformDispatcher;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/storage/preferences.dart';
 import '../design/theme.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
@@ -16,10 +15,9 @@ class EworkoutApp extends ConsumerWidget {
       title: 'Equitime Chronometer',
       debugShowCheckedModeBanner: false,
       routerConfig: ref.watch(routerProvider),
-      // El idioma, como eAuction (Luis, 7-Dic): el del teléfono si es español; inglés en cualquier otro caso.
-      // Con el tramo del acceso llega el selector ES · EN, que guarda la elección y manda sobre esto. Al
-      // actualizar desde la 2.3.1 se toma su `wa_language`.
-      locale: Locale(PlatformDispatcher.instance.locale.languageCode == 'es' ? 'es' : 'en'),
+      // El idioma, como eAuction (Luis, 7-Dic): el elegido con el selector ES · EN y guardado; si no hay, el `wa_language` de la
+      // 2.3.1; si tampoco, el del teléfono (español si está en español, inglés en cualquier otro caso). `LocaleController`.
+      locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       // Claro u oscuro, el del teléfono. La elección en Más llega con su tramo, como en eAuction.

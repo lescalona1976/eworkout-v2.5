@@ -10,7 +10,7 @@ class SecureStore {
   final FlutterSecureStorage _storage;
 
   // Los nombres de la 2.5. Si el identificador del aparato debe heredarse de la 2.3.1 (para que cuente como el mismo aparato
-  // en las ranuras), se decide con la sesión: queda abierto.
+  // en las ranuras) sigue abierto (360_ARRANQUE_Y_ACCESO_APP_20261207.md, punto 2).
   static const deviceIdKey = 'ew2_deviceId';
   static const refreshTokenKey = 'ew2_refreshToken';
   static const userKey = 'ew2_user';

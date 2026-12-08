@@ -24,6 +24,25 @@ abstract final class AppPalette {
 
   // La placa clara detrás de los íconos de Karelis en oscuro: su azul no se ve sobre el café casi negro (maqueta, entrega 2).
   static const karelisPlate = Color(0xFFF4EFE6);
+
+  // El fondo de la bienvenida y detrás del login: el café casi negro del oscuro de la 2.5 (maqueta 5). En eAuction, `night`.
+  static const night = Color(0xFF17130B);
+  // El texto y las líneas sobre fondo oscuro o sobre una foto con velo, como eAuction.
+  static const onDarkSoft = Color(0xE0FFFFFF);
+  static const onDarkFaint = Color(0x59FFFFFF);
+  static const onDarkLine = Color(0x73FFFFFF);
+  // La etiqueta «1 / 7» sobre el video.
+  static const counterBackground = Color(0x8C000000);
+  // El velo del login sobre la foto (maqueta 4): el degradado de eAuction en el oscuro cálido del dorado.
+  static const veilTop = Color(0x595C4300);
+  static const veilMiddle = Color(0x8C17130B);
+  static const veilBottom = Color(0xEB17130B);
+  // La sombra del logo grande.
+  static const shadow = Color(0x73000000);
+  // El azul del logo de la 2.3.1 (#283583): el marco fino del logo de cabecera (eAuction, `AppHeaderLogo`).
+  static const logoBlue = Color(0xFF283583);
+  // El arranque es blanco en claro y en oscuro, como el nativo (maqueta 5, Luis 7-Dic).
+  static const launch = Color(0xFFFFFFFF);
 }
 
 // Los colores que cambian entre claro y oscuro. Son el esquema de Material 3 que genera la semilla #DAA520, tal cual los fija la
@@ -271,6 +290,17 @@ abstract final class AppText {
     fontWeight: FontWeight.w600,
     fontSize: 13.5 * AppFonts.bodyScale,
   );
+  // El «1 / 7» de la bienvenida y el ES · EN del selector de idioma.
+  static const counter = TextStyle(fontFamily: AppFonts.body, fontWeight: FontWeight.w700, fontSize: 11.5);
+  static const chip = TextStyle(fontFamily: AppFonts.body, fontWeight: FontWeight.w700, fontSize: 12.5);
+  // Los enlaces de texto: «¿Olvidaste tu clave?», «Crear cuenta», «Inicia sesión».
+  static const link = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w600,
+    fontSize: 13.5 * AppFonts.bodyScale,
+  );
+  // Cada cifra del código de verificación (maqueta 4, pantalla 6: 24).
+  static const codeDigit = TextStyle(fontFamily: AppFonts.body, fontWeight: FontWeight.w700, fontSize: 24);
   // La etiqueta de cada botón de la barra de abajo.
   static const navLabel = TextStyle(
     fontFamily: AppFonts.body,
@@ -297,6 +327,8 @@ abstract final class AppSpace {
 
 abstract final class AppRadius {
   static const xs = 4.0;
+  // El logo de cabecera (maqueta 4: 7).
+  static const headerLogo = 7.0;
   static const s = 8.0;
   // La placa clara de un ícono de Karelis en oscuro (maqueta: 9).
   static const plate = 9.0;
@@ -343,6 +375,28 @@ abstract final class AppSize {
   static const navPlatePadding = 2.0;
   static const progressStroke = 2.4;
   static const progress = 20.0;
+  // El borde de un campo con el foco.
+  static const focusBorderWidth = 2.0;
+  // El ancho máximo del contenido en una tableta o un teléfono acostado (eAuction: 480).
+  static const contentMaxWidth = 480.0;
+  // El arranque: el logo al 84 % del lado corto, como mucho `contentMaxWidth` (eAuction, `splashLogoFactor`).
+  static const splashLogoFactor = 0.84;
+  // El logo grande del login: la placa blanca de 128 con 10 de margen (maqueta 4; el logo no se recorta).
+  static const logoHero = 128.0;
+  static const logoHeroPadding = 10.0;
+  // El logo de cabecera: 38, como todo control de la barra (la regla de 38), con el dibujo de 32 dentro.
+  static const headerLogo = 38.0;
+  static const headerLogoGlyph = 32.0;
+  // Cada opción del selector ES · EN: 38 menos el relleno (2 por lado) y el borde (1 por lado).
+  static const languageOption = 32.0;
+  static const languageOptionWidth = 40.0;
+  // Los puntos de la bienvenida: el activo, alargado.
+  static const dot = 7.0;
+  static const dotActive = 22.0;
+  // El recuadro del ícono de un aparato en la hoja del límite.
+  static const deviceIcon = 40.0;
+  // Cada casilla del código de 6 cifras (maqueta 4: 54 de alto).
+  static const codeBox = 54.0;
 }
 
 abstract final class AppDuration {
@@ -350,4 +404,8 @@ abstract final class AppDuration {
   static const nav = Duration(milliseconds: 200);
   // «Conexión restablecida» se ve un momento y se va; los avisos de falla se quedan mientras dure.
   static const networkBackNotice = Duration(seconds: 3);
+  // El arranque dura al menos 2 s (eAuction, Luis 10-Nov: con 1 el logo se veía cortado).
+  static const splashMinimum = Duration(seconds: 2);
+  // El paso de una página de la bienvenida a la siguiente.
+  static const page = Duration(milliseconds: 300);
 }

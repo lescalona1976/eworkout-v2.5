@@ -1,0 +1,33 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'session_models.freezed.dart';
+part 'session_models.g.dart';
+
+// El usuario tal como lo devuelve el API 2.0 (`PublicUser` en auth.repository.ts). Los nombres son los de la base. Parseo
+// tolerante, como eAuction: lo que falte queda vacío.
+@freezed
+abstract class AuthUser with _$AuthUser {
+  const factory AuthUser({
+    required String id,
+    @Default('') String firstName,
+    @Default('') String lastName,
+    @Default('') String email,
+    @Default('') String phoneNumber,
+  }) = _AuthUser;
+
+  factory AuthUser.fromJson(Map<String, dynamic> json) => _$AuthUserFromJson(json);
+}
+
+// La respuesta del login, de verificar el correo y de la renovación.
+@freezed
+abstract class AuthResult with _$AuthResult {
+  const factory AuthResult({
+    required String token,
+    required String refreshToken,
+    // Segundos de vida del token de acceso (una hora).
+    @Default(3600) int expiresIn,
+    required AuthUser user,
+  }) = _AuthResult;
+
+  factory AuthResult.fromJson(Map<String, dynamic> json) => _$AuthResultFromJson(json);
+}
