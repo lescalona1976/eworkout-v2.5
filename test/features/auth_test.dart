@@ -147,13 +147,13 @@ void main() {
       expect(find.text('luis@ejemplo.com'), findsOneWidget);
     });
 
-    testWidgets('con red y el API apagado: «no se pudo conectar con el servidor», no «sin señal»', (tester) async {
+    testWidgets('con red y el API apagado: el mensaje del servidor, no «sin señal»', (tester) async {
       // La prueba de Luis en el simulador (7-Dic): el teléfono tiene red y el API no contesta.
       final phone = await openLogin(tester);
       phone.network.server = false;
       await fillLogin(tester);
       await tapText(tester, l10n.signIn);
-      expect(find.text(l10n.errorServerUnreachable), findsOneWidget);
+      expect(find.text(l10n.errorServer), findsOneWidget);
       expect(find.text(l10n.errorFirstSignInOffline), findsNothing);
       expect(find.text(l10n.networkServerDown), findsOneWidget);
     });

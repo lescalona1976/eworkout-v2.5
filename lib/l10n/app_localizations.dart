@@ -161,13 +161,13 @@ abstract class AppLocalizations {
   /// No description provided for @networkOffline.
   ///
   /// In es, this message translates to:
-  /// **'Sin señal. Todo se guarda en el teléfono.'**
+  /// **'Sin conexión a internet'**
   String get networkOffline;
 
   /// No description provided for @networkServerDown.
   ///
   /// In es, this message translates to:
-  /// **'No hay comunicación con el servidor. Todo se guarda en el teléfono.'**
+  /// **'No hay comunicación con el servidor. Reintentando…'**
   String get networkServerDown;
 
   /// No description provided for @networkBack.
@@ -176,34 +176,64 @@ abstract class AppLocalizations {
   /// **'Conexión restablecida'**
   String get networkBack;
 
+  /// No description provided for @stateOfflineTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión'**
+  String get stateOfflineTitle;
+
+  /// No description provided for @stateOfflineBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando vuelva la conexión, esto se carga solo.'**
+  String get stateOfflineBody;
+
+  /// No description provided for @stateServerDownTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no responde'**
+  String get stateServerDownTitle;
+
+  /// No description provided for @stateErrorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cargar'**
+  String get stateErrorTitle;
+
+  /// No description provided for @stateErrorBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Algo salió mal. Vuelve a intentar.'**
+  String get stateErrorBody;
+
+  /// No description provided for @retry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get retry;
+
   /// No description provided for @errorNoConnection.
   ///
   /// In es, this message translates to:
-  /// **'Sin conexión a internet.'**
+  /// **'Sin conexión. Revisa tu internet y vuelve a intentar.'**
   String get errorNoConnection;
 
   /// No description provided for @errorTimeout.
   ///
   /// In es, this message translates to:
-  /// **'El servidor tardó demasiado en responder.'**
+  /// **'El servidor tardó demasiado. Vuelve a intentar.'**
   String get errorTimeout;
-
-  /// No description provided for @errorServerUnreachable.
-  ///
-  /// In es, this message translates to:
-  /// **'No se pudo conectar con el servidor. Intenta de nuevo en unos minutos.'**
-  String get errorServerUnreachable;
 
   /// No description provided for @errorServer.
   ///
   /// In es, this message translates to:
-  /// **'El servidor tuvo un problema. Intenta de nuevo.'**
+  /// **'El servidor no responde ahora. Intenta en unos minutos.'**
   String get errorServer;
 
   /// No description provided for @errorGeneric.
   ///
   /// In es, this message translates to:
-  /// **'Algo salió mal. Intenta de nuevo.'**
+  /// **'Algo salió mal. Vuelve a intentar.'**
   String get errorGeneric;
 
   /// No description provided for @tagline.

@@ -5,13 +5,14 @@ import 'api_failure.dart';
 // Lo que ve el usuario ante cada fallo, traducido por `code` (CLAUDE.md: la app traduce por `code`). Devuelve null cuando el
 // fallo ya lo atiende un aviso global, para no mostrarlo dos veces. Los códigos de cada función se agregan con su tramo.
 //
-// `network` es el estado de red de ese momento (`connectivityProvider`; el cliente lo actualiza antes de lanzar el fallo). Con él
-// se separa «sin señal» de «el servidor no contesta»: con el API apagado y el teléfono con red, decir «sin conexión a internet»
-// engaña (prueba de Luis en el simulador, 7-Dic).
+// Los textos son los de eAuction 2.0, tal cual. La única extensión: `network`, el estado de red de ese momento
+// (`connectivityProvider`; el cliente lo actualiza antes de lanzar el fallo). Con red y el API sin contestar, el mensaje es el de
+// servidor de eAuction («El servidor no responde ahora…»), no «Revisa tu internet»: decir eso con el teléfono conectado engaña
+// (prueba de Luis en el simulador, 7-Dic). Concuerda con la franja, que en ese caso dice «No hay comunicación con el servidor».
 String? failureMessage(AppLocalizations l10n, ApiFailure failure, {NetworkStatus? network}) {
   switch (failure.kind) {
     case FailureKind.noConnection:
-      return network == NetworkStatus.serverDown ? l10n.errorServerUnreachable : l10n.errorNoConnection;
+      return network == NetworkStatus.serverDown ? l10n.errorServer : l10n.errorNoConnection;
     case FailureKind.timeout:
       return l10n.errorTimeout;
     case FailureKind.server:

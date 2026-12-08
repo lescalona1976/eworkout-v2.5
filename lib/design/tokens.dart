@@ -346,6 +346,8 @@ abstract final class AppRadius {
 }
 
 abstract final class AppSize {
+  // El ícono de una pantalla sin datos, sin red o con error (`AppStateMessage`), el de eAuction.
+  static const emptyIcon = 40.0;
   // Objetivo táctil mínimo y alto del botón grande.
   static const touch = 48.0;
   // REGLA (eAuction, Luis 14-Nov; CLAUDE.md): todo botón mide 38 × 38; el botón compacto con texto también mide 38 de alto.

@@ -43,28 +43,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get close => 'Close';
 
   @override
-  String get networkOffline => 'No signal. Everything is saved on the phone.';
+  String get networkOffline => 'No internet connection';
 
   @override
-  String get networkServerDown => 'Can\'t reach the server. Everything is saved on the phone.';
+  String get networkServerDown => 'Can\'t reach the server. Retrying…';
 
   @override
   String get networkBack => 'Connection restored';
 
   @override
-  String get errorNoConnection => 'No internet connection.';
+  String get stateOfflineTitle => 'No connection';
 
   @override
-  String get errorTimeout => 'The server took too long to respond.';
+  String get stateOfflineBody => 'This will load on its own when the connection is back.';
 
   @override
-  String get errorServerUnreachable => 'Couldn\'t connect to the server. Please try again in a few minutes.';
+  String get stateServerDownTitle => 'The server isn\'t responding';
 
   @override
-  String get errorServer => 'The server had a problem. Please try again.';
+  String get stateErrorTitle => 'Couldn\'t load';
 
   @override
-  String get errorGeneric => 'Something went wrong. Please try again.';
+  String get stateErrorBody => 'Something went wrong. Try again.';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get errorNoConnection => 'No connection. Check your internet and try again.';
+
+  @override
+  String get errorTimeout => 'The server took too long. Try again.';
+
+  @override
+  String get errorServer => 'The server is not responding right now. Try again in a few minutes.';
+
+  @override
+  String get errorGeneric => 'Something went wrong. Try again.';
 
   @override
   String get tagline => 'Welcome to Equitime Chronometer';
