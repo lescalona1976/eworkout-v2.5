@@ -229,7 +229,7 @@ class ChronometerPreferencesController extends Notifier<ChronometerPreferences> 
   // Si quedó algo sin subir a la cuenta.
   bool get pending => _store.chronometerPending;
 
-  // Todo cambio pasa por aquí: el teléfono y el aviso de «sin subir» de la pantalla quedan al día.
+  // Todo cambio pasa por aquí: el teléfono y el estado de «sin subir» quedan al día.
   Future<void> _save({
     required String json,
     required DateTime? updatedAt,
@@ -317,7 +317,7 @@ final chronometerPreferencesProvider = NotifierProvider<ChronometerPreferencesCo
   ChronometerPreferencesController.new,
 );
 
-// Si las preferencias del cronómetro tienen algo sin subir a la cuenta: el aviso de su pantalla.
+// Si las preferencias del cronómetro tienen algo sin subir a la cuenta (ya no se muestra fijo en su pantalla: el aviso corto lo dice).
 class ChronometerPendingController extends Notifier<bool> {
   @override
   bool build() => ref.watch(preferencesProvider).chronometerPending;

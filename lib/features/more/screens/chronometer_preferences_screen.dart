@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_menu.dart';
-import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_segmented.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_swatch.dart';
 import '../../../design/widgets/app_switch.dart';
+import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../chronometer_preferences.dart';
 
@@ -75,18 +76,26 @@ class ChronometerPreferencesScreen extends ConsumerWidget {
         ],
       ),
     );
-    if (picked == null) return;
-    final controller = ref.read(chronometerPreferencesProvider.notifier);
-    await controller.change(ref.read(chronometerPreferencesProvider).withColor(which, picked));
+    if (picked == null || !context.mounted) return;
+    await _apply(context, ref, ref.read(chronometerPreferencesProvider).withColor(which, picked));
+  }
+
+  // Todo cambio: al teléfono y a la cuenta, y lo confirma el aviso corto de abajo, como eAuction (`showAppToast`), en vez de un
+  // mensaje fijo arriba que parpadeaba mientras subía (Luis, 8-Dic). Sin red o con el servidor caído, el aviso dice que quedó
+  // en el teléfono y que sube al volver la conexión.
+  static Future<void> _apply(BuildContext context, WidgetRef ref, ChronometerPreferences next) async {
+    if (next == ref.read(chronometerPreferencesProvider)) return;
+    final l10n = AppLocalizations.of(context);
+    await ref.read(chronometerPreferencesProvider.notifier).change(next);
+    if (!context.mounted) return;
+    showAppToast(context, ref.read(connectivityProvider).isDown ? l10n.prefPending : l10n.prefSaved);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final prefs = ref.watch(chronometerPreferencesProvider);
-    final controller = ref.read(chronometerPreferencesProvider.notifier);
-    final pending = ref.watch(chronometerPendingProvider);
-    void change(ChronometerPreferences next) => controller.change(next);
+    void change(ChronometerPreferences next) => _apply(context, ref, next);
 
     Widget toggle(String label, bool value, ChronometerPreferences Function(bool) apply, {String? subtitle}) =>
         AppMenuRow(
@@ -104,7 +113,6 @@ class ChronometerPreferencesScreen extends ConsumerWidget {
       backLabel: l10n.back,
       onBack: () => Navigator.of(context).maybePop(),
       children: [
-        if (pending) ...[AppMessage(text: l10n.prefPending), const SizedBox(height: AppSpace.l)],
         AppMenuTitle(l10n.prefSurface),
         AppSegmented<WorkoutSurface>(
           options: [

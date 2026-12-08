@@ -304,6 +304,9 @@ void main() {
     expect(bodyOf(phone, 'PUT /me/preferences')['chronometer']['isSaveOnStop'], isTrue);
     expect(phone.preferences.chronometerPending, isFalse);
     expect(jsonDecode(phone.preferences.chronometerJson!)['isSaveOnStop'], isTrue);
+    // La confirmación es el aviso corto de abajo, no un mensaje fijo arriba.
+    expect(find.text(l10n.prefSaved), findsOneWidget);
+    expect(find.text(l10n.prefPending), findsNothing);
 
     await tapVisible(tester, find.text(l10n.surfaceTurf));
     expect(bodyOf(phone, 'PUT /me/preferences')['chronometer']['workoutSurface'], 'Turf');

@@ -1430,6 +1430,12 @@ abstract class AppLocalizations {
   /// **'Guardadas en este teléfono. Suben a tu cuenta cuando vuelva la conexión.'**
   String get prefPending;
 
+  /// No description provided for @prefSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Preferencias guardadas.'**
+  String get prefSaved;
+
   /// No description provided for @prefSurface.
   ///
   /// In es, this message translates to:

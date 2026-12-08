@@ -360,6 +360,7 @@
   "supportSend": "Enviar",
   "prefSubtitle": "Se guardan en este teléfono y en tu cuenta",
   "prefPending": "Guardadas en este teléfono. Suben a tu cuenta cuando vuelva la conexión.",
+  "prefSaved": "Preferencias guardadas.",
   "prefSurface": "Superficie",
   "surfaceDirt": "Arena",
   "surfaceTurf": "Grama",

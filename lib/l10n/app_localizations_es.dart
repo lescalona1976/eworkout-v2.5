@@ -743,6 +743,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefPending => 'Guardadas en este teléfono. Suben a tu cuenta cuando vuelva la conexión.';
 
   @override
+  String get prefSaved => 'Preferencias guardadas.';
+
+  @override
   String get prefSurface => 'Superficie';
 
   @override

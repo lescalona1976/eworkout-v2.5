@@ -231,6 +231,7 @@
   "supportSend": "Send",
   "prefSubtitle": "Saved on this phone and in your account",
   "prefPending": "Saved on this phone. They upload to your account when the connection is back.",
+  "prefSaved": "Preferences saved.",
   "prefSurface": "Surface",
   "surfaceDirt": "Dirt",
   "surfaceTurf": "Turf",
