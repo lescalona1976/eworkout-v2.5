@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · «Más» como eAuction 2.0 · entrega 1 · 8-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* «Más» de la 2.5, calcada de eAuction 2.0 (more_screen.dart, app_menu.dart, app_sheet.dart, app_segmented.dart, AppFormPage)
+   con el dorado de la 2.5 y todas las funciones de la 2.3.1. 360: 360_MAS_20261208.md */
+.device{height:780px}
+svg.s{width:20px;height:20px;display:block}
+.scr{flex:1;overflow:auto;background:var(--sLow)}
+/* Cabecera de Más: AppBar con logo de 38 + título, esquinas de abajo redondeadas */
+.mbar{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;background:var(--card);border-radius:0 0 12.5px 12.5px;box-shadow:0 1px 0 var(--line)}
+.mbar b{font-size:20px;flex:1}
+.hlogo{width:38px;height:38px;border-radius:7px;background:#fff;border:1.5px solid #283583;display:grid;place-items:center;overflow:hidden;flex:none}
+.hlogo img{width:32px;height:32px}
+.q38{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--primary);flex:none;font-weight:800}
+.list{padding:14px;display:grid;gap:14px}
+/* Tarjeta de perfil */
+.pc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.av{width:54px;height:54px;border-radius:50%;background:var(--primaryC);color:var(--onPrimaryC);display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.av.big{width:88px;height:88px;font-size:30px;position:relative;margin:0 auto}
+.av.big .cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;border:2px solid var(--card)}
+.av.big .cam svg{width:16px;height:16px}
+.pc .t{flex:1;min-width:0} .pc .t b{display:block;font-size:16px} .pc .t small{color:var(--muted);font-size:12.5px}
+/* AppMenuGroup / AppMenuTitle / AppMenuRow */
+.mt{font-size:11.5px;font-weight:700;letter-spacing:.8px;color:var(--muted);margin:0 4px 6px}
+.mg{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mr{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px}
+.mr+.mr{border-top:1px solid var(--line)}
+.ic{width:38px;height:38px;border-radius:8px;background:var(--sMid);color:var(--primary);display:grid;place-items:center;flex:none}
+.ic img{width:26px;height:26px}
+.mr .l{flex:1;min-width:0;font-size:14.5px} .mr .l small{display:block;color:var(--muted);font-size:12px}
+.mr .v{color:var(--muted);font-size:13px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr .ch{width:18px;color:var(--outline);flex:none} .mr .ch svg{width:18px;height:18px}
+.mr.danger .ic{color:var(--error)}
+.tg{width:44px;height:26px;border-radius:99px;background:var(--primary);position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.tg.off{background:var(--line)} .tg.off::after{right:auto;left:3px}
+.btn svg{width:18px;height:18px}
+.btn.do{border:1.5px solid var(--error);color:var(--error)}
+/* AppFormPage */
+.fp{display:flex;flex-direction:column;height:100%;background:var(--surface)}
+.hdr{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 12px}
+.back{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.hdr .sp{flex:1}
+.fbody{padding:4px 16px 20px;display:grid;gap:12px;align-content:start;overflow:auto}
+.fbody h3{margin:0;font-size:26px;line-height:1.1} .fbody .sub{font-size:13.5px;color:var(--muted);margin-top:-6px}
+/* Hojas */
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.45);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 22px;display:grid;gap:12px}
+.sheet .grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 4px}
+.sh{display:flex;gap:12px;align-items:flex-start}
+.sh .ic{background:var(--primaryC);color:var(--onPrimaryC)}
+.sh b{font-size:18px;display:block} .sh small{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.seg2{display:flex;background:var(--sMid);border-radius:12px;padding:3px;gap:3px}
+.seg2 span{flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg2 span.on{background:var(--card);color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)}
+.seg2 svg{width:17px;height:17px}
+.sw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:99px;border:1.5px solid var(--line);font-size:12.5px;font-weight:600}
+.chips span.on{border-color:var(--primary);background:var(--primaryC);color:var(--onPrimaryC)}
+.chips i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+.ta{border:1.5px solid var(--line);border-radius:12px;min-height:120px;padding:10px 12px;font-size:14px;color:var(--muted);background:var(--card)}
+.code{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.code span{height:50px;border:1.5px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:700;background:var(--card)}
+.code span.cur{border-color:var(--primary);box-shadow:0 0 0 3px var(--primaryC)}
+.st{font-size:12.5px;font-weight:700} .st.ok{color:#2E7D32} .st.no{color:var(--error)} .st.ask{color:var(--muted);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--primaryC);color:var(--onPrimaryC);margin-left:4px}
+.new{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;background:#2E7D32;color:#fff;margin-left:6px;vertical-align:middle}
+.mejora{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;background:var(--primary);color:var(--onPrimary);margin-left:6px;vertical-align:middle}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.center{text-align:center;font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;font-size:13px;width:100%} td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:var(--sMid)}
+.navb{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 0 10px}
+.navb div{display:grid;justify-items:center;font-size:10.5px;color:var(--muted);gap:2px}
+.navb img{width:26px;height:26px;opacity:.55} .navb .on{color:var(--primary);font-weight:700} .navb .on img{opacity:1}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></g></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></g></symbol>
+  <symbol id="bad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></g></symbol>
+  <symbol id="mid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/></g></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="img" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></g></symbol>
+  <symbol id="tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 12h3M12 6v12M12 6h3M12 18h3"/></g></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></g></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="fact" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9.5l1.5 1.5 3-3M7 15l1.5 1.5 3-3M14 10h4M14 15.5h4"/></g></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+  <symbol id="pdf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></g><text x="12" y="17" font-size="5.5" font-weight="800" text-anchor="middle" fill="currentColor" font-family="sans-serif">PDF</text></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="forum" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></g></symbol>
+  <symbol id="unfold" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M8 15l4 4 4-4"/></symbol>
+  <symbol id="staro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></g></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M15 8l2 2"/></g></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2" stroke-linecap="round"/></g></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/></g></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></g></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M12 13l-2.2-2.1a1.5 1.5 0 012.2-2 1.5 1.5 0 012.2 2z" fill="currentColor"/></g></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
+  <symbol id="play2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></g></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></g></symbol>
+  <symbol id="broom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-4 9M6 12h10l2 9H4z"/></g></symbol>
+  <symbol id="logout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></g></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></g></symbol>
+  <symbol id="archive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></g></symbol>
+  <symbol id="checks" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4 8-9M10 15l2 2 8-9"/></g></symbol>
+  <symbol id="ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></g></symbol>
+  <symbol id="mic2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></g></symbol>
+  <symbol id="palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 100 18c1.2 0 1.6-.9 1.2-1.8-.5-1 .1-2.2 1.3-2.2H17a4 4 0 004-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></g></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></g></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></g></symbol>
+  <symbol id="face" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a4 4 0 005 0"/></g></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="auto" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor"/></g></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3.5 11.5L20.5 4l-6 16.5-3-7z"/></symbol>
+  <symbol id="unlink" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/><path d="M4 4l16 16"/></g></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <h1>«Más» de la 2.5, con el estilo de eAuction 2.0 <span class="tag">entrega 1</span></h1>
+    <p class="lead">Una sola lista por secciones, como «Más» de eAuction (sus mismos componentes: <code>AppMenuGroup</code>, <code>AppMenuRow</code>,
+      hojas con <code>AppSegmented</code> y sub-pantallas en <code>AppFormPage</code>), con <b>todas las funciones de la 2.3.1</b> (que tenía dos
+      pestañas: Perfil y Configuraciones). <span class="new">NUEVO</span> = no existía en la 2.3.1; <span class="mejora">MEJORA</span> = existía con defectos.
+      El inventario completo y lo abierto están en <code>360_MAS_20261208.md</code>.</p>
+  </header>
+
+  <div class="bar">
+    <b>Tema</b>
+    <div class="seg" id="theme"><button class="on" data-t="light">Claro</button><button data-t="dark">Oscuro</button></div>
+  </div>
+
+  <div class="phones">
+    <!-- 1. Más -->
+    <div class="ph">
+      <div class="cap">1 · Más<small>Tarjeta de perfil, secciones en mayúsculas y las flechas alineadas (Luis en eAuction, 16-Nov)</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Más</b><div class="q38" title="Ayuda">?</div></div>
+        <div class="scr"><div class="list">
+          <div class="pc"><div class="av">LE</div><div class="t"><b>Luis Escalona</b><small>luis@ejemplo.com</small></div><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+
+          <div><div class="mt">TU CUENTA</div><div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#key"/></svg></span><span class="l">Cambiar clave <span class="mejora">MEJORA</span></span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#phone"/></svg></span><span class="l">Mis aparatos y accesos <span class="new">NUEVO</span></span><span class="v">1 aparato</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+          </div></div>
+
+          <div><div class="mt">CRONÓMETRO</div><div class="mg">
+            <div class="mr"><span class="ic"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span><span class="l">Preferencias del cronómetro<small>Superficie, colores, sonidos y botones</small></span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+          </div></div>
+
+          <div><div class="mt">LA APP</div><div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#moon"/></svg></span><span class="l">Apariencia <span class="new">NUEVO</span></span><span class="v">Sistema</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#globe"/></svg></span><span class="l">Idioma</span><span class="v">Español</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#shield"/></svg></span><span class="l">Permisos del teléfono <span class="mejora">MEJORA</span></span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#play"/></svg></span><span class="l">Bienvenida al abrir</span><span class="tg"></span></div>
+          </div></div>
+
+          <div><div class="mt">INFORMACIÓN</div><div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#info"/></svg></span><span class="l">Acerca de <span class="mejora">MEJORA</span></span><span class="v">2.5.0 (250)</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#forum"/></svg></span><span class="l">Soporte y sugerencias</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#shield"/></svg></span><span class="l">Privacidad</span><span class="ch"><svg class="s"><use href="#ext"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#doc"/></svg></span><span class="l">Términos <span class="new">NUEVO</span></span><span class="ch"><svg class="s"><use href="#ext"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#broom"/></svg></span><span class="l">Limpiar caché <span class="new">NUEVO</span></span><span class="v">84 MB</span><span class="ch"></span></div>
+          </div></div>
+
+          <div class="btn o"><svg class="s"><use href="#logout"/></svg>Cerrar sesión</div>
+          <div class="btn do"><svg class="s"><use href="#trash"/></svg>Borrar cuenta</div>
+        </div></div>
+        <div class="navb"><div><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</div><div><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</div><div><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</div><div><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</div><div class="on"><img src="maqueta_assets/more_karelis.png" alt="">Más</div></div>
+      </div>
+    </div>
+
+    <!-- 2. Perfil -->
+    <div class="ph">
+      <div class="cap">2 · Perfil<small>AppFormPage. Guarda solo lo que cambió; la foto con hoja (cámara, fotos, quitar)</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Perfil</h3><div class="sub">Tus datos</div>
+          <div class="av big">LE<span class="cam"><svg class="s"><use href="#cam"/></svg></span></div>
+          <div class="two"><div class="field"><label>Nombre</label><div class="in"><span>Luis</span></div></div><div class="field"><label>Apellido</label><div class="in"><span>Escalona</span></div></div></div>
+          <div class="field"><label>Correo</label><div class="in"><svg class="s"><use href="#mail"/></svg><span>luis@ejemplo.com</span><span style="color:var(--primary);font-weight:700;font-size:13px">Cambiar</span></div></div>
+          <div class="field"><label>Teléfono (opcional)</label><div class="in"><svg class="s"><use href="#phone"/></svg><span>+506 8888 8888</span></div></div>
+          <div class="mg"><div class="mr"><span class="ic"><svg class="s"><use href="#face"/></svg></span><span class="l">Entrar con Face ID</span><span class="tg"></span></div></div>
+          <div class="btn p"><svg class="s"><use href="#save"/></svg>Guardar</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 3. Cambiar correo -->
+    <div class="ph">
+      <div class="cap">3 · Cambiar correo <span class="mejora">MEJORA</span><small>Con la clave y el código de 6 cifras al correo nuevo (en la 2.3.1 se cambiaba sin nada)</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody"><h3>Perfil</h3></div>
+        <div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic"><svg class="s"><use href="#mail"/></svg></span><div><b>Cambiar tu correo</b><small>Te mandamos un código de 6 cifras al correo nuevo. Hasta confirmarlo, sigues entrando con el de ahora.</small></div></div>
+          <div class="field"><label>Correo nuevo</label><div class="in"><span>luis.nuevo@ejemplo.com</span></div></div>
+          <div class="field"><label>Tu clave</label><div class="in"><span>••••••••</span></div></div>
+          <div class="field"><label>Código que llegó al correo nuevo</label><div class="code"><span>4</span><span>8</span><span class="cur"></span><span></span><span></span><span></span></div></div>
+          <div class="row"><div class="btn o"><svg class="s"><use href="#x"/></svg>Cancelar</div><div class="btn p"><svg class="s"><use href="#save"/></svg>Confirmar</div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 4. Cambiar clave -->
+    <div class="ph">
+      <div class="cap">4 · Cambiar clave <span class="mejora">MEJORA</span><small>Hoja de eAuction. Comprueba la actual en el servidor; los demás aparatos entran con la nueva</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Más</b><div class="q38">?</div></div>
+        <div class="scr"></div>
+        <div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic"><svg class="s"><use href="#key"/></svg></span><div><b>Cambiar clave</b><small>Escribe tu clave actual y la nueva, de 6 caracteres o más. Los demás aparatos deberán entrar con la nueva.</small></div></div>
+          <div class="field"><label>Clave actual</label><div class="in"><span>••••••••</span></div></div>
+          <div class="field"><label>Clave nueva</label><div class="in focus"><span>••••••</span></div></div>
+          <div class="field"><label>Repite la clave nueva</label><div class="in"><span></span></div></div>
+          <div class="row"><div class="btn o"><svg class="s"><use href="#x"/></svg>Cancelar</div><div class="btn p"><svg class="s"><use href="#key"/></svg>Cambiar</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Mis aparatos -->
+    <div class="ph">
+      <div class="cap">5 · Mis aparatos y accesos <span class="new">NUEVO</span><small>Como eAuction: liberar otro aparato pide la clave; accesos del último mes</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Mis aparatos</h3><div class="sub">2 aparatos</div>
+          <div class="mt">APARATOS CON SESIÓN</div>
+          <div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#phone"/></svg></span><span class="l">Apple iPhone 15 · Este aparato<small>Hoy 9:40 · San José, CR</small></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#phone"/></svg></span><span class="l">Samsung Galaxy S23<small>3-Dic · Heredia, CR</small></span><div class="btn sm" style="border:1.5px solid var(--error);color:var(--error)"><svg class="s"><use href="#unlink"/></svg>Liberar</div></div>
+          </div>
+          <div class="note">Una cuenta, un teléfono. Liberar uno lo saca y deja la ranura libre.</div>
+          <div class="mt">ÚLTIMOS ACCESOS</div>
+          <div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#pin"/></svg></span><span class="l">Hoy 9:40<small>San José, CR</small></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#pin"/></svg></span><span class="l">5-Dic 18:12<small>Heredia, CR</small></span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 6. Preferencias del cronómetro -->
+    <div class="ph">
+      <div class="cap">6 · Preferencias del cronómetro<small>Las 11 de la 2.3.1 (cmp_preferences), en el estilo de eAuction. También se abren desde el cronómetro</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Cronómetro</h3><div class="sub">Se guardan en este teléfono y en tu cuenta</div>
+          <div class="mt">SUPERFICIE</div>
+          <div class="seg2"><span class="on">Arena</span><span>Grama</span><span>Sintética</span></div>
+          <div class="mt">CABALLO SIN ASIGNAR</div>
+          <div class="chips"><span class="on"><i style="background:#3A4DB0"></i>Sin asignar</span><span><i style="background:#222"></i>Negro</span><span><i style="background:#9C4A1A"></i>Alazán</span><span><i style="background:#5A3A22"></i>Castaño</span><span><i style="background:#9A9A9A"></i>Tordillo</span><span><i style="background:#fff"></i>Blanco</span></div>
+          <div class="mt">COLORES</div>
+          <div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#palette"/></svg></span><span class="l">Recorrido del trabajo</span><span class="sw" style="background:#000"></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#palette"/></svg></span><span class="l">Lapso</span><span class="sw" style="background:#000"></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#palette"/></svg></span><span class="l">Tiempo parcial</span><span class="sw" style="background:#000"></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#palette"/></svg></span><span class="l">Tiempo total</span><span class="sw" style="background:#000"></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#palette"/></svg></span><span class="l">Velocidad</span><span class="sw" style="background:#000"></span></div>
+          </div>
+          <div class="mt">SONIDOS Y CONTROLES</div>
+          <div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#vol"/></svg></span><span class="l">Primera llamada</span><span class="tg off"></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#vol"/></svg></span><span class="l">Desfile</span><span class="tg off"></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#vol"/></svg></span><span class="l">Caballo corriendo</span><span class="tg off"></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#save"/></svg></span><span class="l">Guardar el trabajo al detener</span><span class="tg off"></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#vol"/></svg></span><span class="l">Usar los botones de volumen<small>Arriba: inicia o marca lapso. Abajo: detiene o guarda</small></span><span class="tg"></span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 7. Apariencia -->
+    <div class="ph">
+      <div class="cap">7 · Apariencia <span class="new">NUEVO</span><small>Hoja de eAuction: Sistema (por defecto), Claro u Oscuro; cambia al instante</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Más</b><div class="q38">?</div></div>
+        <div class="scr"></div><div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic"><svg class="s"><use href="#moon"/></svg></span><div><b>Apariencia</b><small>Clara, oscura o como el teléfono.</small></div></div>
+          <div class="seg2"><span class="on"><svg class="s"><use href="#auto"/></svg>Sistema</span><span><svg class="s"><use href="#sun"/></svg>Claro</span><span><svg class="s"><use href="#moon"/></svg>Oscuro</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Idioma -->
+    <div class="ph">
+      <div class="cap">8 · Idioma<small>Hoja de eAuction: cada opción en su idioma; se guarda en el teléfono y manda sobre todo</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Más</b><div class="q38">?</div></div>
+        <div class="scr"></div><div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic"><svg class="s"><use href="#globe"/></svg></span><div><b>Idioma</b><small>La app cambia al instante; se guarda en este teléfono.</small></div></div>
+          <div class="seg2"><span class="on">Español</span><span>English</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 9. Permisos -->
+    <div class="ph">
+      <div class="cap">9 · Permisos del teléfono <span class="mejora">MEJORA</span><small>Estado real, se relee al volver de los ajustes; se piden al usarlos, nunca al arrancar</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Permisos</h3><div class="sub">Para qué los usa la app</div>
+          <div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#bell"/></svg></span><span class="l">Notificaciones<small>Trabajos agendados y compartidos</small></span><span class="st ok">Permitido</span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#cam"/></svg></span><span class="l">Cámara<small>Fotos y videos del trabajo</small></span><span class="st ask">Al usarla</span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#mic"/></svg></span><span class="l">Micrófono<small>Notas de voz</small></span><span class="st ask">Al usarlo</span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#img"/></svg></span><span class="l">Fotos<small>Elegir fotos y guardar videos</small></span><span class="st ask">Al usarlas</span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#pin"/></svg></span><span class="l">Ubicación<small>El clima del trabajo</small></span><span class="st no">Negado</span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#bell"/></svg></span><span class="l">Alarmas y recordatorios<small>Solo Android 12 o más</small></span><span class="st ok">Permitido</span></div>
+          </div>
+          <div class="btn o"><svg class="s"><use href="#ext"/></svg>Abrir ajustes del teléfono</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 10. Acerca de -->
+    <div class="ph">
+      <div class="cap">10 · Acerca de <span class="mejora">MEJORA</span><small>La versión sale de la app, no escrita a mano (D-17); licencias de código abierto</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Acerca de</h3><div class="sub">Versión 2.5.0 (250)</div>
+          <div style="width:120px;margin:4px auto;background:#fff;border-radius:18px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.15)"><img src="maqueta_assets/logo_full_blue.png" alt="" style="width:100%;display:block"></div>
+          <p style="margin:0;font-size:13.5px;color:var(--muted)">Equitime Cronómetro registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.</p>
+          <p style="margin:0;font-size:13.5px;color:var(--muted)">Los textos legales de la 2.3.1 se revisan contra el código antes de publicar, como en eAuction.</p>
+          <div class="btn o"><svg class="s"><use href="#doc"/></svg>Licencias de código abierto</div>
+          <div class="center">© 2026 Gelfenstein Farm</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 11. Soporte y sugerencias -->
+    <div class="ph">
+      <div class="cap">11 · Soporte y sugerencias<small>De la 2.3.1 (estaba en el menú lateral). Te llega copia al correo</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Soporte</h3><div class="sub">Cuéntanos qué pasó o qué te gustaría ver</div>
+          <div class="ta">Escribe tu mensaje (10 a 1000 caracteres)…</div>
+          <div class="note">Te respondemos a luis@ejemplo.com.</div>
+          <div class="btn p"><svg class="s"><use href="#send"/></svg>Enviar</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 12. Borrar cuenta -->
+    <div class="ph">
+      <div class="cap">12 · Borrar cuenta <span class="mejora">MEJORA</span><small>Hoja roja de eAuction, con la clave y con red. Si falla, lo dice (D-1)</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Más</b><div class="q38">?</div></div>
+        <div class="scr"></div><div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic" style="background:var(--errorC);color:var(--error)"><svg class="s"><use href="#trash"/></svg></span><div><b>Borrar tu cuenta</b><small>Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. No se puede deshacer.</small></div></div>
+          <div class="field"><label>Escribe tu clave para confirmar</label><div class="in"><span>••••••••</span></div></div>
+          <div class="row"><div class="btn o"><svg class="s"><use href="#x"/></svg>Cancelar</div><div class="btn d"><svg class="s"><use href="#trash"/></svg>Borrar</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="q">
+    <h2>De dónde sale cada cosa</h2>
+    <table>
+      <tr><th>Función</th><th>2.3.1</th><th>eAuction 2.0</th><th>Propuesta</th></tr>
+      <tr><td>Perfil, foto, Face ID</td><td>Pestaña Perfil</td><td>Tarjeta → Perfil</td><td>Como eAuction</td></tr>
+      <tr><td>Correo</td><td>Libre, sin verificar (D-8)</td><td>Con la clave</td><td>Clave + código al correo nuevo</td></tr>
+      <tr><td>Clave</td><td>Sin comprobar la actual (D-7)</td><td>Hoja</td><td>Como eAuction</td></tr>
+      <tr><td>Aparatos</td><td>—</td><td>Mis aparatos</td><td>Como eAuction</td></tr>
+      <tr><td>Preferencias del cronómetro</td><td>11, solo en el teléfono (D-25)</td><td>—</td><td>Las 11; ¿también en la nube? (abierto 3)</td></tr>
+      <tr><td>Apariencia</td><td>—</td><td>Hoja</td><td>Como eAuction</td></tr>
+      <tr><td>Idioma, bienvenida</td><td>Combo, interruptor</td><td>Hoja, interruptor</td><td>Como eAuction (ya funcionan)</td></tr>
+      <tr><td>Permisos</td><td>Interruptores; no se releen</td><td>Solo lectura + ajustes</td><td>Como eAuction, se releen</td></tr>
+      <tr><td>Acerca de, privacidad, términos</td><td>Menú lateral; versión a mano</td><td>Información</td><td>Como eAuction</td></tr>
+      <tr><td>Soporte y sugerencias</td><td>Menú lateral</td><td>—</td><td>Se conserva, en Información</td></tr>
+      <tr><td>Limpiar caché</td><td>—</td><td>Información</td><td>Como eAuction</td></tr>
+      <tr><td>Cerrar sesión</td><td>No avisa al API (D-10)</td><td>Botón + logout</td><td>Como eAuction</td></tr>
+      <tr><td>Borrar cuenta</td><td>Dice «eliminada» aunque falle (D-1)</td><td>Hoja roja</td><td>Como eAuction</td></tr>
+      <tr><td>Sincronizar ahora</td><td>Dice éxito aunque falle</td><td>—</td><td>Con el tramo de sincronización</td></tr>
+      <tr><td>Notificaciones</td><td>Lista; borrar da 500</td><td>Centro con insignia</td><td>Con el tramo de avisos</td></tr>
+      <tr><td>Galería de Arte</td><td>Votar las 58 fotos</td><td>—</td><td>Propuesta: retirar (abierto 1)</td></tr>
+      <tr><td>Novedades</td><td>Solo la insignia «NUEVO»</td><td>—</td><td>Propuesta: retirar (abierto 2)</td></tr>
+    </table>
+  </section>
+
+  <section class="q">
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>Galería de Arte:</b> propongo retirarla. La 2.5 ya no usa esas 58 fotos (el login usa las 10 de eAuction).</li>
+      <li><b>Novedades:</b> propongo retirar el interruptor; lo nuevo de cada versión puede ir en la bienvenida.</li>
+      <li><b>Preferencias del cronómetro:</b> propongo guardarlas también en tu cuenta (para no perderlas al cambiar de teléfono) e importarlas de la 2.3.1 al actualizar.</li>
+      <li><b>Borrar cuenta:</b> propongo borrar todo lo suyo, como eAuction, incluidos sus trabajos y sus caballos que nadie más usa (el API 1 deja los trabajos).</li>
+      <li><b>Soporte sin red:</b> propongo que pida red, como el resto de la cuenta.</li>
+      <li><b>Unidades del clima</b> (°F/°C, mph/km/h): propongo dejarlas para el tramo del cronómetro.</li>
+    </ol>
+  </section>
+</div>
+<script>
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#theme button').forEach(x=>x.classList.toggle('on',x===b));
+  document.documentElement.dataset.theme=b.dataset.t==='dark'?'dark':''});
+</script>
+</body>
+</html>
