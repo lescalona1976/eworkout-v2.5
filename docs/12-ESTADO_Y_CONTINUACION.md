@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 14:02 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 14:06 (Costa Rica). Luis vuelve hacia las 16:30–17:00.
 
 ## Dónde estamos
 
@@ -19,9 +19,18 @@
     - drift en esquema 2: `horse`, `userhorse`, `outbox` y `sync_state`;
     - el motor de la sincronía en `lib/core/sync/`, que Trabajos reusa: cola por entidad, espera creciente, fusión por campos en el 409, cuarentena con su motivo, bajada por cursor, bajas y cambio de cuenta sin perder nada;
     - las pantallas de la maqueta entrega 2: lista, tarjeta con accesos directos por nivel y «⋯», ficha con pestañas, alta y edición, usuarios, compartir y recibir por enlace, borrar para todos y «Por subir»;
-    - el botón del cronómetro con la regla de la 2.3.1 (decisión de Luis del 8-Dic).
+    - el botón del cronómetro con la regla de la 2.3.1 (decisión de Luis del 8-Dic);
+    - **los ajustes de Luis al probar (8-Dic, de 13:49 a 14:02):**
+      - accesos directos en una fila de botones de solo ícono, en la tarjeta y en la ficha;
+      - la estrella es un botón, separada de «⋯»;
+      - avisos cortos que dicen que el cambio quedó hecho, nunca si subió; «Por subir» solo si algo quedó atascado;
+      - en el formulario, la foto arriba como en el perfil (cambiarla llega con el almacenamiento de archivos);
+      - el sexo con su símbolo y su color, como eAuction (`AppMdiIcon` y `flutter_svg` 2.3.3);
+      - ordenar la lista en una hoja: nombre (el de entrada), fecha de registro y fecha de nacimiento.
 
-  Analyze está limpio y pasan todas las pruebas (ver la bitácora del 8-Dic, 13:40). Commit local, sin push: lo revisa Luis.
+  Analyze está limpio y pasan **122 pruebas**. Todo está en GitHub; el último commit del día es el de este cierre. **Luis lo
+  probó en el simulador y lo aprobó** («se ve bien»). Paquetes nuevos del día: `share_plus` y `flutter_svg`; tras ellos hay que
+  compilar completo.
 - **Luis lo probó en el simulador de iPhone el 7-Dic:**
   - funcionan crear cuenta, verificar con el código de prueba, olvidé mi clave y el login hasta las 5 pestañas;
   - la bienvenida no sale en ese simulador porque tiene los datos de la 2.3.1, que la tenía apagada: es lo aprobado (ver 01).
@@ -47,10 +56,12 @@
    - aprobados el 360, la maqueta entrega 2 y los permisos de Luis (`01-DECISIONES.md`);
    - el API 2.0 está hecho y certificado en `echronometer_test`, con la 002 aplicada: 90/90 y Postman 53/53 (`api_v2/03-CABALLOS.md`).
 
-   **Hecho el 8-Dic (13:40):** las pantallas de Caballos en Flutter, con drift y la cola de sincronía (bitácora del 8-Dic).
+   **Hecho el 8-Dic:** las pantallas de Caballos en Flutter, con drift y la cola de sincronía, y los ajustes de Luis al probarlas
+   (bitácora del 8-Dic, de 13:40 a 14:06). Luis las probó en el simulador y las aprobó.
 
-   **Siguiente:** Luis prueba Caballos en el simulador con `scripts/dev.sh` y la base `echronometer_test`. Hay un paquete nuevo,
-   `share_plus` 13.3.1 (el de eAuction): en iOS, `pod install` corre solo con `fvm flutter run`.
+   **Siguiente (cuando vuelva Luis):** decidir el tramo que sigue. Lo natural es **Trabajos** (el cronómetro y sus archivos), que
+   reusa el motor de la sincronía y trae el almacenamiento de archivos, la foto del caballo y el orden «Último trabajo». Antes
+   se puede cerrar algún abierto de Caballos de la lista de abajo.
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):
    - los enlaces del sistema (AASA, `assetlinks.json`, dominios asociados e intent filters) para que el teléfono abra `/h/<código>`;
@@ -65,9 +76,14 @@
    tarjeta, que ya tenía la 2.3.1.
 
    **Pendiente de Luis:**
-   - correr la 002b (triggers) como root;
    - el sí para la página `/h/:código` y el AASA en el droplet;
    - confirmar el dominio de los enlaces.
+
+   **Hecho:** la 002b (5 triggers) se aplicó en `echronometer_test` con root por `~/.my.cnf`, como en eAuction (`ea7be9d`, 89/89).
+   En producción, la 002 y la 002b van al lanzar, con el sí de Luis.
+
+   **Deuda técnica de Caballos:** cuando la 002b sea obligatoria, quitar las bajas que el API escribe por su cuenta, porque
+   duplican las de los triggers.
 
 1. **Luis prueba en un teléfono físico**, cuando tenga uno:
    - el ícono y el arranque nativo;
