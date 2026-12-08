@@ -11,6 +11,8 @@ environment:
 # La pila de eAuction 2.0, con sus mismas versiones (doc 01, «Resuelto por precedente»), más drift para la base local.
 dependencies:
   connectivity_plus: ^7.3.2
+  # El aparato en el login (marca, modelo y sistema), como eAuction 2.0.
+  device_info_plus: ^13.3.0
   dio: ^5.11.1
   # La base local (decisión del 7-Dic: local primero). La 2.35.4 es del 8-Nov y la 0.3.1 de drift_flutter, del 11-Jul: las dos
   # pasan la regla de las dos semanas de eAuction.
@@ -27,6 +29,16 @@ dependencies:
   go_router: 18.1.4
   intl: ^0.20.3
   json_annotation: ^4.12.0
+  # Face ID o la huella: solo abre la sesión guardada, nunca guarda la clave (eAuction 2.0).
+  local_auth: ^3.0.2
+  # La bienvenida y el idioma elegido, antes del primer cuadro (eAuction 2.0).
+  shared_preferences: ^2.5.6
+  # Los términos y la privacidad, en el navegador.
+  url_launcher: ^6.3.3
+  # El identificador del aparato, que se crea una vez.
+  uuid: ^4.6.0
+  # Los 7 videos de la bienvenida (maqueta 5).
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -37,6 +49,9 @@ dev_dependencies:
   drift_dev: ^2.35.3
   freezed: ^4.0.3
   json_serializable: ^6.15.2
+  flutter_launcher_icons: ^0.14.4
+  # El reproductor falso de las pruebas de video (la misma versión que ya trae `video_player`).
+  video_player_platform_interface: 6.9.0
 
 flutter:
   uses-material-design: true
@@ -44,8 +59,10 @@ flutter:
   generate: true
 
   assets:
-    # Los logos de la 2.3.1.
+    # Los logos de la 2.3.1 y el ícono de la app.
     - assets/brand/
+    # Las 10 ilustraciones del inicio de sesión (las de eAuction, los mismos archivos de la 2.3.1).
+    - assets/backgrounds/
     # Los íconos de Karelis para la barra de abajo (no se negocian, doc 01, 7-Dic).
     - assets/nav/
     # El cronómetro: los GIF del caballo por pelaje y dirección, y los postes de la pista (de la 2.3.1).
@@ -63,3 +80,15 @@ flutter:
           weight: 600
         - asset: assets/fonts/Poppins-Bold.ttf
           weight: 700
+
+# El ícono de la app (maqueta 5, Luis 7-Dic): el cronómetro con la «E» y el caballo de la 2.3.1, recortado nítido del logo de
+# 2048 px (`splash_android.png`), sobre blanco. La misma configuración de eAuction 2.0, con blanco en vez de índigo.
+flutter_launcher_icons:
+  image_path: "assets/brand/app_icon.png"
+  android: "launcher_icon"
+  min_sdk_android: 24
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/brand/app_icon.png"
+  ios: true
+  remove_alpha_ios: true
+  background_color_ios: "#FFFFFF"

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El blanco del arranque (maqueta 5, Luis 7-Dic): el mismo en iOS, Android y Flutter, claro u oscuro. -->
+    <color name="launch_white">#FFFFFF</color>
+	<color name="ic_launcher_background">#FFFFFF</color>
+</resources>
