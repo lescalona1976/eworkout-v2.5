@@ -32,9 +32,9 @@ class AboutScreen extends StatelessWidget {
       children: [
         const Center(child: AppLogo(size: AppSize.logoHero)),
         const SizedBox(height: AppSpace.l),
-        Text(l10n.aboutWhat, style: AppText.body.copyWith(color: colors.ink)),
-        const SizedBox(height: AppSpace.m),
+        // Todos los párrafos con la misma letra y el mismo interlineado, el `small` de eAuction (Luis, 8-Dic).
         for (final text in [
+          l10n.aboutWhat,
           l10n.aboutParagraph1,
           l10n.aboutParagraph2,
           l10n.aboutParagraph3,
