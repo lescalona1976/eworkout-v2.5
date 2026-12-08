@@ -171,8 +171,10 @@ void main() {
     await tester.tap(find.text('Luna Tormenta'));
     await tester.pumpAndSettle();
     expect(location(tester).path, '/horses/h1');
+    // Los accesos de la ficha: una fila de botones de solo ícono, sin palabras (Luis, 8-Dic).
     for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseUsers, l10n.horseShare]) {
-      expect(find.text(text), findsOneWidget, reason: text);
+      expect(find.byTooltip(text), findsOneWidget, reason: text);
+      expect(find.text(text), findsNothing, reason: text);
     }
     expect(find.text(l10n.horseTabData), findsOneWidget);
     expect(find.text('Gran Viento'), findsOneWidget);
@@ -193,8 +195,8 @@ void main() {
     );
     await tester.tap(find.text('Sombra Negra'));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.horseTrain), findsNothing);
-    expect(find.text(l10n.horseEdit), findsNothing);
+    expect(find.byTooltip(l10n.horseTrain), findsNothing);
+    expect(find.byTooltip(l10n.horseEdit), findsNothing);
     await tester.tap(find.text(l10n.horseWorkouts));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ves los trabajos desde el'), findsOneWidget);

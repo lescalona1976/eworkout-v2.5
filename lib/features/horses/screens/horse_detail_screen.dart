@@ -157,13 +157,14 @@ class _Body extends ConsumerWidget {
               ),
               if (shortcuts.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.m),
-                Wrap(
-                  spacing: AppSpace.s,
-                  runSpacing: AppSpace.s,
+                // Una sola fila de botones de solo ícono, como en la tarjeta (Luis, 8-Dic).
+                Row(
+                  spacing: AppSpace.m,
                   children: [
                     for (final shortcut in shortcuts)
                       HorseShortcutButton(
                         shortcut: shortcut,
+                        iconOnly: true,
                         onTap: () => runShortcut(context, ref, item, shortcut),
                         onDoubleTap: shortcut == HorseShortcut.train
                             ? () => openTraining(context, ref, item, doubleTap: true)
