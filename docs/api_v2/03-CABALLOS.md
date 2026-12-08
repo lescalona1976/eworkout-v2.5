@@ -2,7 +2,7 @@
 
 > **Estado:** documentado, implementado y **certificado** el 8-Dic-2026 (12:30): la migración 002 se aplicó en `echronometer_test`
 > con el sí de Luis. Resultados en la sección 10: 90 de 90 casos, Postman 53 de 53 y 137 pruebas unitarias. Los triggers de la
-> 002b siguen pendientes (necesitan root).
+> 002b también se aplicaron en la copia (89/89 con triggers).
 >
 > **Sale de:**
 > - `sesiones/360_CABALLOS_20261208.md`;
@@ -504,7 +504,12 @@ cascada desde `user` no se cubre, y no hace falta: esa cuenta ya no existe.
 
 1. ~~Aplicar la migración 002 en `echronometer_test`~~: **hecho el 8-Dic con el sí de Luis** (sección 10). En producción, solo al
    lanzar, con script auditado y su sí.
-2. **Los triggers (`002b`) necesitan `root`:** los ejecuta Luis, con el script revisado. Sin ellos, el API 2.0 funciona, pero no ve
+2. ~~Los triggers (`002b`) necesitan `root`~~: **aplicados en `echronometer_test` el 8-Dic a las 12:54**, a pedido de Luis, con el
+   método de eAuction 2.0: `~/.my.cnf` (root) del droplet por SSH, sin que la clave salga de allí. Script auditado
+   `scripts/droplet/m002b_triggers_test.sh` (app), con ensayo en seco y la suma del archivo revisado. Con los triggers, `certify-horses`
+   da **89 de 89** y los 5 casos de la sección 7.2 pasan. **Pendiente técnico:** con los triggers, una baja que hace el API 2.0 queda
+   anotada dos veces (la suya y la del trigger). Al teléfono no le afecta (borrar dos veces es lo mismo), pero se corrige: con la
+   002b obligatoria en el lanzamiento, el API deja de escribir sus propias bajas de accesos. Sin ellos, el API 2.0 funciona, pero no ve
    las versiones ni las bajas que hacen el API actual y el panel.
 3. **La página pública `/h/:código`,** y las rutas nuevas en el AASA y en `assetlinks.json`, son escritura en el droplet y van con el
    tramo de la app. Hasta entonces, el enlace se prueba con Postman.
