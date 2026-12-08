@@ -71,7 +71,7 @@
      - los avisos van en Más;
      - «⇇ Trabajos» es la primera herramienta de abajo;
      - **las tres barras de abajo son una sola pieza**;
-   - **lo siguiente** es rehacer la maqueta de Trabajos con esa navegación, las pestañas de eAuction (Trabajo, Galería y Datos) y la fuente de cada cuadro. La de la entrega 1 ya no vale. Después:
+   - **la maqueta de Trabajos, entrega 2,** está en [sesiones/maqueta_trabajos_entrega2_20261208.html](sesiones/maqueta_trabajos_entrega2_20261208.html), con 14 cuadros y la fuente de cada uno. Espera el sí de Luis y sus 4 respuestas (360 § 22). Después:
      - el sí de Luis;
      - `api_v2/04-TRABAJOS.md` con la migración 003;
      - las pantallas.
