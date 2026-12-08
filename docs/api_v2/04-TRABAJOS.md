@@ -1,7 +1,8 @@
 # API 2.0, tramo 4: Trabajos
 
-> **Estado:** documentado el 8-Dic-2026 (17:19). El ensayo en seco de la migración 003 en `echronometer_test` dio 27 de 27
-> (sección 10). **Falta el sí de Luis** para aplicarla, y después la 003b, que corre root.
+> **Estado:** documentado el 8-Dic-2026 (17:19). **La 003 y la 003b están aplicadas en `echronometer_test`** (17:49, con el sí
+> de Luis): verify 21 de 21, los 5 triggers creados por root, y Caballos (89/89) y Más (83/83) siguen pasando (sección 10).
+> Sigue el módulo `workouts` del API 2.0.
 >
 > **Sale de:**
 > - `sesiones/360_TRABAJOS_20261208.md` (§ 5, 6, 11, 12, 13 y 23);
@@ -510,8 +511,9 @@ La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos co
 
 ## 9. Abierto, para Luis
 
-1. **Aplicar la 003 en `echronometer_test`.** El ensayo en seco dio 27 de 27 (sección 10).
-2. **Aplicar la 003b** con `scripts/droplet/m003b_triggers_test.sh --apply`, después de la 003, con el método de la 002b.
+1. ~~Aplicar la 003 en `echronometer_test`~~: **hecho el 8-Dic con el sí de Luis** (sección 10). En producción, solo al lanzar,
+   con script auditado y su sí.
+2. ~~Aplicar la 003b~~: **hecho el 8-Dic** con `scripts/droplet/m003b_triggers_test.sh --apply` (root, método de la 002b).
 3. **Las bajas dobles.** Como en Caballos (03, § 9.2), con los triggers una baja del API 2.0 queda anotada dos veces. Al teléfono no le
    afecta. Se corrige en el lanzamiento, con la 003b obligatoria.
 
@@ -533,9 +535,25 @@ La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos co
   `95/966141034`.
 - Triggers que ya hay: los 2 de velocidad de `workouttime`.
 
+### Aplicación (8-Dic-2026, de 17:30 a 17:49, con el sí de Luis)
+
+1. **`check-003.mjs dry-run`** otra vez: 27 de 27.
+2. **`test-db.mjs migrate migrations/003_workouts.sql`:** 4 sentencias aplicadas, sin errores.
+3. **`check-003.mjs verify`:** **21 de 21.**
+   - Las piezas tienen el tipo esperado; `workoutcomment` nace vacía y sus llaves van en cascada.
+   - Las huellas de `workout`, `userhorseworkout` y `shareworkout` son **idénticas** a las del ensayo: no se pisó ni `lastAccessDate`.
+4. **`m003b_triggers_test.sh`:** en seco, y después `--apply`.
+   - Quedaron los 5 triggers, de `root@localhost`, junto a los 2 de velocidad, que no se tocaron.
+5. **Sin regresiones.** Se repitieron las certificaciones que borran caballos y cuentas con trabajos, que es donde los triggers
+   podían chocar:
+   - `certify-horses.mjs` **89 de 89**;
+   - `certify-more.mjs` **83 de 83**.
+   - En esos borrados, `trg_workout_tombstone` anotó 3 copias de trabajo, cada una con sus lapsos, y 4 bajas por usuario.
+   - No quedó ninguna cuenta `cert-*`.
+
+Se usó un túnel propio y se cerró al terminar.
+
 ### Lo que falta
 
-1. Con el sí de Luis: `test-db.mjs migrate migrations/003_workouts.sql` y `check-003.mjs verify`. Las huellas deben salir iguales.
-2. La 003b con root, y su comprobación.
-3. Implementar el módulo y `certify-workouts.mjs`, con cada celda de la matriz de la sección 3 probada con usuarios `cert-*` de
+1. Implementar el módulo y `certify-workouts.mjs`, con cada celda de la matriz de la sección 3 probada con usuarios `cert-*` de
    correo `@example.invalid`, como `certify-horses`.

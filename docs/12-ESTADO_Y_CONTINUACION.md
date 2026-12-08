@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 17:24 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 17:49 (Costa Rica).
 
 ## Dónde estamos
 
@@ -73,9 +73,11 @@
      - **las tres barras de abajo son una sola pieza**;
    - **la maqueta de Trabajos, entrega 2.1,** está en [sesiones/maqueta_trabajos_entrega2_20261208.html](sesiones/maqueta_trabajos_entrega2_20261208.html), con 14 cuadros y la fuente de cada uno; Luis respondió sus 4 preguntas (360 § 23);
    - **[api_v2/04-TRABAJOS.md](api_v2/04-TRABAJOS.md) está escrito (8-Dic, 17:19)**, con la migración 003 (`api_echronometer_v2/migrations/003_workouts.sql`), la 003b de triggers y `scripts/check-003.mjs`:
-     - el ensayo en seco en `echronometer_test` dio **27 de 27**, sin escribir nada;
-     - **espera el sí de Luis** para aplicar la 003 y, después, la 003b con `scripts/droplet/m003b_triggers_test.sh --apply` (root, método de la 002b);
-     - después: el módulo `workouts` del API 2.0, `certify-workouts.mjs` y las pantallas.
+     - **la 003 y la 003b están aplicadas en `echronometer_test`** (17:49, con el sí de Luis):
+       - verify dio 21 de 21, con las huellas iguales;
+       - los 5 triggers quedaron creados por root;
+       - Caballos sigue en 89/89 y Más en 83/83;
+     - **sigue:** el módulo `workouts` del API 2.0, `certify-workouts.mjs` y las pantallas.
    - **Al construir:** `ChronometerScreen` ya no es provisional a pantalla completa con barra. La pestaña 0 abre el cronómetro sin barra. La palabra «Entrenar» (`horseTrain`) pasa a «Cronómetro».
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):
