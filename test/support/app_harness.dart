@@ -1,6 +1,9 @@
 import 'package:eworkout/app/app.dart';
 import 'package:eworkout/app/router.dart';
+import 'package:drift/drift.dart';
+import 'package:drift/native.dart';
 import 'package:eworkout/core/api/api_client.dart';
+import 'package:eworkout/core/db/app_database.dart';
 import 'package:eworkout/core/network/connectivity_controller.dart';
 import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
@@ -23,7 +26,17 @@ class TestPhone {
     api.on('GET /me/preferences', [
       const FakeReply(200, {'chronometer': <String, Object>{}, 'updatedAt': null}),
     ]);
+    // Y baja sus caballos (`/sync/changes`): por defecto, ninguno.
+    api.on('GET /sync/changes', [
+      const FakeReply(200, {'changes': <Object>[], 'nextCursor': '', 'hasMore': false, 'serverTime': null}),
+    ]);
   }
+
+  // La base local en memoria (drift). Las consultas que se miran se cierran al instante: sin relojes pendientes al terminar. No
+  // se cierra al final: si la prueba falla, cerrarla esperaría al reloj falso y la corrida se colgaría.
+  final AppDatabase database = AppDatabase.forTesting(
+    DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true),
+  );
 
   final FakeSecureStore store;
   final FakeBiometrics biometrics;
@@ -44,6 +57,7 @@ class TestPhone {
       biometricsProvider.overrideWithValue(biometrics),
       dioProvider.overrideWithValue(api.dio()),
       networkProbeProvider.overrideWithValue(network),
+      appDatabaseProvider.overrideWithValue(database),
       routerProvider.overrideWith((ref) {
         final router = buildRouter(initialLocation: initialLocation, ref: ref);
         ref.onDispose(router.dispose);
@@ -58,6 +72,7 @@ class TestPhone {
     Map<String, Object> preferenceValues = const {},
     String initialLocation = AppRoutes.splash,
     Brightness brightness = Brightness.light,
+    List<Override> extraOverrides = const [],
   }) async {
     tester.platformDispatcher.platformBrightnessTestValue = brightness;
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -68,7 +83,10 @@ class TestPhone {
     final values = {'ew2_language': 'es', ...preferenceValues};
     await tester.pumpWidget(
       ProviderScope(
-        overrides: await overrides(preferenceValues: values, initialLocation: initialLocation),
+        overrides: [
+          ...await overrides(preferenceValues: values, initialLocation: initialLocation),
+          ...extraOverrides,
+        ],
         child: const EworkoutApp(),
       ),
     );

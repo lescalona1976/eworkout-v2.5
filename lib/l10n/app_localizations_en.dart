@@ -664,7 +664,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signOutPendingBody =>
-      'Your chronometer preferences have not reached your account because there is no connection. They stay on this phone and upload when you sign in again with this account. If another account signs in, that account\'s preferences will be used.';
+      'You have changes that haven\'t reached your account because there\'s no connection: chronometer preferences or horses. They stay on this phone and upload when you sign in again with this account. If another account signs in, the preferences will be that account\'s, and your unsent horses are kept apart, without mixing.';
 
   @override
   String get errorStorageUnavailable => 'Photos cannot be uploaded yet. Try again later.';
@@ -817,4 +817,571 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prefVolumeButtonsHint => 'Up: start or mark a lap. Down: stop or save.';
+
+  @override
+  String get helpHorses =>
+      'Your horses are here: favourites first, then new ones. Tap one to see its profile. Everything is saved on your phone and uploads by itself; swipe left to remove it from your list.';
+
+  @override
+  String get horsesSearchHint => 'Name, registration, sire, dam';
+
+  @override
+  String get horsesAdd => 'Add';
+
+  @override
+  String horsesFilterAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String horsesFilterFavorites(int count) {
+    return 'Favourites $count';
+  }
+
+  @override
+  String horsesFilterNew(int count) {
+    return 'New $count';
+  }
+
+  @override
+  String horsesPendingChip(int count) {
+    return '$count to upload';
+  }
+
+  @override
+  String get horsesOfflineNote => 'No connection. Your changes are saved on the phone.';
+
+  @override
+  String get horsesEmptyTitle => 'You have no horses yet';
+
+  @override
+  String get horsesEmptyBody => 'Add the first one, or ask its owner to share the link with you.';
+
+  @override
+  String get horsesAddFirst => 'Add horse';
+
+  @override
+  String horsesNoResults(String query) {
+    return 'No horse matches “$query”.';
+  }
+
+  @override
+  String get horsesNoFavorites => 'No favourites yet. Tap a horse\'s star.';
+
+  @override
+  String get horsesNoNew => 'There are no new horses.';
+
+  @override
+  String get horsesLoading => 'Loading your horses…';
+
+  @override
+  String get genderUnassigned => 'Unassigned';
+
+  @override
+  String get genderStallion => 'Stallion';
+
+  @override
+  String get genderMare => 'Mare';
+
+  @override
+  String get genderGelding => 'Gelding';
+
+  @override
+  String get genderColt => 'Colt';
+
+  @override
+  String get genderFilly => 'Filly';
+
+  @override
+  String get accessOwner => 'Owner';
+
+  @override
+  String get accessTrainer => 'Trainer';
+
+  @override
+  String get accessGuest => 'Guest';
+
+  @override
+  String get accessBlocked => 'Blocked';
+
+  @override
+  String get accessOwnerHint => 'Does everything: trains, edits, shares and manages users.';
+
+  @override
+  String get accessTrainerHint => 'Trains and edits the details.';
+
+  @override
+  String get accessGuestHint => 'Only sees the profile and the workouts since it was shared.';
+
+  @override
+  String get accessBlockedHint => 'Can\'t see the horse; can only remove it from their list.';
+
+  @override
+  String horseAge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+      zero: 'Under 1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String horsePedigree(String sire, String dame) {
+    return 'By $sire out of $dame';
+  }
+
+  @override
+  String horsePedigreeSire(String sire) {
+    return 'By $sire';
+  }
+
+  @override
+  String horsePedigreeDame(String dame) {
+    return 'Out of $dame';
+  }
+
+  @override
+  String get horseUnnamed => 'Unnamed horse';
+
+  @override
+  String get horseNewBadge => 'NEW';
+
+  @override
+  String get horsePendingBadge => 'To upload';
+
+  @override
+  String horseGuestSince(String date) {
+    return 'You see its workouts from $date, when it was shared with you';
+  }
+
+  @override
+  String horseBlockedSince(String date) {
+    return 'Blocked since $date';
+  }
+
+  @override
+  String get horseTrain => 'Train';
+
+  @override
+  String get horseTrainHint => 'One tap: its workouts, or train if it has none. Double tap: train.';
+
+  @override
+  String get horseEdit => 'Edit';
+
+  @override
+  String get horseTrends => 'Trends';
+
+  @override
+  String get horseWorkouts => 'Workouts';
+
+  @override
+  String get horseUsers => 'Users';
+
+  @override
+  String get horseShare => 'Share';
+
+  @override
+  String get horseMoreActions => 'More actions';
+
+  @override
+  String get horseSchedule => 'Schedule';
+
+  @override
+  String get horseComingWithCalendar => 'Coming with the calendar';
+
+  @override
+  String get horseComingWithWorkouts => 'Coming with Workouts';
+
+  @override
+  String get horseComingWithWorkoutsBody => 'You\'ll see its workouts and trends here when Workouts arrives.';
+
+  @override
+  String get horseRemove => 'Remove from my list';
+
+  @override
+  String get horseRemoveHint => 'Others still have it';
+
+  @override
+  String get horseDeleteAll => 'Delete for everyone';
+
+  @override
+  String get horseDeleteAllHint => 'Owner only';
+
+  @override
+  String get horseFavoriteAdd => 'Mark as favourite';
+
+  @override
+  String get horseFavoriteRemove => 'Remove from favourites';
+
+  @override
+  String horseRemoveTitle(String name) {
+    return 'Remove $name from your list?';
+  }
+
+  @override
+  String get horseRemoveMessage => 'Others still have it. If it\'s shared with you again, it comes back.';
+
+  @override
+  String get horseRemoveConfirm => 'Remove';
+
+  @override
+  String horseRemoved(String name) {
+    return '$name left your list';
+  }
+
+  @override
+  String get horseLastOwner => 'You\'re the last Owner: delete it for everyone or make someone else Owner in Users.';
+
+  @override
+  String get horseTabData => 'Details';
+
+  @override
+  String get horseFieldGender => 'Sex';
+
+  @override
+  String get horseFieldBirth => 'Birth';
+
+  @override
+  String get horseFieldCoat => 'Coat';
+
+  @override
+  String get horseFieldRegistration => 'Registration';
+
+  @override
+  String get horseFieldSire => 'Sire';
+
+  @override
+  String get horseFieldDame => 'Dam';
+
+  @override
+  String get horseFieldBreed => 'Breed';
+
+  @override
+  String get horseFieldWeightHeight => 'Weight · Height';
+
+  @override
+  String horseWeightValue(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String horseHeightValue(String hands) {
+    return '$hands hands';
+  }
+
+  @override
+  String horseBirthValue(String date, String age) {
+    return '$date ($age)';
+  }
+
+  @override
+  String horseGuestNotice(String date) {
+    return 'You see the workouts from $date, when it was shared with you. Earlier ones aren\'t shown.';
+  }
+
+  @override
+  String get horseGone => 'This horse is no longer on your list.';
+
+  @override
+  String get horseNewTitle => 'New horse';
+
+  @override
+  String get horseEditTitle => 'Edit horse';
+
+  @override
+  String get horseFormSubtitle => 'Saved on your phone and uploaded by itself';
+
+  @override
+  String get horsePhotoLater => 'The photo arrives with the file storage of Workouts.';
+
+  @override
+  String get horseName => 'Name *';
+
+  @override
+  String get horseNameRequired => 'Type the name, at least 2 letters.';
+
+  @override
+  String get horseNameTaken => 'You already have a horse with that name. You can still save it.';
+
+  @override
+  String get horseGender => 'Sex *';
+
+  @override
+  String get horseCoat => 'Coat *';
+
+  @override
+  String get horseCoatHint => 'Colours the initials when there\'s no photo';
+
+  @override
+  String get horseBirth => 'Birth';
+
+  @override
+  String get horseOptional => 'Optional';
+
+  @override
+  String get horseRegistration => 'Registration';
+
+  @override
+  String get horseSire => 'Sire';
+
+  @override
+  String get horseDame => 'Dam';
+
+  @override
+  String get horseMoreData => 'More details: weight and height';
+
+  @override
+  String get horseWeight => 'Weight (kg)';
+
+  @override
+  String get horseHeight => 'Height (hands)';
+
+  @override
+  String get horseWeightInvalid => 'Type a weight between 0 and 9999.99.';
+
+  @override
+  String get horseHeightInvalid => 'Type a height between 0 and 99.99.';
+
+  @override
+  String get horseSave => 'Save';
+
+  @override
+  String get horseSaved => 'Changes saved. They upload by themselves.';
+
+  @override
+  String horseCreated(String name) {
+    return '$name is on your list. It uploads by itself.';
+  }
+
+  @override
+  String get horsePickDate => 'Choose';
+
+  @override
+  String get horseClearDate => 'No date';
+
+  @override
+  String get horseUsersTitle => 'Users';
+
+  @override
+  String get horseUsersYou => 'You';
+
+  @override
+  String horseUsersSince(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String horseUsersAccessTitle(String name) {
+    return '$name\'s access';
+  }
+
+  @override
+  String get horseUsersAccessHint => 'It\'s never left without an Owner: the server makes sure.';
+
+  @override
+  String get horseUsersRemove => 'Remove access';
+
+  @override
+  String horseUsersRemoveTitle(String horse, String name) {
+    return 'Remove $horse from $name?';
+  }
+
+  @override
+  String get horseUsersRemoveMessage => 'It leaves their list. You can share it again.';
+
+  @override
+  String get horseUsersChanged => 'Access changed';
+
+  @override
+  String get horseUsersRemoved => 'Access removed';
+
+  @override
+  String get horseUsersEmpty => 'No users.';
+
+  @override
+  String get horseNeedsConnectionTitle => 'Needs a connection';
+
+  @override
+  String get horseNeedsConnectionBody => 'This is done online. When the connection returns, it loads by itself.';
+
+  @override
+  String horseShareTitle(String name) {
+    return 'Share $name';
+  }
+
+  @override
+  String get horseShareMessage => 'Whoever opens the link will see it on their list, after accepting';
+
+  @override
+  String get horseShareLevels => 'Guest only sees. Trainer trains and edits the details. Owner does everything.';
+
+  @override
+  String get horseShareCreate => 'Create link';
+
+  @override
+  String horseShareExpires(String date) {
+    return 'Expires on $date. Several people can use it until then.';
+  }
+
+  @override
+  String get horseShareCopy => 'Copy';
+
+  @override
+  String get horseShareSend => 'Share';
+
+  @override
+  String get horseShareCopied => 'Link copied';
+
+  @override
+  String horseShareText(String name, String level, String url) {
+    return '$name on EQUITIME CHRONOMETER ($level): $url';
+  }
+
+  @override
+  String get shareReceiveTitle => 'A horse was shared with you';
+
+  @override
+  String shareReceiveFrom(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String shareReceiveAs(String level) {
+    return 'As $level';
+  }
+
+  @override
+  String get shareReceiveAccept => 'Accept';
+
+  @override
+  String get shareReceiveLater => 'Not now';
+
+  @override
+  String shareAccepted(String name) {
+    return '$name is on your list';
+  }
+
+  @override
+  String shareUpgraded(String level, String name) {
+    return 'You\'re now $level of $name';
+  }
+
+  @override
+  String shareSame(String name) {
+    return 'You already had $name with that access or higher: nothing changes.';
+  }
+
+  @override
+  String get shareBlocked => 'You\'re blocked on this horse: the link doesn\'t change that.';
+
+  @override
+  String get shareExpired => 'The link expired. Ask its owner for a new one.';
+
+  @override
+  String get shareNotFound => 'The link doesn\'t exist or no longer works.';
+
+  @override
+  String horseDeleteTitle(String name) {
+    return 'Delete $name for everyone?';
+  }
+
+  @override
+  String horseDeleteImpact(int users, int workouts) {
+    String _temp0 = intl.Intl.pluralLogic(
+      users,
+      locale: localeName,
+      other: '$users users lose it',
+      one: '1 user loses it',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      workouts,
+      locale: localeName,
+      other: '$workouts workouts',
+      one: '1 workout',
+      zero: 'no workouts',
+    );
+    return '$_temp0, with $_temp1. It can\'t be undone.';
+  }
+
+  @override
+  String get horseDeleteHint => 'If you only want to stop seeing it, use “Remove from my list”.';
+
+  @override
+  String get horseDeleteConfirm => 'Delete';
+
+  @override
+  String horseDeleted(String name) {
+    return '$name was deleted for everyone';
+  }
+
+  @override
+  String get pendingTitle => 'To upload';
+
+  @override
+  String get pendingSubtitle => 'Uploads by itself when the signal returns';
+
+  @override
+  String get pendingEmpty => 'Everything is uploaded.';
+
+  @override
+  String get pendingRetry => 'Retry now';
+
+  @override
+  String get pendingRetried => 'Trying again';
+
+  @override
+  String get pendingDiscard => 'Discard';
+
+  @override
+  String get pendingDiscardTitle => 'Discard this change?';
+
+  @override
+  String get pendingDiscardMessage => 'What you changed on this phone is lost and the cloud copy comes back.';
+
+  @override
+  String get pendingDiscarded => 'Change discarded';
+
+  @override
+  String get pendingNewHorse => 'New horse';
+
+  @override
+  String get pendingEdit => 'Edit';
+
+  @override
+  String get pendingMark => 'Favourite or new';
+
+  @override
+  String get pendingRemove => 'Remove from my list';
+
+  @override
+  String get pendingWaiting => 'Waiting for network';
+
+  @override
+  String get syncReasonForbidden => 'The owner removed your permission to edit it.';
+
+  @override
+  String get syncReasonBlocked => 'You were blocked on this horse.';
+
+  @override
+  String get syncReasonNotFound => 'The horse no longer exists or you no longer have access.';
+
+  @override
+  String get syncReasonLastOwner => 'You\'re the last Owner: delete it for everyone or make someone else Owner.';
+
+  @override
+  String get syncReasonAccessRemoved => 'This horse was removed from you; the change wasn\'t uploaded.';
+
+  @override
+  String get syncReasonHorseDeleted => 'It was deleted for everyone; the change wasn\'t uploaded.';
+
+  @override
+  String get syncReasonInvalid => 'The server didn\'t accept the details. Check them.';
+
+  @override
+  String syncReasonOther(String code) {
+    return 'The server didn\'t accept it ($code).';
+  }
 }

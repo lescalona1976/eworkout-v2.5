@@ -1,0 +1,162 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/horses/horses_api.dart';
+import '../../features/horses/horses_repository.dart';
+import '../../features/horses/horses_sync.dart';
+import '../api/api_client.dart';
+import '../api/api_failure.dart';
+import '../db/app_database.dart';
+import '../network/connectivity_controller.dart';
+import '../session/session_controller.dart';
+import 'outbox.dart';
+import 'sync_engine.dart';
+
+// La sincronía de la app, sola (CLAUDE.md: el usuario no elige). Cuándo corre (360 de Caballos, § 5.3): al entrar, al guardar
+// algo, al volver la señal (`NetworkStatus.recovered`, como `pending_workouts.dart` de eAuction), al volver a la app y cada 5
+// minutos con la app abierta; y, si algo quedó esperando, a la hora de su próximo intento. Una sola vuelta a la vez, como las
+// preferencias del cronómetro: si se pide otra mientras corre, se repite al terminar.
+
+final syncEngineProvider = Provider<SyncEngine>((ref) {
+  final repository = ref.watch(horsesRepositoryProvider);
+  final api = ref.watch(horsesApiProvider);
+  return SyncEngine(
+    db: ref.watch(appDatabaseProvider),
+    api: ref.watch(apiClientProvider),
+    // Trabajos, el calendario y los avisos agregan aquí los suyos.
+    handlers: [HorseSyncHandler(repository, api), AccessSyncHandler(repository, api)],
+    appliers: [HorsesChangeApplier(repository)],
+  );
+});
+
+class SyncStatus {
+  const SyncStatus({this.running = false, this.lastPullAt});
+
+  final bool running;
+  final DateTime? lastPullAt;
+}
+
+class SyncController extends Notifier<SyncStatus> {
+  static const period = Duration(minutes: 5);
+
+  Future<void>? _syncing;
+  bool _again = false;
+  String? _preparedFor;
+  bool _pullFailed = false;
+  DateTime? _lastRun;
+
+  static const minGapOnRecovery = Duration(seconds: 2);
+  Timer? _retry;
+
+  @override
+  SyncStatus build() {
+    ref.listen<SessionStatus>(sessionProvider.select((session) => session.status), (previous, next) {
+      if (next == SessionStatus.signedIn && previous != SessionStatus.signedIn) unawaited(sync());
+    });
+    ref.listen<NetworkStatus>(connectivityProvider, (previous, next) {
+      // Como las preferencias: solo si quedó algo por hacer (algo en la cola, o la última bajada falló). Así una red que va y
+      // viene no dispara vueltas en cadena.
+      if (NetworkStatus.recovered(previous, next)) unawaited(_syncIfBehind());
+    });
+    final timer = Timer.periodic(period, (_) => unawaited(sync()));
+    final lifecycle = AppLifecycleListener(onResume: () => unawaited(sync()));
+    ref.onDispose(() {
+      timer.cancel();
+      _retry?.cancel();
+      lifecycle.dispose();
+    });
+    if (ref.read(sessionProvider).isSignedIn) scheduleMicrotask(() => unawaited(sync()));
+    return const SyncStatus();
+  }
+
+  SyncEngine get _engine => ref.read(syncEngineProvider);
+
+  Future<void> _syncIfBehind() async {
+    final idUser = ref.read(sessionProvider).user?.id;
+    if (idUser == null) return;
+    // Una vuelta que acaba de empezar no se repite: una red que parpadea no la encadena.
+    final last = _lastRun;
+    if (last != null && DateTime.now().difference(last) < minGapOnRecovery) return;
+    if (!_pullFailed && await ref.read(appDatabaseProvider).outboxCount(idUser) == 0) return;
+    // Lo que esperaba por falta de red sale ya, sin esperar su turno.
+    await ref.read(syncEngineProvider).retryNetwork(idUser);
+    await sync();
+  }
+
+  // Tras guardar algo: sube ya, sin esperar a nadie.
+  void kick() => unawaited(sync());
+
+  Future<void> sync() {
+    if (_syncing != null) _again = true;
+    return _syncing ??= _loop().whenComplete(() => _syncing = null);
+  }
+
+  Future<void> _loop() async {
+    if (!ref.mounted) return;
+    state = SyncStatus(running: true, lastPullAt: state.lastPullAt);
+    try {
+      do {
+        _again = false;
+        await _sync();
+      } while (_again && ref.mounted);
+    } finally {
+      if (ref.mounted) state = SyncStatus(lastPullAt: state.lastPullAt);
+    }
+  }
+
+  Future<void> _sync() async {
+    final session = ref.read(sessionProvider);
+    final idUser = session.user?.id;
+    if (!session.isSignedIn || idUser == null) return;
+    final engine = _engine;
+    _lastRun = DateTime.now();
+    try {
+      if (_preparedFor != idUser) {
+        await engine.prepareAccount(idUser);
+        _preparedFor = idUser;
+      }
+      var report = await engine.push(idUser);
+      // Lo que cambió mientras subía sale en la misma vuelta (con tope, para no girar sin fin).
+      for (var round = 0; report.again && !report.stopped && round < 3; round++) {
+        report = await engine.push(idUser);
+      }
+      if (!report.stopped) {
+        await engine.pull(idUser);
+        if (ref.mounted) state = SyncStatus(running: true, lastPullAt: DateTime.now());
+      }
+      _pullFailed = report.stopped;
+    } on ApiFailure catch (failure) {
+      _pullFailed = true;
+      // Sin red o con el servidor caído: todo sigue en el teléfono y se intenta de nuevo sola.
+      debugPrint('SyncController.sync => $failure');
+    }
+    await _scheduleRetry(engine, idUser);
+  }
+
+  Future<void> _scheduleRetry(SyncEngine engine, String idUser) async {
+    _retry?.cancel();
+    final next = await engine.nextAttempt(idUser);
+    if (next == null || !ref.mounted) return;
+    final wait = next.difference(DateTime.now());
+    _retry = Timer(wait.isNegative ? Duration.zero : wait, () => unawaited(sync()));
+  }
+
+  // «Por subir» › Reintentar.
+  Future<void> retryAll() async {
+    final idUser = ref.read(sessionProvider).user?.id;
+    if (idUser == null) return;
+    await _engine.retryAll(idUser);
+    await sync();
+  }
+}
+
+final syncControllerProvider = NotifierProvider<SyncController, SyncStatus>(SyncController.new);
+
+// Lo que la cuenta tiene sin subir (pendiente o en cuarentena): el chip «N por subir».
+final pendingCountProvider = StreamProvider<int>((ref) {
+  final idUser = ref.watch(sessionProvider.select((session) => session.user?.id));
+  if (idUser == null) return Stream.value(0);
+  return ref.watch(appDatabaseProvider).watchOutboxCount(idUser);
+});

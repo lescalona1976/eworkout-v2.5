@@ -451,6 +451,14 @@ abstract final class AppSize {
   // El cuadro del mensaje de soporte: de 5 a 10 renglones.
   static const supportMinLines = 5;
   static const supportMaxLines = 10;
+  // Caballos (tramo 3, de eAuction): las pestañas dentro de una tarjeta (`AppCardTabs`) con su barra debajo, la foto de la tarjeta y
+  // de la ficha, y la insignia del acceso.
+  static const tabHeight = 44.0;
+  static const accentBorder = 3.0;
+  static const horseAvatar = 54.0;
+  static const horseAvatarHero = 72.0;
+  // El calendario de la hoja de la fecha de nacimiento.
+  static const datePickerHeight = 340.0;
 }
 
 abstract final class AppDuration {
@@ -467,4 +475,6 @@ abstract final class AppDuration {
   static const toastLong = Duration(seconds: 8);
   // Una imagen del bucket aparece con un fundido al llegar (eAuction, `AppNetworkImage`).
   static const imageFade = Duration(milliseconds: 250);
+  // «Más datos» del formulario del caballo se abre y se cierra plegándose (`AppCollapse`, el de eAuction).
+  static const collapse = Duration(milliseconds: 200);
 }

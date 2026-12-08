@@ -321,7 +321,7 @@
   "profileEmailReadOnly": "El correo es con lo que entras y no se cambia aquí. Si lo necesitas, escríbenos desde «Soporte y sugerencias».",
   "deleteAccountHint": "Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. No se puede deshacer.",
   "signOutPendingTitle": "Hay cambios sin subir",
-  "signOutPendingBody": "Tus preferencias del cronómetro aún no llegan a tu cuenta porque no hay conexión. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, se usarán las de esa cuenta.",
+  "signOutPendingBody": "Tienes cambios que aún no llegan a tu cuenta porque no hay conexión: preferencias del cronómetro o caballos. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, las preferencias serán las de esa cuenta, y tus caballos sin subir se guardan aparte, sin mezclarse.",
   "errorStorageUnavailable": "Todavía no se pueden subir fotos. Prueba más adelante.",
   "aboutWhat": "Equitime Cronómetro registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.",
   "permNotifications": "Notificaciones",
@@ -384,5 +384,417 @@
   "prefHorseRunning": "Caballo corriendo",
   "prefSaveOnStop": "Guardar el trabajo al detener",
   "prefVolumeButtons": "Usar los botones de volumen",
-  "prefVolumeButtonsHint": "Arriba: inicia o marca lapso. Abajo: detiene o guarda."
+  "prefVolumeButtonsHint": "Arriba: inicia o marca lapso. Abajo: detiene o guarda.",
+  "helpHorses": "Aquí están tus caballos: los favoritos primero, después los nuevos. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.",
+  "horsesSearchHint": "Nombre, registro, padre, madre",
+  "horsesAdd": "Agregar",
+  "horsesFilterAll": "Todos {count}",
+  "@horsesFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "horsesFilterFavorites": "Favoritos {count}",
+  "@horsesFilterFavorites": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "horsesFilterNew": "Nuevos {count}",
+  "@horsesFilterNew": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "horsesPendingChip": "{count} por subir",
+  "@horsesPendingChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "horsesOfflineNote": "Sin conexión. Tus cambios se guardan en el teléfono.",
+  "horsesEmptyTitle": "Todavía no tienes caballos",
+  "horsesEmptyBody": "Agrega el primero, o pide a su dueño que te comparta el enlace.",
+  "horsesAddFirst": "Agregar caballo",
+  "horsesNoResults": "Ningún caballo coincide con «{query}».",
+  "@horsesNoResults": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "horsesNoFavorites": "Todavía no tienes favoritos. Toca la estrella de un caballo.",
+  "horsesNoNew": "No hay caballos nuevos.",
+  "horsesLoading": "Cargando tus caballos…",
+  "genderUnassigned": "Sin asignar",
+  "genderStallion": "Semental",
+  "genderMare": "Yegua",
+  "genderGelding": "Castrado",
+  "genderColt": "Potro",
+  "genderFilly": "Potranca",
+  "accessOwner": "Owner",
+  "accessTrainer": "Trainer",
+  "accessGuest": "Guest",
+  "accessBlocked": "Bloqueado",
+  "accessOwnerHint": "Hace todo: entrena, edita, comparte y maneja usuarios.",
+  "accessTrainerHint": "Entrena y edita los datos.",
+  "accessGuestHint": "Solo ve la ficha y los trabajos desde que se lo compartieron.",
+  "accessBlockedHint": "No ve el caballo; solo puede quitarlo de su lista.",
+  "horseAge": "{count, plural, =0{Menos de 1 año} =1{1 año} other{{count} años}}",
+  "@horseAge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "horsePedigree": "Hijo de {sire} y {dame}",
+  "@horsePedigree": {
+    "placeholders": {
+      "sire": {
+        "type": "String"
+      },
+      "dame": {
+        "type": "String"
+      }
+    }
+  },
+  "horsePedigreeSire": "Hijo de {sire}",
+  "@horsePedigreeSire": {
+    "placeholders": {
+      "sire": {
+        "type": "String"
+      }
+    }
+  },
+  "horsePedigreeDame": "De la madre {dame}",
+  "@horsePedigreeDame": {
+    "placeholders": {
+      "dame": {
+        "type": "String"
+      }
+    }
+  },
+  "horseUnnamed": "Sin nombre",
+  "horseNewBadge": "NUEVO",
+  "horsePendingBadge": "Por subir",
+  "horseGuestSince": "Ves sus trabajos desde el {date}, cuando te lo compartieron",
+  "@horseGuestSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "horseBlockedSince": "Bloqueado desde {date}",
+  "@horseBlockedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "horseTrain": "Entrenar",
+  "horseTrainHint": "Un toque: sus trabajos, o entrenar si no tiene. Dos toques: entrenar.",
+  "horseEdit": "Editar",
+  "horseTrends": "Tendencias",
+  "horseWorkouts": "Trabajos",
+  "horseUsers": "Usuarios",
+  "horseShare": "Compartir",
+  "horseMoreActions": "Más acciones",
+  "horseSchedule": "Agendar",
+  "horseComingWithCalendar": "Llega con el calendario",
+  "horseComingWithWorkouts": "Llega con Trabajos",
+  "horseComingWithWorkoutsBody": "Aquí verás sus trabajos y sus tendencias cuando llegue Trabajos.",
+  "horseRemove": "Quitar de mi lista",
+  "horseRemoveHint": "Los demás lo siguen teniendo",
+  "horseDeleteAll": "Borrar para todos",
+  "horseDeleteAllHint": "Solo el Owner",
+  "horseFavoriteAdd": "Marcar como favorito",
+  "horseFavoriteRemove": "Quitar de favoritos",
+  "horseRemoveTitle": "¿Quitar {name} de tu lista?",
+  "@horseRemoveTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "horseRemoveMessage": "Los demás lo siguen teniendo. Si te lo vuelven a compartir, vuelve a tu lista.",
+  "horseRemoveConfirm": "Quitar",
+  "horseRemoved": "{name} salió de tu lista",
+  "@horseRemoved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "horseLastOwner": "Eres el último Owner: bórralo para todos o da Owner a otro en Usuarios.",
+  "horseTabData": "Datos",
+  "horseFieldGender": "Sexo",
+  "horseFieldBirth": "Nacimiento",
+  "horseFieldCoat": "Pelaje",
+  "horseFieldRegistration": "Registro",
+  "horseFieldSire": "Padre",
+  "horseFieldDame": "Madre",
+  "horseFieldBreed": "Raza",
+  "horseFieldWeightHeight": "Peso · Alzada",
+  "horseWeightValue": "{kg} kg",
+  "@horseWeightValue": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "horseHeightValue": "{hands} manos",
+  "@horseHeightValue": {
+    "placeholders": {
+      "hands": {
+        "type": "String"
+      }
+    }
+  },
+  "horseBirthValue": "{date} ({age})",
+  "@horseBirthValue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "horseGuestNotice": "Ves los trabajos desde el {date}, cuando te lo compartieron. Los anteriores no se muestran.",
+  "@horseGuestNotice": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "horseGone": "Este caballo ya no está en tu lista.",
+  "horseNewTitle": "Nuevo caballo",
+  "horseEditTitle": "Editar caballo",
+  "horseFormSubtitle": "Se guarda en tu teléfono y se sube solo",
+  "horsePhotoLater": "La foto llega con el almacenamiento de archivos de Trabajos.",
+  "horseName": "Nombre *",
+  "horseNameRequired": "Escribe el nombre, con al menos 2 letras.",
+  "horseNameTaken": "Ya tienes un caballo con ese nombre. Puedes guardarlo igual.",
+  "horseGender": "Sexo *",
+  "horseCoat": "Pelaje *",
+  "horseCoatHint": "Colorea las iniciales cuando no hay foto",
+  "horseBirth": "Nacimiento",
+  "horseOptional": "Opcional",
+  "horseRegistration": "Registro",
+  "horseSire": "Padre",
+  "horseDame": "Madre",
+  "horseMoreData": "Más datos: peso y alzada",
+  "horseWeight": "Peso (kg)",
+  "horseHeight": "Alzada (manos)",
+  "horseWeightInvalid": "Escribe un peso entre 0 y 9999,99.",
+  "horseHeightInvalid": "Escribe una alzada entre 0 y 99,99.",
+  "horseSave": "Guardar",
+  "horseSaved": "Cambios guardados. Se suben solos.",
+  "horseCreated": "{name} está en tu lista. Se sube solo.",
+  "@horseCreated": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "horsePickDate": "Elegir",
+  "horseClearDate": "Sin fecha",
+  "horseUsersTitle": "Usuarios",
+  "horseUsersYou": "Tú",
+  "horseUsersSince": "Desde {date}",
+  "@horseUsersSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "horseUsersAccessTitle": "Acceso de {name}",
+  "@horseUsersAccessTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "horseUsersAccessHint": "Nunca queda sin Owner: el servidor lo cuida.",
+  "horseUsersRemove": "Quitar acceso",
+  "horseUsersRemoveTitle": "¿Quitarle {horse} a {name}?",
+  "@horseUsersRemoveTitle": {
+    "placeholders": {
+      "horse": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "horseUsersRemoveMessage": "Deja de verlo en su lista. Se lo puedes volver a compartir.",
+  "horseUsersChanged": "Acceso cambiado",
+  "horseUsersRemoved": "Acceso quitado",
+  "horseUsersEmpty": "Sin usuarios.",
+  "horseNeedsConnectionTitle": "Necesita conexión",
+  "horseNeedsConnectionBody": "Esto se hace en línea. Cuando vuelva la conexión, se carga solo.",
+  "horseShareTitle": "Compartir {name}",
+  "@horseShareTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "horseShareMessage": "Quien abra el enlace lo verá en su lista, después de aceptar",
+  "horseShareLevels": "Guest solo ve. Trainer entrena y edita los datos. Owner hace todo.",
+  "horseShareCreate": "Generar enlace",
+  "horseShareExpires": "Vence el {date}. Sirve para varias personas hasta entonces.",
+  "@horseShareExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "horseShareCopy": "Copiar",
+  "horseShareSend": "Compartir",
+  "horseShareCopied": "Enlace copiado",
+  "horseShareText": "{name} en EQUITIME CRONÓMETRO ({level}): {url}",
+  "@horseShareText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      },
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "shareReceiveTitle": "Te compartieron un caballo",
+  "shareReceiveFrom": "De {name}",
+  "@shareReceiveFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareReceiveAs": "Como {level}",
+  "@shareReceiveAs": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "shareReceiveAccept": "Aceptar",
+  "shareReceiveLater": "Ahora no",
+  "shareAccepted": "{name} está en tu lista",
+  "@shareAccepted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareUpgraded": "Ahora eres {level} de {name}",
+  "@shareUpgraded": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSame": "Ya tenías {name} con ese acceso o uno mayor: no cambia nada.",
+  "@shareSame": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shareBlocked": "Estás bloqueado en este caballo: el enlace no cambia eso.",
+  "shareExpired": "El enlace venció. Pide uno nuevo a su dueño.",
+  "shareNotFound": "El enlace no existe o ya no sirve.",
+  "horseDeleteTitle": "¿Borrar {name} para todos?",
+  "@horseDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "horseDeleteImpact": "Lo pierden {users, plural, =1{1 usuario} other{{users} usuarios}}, con {workouts, plural, =0{ningún trabajo} =1{1 trabajo} other{{workouts} trabajos}}. No se puede deshacer.",
+  "@horseDeleteImpact": {
+    "placeholders": {
+      "users": {
+        "type": "int"
+      },
+      "workouts": {
+        "type": "int"
+      }
+    }
+  },
+  "horseDeleteHint": "Si solo quieres dejar de verlo, usa «Quitar de mi lista».",
+  "horseDeleteConfirm": "Borrar",
+  "horseDeleted": "{name} se borró para todos",
+  "@horseDeleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingTitle": "Por subir",
+  "pendingSubtitle": "Se sube solo cuando vuelve la señal",
+  "pendingEmpty": "Todo está subido.",
+  "pendingRetry": "Reintentar ahora",
+  "pendingRetried": "Se intenta de nuevo",
+  "pendingDiscard": "Descartar",
+  "pendingDiscardTitle": "¿Descartar este cambio?",
+  "pendingDiscardMessage": "Se pierde lo que cambiaste en este teléfono y vuelve la copia de la nube.",
+  "pendingDiscarded": "Cambio descartado",
+  "pendingNewHorse": "Nuevo caballo",
+  "pendingEdit": "Edición",
+  "pendingMark": "Favorito o nuevo",
+  "pendingRemove": "Quitar de mi lista",
+  "pendingWaiting": "Esperando red",
+  "syncReasonForbidden": "El dueño te quitó el permiso para editarlo.",
+  "syncReasonBlocked": "Te bloquearon en este caballo.",
+  "syncReasonNotFound": "El caballo ya no existe o ya no tienes acceso.",
+  "syncReasonLastOwner": "Eres el último Owner: bórralo para todos o da Owner a otro.",
+  "syncReasonAccessRemoved": "Te quitaron este caballo; el cambio no se subió.",
+  "syncReasonHorseDeleted": "Lo borraron para todos; el cambio no se subió.",
+  "syncReasonInvalid": "El servidor no aceptó los datos. Revísalos.",
+  "syncReasonOther": "El servidor no lo aceptó ({code}).",
+  "@syncReasonOther": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  }
 }

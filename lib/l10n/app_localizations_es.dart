@@ -663,7 +663,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get signOutPendingBody =>
-      'Tus preferencias del cronómetro aún no llegan a tu cuenta porque no hay conexión. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, se usarán las de esa cuenta.';
+      'Tienes cambios que aún no llegan a tu cuenta porque no hay conexión: preferencias del cronómetro o caballos. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, las preferencias serán las de esa cuenta, y tus caballos sin subir se guardan aparte, sin mezclarse.';
 
   @override
   String get errorStorageUnavailable => 'Todavía no se pueden subir fotos. Prueba más adelante.';
@@ -816,4 +816,566 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get prefVolumeButtonsHint => 'Arriba: inicia o marca lapso. Abajo: detiene o guarda.';
+
+  @override
+  String get helpHorses =>
+      'Aquí están tus caballos: los favoritos primero, después los nuevos. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.';
+
+  @override
+  String get horsesSearchHint => 'Nombre, registro, padre, madre';
+
+  @override
+  String get horsesAdd => 'Agregar';
+
+  @override
+  String horsesFilterAll(int count) {
+    return 'Todos $count';
+  }
+
+  @override
+  String horsesFilterFavorites(int count) {
+    return 'Favoritos $count';
+  }
+
+  @override
+  String horsesFilterNew(int count) {
+    return 'Nuevos $count';
+  }
+
+  @override
+  String horsesPendingChip(int count) {
+    return '$count por subir';
+  }
+
+  @override
+  String get horsesOfflineNote => 'Sin conexión. Tus cambios se guardan en el teléfono.';
+
+  @override
+  String get horsesEmptyTitle => 'Todavía no tienes caballos';
+
+  @override
+  String get horsesEmptyBody => 'Agrega el primero, o pide a su dueño que te comparta el enlace.';
+
+  @override
+  String get horsesAddFirst => 'Agregar caballo';
+
+  @override
+  String horsesNoResults(String query) {
+    return 'Ningún caballo coincide con «$query».';
+  }
+
+  @override
+  String get horsesNoFavorites => 'Todavía no tienes favoritos. Toca la estrella de un caballo.';
+
+  @override
+  String get horsesNoNew => 'No hay caballos nuevos.';
+
+  @override
+  String get horsesLoading => 'Cargando tus caballos…';
+
+  @override
+  String get genderUnassigned => 'Sin asignar';
+
+  @override
+  String get genderStallion => 'Semental';
+
+  @override
+  String get genderMare => 'Yegua';
+
+  @override
+  String get genderGelding => 'Castrado';
+
+  @override
+  String get genderColt => 'Potro';
+
+  @override
+  String get genderFilly => 'Potranca';
+
+  @override
+  String get accessOwner => 'Owner';
+
+  @override
+  String get accessTrainer => 'Trainer';
+
+  @override
+  String get accessGuest => 'Guest';
+
+  @override
+  String get accessBlocked => 'Bloqueado';
+
+  @override
+  String get accessOwnerHint => 'Hace todo: entrena, edita, comparte y maneja usuarios.';
+
+  @override
+  String get accessTrainerHint => 'Entrena y edita los datos.';
+
+  @override
+  String get accessGuestHint => 'Solo ve la ficha y los trabajos desde que se lo compartieron.';
+
+  @override
+  String get accessBlockedHint => 'No ve el caballo; solo puede quitarlo de su lista.';
+
+  @override
+  String horseAge(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+      zero: 'Menos de 1 año',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String horsePedigree(String sire, String dame) {
+    return 'Hijo de $sire y $dame';
+  }
+
+  @override
+  String horsePedigreeSire(String sire) {
+    return 'Hijo de $sire';
+  }
+
+  @override
+  String horsePedigreeDame(String dame) {
+    return 'De la madre $dame';
+  }
+
+  @override
+  String get horseUnnamed => 'Sin nombre';
+
+  @override
+  String get horseNewBadge => 'NUEVO';
+
+  @override
+  String get horsePendingBadge => 'Por subir';
+
+  @override
+  String horseGuestSince(String date) {
+    return 'Ves sus trabajos desde el $date, cuando te lo compartieron';
+  }
+
+  @override
+  String horseBlockedSince(String date) {
+    return 'Bloqueado desde $date';
+  }
+
+  @override
+  String get horseTrain => 'Entrenar';
+
+  @override
+  String get horseTrainHint => 'Un toque: sus trabajos, o entrenar si no tiene. Dos toques: entrenar.';
+
+  @override
+  String get horseEdit => 'Editar';
+
+  @override
+  String get horseTrends => 'Tendencias';
+
+  @override
+  String get horseWorkouts => 'Trabajos';
+
+  @override
+  String get horseUsers => 'Usuarios';
+
+  @override
+  String get horseShare => 'Compartir';
+
+  @override
+  String get horseMoreActions => 'Más acciones';
+
+  @override
+  String get horseSchedule => 'Agendar';
+
+  @override
+  String get horseComingWithCalendar => 'Llega con el calendario';
+
+  @override
+  String get horseComingWithWorkouts => 'Llega con Trabajos';
+
+  @override
+  String get horseComingWithWorkoutsBody => 'Aquí verás sus trabajos y sus tendencias cuando llegue Trabajos.';
+
+  @override
+  String get horseRemove => 'Quitar de mi lista';
+
+  @override
+  String get horseRemoveHint => 'Los demás lo siguen teniendo';
+
+  @override
+  String get horseDeleteAll => 'Borrar para todos';
+
+  @override
+  String get horseDeleteAllHint => 'Solo el Owner';
+
+  @override
+  String get horseFavoriteAdd => 'Marcar como favorito';
+
+  @override
+  String get horseFavoriteRemove => 'Quitar de favoritos';
+
+  @override
+  String horseRemoveTitle(String name) {
+    return '¿Quitar $name de tu lista?';
+  }
+
+  @override
+  String get horseRemoveMessage => 'Los demás lo siguen teniendo. Si te lo vuelven a compartir, vuelve a tu lista.';
+
+  @override
+  String get horseRemoveConfirm => 'Quitar';
+
+  @override
+  String horseRemoved(String name) {
+    return '$name salió de tu lista';
+  }
+
+  @override
+  String get horseLastOwner => 'Eres el último Owner: bórralo para todos o da Owner a otro en Usuarios.';
+
+  @override
+  String get horseTabData => 'Datos';
+
+  @override
+  String get horseFieldGender => 'Sexo';
+
+  @override
+  String get horseFieldBirth => 'Nacimiento';
+
+  @override
+  String get horseFieldCoat => 'Pelaje';
+
+  @override
+  String get horseFieldRegistration => 'Registro';
+
+  @override
+  String get horseFieldSire => 'Padre';
+
+  @override
+  String get horseFieldDame => 'Madre';
+
+  @override
+  String get horseFieldBreed => 'Raza';
+
+  @override
+  String get horseFieldWeightHeight => 'Peso · Alzada';
+
+  @override
+  String horseWeightValue(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String horseHeightValue(String hands) {
+    return '$hands manos';
+  }
+
+  @override
+  String horseBirthValue(String date, String age) {
+    return '$date ($age)';
+  }
+
+  @override
+  String horseGuestNotice(String date) {
+    return 'Ves los trabajos desde el $date, cuando te lo compartieron. Los anteriores no se muestran.';
+  }
+
+  @override
+  String get horseGone => 'Este caballo ya no está en tu lista.';
+
+  @override
+  String get horseNewTitle => 'Nuevo caballo';
+
+  @override
+  String get horseEditTitle => 'Editar caballo';
+
+  @override
+  String get horseFormSubtitle => 'Se guarda en tu teléfono y se sube solo';
+
+  @override
+  String get horsePhotoLater => 'La foto llega con el almacenamiento de archivos de Trabajos.';
+
+  @override
+  String get horseName => 'Nombre *';
+
+  @override
+  String get horseNameRequired => 'Escribe el nombre, con al menos 2 letras.';
+
+  @override
+  String get horseNameTaken => 'Ya tienes un caballo con ese nombre. Puedes guardarlo igual.';
+
+  @override
+  String get horseGender => 'Sexo *';
+
+  @override
+  String get horseCoat => 'Pelaje *';
+
+  @override
+  String get horseCoatHint => 'Colorea las iniciales cuando no hay foto';
+
+  @override
+  String get horseBirth => 'Nacimiento';
+
+  @override
+  String get horseOptional => 'Opcional';
+
+  @override
+  String get horseRegistration => 'Registro';
+
+  @override
+  String get horseSire => 'Padre';
+
+  @override
+  String get horseDame => 'Madre';
+
+  @override
+  String get horseMoreData => 'Más datos: peso y alzada';
+
+  @override
+  String get horseWeight => 'Peso (kg)';
+
+  @override
+  String get horseHeight => 'Alzada (manos)';
+
+  @override
+  String get horseWeightInvalid => 'Escribe un peso entre 0 y 9999,99.';
+
+  @override
+  String get horseHeightInvalid => 'Escribe una alzada entre 0 y 99,99.';
+
+  @override
+  String get horseSave => 'Guardar';
+
+  @override
+  String get horseSaved => 'Cambios guardados. Se suben solos.';
+
+  @override
+  String horseCreated(String name) {
+    return '$name está en tu lista. Se sube solo.';
+  }
+
+  @override
+  String get horsePickDate => 'Elegir';
+
+  @override
+  String get horseClearDate => 'Sin fecha';
+
+  @override
+  String get horseUsersTitle => 'Usuarios';
+
+  @override
+  String get horseUsersYou => 'Tú';
+
+  @override
+  String horseUsersSince(String date) {
+    return 'Desde $date';
+  }
+
+  @override
+  String horseUsersAccessTitle(String name) {
+    return 'Acceso de $name';
+  }
+
+  @override
+  String get horseUsersAccessHint => 'Nunca queda sin Owner: el servidor lo cuida.';
+
+  @override
+  String get horseUsersRemove => 'Quitar acceso';
+
+  @override
+  String horseUsersRemoveTitle(String horse, String name) {
+    return '¿Quitarle $horse a $name?';
+  }
+
+  @override
+  String get horseUsersRemoveMessage => 'Deja de verlo en su lista. Se lo puedes volver a compartir.';
+
+  @override
+  String get horseUsersChanged => 'Acceso cambiado';
+
+  @override
+  String get horseUsersRemoved => 'Acceso quitado';
+
+  @override
+  String get horseUsersEmpty => 'Sin usuarios.';
+
+  @override
+  String get horseNeedsConnectionTitle => 'Necesita conexión';
+
+  @override
+  String get horseNeedsConnectionBody => 'Esto se hace en línea. Cuando vuelva la conexión, se carga solo.';
+
+  @override
+  String horseShareTitle(String name) {
+    return 'Compartir $name';
+  }
+
+  @override
+  String get horseShareMessage => 'Quien abra el enlace lo verá en su lista, después de aceptar';
+
+  @override
+  String get horseShareLevels => 'Guest solo ve. Trainer entrena y edita los datos. Owner hace todo.';
+
+  @override
+  String get horseShareCreate => 'Generar enlace';
+
+  @override
+  String horseShareExpires(String date) {
+    return 'Vence el $date. Sirve para varias personas hasta entonces.';
+  }
+
+  @override
+  String get horseShareCopy => 'Copiar';
+
+  @override
+  String get horseShareSend => 'Compartir';
+
+  @override
+  String get horseShareCopied => 'Enlace copiado';
+
+  @override
+  String horseShareText(String name, String level, String url) {
+    return '$name en EQUITIME CRONÓMETRO ($level): $url';
+  }
+
+  @override
+  String get shareReceiveTitle => 'Te compartieron un caballo';
+
+  @override
+  String shareReceiveFrom(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String shareReceiveAs(String level) {
+    return 'Como $level';
+  }
+
+  @override
+  String get shareReceiveAccept => 'Aceptar';
+
+  @override
+  String get shareReceiveLater => 'Ahora no';
+
+  @override
+  String shareAccepted(String name) {
+    return '$name está en tu lista';
+  }
+
+  @override
+  String shareUpgraded(String level, String name) {
+    return 'Ahora eres $level de $name';
+  }
+
+  @override
+  String shareSame(String name) {
+    return 'Ya tenías $name con ese acceso o uno mayor: no cambia nada.';
+  }
+
+  @override
+  String get shareBlocked => 'Estás bloqueado en este caballo: el enlace no cambia eso.';
+
+  @override
+  String get shareExpired => 'El enlace venció. Pide uno nuevo a su dueño.';
+
+  @override
+  String get shareNotFound => 'El enlace no existe o ya no sirve.';
+
+  @override
+  String horseDeleteTitle(String name) {
+    return '¿Borrar $name para todos?';
+  }
+
+  @override
+  String horseDeleteImpact(int users, int workouts) {
+    String _temp0 = intl.Intl.pluralLogic(users, locale: localeName, other: '$users usuarios', one: '1 usuario');
+    String _temp1 = intl.Intl.pluralLogic(
+      workouts,
+      locale: localeName,
+      other: '$workouts trabajos',
+      one: '1 trabajo',
+      zero: 'ningún trabajo',
+    );
+    return 'Lo pierden $_temp0, con $_temp1. No se puede deshacer.';
+  }
+
+  @override
+  String get horseDeleteHint => 'Si solo quieres dejar de verlo, usa «Quitar de mi lista».';
+
+  @override
+  String get horseDeleteConfirm => 'Borrar';
+
+  @override
+  String horseDeleted(String name) {
+    return '$name se borró para todos';
+  }
+
+  @override
+  String get pendingTitle => 'Por subir';
+
+  @override
+  String get pendingSubtitle => 'Se sube solo cuando vuelve la señal';
+
+  @override
+  String get pendingEmpty => 'Todo está subido.';
+
+  @override
+  String get pendingRetry => 'Reintentar ahora';
+
+  @override
+  String get pendingRetried => 'Se intenta de nuevo';
+
+  @override
+  String get pendingDiscard => 'Descartar';
+
+  @override
+  String get pendingDiscardTitle => '¿Descartar este cambio?';
+
+  @override
+  String get pendingDiscardMessage => 'Se pierde lo que cambiaste en este teléfono y vuelve la copia de la nube.';
+
+  @override
+  String get pendingDiscarded => 'Cambio descartado';
+
+  @override
+  String get pendingNewHorse => 'Nuevo caballo';
+
+  @override
+  String get pendingEdit => 'Edición';
+
+  @override
+  String get pendingMark => 'Favorito o nuevo';
+
+  @override
+  String get pendingRemove => 'Quitar de mi lista';
+
+  @override
+  String get pendingWaiting => 'Esperando red';
+
+  @override
+  String get syncReasonForbidden => 'El dueño te quitó el permiso para editarlo.';
+
+  @override
+  String get syncReasonBlocked => 'Te bloquearon en este caballo.';
+
+  @override
+  String get syncReasonNotFound => 'El caballo ya no existe o ya no tienes acceso.';
+
+  @override
+  String get syncReasonLastOwner => 'Eres el último Owner: bórralo para todos o da Owner a otro.';
+
+  @override
+  String get syncReasonAccessRemoved => 'Te quitaron este caballo; el cambio no se subió.';
+
+  @override
+  String get syncReasonHorseDeleted => 'Lo borraron para todos; el cambio no se subió.';
+
+  @override
+  String get syncReasonInvalid => 'El servidor no aceptó los datos. Revísalos.';
+
+  @override
+  String syncReasonOther(String code) {
+    return 'El servidor no lo aceptó ($code).';
+  }
 }

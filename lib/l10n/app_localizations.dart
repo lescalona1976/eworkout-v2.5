@@ -1283,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @signOutPendingBody.
   ///
   /// In es, this message translates to:
-  /// **'Tus preferencias del cronómetro aún no llegan a tu cuenta porque no hay conexión. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, se usarán las de esa cuenta.'**
+  /// **'Tienes cambios que aún no llegan a tu cuenta porque no hay conexión: preferencias del cronómetro o caballos. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, las preferencias serán las de esa cuenta, y tus caballos sin subir se guardan aparte, sin mezclarse.'**
   String get signOutPendingBody;
 
   /// No description provided for @errorStorageUnavailable.
@@ -1579,6 +1579,966 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Arriba: inicia o marca lapso. Abajo: detiene o guarda.'**
   String get prefVolumeButtonsHint;
+
+  /// No description provided for @helpHorses.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí están tus caballos: los favoritos primero, después los nuevos. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.'**
+  String get helpHorses;
+
+  /// No description provided for @horsesSearchHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre, registro, padre, madre'**
+  String get horsesSearchHint;
+
+  /// No description provided for @horsesAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get horsesAdd;
+
+  /// No description provided for @horsesFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos {count}'**
+  String horsesFilterAll(int count);
+
+  /// No description provided for @horsesFilterFavorites.
+  ///
+  /// In es, this message translates to:
+  /// **'Favoritos {count}'**
+  String horsesFilterFavorites(int count);
+
+  /// No description provided for @horsesFilterNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevos {count}'**
+  String horsesFilterNew(int count);
+
+  /// No description provided for @horsesPendingChip.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} por subir'**
+  String horsesPendingChip(int count);
+
+  /// No description provided for @horsesOfflineNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Tus cambios se guardan en el teléfono.'**
+  String get horsesOfflineNote;
+
+  /// No description provided for @horsesEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes caballos'**
+  String get horsesEmptyTitle;
+
+  /// No description provided for @horsesEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Agrega el primero, o pide a su dueño que te comparta el enlace.'**
+  String get horsesEmptyBody;
+
+  /// No description provided for @horsesAddFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar caballo'**
+  String get horsesAddFirst;
+
+  /// No description provided for @horsesNoResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún caballo coincide con «{query}».'**
+  String horsesNoResults(String query);
+
+  /// No description provided for @horsesNoFavorites.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tienes favoritos. Toca la estrella de un caballo.'**
+  String get horsesNoFavorites;
+
+  /// No description provided for @horsesNoNew.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay caballos nuevos.'**
+  String get horsesNoNew;
+
+  /// No description provided for @horsesLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando tus caballos…'**
+  String get horsesLoading;
+
+  /// No description provided for @genderUnassigned.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin asignar'**
+  String get genderUnassigned;
+
+  /// No description provided for @genderStallion.
+  ///
+  /// In es, this message translates to:
+  /// **'Semental'**
+  String get genderStallion;
+
+  /// No description provided for @genderMare.
+  ///
+  /// In es, this message translates to:
+  /// **'Yegua'**
+  String get genderMare;
+
+  /// No description provided for @genderGelding.
+  ///
+  /// In es, this message translates to:
+  /// **'Castrado'**
+  String get genderGelding;
+
+  /// No description provided for @genderColt.
+  ///
+  /// In es, this message translates to:
+  /// **'Potro'**
+  String get genderColt;
+
+  /// No description provided for @genderFilly.
+  ///
+  /// In es, this message translates to:
+  /// **'Potranca'**
+  String get genderFilly;
+
+  /// No description provided for @accessOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Owner'**
+  String get accessOwner;
+
+  /// No description provided for @accessTrainer.
+  ///
+  /// In es, this message translates to:
+  /// **'Trainer'**
+  String get accessTrainer;
+
+  /// No description provided for @accessGuest.
+  ///
+  /// In es, this message translates to:
+  /// **'Guest'**
+  String get accessGuest;
+
+  /// No description provided for @accessBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado'**
+  String get accessBlocked;
+
+  /// No description provided for @accessOwnerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hace todo: entrena, edita, comparte y maneja usuarios.'**
+  String get accessOwnerHint;
+
+  /// No description provided for @accessTrainerHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrena y edita los datos.'**
+  String get accessTrainerHint;
+
+  /// No description provided for @accessGuestHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo ve la ficha y los trabajos desde que se lo compartieron.'**
+  String get accessGuestHint;
+
+  /// No description provided for @accessBlockedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No ve el caballo; solo puede quitarlo de su lista.'**
+  String get accessBlockedHint;
+
+  /// No description provided for @horseAge.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Menos de 1 año} =1{1 año} other{{count} años}}'**
+  String horseAge(int count);
+
+  /// No description provided for @horsePedigree.
+  ///
+  /// In es, this message translates to:
+  /// **'Hijo de {sire} y {dame}'**
+  String horsePedigree(String sire, String dame);
+
+  /// No description provided for @horsePedigreeSire.
+  ///
+  /// In es, this message translates to:
+  /// **'Hijo de {sire}'**
+  String horsePedigreeSire(String sire);
+
+  /// No description provided for @horsePedigreeDame.
+  ///
+  /// In es, this message translates to:
+  /// **'De la madre {dame}'**
+  String horsePedigreeDame(String dame);
+
+  /// No description provided for @horseUnnamed.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin nombre'**
+  String get horseUnnamed;
+
+  /// No description provided for @horseNewBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'NUEVO'**
+  String get horseNewBadge;
+
+  /// No description provided for @horsePendingBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Por subir'**
+  String get horsePendingBadge;
+
+  /// No description provided for @horseGuestSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Ves sus trabajos desde el {date}, cuando te lo compartieron'**
+  String horseGuestSince(String date);
+
+  /// No description provided for @horseBlockedSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado desde {date}'**
+  String horseBlockedSince(String date);
+
+  /// No description provided for @horseTrain.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenar'**
+  String get horseTrain;
+
+  /// No description provided for @horseTrainHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Un toque: sus trabajos, o entrenar si no tiene. Dos toques: entrenar.'**
+  String get horseTrainHint;
+
+  /// No description provided for @horseEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get horseEdit;
+
+  /// No description provided for @horseTrends.
+  ///
+  /// In es, this message translates to:
+  /// **'Tendencias'**
+  String get horseTrends;
+
+  /// No description provided for @horseWorkouts.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos'**
+  String get horseWorkouts;
+
+  /// No description provided for @horseUsers.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios'**
+  String get horseUsers;
+
+  /// No description provided for @horseShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get horseShare;
+
+  /// No description provided for @horseMoreActions.
+  ///
+  /// In es, this message translates to:
+  /// **'Más acciones'**
+  String get horseMoreActions;
+
+  /// No description provided for @horseSchedule.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendar'**
+  String get horseSchedule;
+
+  /// No description provided for @horseComingWithCalendar.
+  ///
+  /// In es, this message translates to:
+  /// **'Llega con el calendario'**
+  String get horseComingWithCalendar;
+
+  /// No description provided for @horseComingWithWorkouts.
+  ///
+  /// In es, this message translates to:
+  /// **'Llega con Trabajos'**
+  String get horseComingWithWorkouts;
+
+  /// No description provided for @horseComingWithWorkoutsBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás sus trabajos y sus tendencias cuando llegue Trabajos.'**
+  String get horseComingWithWorkoutsBody;
+
+  /// No description provided for @horseRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de mi lista'**
+  String get horseRemove;
+
+  /// No description provided for @horseRemoveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los demás lo siguen teniendo'**
+  String get horseRemoveHint;
+
+  /// No description provided for @horseDeleteAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar para todos'**
+  String get horseDeleteAll;
+
+  /// No description provided for @horseDeleteAllHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo el Owner'**
+  String get horseDeleteAllHint;
+
+  /// No description provided for @horseFavoriteAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar como favorito'**
+  String get horseFavoriteAdd;
+
+  /// No description provided for @horseFavoriteRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de favoritos'**
+  String get horseFavoriteRemove;
+
+  /// No description provided for @horseRemoveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar {name} de tu lista?'**
+  String horseRemoveTitle(String name);
+
+  /// No description provided for @horseRemoveMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Los demás lo siguen teniendo. Si te lo vuelven a compartir, vuelve a tu lista.'**
+  String get horseRemoveMessage;
+
+  /// No description provided for @horseRemoveConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get horseRemoveConfirm;
+
+  /// No description provided for @horseRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} salió de tu lista'**
+  String horseRemoved(String name);
+
+  /// No description provided for @horseLastOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Eres el último Owner: bórralo para todos o da Owner a otro en Usuarios.'**
+  String get horseLastOwner;
+
+  /// No description provided for @horseTabData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get horseTabData;
+
+  /// No description provided for @horseFieldGender.
+  ///
+  /// In es, this message translates to:
+  /// **'Sexo'**
+  String get horseFieldGender;
+
+  /// No description provided for @horseFieldBirth.
+  ///
+  /// In es, this message translates to:
+  /// **'Nacimiento'**
+  String get horseFieldBirth;
+
+  /// No description provided for @horseFieldCoat.
+  ///
+  /// In es, this message translates to:
+  /// **'Pelaje'**
+  String get horseFieldCoat;
+
+  /// No description provided for @horseFieldRegistration.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro'**
+  String get horseFieldRegistration;
+
+  /// No description provided for @horseFieldSire.
+  ///
+  /// In es, this message translates to:
+  /// **'Padre'**
+  String get horseFieldSire;
+
+  /// No description provided for @horseFieldDame.
+  ///
+  /// In es, this message translates to:
+  /// **'Madre'**
+  String get horseFieldDame;
+
+  /// No description provided for @horseFieldBreed.
+  ///
+  /// In es, this message translates to:
+  /// **'Raza'**
+  String get horseFieldBreed;
+
+  /// No description provided for @horseFieldWeightHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso · Alzada'**
+  String get horseFieldWeightHeight;
+
+  /// No description provided for @horseWeightValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{kg} kg'**
+  String horseWeightValue(String kg);
+
+  /// No description provided for @horseHeightValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{hands} manos'**
+  String horseHeightValue(String hands);
+
+  /// No description provided for @horseBirthValue.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} ({age})'**
+  String horseBirthValue(String date, String age);
+
+  /// No description provided for @horseGuestNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Ves los trabajos desde el {date}, cuando te lo compartieron. Los anteriores no se muestran.'**
+  String horseGuestNotice(String date);
+
+  /// No description provided for @horseGone.
+  ///
+  /// In es, this message translates to:
+  /// **'Este caballo ya no está en tu lista.'**
+  String get horseGone;
+
+  /// No description provided for @horseNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo caballo'**
+  String get horseNewTitle;
+
+  /// No description provided for @horseEditTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar caballo'**
+  String get horseEditTitle;
+
+  /// No description provided for @horseFormSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda en tu teléfono y se sube solo'**
+  String get horseFormSubtitle;
+
+  /// No description provided for @horsePhotoLater.
+  ///
+  /// In es, this message translates to:
+  /// **'La foto llega con el almacenamiento de archivos de Trabajos.'**
+  String get horsePhotoLater;
+
+  /// No description provided for @horseName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre *'**
+  String get horseName;
+
+  /// No description provided for @horseNameRequired.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe el nombre, con al menos 2 letras.'**
+  String get horseNameRequired;
+
+  /// No description provided for @horseNameTaken.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes un caballo con ese nombre. Puedes guardarlo igual.'**
+  String get horseNameTaken;
+
+  /// No description provided for @horseGender.
+  ///
+  /// In es, this message translates to:
+  /// **'Sexo *'**
+  String get horseGender;
+
+  /// No description provided for @horseCoat.
+  ///
+  /// In es, this message translates to:
+  /// **'Pelaje *'**
+  String get horseCoat;
+
+  /// No description provided for @horseCoatHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Colorea las iniciales cuando no hay foto'**
+  String get horseCoatHint;
+
+  /// No description provided for @horseBirth.
+  ///
+  /// In es, this message translates to:
+  /// **'Nacimiento'**
+  String get horseBirth;
+
+  /// No description provided for @horseOptional.
+  ///
+  /// In es, this message translates to:
+  /// **'Opcional'**
+  String get horseOptional;
+
+  /// No description provided for @horseRegistration.
+  ///
+  /// In es, this message translates to:
+  /// **'Registro'**
+  String get horseRegistration;
+
+  /// No description provided for @horseSire.
+  ///
+  /// In es, this message translates to:
+  /// **'Padre'**
+  String get horseSire;
+
+  /// No description provided for @horseDame.
+  ///
+  /// In es, this message translates to:
+  /// **'Madre'**
+  String get horseDame;
+
+  /// No description provided for @horseMoreData.
+  ///
+  /// In es, this message translates to:
+  /// **'Más datos: peso y alzada'**
+  String get horseMoreData;
+
+  /// No description provided for @horseWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso (kg)'**
+  String get horseWeight;
+
+  /// No description provided for @horseHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Alzada (manos)'**
+  String get horseHeight;
+
+  /// No description provided for @horseWeightInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe un peso entre 0 y 9999,99.'**
+  String get horseWeightInvalid;
+
+  /// No description provided for @horseHeightInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe una alzada entre 0 y 99,99.'**
+  String get horseHeightInvalid;
+
+  /// No description provided for @horseSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get horseSave;
+
+  /// No description provided for @horseSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambios guardados. Se suben solos.'**
+  String get horseSaved;
+
+  /// No description provided for @horseCreated.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} está en tu lista. Se sube solo.'**
+  String horseCreated(String name);
+
+  /// No description provided for @horsePickDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir'**
+  String get horsePickDate;
+
+  /// No description provided for @horseClearDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin fecha'**
+  String get horseClearDate;
+
+  /// No description provided for @horseUsersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Usuarios'**
+  String get horseUsersTitle;
+
+  /// No description provided for @horseUsersYou.
+  ///
+  /// In es, this message translates to:
+  /// **'Tú'**
+  String get horseUsersYou;
+
+  /// No description provided for @horseUsersSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde {date}'**
+  String horseUsersSince(String date);
+
+  /// No description provided for @horseUsersAccessTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso de {name}'**
+  String horseUsersAccessTitle(String name);
+
+  /// No description provided for @horseUsersAccessHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Nunca queda sin Owner: el servidor lo cuida.'**
+  String get horseUsersAccessHint;
+
+  /// No description provided for @horseUsersRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar acceso'**
+  String get horseUsersRemove;
+
+  /// No description provided for @horseUsersRemoveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitarle {horse} a {name}?'**
+  String horseUsersRemoveTitle(String horse, String name);
+
+  /// No description provided for @horseUsersRemoveMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Deja de verlo en su lista. Se lo puedes volver a compartir.'**
+  String get horseUsersRemoveMessage;
+
+  /// No description provided for @horseUsersChanged.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso cambiado'**
+  String get horseUsersChanged;
+
+  /// No description provided for @horseUsersRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso quitado'**
+  String get horseUsersRemoved;
+
+  /// No description provided for @horseUsersEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin usuarios.'**
+  String get horseUsersEmpty;
+
+  /// No description provided for @horseNeedsConnectionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Necesita conexión'**
+  String get horseNeedsConnectionTitle;
+
+  /// No description provided for @horseNeedsConnectionBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esto se hace en línea. Cuando vuelva la conexión, se carga solo.'**
+  String get horseNeedsConnectionBody;
+
+  /// No description provided for @horseShareTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir {name}'**
+  String horseShareTitle(String name);
+
+  /// No description provided for @horseShareMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Quien abra el enlace lo verá en su lista, después de aceptar'**
+  String get horseShareMessage;
+
+  /// No description provided for @horseShareLevels.
+  ///
+  /// In es, this message translates to:
+  /// **'Guest solo ve. Trainer entrena y edita los datos. Owner hace todo.'**
+  String get horseShareLevels;
+
+  /// No description provided for @horseShareCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Generar enlace'**
+  String get horseShareCreate;
+
+  /// No description provided for @horseShareExpires.
+  ///
+  /// In es, this message translates to:
+  /// **'Vence el {date}. Sirve para varias personas hasta entonces.'**
+  String horseShareExpires(String date);
+
+  /// No description provided for @horseShareCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get horseShareCopy;
+
+  /// No description provided for @horseShareSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get horseShareSend;
+
+  /// No description provided for @horseShareCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace copiado'**
+  String get horseShareCopied;
+
+  /// No description provided for @horseShareText.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} en EQUITIME CRONÓMETRO ({level}): {url}'**
+  String horseShareText(String name, String level, String url);
+
+  /// No description provided for @shareReceiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te compartieron un caballo'**
+  String get shareReceiveTitle;
+
+  /// No description provided for @shareReceiveFrom.
+  ///
+  /// In es, this message translates to:
+  /// **'De {name}'**
+  String shareReceiveFrom(String name);
+
+  /// No description provided for @shareReceiveAs.
+  ///
+  /// In es, this message translates to:
+  /// **'Como {level}'**
+  String shareReceiveAs(String level);
+
+  /// No description provided for @shareReceiveAccept.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar'**
+  String get shareReceiveAccept;
+
+  /// No description provided for @shareReceiveLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get shareReceiveLater;
+
+  /// No description provided for @shareAccepted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} está en tu lista'**
+  String shareAccepted(String name);
+
+  /// No description provided for @shareUpgraded.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora eres {level} de {name}'**
+  String shareUpgraded(String level, String name);
+
+  /// No description provided for @shareSame.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tenías {name} con ese acceso o uno mayor: no cambia nada.'**
+  String shareSame(String name);
+
+  /// No description provided for @shareBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás bloqueado en este caballo: el enlace no cambia eso.'**
+  String get shareBlocked;
+
+  /// No description provided for @shareExpired.
+  ///
+  /// In es, this message translates to:
+  /// **'El enlace venció. Pide uno nuevo a su dueño.'**
+  String get shareExpired;
+
+  /// No description provided for @shareNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'El enlace no existe o ya no sirve.'**
+  String get shareNotFound;
+
+  /// No description provided for @horseDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar {name} para todos?'**
+  String horseDeleteTitle(String name);
+
+  /// No description provided for @horseDeleteImpact.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo pierden {users, plural, =1{1 usuario} other{{users} usuarios}}, con {workouts, plural, =0{ningún trabajo} =1{1 trabajo} other{{workouts} trabajos}}. No se puede deshacer.'**
+  String horseDeleteImpact(int users, int workouts);
+
+  /// No description provided for @horseDeleteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Si solo quieres dejar de verlo, usa «Quitar de mi lista».'**
+  String get horseDeleteHint;
+
+  /// No description provided for @horseDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar'**
+  String get horseDeleteConfirm;
+
+  /// No description provided for @horseDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} se borró para todos'**
+  String horseDeleted(String name);
+
+  /// No description provided for @pendingTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Por subir'**
+  String get pendingTitle;
+
+  /// No description provided for @pendingSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Se sube solo cuando vuelve la señal'**
+  String get pendingSubtitle;
+
+  /// No description provided for @pendingEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo está subido.'**
+  String get pendingEmpty;
+
+  /// No description provided for @pendingRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar ahora'**
+  String get pendingRetry;
+
+  /// No description provided for @pendingRetried.
+  ///
+  /// In es, this message translates to:
+  /// **'Se intenta de nuevo'**
+  String get pendingRetried;
+
+  /// No description provided for @pendingDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get pendingDiscard;
+
+  /// No description provided for @pendingDiscardTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar este cambio?'**
+  String get pendingDiscardTitle;
+
+  /// No description provided for @pendingDiscardMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se pierde lo que cambiaste en este teléfono y vuelve la copia de la nube.'**
+  String get pendingDiscardMessage;
+
+  /// No description provided for @pendingDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambio descartado'**
+  String get pendingDiscarded;
+
+  /// No description provided for @pendingNewHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo caballo'**
+  String get pendingNewHorse;
+
+  /// No description provided for @pendingEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Edición'**
+  String get pendingEdit;
+
+  /// No description provided for @pendingMark.
+  ///
+  /// In es, this message translates to:
+  /// **'Favorito o nuevo'**
+  String get pendingMark;
+
+  /// No description provided for @pendingRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de mi lista'**
+  String get pendingRemove;
+
+  /// No description provided for @pendingWaiting.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando red'**
+  String get pendingWaiting;
+
+  /// No description provided for @syncReasonForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'El dueño te quitó el permiso para editarlo.'**
+  String get syncReasonForbidden;
+
+  /// No description provided for @syncReasonBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Te bloquearon en este caballo.'**
+  String get syncReasonBlocked;
+
+  /// No description provided for @syncReasonNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'El caballo ya no existe o ya no tienes acceso.'**
+  String get syncReasonNotFound;
+
+  /// No description provided for @syncReasonLastOwner.
+  ///
+  /// In es, this message translates to:
+  /// **'Eres el último Owner: bórralo para todos o da Owner a otro.'**
+  String get syncReasonLastOwner;
+
+  /// No description provided for @syncReasonAccessRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Te quitaron este caballo; el cambio no se subió.'**
+  String get syncReasonAccessRemoved;
+
+  /// No description provided for @syncReasonHorseDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo borraron para todos; el cambio no se subió.'**
+  String get syncReasonHorseDeleted;
+
+  /// No description provided for @syncReasonInvalid.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no aceptó los datos. Revísalos.'**
+  String get syncReasonInvalid;
+
+  /// No description provided for @syncReasonOther.
+  ///
+  /// In es, this message translates to:
+  /// **'El servidor no lo aceptó ({code}).'**
+  String syncReasonOther(String code);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

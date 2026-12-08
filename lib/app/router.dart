@@ -9,6 +9,13 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/verify_email_screen.dart';
 import '../features/chronometer/chronometer_screen.dart';
+import '../features/horses/horses_api.dart';
+import '../features/horses/screens/horse_detail_screen.dart';
+import '../features/horses/screens/horse_form_screen.dart';
+import '../features/horses/screens/horse_users_screen.dart';
+import '../features/horses/screens/horses_screen.dart';
+import '../features/horses/screens/pending_screen.dart';
+import '../features/horses/screens/share_receive_screen.dart';
 import '../features/more/screens/about_screen.dart';
 import '../features/more/screens/chronometer_preferences_screen.dart';
 import '../features/more/screens/devices_screen.dart';
@@ -47,6 +54,15 @@ abstract final class AppRoutes {
   static const moreSupport = '/more/support';
   // El cronómetro a pantalla completa, fuera de la barra.
   static const chronometer = '/chronometer';
+  // Caballos (tramo 3), dentro de su pestaña: la lista, el alta, «Por subir», la ficha, editar y los usuarios.
+  static const horseNew = '/horses/new';
+  static const horsesPending = '/horses/pending';
+  static String horseDetail(String id, {String? tab}) => tab == null ? '/horses/$id' : '/horses/$id?tab=$tab';
+  static String horseEdit(String id) => '/horses/$id/edit';
+  static String horseUsers(String id) => '/horses/$id/users';
+  // Recibir un enlace (03-CABALLOS, 4.11 y 4.12): el nuevo `/h/<código>` y el viejo de la 2.3.1 `/api/horse/share?ref=`.
+  static const shareLinkPrefix = '/h/';
+  static const legacyShareLink = '/api/horse/share';
 
   // A dónde se va al salir de la bienvenida, o directo si está apagada (eAuction, `afterWelcome`): con sesión, adentro; sin ella
   // o bloqueada con Face ID, al login. En eWorkout no hay invitado.
@@ -123,7 +139,34 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [
           _branch(AppRoutes.home, (l10n) => l10n.navChronometer),
-          _branch(AppRoutes.horses, (l10n) => l10n.navHorses),
+          // Caballos (tramo 3; 360_CABALLOS y su maqueta, entregas 1 y 2), con sus páginas dentro de la pestaña.
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.horses,
+                builder: (context, state) => const HorsesScreen(),
+                routes: [
+                  GoRoute(path: 'new', builder: (context, state) => const HorseFormScreen()),
+                  GoRoute(path: 'pending', builder: (context, state) => const PendingScreen()),
+                  GoRoute(
+                    path: ':id',
+                    builder: (context, state) =>
+                        HorseDetailScreen(id: state.pathParameters['id']!, tab: state.uri.queryParameters['tab']),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        builder: (context, state) => HorseFormScreen(id: state.pathParameters['id']),
+                      ),
+                      GoRoute(
+                        path: 'users',
+                        builder: (context, state) => HorseUsersScreen(id: state.pathParameters['id']!),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
           _branch(AppRoutes.trends, (l10n) => l10n.navTrends),
           _branch(AppRoutes.calendar, (l10n) => l10n.navCalendar),
           // Más (tramo 2, maqueta del 8-Dic), con sus páginas como en eAuction.
@@ -146,6 +189,16 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
         ],
       ),
       GoRoute(path: AppRoutes.chronometer, builder: (context, state) => const ChronometerScreen()),
+      // Recibir un caballo: vista previa y «Aceptar», nunca al abrir (360, 4.6).
+      GoRoute(
+        path: '${AppRoutes.shareLinkPrefix}:token',
+        builder: (context, state) => ShareReceiveScreen(token: ShareToken(state.pathParameters['token']!)),
+      ),
+      GoRoute(
+        path: AppRoutes.legacyShareLink,
+        builder: (context, state) =>
+            ShareReceiveScreen(token: ShareToken(state.uri.queryParameters['ref'] ?? '', legacy: true)),
+      ),
     ],
   );
 }

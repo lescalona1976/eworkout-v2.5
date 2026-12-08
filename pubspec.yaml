@@ -35,6 +35,8 @@ dependencies:
   json_annotation: ^4.12.0
   # Face ID o la huella: solo abre la sesión guardada, nunca guarda la clave (eAuction 2.0).
   local_auth: ^3.0.2
+  # Compartir el enlace de un caballo con la hoja del teléfono (360 de Caballos, 4.6), la misma 13.3.1 de eAuction 2.0.
+  share_plus: ^13.3.1
   # La bienvenida y el idioma elegido, antes del primer cuadro (eAuction 2.0).
   shared_preferences: ^2.5.6
   # La caché que limpia Más (la carpeta temporal), como eAuction 2.0 (la misma 2.1.6, que ya venía con drift_flutter).

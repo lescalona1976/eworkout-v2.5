@@ -5,9 +5,12 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config.dart';
 import '../../../app/router.dart';
+import '../../../core/db/app_database.dart';
 import '../../../core/session/profile_photo.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/storage/preferences.dart';
+import '../../../core/sync/outbox.dart';
+import '../../../core/sync/sync_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_avatar.dart';
 import '../../../design/widgets/app_button.dart';
@@ -50,8 +53,14 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     setState(() => _busy = true);
     final preferences = ref.read(chronometerPreferencesProvider.notifier);
     if (preferences.pending) await preferences.sync();
+    // La cola de Caballos (y de lo que venga): se intenta subir antes de salir (360 de Caballos, § 5.6).
+    final idUser = ref.read(sessionProvider).user?.id;
+    final database = ref.read(appDatabaseProvider);
+    Future<bool> queued() async => idUser != null && await database.outboxCount(idUser) > 0;
+    if (await queued()) await ref.read(syncControllerProvider.notifier).sync();
     if (!mounted) return;
-    if (preferences.pending) {
+    if (preferences.pending || await queued()) {
+      if (!mounted) return;
       // Mientras se pregunta, el botón no gira.
       setState(() => _busy = false);
       if (!await confirmSignOutWithPending(context) || !mounted) return;

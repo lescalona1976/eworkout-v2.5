@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 10:20 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 13:40 (Costa Rica).
 
 ## Dónde estamos
 
@@ -9,13 +9,19 @@
 - **La app** (`lescalona1976/eworkout-v2.5`) tiene:
   - el tema dorado, los tokens y los componentes `App*`;
   - drift y el cliente del API;
-  - las 5 pestañas, por ahora en blanco;
+  - las 5 pestañas; Caballos ya tiene sus pantallas y las demás siguen en blanco;
   - **el arranque, el ícono y la bienvenida** (maqueta 5);
   - **el acceso conectado al API** (maqueta 4): login, olvidé mi clave, crear cuenta, verificar el código, límite de aparatos, Face ID o huella y la renovación de la sesión;
   - **la conectividad igual a eAuction**: la franja, `AppAsyncView` y `load_state`;
   - **«Más» (tramo 2, 8-Dic)**, según la maqueta aprobada sin el cuadro 3: la lista por secciones de eAuction, Perfil (correo de solo lectura), Cambiar clave, Mis aparatos y accesos, Preferencias del cronómetro (las 12 de la 2.3.1, local primero y sincronizadas con `/me/preferences`), Apariencia, Idioma, Permisos, Bienvenida, Acerca de, Soporte, Privacidad, Términos, Limpiar caché, Cerrar sesión y Borrar cuenta. La foto responde «todavía no se pueden subir fotos» (503 del API) hasta que haya almacenamiento.
 
-  Analyze está limpio y pasan **81 pruebas**. Commit local, sin push: lo revisa Claude antes.
+  - **Caballos (tramo 3, 8-Dic)** con la sincronía local primero:
+    - drift en esquema 2: `horse`, `userhorse`, `outbox` y `sync_state`;
+    - el motor de la sincronía en `lib/core/sync/`, que Trabajos reusa: cola por entidad, espera creciente, fusión por campos en el 409, cuarentena con su motivo, bajada por cursor, bajas y cambio de cuenta sin perder nada;
+    - las pantallas de la maqueta entrega 2: lista, tarjeta con accesos directos por nivel y «⋯», ficha con pestañas, alta y edición, usuarios, compartir y recibir por enlace, borrar para todos y «Por subir»;
+    - el botón del cronómetro con la regla de la 2.3.1 (decisión de Luis del 8-Dic).
+
+  Analyze está limpio y pasan todas las pruebas (ver la bitácora del 8-Dic, 13:40). Commit local, sin push: lo revisa Luis.
 - **Luis lo probó en el simulador de iPhone el 7-Dic:**
   - funcionan crear cuenta, verificar con el código de prueba, olvidé mi clave y el login hasta las 5 pestañas;
   - la bienvenida no sale en ese simulador porque tiene los datos de la 2.3.1, que la tenía apagada: es lo aprobado (ver 01).
@@ -41,7 +47,17 @@
    - aprobados el 360, la maqueta entrega 2 y los permisos de Luis (`01-DECISIONES.md`);
    - el API 2.0 está hecho y certificado en `echronometer_test`, con la 002 aplicada: 90/90 y Postman 53/53 (`api_v2/03-CABALLOS.md`).
 
-   **Siguiente:** las pantallas de Caballos en Flutter, con drift y la cola de sincronía, según la maqueta entrega 2.
+   **Hecho el 8-Dic (13:40):** las pantallas de Caballos en Flutter, con drift y la cola de sincronía (bitácora del 8-Dic).
+
+   **Siguiente:** Luis prueba Caballos en el simulador con `scripts/dev.sh` y la base `echronometer_test`. Hay un paquete nuevo,
+   `share_plus` 13.3.1 (el de eAuction): en iOS, `pod install` corre solo con `fvm flutter run`.
+
+   **Abierto de la app** (bitácora del 8-Dic, 13:40):
+   - los enlaces del sistema (AASA, `assetlinks.json`, dominios asociados e intent filters) para que el teléfono abra `/h/<código>`;
+     la ruta y la pantalla «Aceptar» ya están;
+   - guardar un enlace recibido sin sesión y usarlo al entrar;
+   - la tarjeta PNG al compartir (hoy va el texto con el enlace);
+   - importar lo pendiente de la 2.3.1 (360, § 5.7).
 
    **Pendiente de Luis:**
    - correr la 002b (triggers) como root;

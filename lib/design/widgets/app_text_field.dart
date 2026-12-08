@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import '../../l10n/app_localizations.dart';
 import '../tokens.dart';
 
-enum AppFieldKind { text, name, email, password, phone }
+// `decimal`: el peso y la alzada del caballo (teclado de números con decimales).
+enum AppFieldKind { text, name, email, password, phone, decimal }
 
 // El campo de texto único de eAuction (`AppTextField`): la etiqueta arriba, el campo y su error debajo. La clave trae el ojo.
 class AppTextField extends StatefulWidget {
@@ -60,6 +61,11 @@ class _AppTextFieldState extends State<AppTextField> {
       AppFieldKind.phone => (TextInputType.phone, [AutofillHints.telephoneNumber], TextCapitalization.none),
       AppFieldKind.name => (TextInputType.name, <String>[], TextCapitalization.words),
       AppFieldKind.text => (TextInputType.text, <String>[], TextCapitalization.sentences),
+      AppFieldKind.decimal => (
+        const TextInputType.numberWithOptions(decimal: true),
+        <String>[],
+        TextCapitalization.none,
+      ),
     };
 
     return Column(
@@ -89,9 +95,12 @@ class _AppTextFieldState extends State<AppTextField> {
             obscureText: isPassword && _obscured,
             autocorrect: widget.kind == AppFieldKind.text,
             enableSuggestions: !isPassword && widget.kind != AppFieldKind.email,
-            inputFormatters: widget.kind == AppFieldKind.email
-                ? [FilteringTextInputFormatter.deny(RegExp(r'\s'))]
-                : null,
+            inputFormatters: switch (widget.kind) {
+              AppFieldKind.email => [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+              // Cifras y una coma o un punto decimal.
+              AppFieldKind.decimal => [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              _ => null,
+            },
             style: AppText.body.copyWith(color: colors.ink),
             decoration: InputDecoration(
               isDense: true,

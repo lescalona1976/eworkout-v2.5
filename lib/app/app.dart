@@ -10,6 +10,7 @@ import '../core/session/app_notices.dart';
 import '../core/storage/preferences.dart';
 import '../design/theme.dart';
 import '../design/widgets/app_dialog.dart';
+import '../core/sync/sync_controller.dart';
 import '../features/more/chronometer_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'config.dart';
@@ -23,6 +24,8 @@ class EworkoutApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Las preferencias del cronómetro viven con la app: se sincronizan solas al entrar y al volver la señal (local primero).
     ref.listen(chronometerPreferencesProvider, (_, _) {});
+    // La sincronía de Caballos (y después de Trabajos) también vive con la app: sube y baja sola (360 de Caballos, § 5.3).
+    ref.listen(syncControllerProvider, (_, _) {});
     return MaterialApp.router(
       title: 'Equitime Chronometer',
       debugShowCheckedModeBanner: false,
