@@ -1,6 +1,6 @@
 # API 2.0, tramo 2: «Más»
 
-> **Estado:** implementado y certificado el 8-Dic-2026 (sección 10): 80 de 80 casos contra `echronometer_test`, 112 pruebas unitarias y Postman 35 de 35. Sale de `sesiones/360_MAS_20261208.md`, de las 6
+> **Estado:** implementado y certificado el 8-Dic-2026 (sección 10): 83 de 83 casos (con la limpieza de `idUserShared`, 10:47) contra `echronometer_test`, 116 pruebas unitarias y Postman 35 de 35. Sale de `sesiones/360_MAS_20261208.md`, de las 6
 > recomendaciones que Luis aprobó el 8-Dic y de su decisión del mismo día: **el correo es de solo lectura**, sin
 > endpoint para cambiarlo. Sigue la regla de oro: cada endpoint, con su par del API actual y sus cifras.
 
@@ -185,9 +185,15 @@ Responde 200 `{ "deleted": true }`.
 13. `password_resets`, por su correo (la tabla vieja, sin uso).
 14. **El usuario.**
 
+**Paso 10 b (decisión 3, Luis 8-Dic): su id sale de las listas `idUserShared` de los demás.**
+- Se buscan con `FIND_IN_SET`, que compara el id completo y nunca un pedazo de otro.
+- Lo demás de la lista queda igual y en su orden.
+- Si la lista se queda sin nadie, pasa a `NULL`. El API 1 la lee como lista vacía (`idUserShared ? … : []` en `workout.controller.js:2020` y `horse.controller.js:1278` del droplet).
+- Las listas son ids separados por comas, sin espacios: 1 de 95 en `shareworkout` y 21 de 41 en `sharehorse` tienen ids. Así estaban el 8-Dic en `echronometer_test`, y ninguna nombraba a un usuario borrado.
+
 **Lo que se queda, a propósito:**
 - **Los trabajos suyos que otro usuario tiene:** son de ese otro también, porque los ve y los califica. Quedan con `createdBy` apuntando al id borrado. La columna no tiene llave; hoy ya hay 8 trabajos así.
-- **Las referencias sin llave** en filas de otros: `userhorse.createdBy`, `workout.updatedBy` y `workoutstream.updatedBy`. También el id dentro de las listas `idUserShared` de `sharehorse` y `shareworkout`.
+- **Las referencias sin llave** en filas de otros: `userhorse.createdBy`, `workout.updatedBy` y `workoutstream.updatedBy`. Las listas `idUserShared` ya no: se limpian en el paso 10 b.
 - **Las copias `user_backup_*`**, que son respaldos de migraciones de Luis (abierto 4).
 - **Sus archivos en Spaces** (foto y medios de trabajos y caballos): no se borra nada del bucket sin el sí de Luis (abierto 1).
 
@@ -369,3 +375,12 @@ Tras la limpieza, las huellas también coinciden.
 - borrar con la clave vieja, borrar y el perfil ya borrado.
 
 El ejecutor `postman-e2e.mjs` ahora llena también las variables de las cabeceras (el token). **`npm run postman:e2e`: 35 de 35.** Publicada en Postman el 8-Dic a las 10:00, con el sí de Luis: `postman:sync` actualizó la colección `d00f…`, que ya tiene 35 peticiones (de la 0 a la 34), y conservó el entorno «Equitime Chronometer Local». Antes se borró el duplicado `39f9…`.
+
+### Recertificación con la limpieza de `idUserShared` (8-Dic-2026, 10:47)
+
+- **Tres casos nuevos en `certify-more.mjs`:**
+  - en caballos, una lista del compañero con su id y otro: sale el suyo y queda el otro;
+  - un id que contiene el suyo como pedazo no se toca;
+  - en trabajos, una lista con solo su id queda `NULL`, y ninguna lista de la base lo nombra.
+- **`npm run check`:** 116 pruebas, con 4 nuevas en `tests/meRepository.test.ts`.
+- **Resultado: 83 de 83.** Las huellas de las 21 tablas de los demás usuarios quedaron iguales. La limpieza dejó cero cuentas y cero caballos de la corrida, y el túnel propio se cerró.

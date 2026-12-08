@@ -36,7 +36,7 @@
 1. **«Más» en el teléfono:** Luis lo prueba en el simulador con `scripts/dev.sh`. Hay paquetes nuevos (`image_picker`, `path_provider`, `cached_network_image`): en iOS, `pod install` corre solo con `fvm flutter run`. Abiertos de este tramo, en la bitácora del 8-Dic (10:20):
    - la foto ya se muestra (8-Dic): la dirección se arma como en la 2.3.1, desde el bucket público `eworkoutspace` (`core/session/profile_photo.dart`). Subirla sigue en 503 hasta que el API tenga almacenamiento (decisión 1: el mismo bucket, prefijo `app/`);
    - el estado real de cada permiso llega con el tramo que lo usa;
-   - limpiar las listas `idUserShared` al borrar la cuenta (decisión 3), pendiente en el API.
+   - listas `idUserShared`: se limpian al borrar la cuenta (decisión 3, hecho el 8-Dic, certificación 83/83).
 2. **El tramo siguiente:** propuesto Caballos más la base de la sincronización, a decidir por Luis.
 
 1. **Luis prueba en un teléfono físico**, cuando tenga uno:
