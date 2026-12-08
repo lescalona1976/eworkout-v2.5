@@ -90,12 +90,7 @@ class HorseItem {
   // Nunca subió: el servidor todavía no lo conoce.
   bool get local => horse.version == 0;
 
-  String get initials {
-    final words = name.trim().split(RegExp(r'\s+')).where((word) => word.isNotEmpty).toList();
-    if (words.isEmpty) return '';
-    if (words.length == 1) return words.first.substring(0, words.first.length >= 2 ? 2 : 1).toUpperCase();
-    return (words[0][0] + words[1][0]).toUpperCase();
-  }
+  String get initials => horseInitials(name);
 
   // La edad en años cumplidos, o null sin fecha.
   int? ageAt(DateTime now) {
@@ -161,3 +156,11 @@ class PendingChange {
 // El fecha de la base como «2023-03-14».
 String isoDate(DateTime date) =>
     '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+
+// Las iniciales del caballo: las dos primeras letras de una palabra, o la primera de las dos primeras palabras.
+String horseInitials(String name) {
+  final words = name.trim().split(RegExp(r'\s+')).where((word) => word.isNotEmpty).toList();
+  if (words.isEmpty) return '';
+  if (words.length == 1) return words.first.substring(0, words.first.length >= 2 ? 2 : 1).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/session/profile_photo.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_collapse.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_help_button.dart';
+import '../../../design/widgets/app_initials_circle.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -19,10 +21,12 @@ import '../horse_labels.dart';
 import '../horse_models.dart';
 import '../horses_providers.dart';
 import '../horses_repository.dart';
+import '../widgets/horse_widgets.dart';
 
 // Agregar o editar un caballo (360, 4.4; maqueta, entrega 1, cuadros 5 y 6), con `AppFormPage`. El sexo y el pelaje en hoja,
 // nunca en combo; peso y alzada en «Más datos», cerrado; sin «Mi tipo de acceso» (el creador es Owner). Todo va a drift y a
-// la cola: funciona igual sin red. La foto espera al almacenamiento de archivos (Luis, 8-Dic).
+// la cola: funciona igual sin red. La foto que ya tiene se ve arriba, como en el perfil; cambiarla espera al almacenamiento de
+// archivos (Luis, 8-Dic).
 class HorseFormScreen extends ConsumerStatefulWidget {
   const HorseFormScreen({super.key, this.id});
 
@@ -47,6 +51,8 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
   String? _originalColor;
   bool _coatTouched = false;
   DateTime? _dob;
+  // La foto que ya tiene (la lista `media` de la base); solo se muestra.
+  String? _media;
   bool _moreData = false;
   bool _loaded = false;
   bool _busy = false;
@@ -82,6 +88,7 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
       _coat = coatOf(row.color);
       _originalColor = row.color;
       _dob = DateTime.tryParse(row.dob ?? '');
+      _media = row.media;
       _moreData = row.weight != null || row.height != null;
     }
     setState(() => _loaded = true);
@@ -157,6 +164,7 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
               for (final gender in HorseGender.values)
                 AppMenuRow(
                   icon: Icons.circle_outlined,
+                  glyph: HorseGenderIcon(gender),
                   label: genderLabel(l10n, gender),
                   trailing: gender == _gender ? Icon(Icons.check_rounded, color: context.colors.primary) : null,
                   onTap: () => Navigator.of(sheetContext).pop(gender),
@@ -253,7 +261,20 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(l10n.horsePhotoLater, style: AppText.small.copyWith(color: colors.muted)),
+                // La foto del caballo arriba, como la del perfil (Luis, 8-Dic): la que ya tiene en el bucket, o sus iniciales
+                // sobre el color del pelaje, que siguen al nombre y al pelaje mientras se escriben. Cambiarla llega con el
+                // almacenamiento de archivos de Trabajos (doc 01, 8-Dic).
+                Center(
+                  child: ListenableBuilder(
+                    listenable: _name,
+                    builder: (context, _) => AppInitialsCircle(
+                      initials: horseInitials(_name.text),
+                      color: coatColor(_coat),
+                      size: AppSize.avatarProfile,
+                      photoUrl: profilePhotoUrl(_media),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: AppSpace.l),
                 AppTextField(
                   label: l10n.horseName,
@@ -267,6 +288,7 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
                   children: [
                     AppMenuRow(
                       icon: Icons.wc_rounded,
+                      glyph: HorseGenderIcon(_gender),
                       label: l10n.horseGender,
                       value: genderLabel(l10n, _gender),
                       onTap: _pickGender,

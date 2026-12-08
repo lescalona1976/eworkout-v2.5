@@ -2060,12 +2060,6 @@ abstract class AppLocalizations {
   /// **'Los datos de tu caballo'**
   String get horseFormSubtitle;
 
-  /// No description provided for @horsePhotoLater.
-  ///
-  /// In es, this message translates to:
-  /// **'La foto llega con el almacenamiento de archivos de Trabajos.'**
-  String get horsePhotoLater;
-
   /// No description provided for @horseName.
   ///
   /// In es, this message translates to:

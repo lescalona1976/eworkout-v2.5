@@ -1101,9 +1101,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get horseFormSubtitle => 'Your horse\'s details';
 
   @override
-  String get horsePhotoLater => 'The photo arrives with the file storage of Workouts.';
-
-  @override
   String get horseName => 'Name *';
 
   @override

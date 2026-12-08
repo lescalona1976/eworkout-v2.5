@@ -76,6 +76,12 @@ abstract final class AppChronometerPalette {
   static const coatGrey = Color(0xFF8E8E8E);
   static const coatWhite = Color(0xFFF7F7F7);
 
+  // El sexo del caballo con su símbolo, los de eAuction 2.0 (`HipPalette`, Luis 17-Nov): macho azul, hembra rosada y castrado
+  // gris. Tonos medios: se leen en los dos temas.
+  static const sexMale = Color(0xFF2F7FD6);
+  static const sexFemale = Color(0xFFD94E95);
+  static const sexGelding = Color(0xFF7D8792);
+
   // El color guardado (entero ARGB) como color de pantalla: las pantallas no escriben colores, los piden aquí.
   static Color fromArgb(int value) => Color(value);
 }

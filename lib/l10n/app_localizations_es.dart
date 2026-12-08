@@ -1100,9 +1100,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get horseFormSubtitle => 'Los datos de tu caballo';
 
   @override
-  String get horsePhotoLater => 'La foto llega con el almacenamiento de archivos de Trabajos.';
-
-  @override
   String get horseName => 'Nombre *';
 
   @override

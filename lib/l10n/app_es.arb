@@ -590,7 +590,6 @@
   "horseNewTitle": "Nuevo caballo",
   "horseEditTitle": "Editar caballo",
   "horseFormSubtitle": "Los datos de tu caballo",
-  "horsePhotoLater": "La foto llega con el almacenamiento de archivos de Trabajos.",
   "horseName": "Nombre *",
   "horseNameRequired": "Escribe el nombre, con al menos 2 letras.",
   "horseNameTaken": "Ya tienes un caballo con ese nombre. Puedes guardarlo igual.",

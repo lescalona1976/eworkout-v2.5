@@ -336,7 +336,6 @@
   "horseNewTitle": "New horse",
   "horseEditTitle": "Edit horse",
   "horseFormSubtitle": "Your horse's details",
-  "horsePhotoLater": "The photo arrives with the file storage of Workouts.",
   "horseName": "Name *",
   "horseNameRequired": "Type the name, at least 2 letters.",
   "horseNameTaken": "You already have a horse with that name. You can still save it.",

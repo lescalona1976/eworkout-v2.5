@@ -5,6 +5,7 @@ import '../../../core/session/profile_photo.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_initials_circle.dart';
+import '../../../design/widgets/app_mdi_icon.dart';
 import '../../../design/widgets/app_nav_bar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../horse_actions.dart';
@@ -29,6 +30,23 @@ class HorseAvatar extends StatelessWidget {
     size: size,
     photoUrl: profilePhotoUrl(item.horse.media),
   );
+}
+
+// El símbolo del sexo con su color, como eAuction 2.0 (`trends_pedigree.dart`, Luis 8-Dic): macho y potro ♂ azul, yegua y
+// potra ♀ rosada, castrado con el doble símbolo en gris; sin asignar, la interrogación en el gris de la pantalla.
+class HorseGenderIcon extends StatelessWidget {
+  const HorseGenderIcon(this.gender, {super.key, this.size});
+
+  final HorseGender gender;
+  final double? size;
+
+  @override
+  Widget build(BuildContext context) => switch (gender) {
+    HorseGender.stallion || HorseGender.colt => AppMdiIcon('gender-male', size: size, color: AppChronometerPalette.sexMale),
+    HorseGender.mare || HorseGender.filly => AppMdiIcon('gender-female', size: size, color: AppChronometerPalette.sexFemale),
+    HorseGender.gelding => AppMdiIcon('gender-male-female', size: size, color: AppChronometerPalette.sexGelding),
+    HorseGender.unassigned => Icon(Icons.help_outline_rounded, size: size, color: context.colors.muted),
+  };
 }
 
 // La insignia del acceso, con su ícono y su color por nivel.

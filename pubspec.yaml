@@ -26,6 +26,8 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.5.0
   flutter_secure_storage: ^11.2.0
+  # Los símbolos del sexo del caballo (Material Design Icons en SVG), la misma 2.3.3 de eAuction 2.0 (`AppMdiIcon`).
+  flutter_svg: ^2.3.3
   freezed_annotation: ^3.1.0
   # La misma que resuelve eAuction 2.0. La 18.2.0 salió el 7-Dic y la 18.1.5 el 30-Nov: no pasan la regla de las dos semanas.
   go_router: 18.1.4
@@ -75,6 +77,8 @@ flutter:
     - assets/nav/
     # El cronómetro: los GIF del caballo por pelaje y dirección, y los postes de la pista (de la 2.3.1).
     - assets/chronometer/
+    # Los íconos de Material Design Icons que la app usa (Apache 2.0, licencia en la carpeta), como eAuction 2.0.
+    - assets/icons/mdi/
 
   # Poppins, la letra de la 2.3.1 y de eAuction 2.0, dentro de la app para no depender de internet (OFL).
   fonts:

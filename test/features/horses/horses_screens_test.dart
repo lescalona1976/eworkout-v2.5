@@ -3,9 +3,13 @@ import 'dart:convert';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/core/sync/outbox.dart';
 import 'package:eworkout/design/tokens.dart';
+import 'package:eworkout/design/widgets/app_initials_circle.dart';
+import 'package:eworkout/design/widgets/app_mdi_icon.dart';
 import 'package:eworkout/design/widgets/app_text_field.dart';
 import 'package:eworkout/features/horses/horse_actions.dart';
+import 'package:eworkout/features/horses/horse_models.dart';
 import 'package:eworkout/features/horses/widgets/horse_card.dart';
+import 'package:eworkout/features/horses/widgets/horse_widgets.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -258,6 +262,32 @@ void main() {
     // Con red, lo que sube no deja marcas en la lista (Luis, 8-Dic).
     expect(find.text(l10n.horsePendingBadge), findsNothing);
     expect(find.textContaining(l10n.horsesPendingChip(1)), findsNothing);
+  });
+
+  testWidgets('el formulario: la foto arriba como en el perfil y el sexo con su símbolo, como eAuction (Luis, 8-Dic)', (
+    tester,
+  ) async {
+    await openHorses(tester, horses: const []);
+    await tester.tap(find.text(l10n.horsesAdd));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppInitialsCircle), findsOneWidget);
+    await tester.enterText(
+      find.descendant(of: find.widgetWithText(AppTextField, l10n.horseName), matching: find.byType(EditableText)),
+      'Canela Fina',
+    );
+    await tester.pumpAndSettle();
+    // Las iniciales siguen al nombre mientras se escribe.
+    expect(find.descendant(of: find.byType(AppInitialsCircle), matching: find.text('CF')), findsOneWidget);
+    await tester.tap(find.text(l10n.horseGender));
+    await tester.pumpAndSettle();
+    // Seis sexos en la hoja, cada uno con su símbolo, más el de la fila del formulario.
+    expect(find.byType(HorseGenderIcon), findsNWidgets(HorseGender.values.length + 1));
+    final names = tester.widgetList<AppMdiIcon>(find.byType(AppMdiIcon)).map((icon) => icon.name).toSet();
+    expect(names, {'gender-male', 'gender-female', 'gender-male-female'});
+    await tester.tap(find.text(l10n.genderGelding));
+    await tester.pumpAndSettle();
+    final row = tester.widget<HorseGenderIcon>(find.byType(HorseGenderIcon));
+    expect(row.gender, HorseGender.gelding);
   });
 
   testWidgets('sin red: el alta se guarda en el teléfono, se ve «Por subir» y su pantalla lo explica', (tester) async {
