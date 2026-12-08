@@ -25,7 +25,7 @@ import '../widgets/horse_card.dart';
 
 // La lista de Caballos (360, 4.1; maqueta, entregas 1 y 2), la pestaña 1 de la barra. Sale del teléfono al instante (drift),
 // sin esperar a la red: la sincronía corre aparte. Busca en local en nombre, registro, padre, madre y raza; las píldoras cuentan
-// sobre el total; el orden es favoritos, nuevos y nombre, o el que se elija con el botón de ordenar (Luis, 8-Dic). Deslizar es
+// sobre el total; el orden es el nombre, o el que se elija con el botón de ordenar (Luis, 8-Dic). Deslizar es
 // «Quitar de mi lista». Con cambios sin subir, el chip «N por subir» lleva a su pantalla.
 enum HorsesFilter { all, favorites, fresh }
 
@@ -86,21 +86,18 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
   }
 
   static IconData _sortIcon(HorseSort sort) => switch (sort) {
-    HorseSort.smart => Icons.star_rounded,
     HorseSort.name => Icons.sort_by_alpha_rounded,
     HorseSort.registered => Icons.event_available_outlined,
     HorseSort.birth => Icons.cake_outlined,
   };
 
   static String _sortLabel(AppLocalizations l10n, HorseSort sort) => switch (sort) {
-    HorseSort.smart => l10n.horseSortSmart,
     HorseSort.name => l10n.horseSortName,
     HorseSort.registered => l10n.horseSortRegistered,
     HorseSort.birth => l10n.horseSortBirth,
   };
 
   static String _sortHint(AppLocalizations l10n, HorseSort sort) => switch (sort) {
-    HorseSort.smart => l10n.horseSortSmartHint,
     HorseSort.name => l10n.horseSortNameHint,
     HorseSort.registered => l10n.horseSortRegisteredHint,
     HorseSort.birth => l10n.horseSortBirthHint,
@@ -234,7 +231,7 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
                           ],
                         ),
                         // Con otro orden que el de siempre, se dice a la vista: el usuario sabe por qué cambió la lista.
-                        if (sort != HorseSort.smart) ...[
+                        if (sort != HorseSort.name) ...[
                           const SizedBox(height: AppSpace.s),
                           Text(
                             l10n.horsesSortedBy(_sortLabel(l10n, sort)),

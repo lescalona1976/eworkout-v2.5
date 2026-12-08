@@ -167,20 +167,19 @@ String horseInitials(String name) {
   return (words[0][0] + words[1][0]).toUpperCase();
 }
 
-// El orden de la lista (Luis, 8-Dic), uno a la vez, como la hoja de orden de eAuction 2.0 (`openPedigreeSort`). `smart` es el de
-// siempre (abierto 7): favoritos, después los nuevos, después el nombre. Lo que no tiene fecha va al final, y en un empate manda
-// el nombre, para que la lista no salte.
+// El orden de la lista (Luis, 8-Dic), uno a la vez, como la hoja de orden de eAuction 2.0 (`openPedigreeSort`). El de entrada
+// es el nombre, como la 2.3.1; «Favoritos primero» se retiró (los favoritos y los nuevos tienen su píldora). Con Trabajos llega
+// «Último trabajo», que pasará a ser el de entrada. Lo que no tiene fecha va al final, y en un empate manda el nombre, para que
+// la lista no salte. Un valor guardado que ya no existe (`smart`) vuelve al nombre.
 enum HorseSort {
-  smart,
   name,
   registered,
   birth;
 
-  static HorseSort parse(String? value) => values.firstWhere((sort) => sort.name == value, orElse: () => smart);
+  static HorseSort parse(String? value) => values.firstWhere((sort) => sort.name == value, orElse: () => name);
 
   int compare(HorseItem a, HorseItem b) {
     final first = switch (this) {
-      HorseSort.smart => _smart(a, b),
       HorseSort.name => 0,
       HorseSort.registered => _newestFirst(a.registeredAt, b.registeredAt),
       HorseSort.birth => _newestFirst(a.dob, b.dob),
@@ -188,12 +187,6 @@ enum HorseSort {
     if (first != 0) return first;
     final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
     return byName != 0 ? byName : a.id.compareTo(b.id);
-  }
-
-  static int _smart(HorseItem a, HorseItem b) {
-    if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
-    if (a.isNew != b.isNew) return a.isNew ? -1 : 1;
-    return 0;
   }
 
   static int _newestFirst(DateTime? a, DateTime? b) {

@@ -819,7 +819,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpHorses =>
-      'Aquí están tus caballos: los favoritos primero, después los nuevos. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.';
+      'Aquí están tus caballos: por nombre. Con el botón de ordenar, junto al buscador, puedes verlos por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.';
 
   @override
   String get horsesSearchHint => 'Nombre, registro, padre, madre';
@@ -831,12 +831,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String horsesSortedBy(String sort) {
     return 'Orden: $sort';
   }
-
-  @override
-  String get horseSortSmart => 'Favoritos primero';
-
-  @override
-  String get horseSortSmartHint => 'Después los nuevos y el nombre';
 
   @override
   String get horseSortName => 'Nombre';

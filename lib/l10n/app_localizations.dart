@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpHorses.
   ///
   /// In es, this message translates to:
-  /// **'Aquí están tus caballos: los favoritos primero, después los nuevos. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.'**
+  /// **'Aquí están tus caballos: por nombre. Con el botón de ordenar, junto al buscador, puedes verlos por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.'**
   String get helpHorses;
 
   /// No description provided for @horsesSearchHint.
@@ -1603,18 +1603,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Orden: {sort}'**
   String horsesSortedBy(String sort);
-
-  /// No description provided for @horseSortSmart.
-  ///
-  /// In es, this message translates to:
-  /// **'Favoritos primero'**
-  String get horseSortSmart;
-
-  /// No description provided for @horseSortSmartHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Después los nuevos y el nombre'**
-  String get horseSortSmartHint;
 
   /// No description provided for @horseSortName.
   ///

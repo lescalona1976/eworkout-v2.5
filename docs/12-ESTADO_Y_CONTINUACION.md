@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 13:40 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 14:02 (Costa Rica).
 
 ## Dónde estamos
 
@@ -58,6 +58,11 @@
    - guardar un enlace recibido sin sesión y usarlo al entrar;
    - la tarjeta PNG al compartir (hoy va el texto con el enlace);
    - importar lo pendiente de la 2.3.1 (360, § 5.7).
+
+   **Para el tramo de Trabajos (Luis, 8-Dic):** agregar el orden «Último trabajo» a la hoja de orden de Caballos (los más
+   recientes primero; los que nunca se entrenaron, al final por nombre) y hacerlo **el orden de entrada** en lugar del nombre. Se
+   calcula en el teléfono con los trabajos de drift, sin pedir nada nuevo al API. Va junto con el «Último entrenamiento» de la
+   tarjeta, que ya tenía la 2.3.1.
 
    **Pendiente de Luis:**
    - correr la 002b (triggers) como root;
