@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import 'app_network_image.dart';
 
-// La foto del perfil en un círculo, la de eAuction 2.0 (`app_avatar.dart`). Por ahora siempre con las iniciales: cómo arma la
-// 2.3.1 la dirección de la foto desde `profileMedia` falta comprobarlo (02-MAS, decisión 1), y hasta entonces no se adivina.
+// La foto del perfil en un círculo, o las iniciales si no hay foto, la de eAuction 2.0 (`app_avatar.dart`). La dirección sale de
+// `profilePhotoUrl`, como la arma la 2.3.1 (Luis, 8-Dic). Si la foto no carga, también las iniciales.
 // Con [onEdit], el botón de la cámara encima, abajo a la derecha.
 class AppAvatar extends StatelessWidget {
-  const AppAvatar({super.key, required this.initials, required this.size, this.onEdit, this.editLabel});
+  const AppAvatar({
+    super.key,
+    this.photoUrl = '',
+    required this.initials,
+    required this.size,
+    this.onEdit,
+    this.editLabel,
+  });
 
+  // Vacía: sin foto.
+  final String photoUrl;
   final String initials;
   final double size;
   final VoidCallback? onEdit;
@@ -17,23 +27,24 @@ class AppAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final initialsCircle = ColoredBox(
+      color: colors.primaryContainer,
+      child: Center(
+        child: initials.isEmpty
+            ? Icon(Icons.person_outline_rounded, color: colors.onPrimaryContainer, size: AppSize.iconXl)
+            : Text(
+                initials,
+                style: AppText.title.copyWith(
+                  color: colors.onPrimaryContainer,
+                  fontSize: size * AppSize.avatarInitialsFactor,
+                ),
+              ),
+      ),
+    );
     final circle = ClipOval(
       child: SizedBox.square(
         dimension: size,
-        child: ColoredBox(
-          color: colors.primaryContainer,
-          child: Center(
-            child: initials.isEmpty
-                ? Icon(Icons.person_outline_rounded, color: colors.onPrimaryContainer, size: AppSize.iconXl)
-                : Text(
-                    initials,
-                    style: AppText.title.copyWith(
-                      color: colors.onPrimaryContainer,
-                      fontSize: size * AppSize.avatarInitialsFactor,
-                    ),
-                  ),
-          ),
-        ),
+        child: photoUrl.isEmpty ? initialsCircle : AppNetworkImage(photoUrl, error: (_) => initialsCircle),
       ),
     );
     if (onEdit == null) return ExcludeSemantics(child: circle);

@@ -465,4 +465,6 @@ abstract final class AppDuration {
   // El aviso corto (`showAppToast`), el de eAuction: se va solo, o se queda más con «OK» si explica algo.
   static const toast = Duration(seconds: 2);
   static const toastLong = Duration(seconds: 8);
+  // Una imagen del bucket aparece con un fundido al llegar (eAuction, `AppNetworkImage`).
+  static const imageFade = Duration(milliseconds: 250);
 }

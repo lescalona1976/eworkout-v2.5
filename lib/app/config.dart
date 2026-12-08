@@ -21,6 +21,10 @@ abstract final class AppConfig {
   static String onboardingVideoUrl(int index, String languageCode) =>
       '$onboardingVideoBase/${index}_onboarding_${languageCode == 'es' ? 'es' : 'en'}.mp4';
 
+  // El bucket público de los archivos de la 2.3.1 (fotos de perfil, de caballos y de trabajos), en DigitalOcean Spaces. La 2.3.1
+  // arma la dirección así (`mdl_media.dart`, `_buildMediaUrl`); la 2.5 lee las mismas fotos (02-MAS, decisión 1, Luis 8-Dic).
+  static const mediaBaseUrl = 'https://eworkoutspace.sfo3.digitaloceanspaces.com';
+
   // Los términos y la privacidad, los de la 2.3.1 (`signup_page.dart:119`, `settings_page.dart:276`): los sirve el API 1.
   static const termsUrl = 'https://api.echronometer.gelfensteinfarm.com/termsandconditions';
   static const privacyUrl = 'https://api.echronometer.gelfensteinfarm.com/privacypolicy';

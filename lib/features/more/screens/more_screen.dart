@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config.dart';
 import '../../../app/router.dart';
+import '../../../core/session/profile_photo.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
@@ -176,6 +177,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   name: '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim(),
                   email: user?.email ?? '',
                   initials: initialsOf(user?.firstName, user?.lastName),
+                  photoUrl: profilePhotoUrl(user?.profileMedia),
                   onTap: () => context.push(AppRoutes.moreProfile),
                 ),
                 const SizedBox(height: AppSpace.l),
@@ -300,13 +302,20 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
   }
 }
 
-// La tarjeta de arriba: tus iniciales, tu nombre y tu correo, que abre el perfil.
+// La tarjeta de arriba: tu foto (o tus iniciales), tu nombre y tu correo, que abre el perfil.
 class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.name, required this.email, required this.initials, required this.onTap});
+  const _ProfileCard({
+    required this.name,
+    required this.email,
+    required this.initials,
+    required this.photoUrl,
+    required this.onTap,
+  });
 
   final String name;
   final String email;
   final String initials;
+  final String photoUrl;
   final VoidCallback onTap;
 
   @override
@@ -325,7 +334,7 @@ class _ProfileCard extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpace.m),
           child: Row(
             children: [
-              AppAvatar(initials: initials, size: AppSize.avatarCard),
+              AppAvatar(photoUrl: photoUrl, initials: initials, size: AppSize.avatarCard),
               const SizedBox(width: AppSpace.m),
               Expanded(
                 child: Column(

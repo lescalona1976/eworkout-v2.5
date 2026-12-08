@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/session/biometrics.dart';
+import '../../../core/session/profile_photo.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
@@ -142,6 +143,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: Center(child: AppSpinner(size: AppSpinnerSize.medium)),
                 )
               : AppAvatar(
+                  photoUrl: profilePhotoUrl(user?.profileMedia),
                   initials: initialsOf(user?.firstName, user?.lastName),
                   size: AppSize.avatarProfile,
                   onEdit: _photo,

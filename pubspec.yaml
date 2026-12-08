@@ -17,6 +17,8 @@ dependencies:
   # La base local (decisión del 7-Dic: local primero). La 2.35.4 es del 8-Nov y la 0.3.1 de drift_flutter, del 11-Jul: las dos
   # pasan la regla de las dos semanas de eAuction.
   drift: ^2.35.4
+  # Las fotos del bucket guardadas en el teléfono: la segunda vez no se bajan, también sin señal (eAuction 2.0, la misma 4.0.6).
+  cached_network_image: 4.0.6
   drift_flutter: ^0.3.1
   flutter:
     sdk: flutter

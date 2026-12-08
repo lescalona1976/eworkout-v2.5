@@ -33,8 +33,8 @@
 
 **8-Dic:** el CI del API quedó activo (Luis lo creó por la web; `0b01126`).
 
-1. **«Más» en el teléfono:** Luis lo prueba en el simulador con `scripts/dev.sh`. Hay paquetes nuevos (`image_picker`, `path_provider`): en iOS, `pod install` corre solo con `fvm flutter run`. Abiertos de este tramo, en la bitácora del 8-Dic (10:20):
-   - mostrar la foto: falta saber cómo arma la 2.3.1 la dirección desde `profileMedia` (decisión 1); hasta entonces, las iniciales;
+1. **«Más» en el teléfono:** Luis lo prueba en el simulador con `scripts/dev.sh`. Hay paquetes nuevos (`image_picker`, `path_provider`, `cached_network_image`): en iOS, `pod install` corre solo con `fvm flutter run`. Abiertos de este tramo, en la bitácora del 8-Dic (10:20):
+   - la foto ya se muestra (8-Dic): la dirección se arma como en la 2.3.1, desde el bucket público `eworkoutspace` (`core/session/profile_photo.dart`). Subirla sigue en 503 hasta que el API tenga almacenamiento (decisión 1: el mismo bucket, prefijo `app/`);
    - el estado real de cada permiso llega con el tramo que lo usa;
    - limpiar las listas `idUserShared` al borrar la cuenta (decisión 3), pendiente en el API.
 2. **El tramo siguiente:** propuesto Caballos más la base de la sincronización, a decidir por Luis.
