@@ -819,10 +819,42 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpHorses =>
-      'Aquí están tus caballos: los favoritos primero, después los nuevos. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.';
+      'Aquí están tus caballos: los favoritos primero, después los nuevos. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.';
 
   @override
   String get horsesSearchHint => 'Nombre, registro, padre, madre';
+
+  @override
+  String get horsesSort => 'Ordenar';
+
+  @override
+  String horsesSortedBy(String sort) {
+    return 'Orden: $sort';
+  }
+
+  @override
+  String get horseSortSmart => 'Favoritos primero';
+
+  @override
+  String get horseSortSmartHint => 'Después los nuevos y el nombre';
+
+  @override
+  String get horseSortName => 'Nombre';
+
+  @override
+  String get horseSortNameHint => 'De la A a la Z';
+
+  @override
+  String get horseSortRegistered => 'Fecha de registro';
+
+  @override
+  String get horseSortRegisteredHint => 'Los más recientes primero';
+
+  @override
+  String get horseSortBirth => 'Fecha de nacimiento';
+
+  @override
+  String get horseSortBirthHint => 'Los más jóvenes primero; sin fecha, al final';
 
   @override
   String get horsesAdd => 'Agregar';

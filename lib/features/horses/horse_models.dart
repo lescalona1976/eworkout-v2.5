@@ -79,6 +79,8 @@ class HorseItem {
   HorseGender get gender => HorseGender.parse(horse.gender);
   UnassignedCoat get coat => coatOf(horse.color);
   DateTime? get dob => DateTime.tryParse(horse.dob ?? '');
+  // Cuándo se registró el caballo en la base (o en el teléfono, si todavía no sube).
+  DateTime? get registeredAt => DateTime.tryParse(horse.registerDate ?? '');
   DateTime? get firstAccessAt => DateTime.tryParse(access.firstAccessAt ?? '');
   DateTime? get accessChangedAt =>
       DateTime.tryParse(access.accessChangedAt ?? '') ?? DateTime.tryParse(access.registerDate ?? '');
@@ -163,4 +165,39 @@ String horseInitials(String name) {
   if (words.isEmpty) return '';
   if (words.length == 1) return words.first.substring(0, words.first.length >= 2 ? 2 : 1).toUpperCase();
   return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+// El orden de la lista (Luis, 8-Dic), uno a la vez, como la hoja de orden de eAuction 2.0 (`openPedigreeSort`). `smart` es el de
+// siempre (abierto 7): favoritos, después los nuevos, después el nombre. Lo que no tiene fecha va al final, y en un empate manda
+// el nombre, para que la lista no salte.
+enum HorseSort {
+  smart,
+  name,
+  registered,
+  birth;
+
+  static HorseSort parse(String? value) => values.firstWhere((sort) => sort.name == value, orElse: () => smart);
+
+  int compare(HorseItem a, HorseItem b) {
+    final first = switch (this) {
+      HorseSort.smart => _smart(a, b),
+      HorseSort.name => 0,
+      HorseSort.registered => _newestFirst(a.registeredAt, b.registeredAt),
+      HorseSort.birth => _newestFirst(a.dob, b.dob),
+    };
+    if (first != 0) return first;
+    final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+    return byName != 0 ? byName : a.id.compareTo(b.id);
+  }
+
+  static int _smart(HorseItem a, HorseItem b) {
+    if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
+    if (a.isNew != b.isNew) return a.isNew ? -1 : 1;
+    return 0;
+  }
+
+  static int _newestFirst(DateTime? a, DateTime? b) {
+    if (a == null || b == null) return a == null ? (b == null ? 0 : 1) : -1;
+    return b.compareTo(a);
+  }
 }

@@ -385,8 +385,25 @@
   "prefSaveOnStop": "Guardar el trabajo al detener",
   "prefVolumeButtons": "Usar los botones de volumen",
   "prefVolumeButtonsHint": "Arriba: inicia o marca lapso. Abajo: detiene o guarda.",
-  "helpHorses": "Aquí están tus caballos: los favoritos primero, después los nuevos. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.",
+  "helpHorses": "Aquí están tus caballos: los favoritos primero, después los nuevos. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.",
   "horsesSearchHint": "Nombre, registro, padre, madre",
+  "horsesSort": "Ordenar",
+  "horsesSortedBy": "Orden: {sort}",
+  "@horsesSortedBy": {
+    "placeholders": {
+      "sort": {
+        "type": "String"
+      }
+    }
+  },
+  "horseSortSmart": "Favoritos primero",
+  "horseSortSmartHint": "Después los nuevos y el nombre",
+  "horseSortName": "Nombre",
+  "horseSortNameHint": "De la A a la Z",
+  "horseSortRegistered": "Fecha de registro",
+  "horseSortRegisteredHint": "Los más recientes primero",
+  "horseSortBirth": "Fecha de nacimiento",
+  "horseSortBirthHint": "Los más jóvenes primero; sin fecha, al final",
   "horsesAdd": "Agregar",
   "horsesFilterAll": "Todos {count}",
   "@horsesFilterAll": {

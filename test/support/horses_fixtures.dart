@@ -8,6 +8,7 @@ Map<String, Object?> horseJson({
   String? sire = 'Gran Viento',
   String? dame = 'Estrella Azul',
   String? dob = '2023-03-14',
+  String registerDate = '2023-03-20T10:00:00.000Z',
   int version = 3,
   int status = 1,
 }) => {
@@ -24,7 +25,7 @@ Map<String, Object?> horseJson({
   'height': null,
   'media': null,
   'status': status,
-  'registerDate': '2023-03-20T10:00:00.000Z',
+  'registerDate': registerDate,
   'createdBy': 'u1',
   'updatedBy': 'u1',
   'version': version,
@@ -59,13 +60,24 @@ Map<String, Object?> horseChange({
   int status = 1,
   bool isNew = false,
   bool isFavorite = false,
+  String? dob = '2023-03-14',
+  String registerDate = '2023-03-20T10:00:00.000Z',
 }) => {
   'kind': 'horse',
   'id': id,
   'at': '2026-12-08T15:00:00.000Z',
   'horse': accessType == 'Blocked'
       ? {'id': id, 'name': name, 'media': null}
-      : horseJson(id: id, name: name, gender: gender, color: color, version: version, status: status),
+      : horseJson(
+          id: id,
+          name: name,
+          gender: gender,
+          color: color,
+          version: version,
+          status: status,
+          dob: dob,
+          registerDate: registerDate,
+        ),
   'access': accessJson(id: 'a-$id', accessType: accessType, isNew: isNew, isFavorite: isFavorite),
 };
 

@@ -10,8 +10,10 @@ import '../../../design/widgets/app_async_view.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_help_button.dart';
 import '../../../design/widgets/app_logo.dart';
+import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_pill_chip.dart';
 import '../../../design/widgets/app_search_field.dart';
+import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../design/widgets/app_swipe_delete.dart';
 import '../../../l10n/app_localizations.dart';
@@ -23,8 +25,8 @@ import '../widgets/horse_card.dart';
 
 // La lista de Caballos (360, 4.1; maqueta, entregas 1 y 2), la pestaña 1 de la barra. Sale del teléfono al instante (drift),
 // sin esperar a la red: la sincronía corre aparte. Busca en local en nombre, registro, padre, madre y raza; las píldoras cuentan
-// sobre el total; el orden es favoritos, nuevos y nombre. Deslizar es «Quitar de mi lista». Con cambios sin subir, el chip
-// «N por subir» lleva a su pantalla.
+// sobre el total; el orden es favoritos, nuevos y nombre, o el que se elija con el botón de ordenar (Luis, 8-Dic). Deslizar es
+// «Quitar de mi lista». Con cambios sin subir, el chip «N por subir» lleva a su pantalla.
 enum HorsesFilter { all, favorites, fresh }
 
 class HorsesScreen extends ConsumerStatefulWidget {
@@ -56,11 +58,60 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
     ].any((field) => (field ?? '').toLowerCase().contains(query));
   }
 
+  // La hoja del orden, una opción a la vez con ✓, como la de eAuction 2.0 (`openPedigreeSort`) y las de sexo y pelaje.
+  Future<void> _pickSort(HorseSort current) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showAppSheet<HorseSort>(
+      context: context,
+      builder: (sheetContext) => AppSheetBody(
+        title: l10n.horsesSort,
+        leading: const AppSheetIcon(Icons.sort_rounded),
+        children: [
+          AppMenuGroup(
+            children: [
+              for (final sort in HorseSort.values)
+                AppMenuRow(
+                  icon: _sortIcon(sort),
+                  label: _sortLabel(l10n, sort),
+                  subtitle: _sortHint(l10n, sort),
+                  trailing: sort == current ? Icon(Icons.check_rounded, color: context.colors.primary) : null,
+                  onTap: () => Navigator.of(sheetContext).pop(sort),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (picked != null) await ref.read(horseSortProvider.notifier).select(picked);
+  }
+
+  static IconData _sortIcon(HorseSort sort) => switch (sort) {
+    HorseSort.smart => Icons.star_rounded,
+    HorseSort.name => Icons.sort_by_alpha_rounded,
+    HorseSort.registered => Icons.event_available_outlined,
+    HorseSort.birth => Icons.cake_outlined,
+  };
+
+  static String _sortLabel(AppLocalizations l10n, HorseSort sort) => switch (sort) {
+    HorseSort.smart => l10n.horseSortSmart,
+    HorseSort.name => l10n.horseSortName,
+    HorseSort.registered => l10n.horseSortRegistered,
+    HorseSort.birth => l10n.horseSortBirth,
+  };
+
+  static String _sortHint(AppLocalizations l10n, HorseSort sort) => switch (sort) {
+    HorseSort.smart => l10n.horseSortSmartHint,
+    HorseSort.name => l10n.horseSortNameHint,
+    HorseSort.registered => l10n.horseSortRegisteredHint,
+    HorseSort.birth => l10n.horseSortBirthHint,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final horses = ref.watch(horsesProvider);
+    final sort = ref.watch(horseSortProvider);
     final pending = ref.watch(pendingCountProvider).value ?? 0;
     final offline = ref.watch(connectivityProvider).isDown;
     final stuck = (ref.watch(pendingChangesProvider).value ?? const []).any((change) => change.quarantined);
@@ -75,7 +126,7 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
               HorsesFilter.fresh => item.isNew,
             })
           item,
-    ];
+    ]..sort(sort.compare);
 
     return Scaffold(
       backgroundColor: colors.screen,
@@ -128,10 +179,26 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
                           Text(l10n.horsesOfflineNote, style: AppText.small.copyWith(color: colors.muted)),
                           const SizedBox(height: AppSpace.s),
                         ],
-                        AppSearchField(
-                          controller: _search,
-                          hint: l10n.horsesSearchHint,
-                          onChanged: (_) => setState(() {}),
+                        // El buscador y, a su lado, el botón de ordenar (eAuction lo lleva en la cabecera de la sección).
+                        Row(
+                          children: [
+                            Expanded(
+                              child: AppSearchField(
+                                controller: _search,
+                                hint: l10n.horsesSearchHint,
+                                onChanged: (_) => setState(() {}),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.s),
+                            Tooltip(
+                              message: l10n.horsesSort,
+                              child: AppIconButton(
+                                icon: Icons.sort_rounded,
+                                semanticLabel: l10n.horsesSort,
+                                onPressed: () => _pickSort(sort),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: AppSpace.s),
                         Wrap(
@@ -166,6 +233,14 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
                               ),
                           ],
                         ),
+                        // Con otro orden que el de siempre, se dice a la vista: el usuario sabe por qué cambió la lista.
+                        if (sort != HorseSort.smart) ...[
+                          const SizedBox(height: AppSpace.s),
+                          Text(
+                            l10n.horsesSortedBy(_sortLabel(l10n, sort)),
+                            style: AppText.small.copyWith(color: colors.muted),
+                          ),
+                        ],
                         const SizedBox(height: AppSpace.m),
                       ],
                     ),

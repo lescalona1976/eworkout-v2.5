@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/session/session_controller.dart';
+import '../../core/storage/preferences.dart';
 import '../../core/sync/sync_controller.dart';
 import 'horse_models.dart';
 import 'horses_repository.dart';
@@ -72,3 +73,16 @@ class HorsesActions {
 }
 
 final horsesActionsProvider = Provider<HorsesActions>(HorsesActions.new);
+
+// El orden elegido para la lista, guardado en el teléfono: el mismo al volver a abrir la app.
+class HorseSortController extends Notifier<HorseSort> {
+  @override
+  HorseSort build() => HorseSort.parse(ref.watch(preferencesProvider).horseSort);
+
+  Future<void> select(HorseSort sort) async {
+    state = sort;
+    await ref.read(preferencesProvider).setHorseSort(sort.name);
+  }
+}
+
+final horseSortProvider = NotifierProvider<HorseSortController, HorseSort>(HorseSortController.new);

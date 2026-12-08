@@ -820,10 +820,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpHorses =>
-      'Your horses are here: favourites first, then new ones. Tap one to see its profile. Everything is saved on your phone and uploads by itself; swipe left to remove it from your list.';
+      'Your horses are here: favourites first, then new ones. With the sort button, next to the search, you can list them by name, date added or date of birth. Tap one to see its profile. Everything is saved on your phone and uploads by itself; swipe left to remove it from your list.';
 
   @override
   String get horsesSearchHint => 'Name, registration, sire, dam';
+
+  @override
+  String get horsesSort => 'Sort';
+
+  @override
+  String horsesSortedBy(String sort) {
+    return 'Sorted by: $sort';
+  }
+
+  @override
+  String get horseSortSmart => 'Favourites first';
+
+  @override
+  String get horseSortSmartHint => 'Then new ones, then by name';
+
+  @override
+  String get horseSortName => 'Name';
+
+  @override
+  String get horseSortNameHint => 'A to Z';
+
+  @override
+  String get horseSortRegistered => 'Date added';
+
+  @override
+  String get horseSortRegisteredHint => 'Newest first';
+
+  @override
+  String get horseSortBirth => 'Date of birth';
+
+  @override
+  String get horseSortBirthHint => 'Youngest first; no date, at the end';
 
   @override
   String get horsesAdd => 'Add';

@@ -264,6 +264,47 @@ void main() {
     expect(find.textContaining(l10n.horsesPendingChip(1)), findsNothing);
   });
 
+  testWidgets('ordenar la lista en su hoja: nombre, registro y nacimiento; se dice a la vista y se recuerda (Luis, 8-Dic)', (
+    tester,
+  ) async {
+    final phone = await openHorses(
+      tester,
+      horses: [
+        horseChange(id: 'h1', name: 'Luna Tormenta', dob: '2021-05-01', registerDate: '2024-01-10T10:00:00.000Z'),
+        horseChange(id: 'h2', name: 'Rayo del Bajío', isFavorite: true, dob: null, registerDate: '2026-06-01T10:00:00.000Z'),
+        horseChange(id: 'h3', name: 'Canela Fina', dob: '2024-02-02', registerDate: '2025-08-15T10:00:00.000Z'),
+      ],
+    );
+    List<String> names() => tester.widgetList<HorseCard>(find.byType(HorseCard)).map((card) => card.item.name).toList();
+    Future<void> choose(String label) async {
+      await tester.tap(find.byTooltip(l10n.horsesSort));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    // El de siempre: el favorito arriba, sin la línea del orden.
+    expect(names(), ['Rayo del Bajío', 'Canela Fina', 'Luna Tormenta']);
+    expect(find.textContaining('Orden:'), findsNothing);
+
+    await choose(l10n.horseSortName);
+    expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
+    expect(find.text(l10n.horsesSortedBy(l10n.horseSortName)), findsOneWidget);
+
+    // Los más recientes primero.
+    await choose(l10n.horseSortRegistered);
+    expect(names(), ['Rayo del Bajío', 'Canela Fina', 'Luna Tormenta']);
+
+    // Los más jóvenes primero; el que no tiene fecha, al final.
+    await choose(l10n.horseSortBirth);
+    expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
+    expect(phone.preferences.horseSort, 'birth');
+
+    await choose(l10n.horseSortSmart);
+    expect(names().first, 'Rayo del Bajío');
+    expect(find.textContaining('Orden:'), findsNothing);
+  });
+
   testWidgets('el formulario: la foto arriba como en el perfil y el sexo con su símbolo, como eAuction (Luis, 8-Dic)', (
     tester,
   ) async {

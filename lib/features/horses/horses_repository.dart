@@ -76,12 +76,9 @@ class HorsesRepository {
     return HorseItem(horse: row.readTable(db.horseTable), access: row.readTable(db.userHorseTable));
   }
 
-  // El orden de Luis (abierto 7): favoritos, después los nuevos, después el nombre de la A a la Z.
-  static int compare(HorseItem a, HorseItem b) {
-    if (a.isFavorite != b.isFavorite) return a.isFavorite ? -1 : 1;
-    if (a.isNew != b.isNew) return a.isNew ? -1 : 1;
-    return a.name.toLowerCase().compareTo(b.name.toLowerCase());
-  }
+  // El orden de Luis (abierto 7): favoritos, después los nuevos, después el nombre de la A a la Z. La lista aplica encima el
+  // orden que elija el usuario (`HorseSort`).
+  static int compare(HorseItem a, HorseItem b) => HorseSort.smart.compare(a, b);
 
   Stream<List<HorseItem>> watchHorses(String idUser) =>
       _joined(idUser).watch().map((rows) => rows.map(_item).whereType<HorseItem>().toList()..sort(compare));

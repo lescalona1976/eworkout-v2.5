@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpHorses.
   ///
   /// In es, this message translates to:
-  /// **'Aquí están tus caballos: los favoritos primero, después los nuevos. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.'**
+  /// **'Aquí están tus caballos: los favoritos primero, después los nuevos. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.'**
   String get helpHorses;
 
   /// No description provided for @horsesSearchHint.
@@ -1591,6 +1591,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Nombre, registro, padre, madre'**
   String get horsesSearchHint;
+
+  /// No description provided for @horsesSort.
+  ///
+  /// In es, this message translates to:
+  /// **'Ordenar'**
+  String get horsesSort;
+
+  /// No description provided for @horsesSortedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Orden: {sort}'**
+  String horsesSortedBy(String sort);
+
+  /// No description provided for @horseSortSmart.
+  ///
+  /// In es, this message translates to:
+  /// **'Favoritos primero'**
+  String get horseSortSmart;
+
+  /// No description provided for @horseSortSmartHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Después los nuevos y el nombre'**
+  String get horseSortSmartHint;
+
+  /// No description provided for @horseSortName.
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre'**
+  String get horseSortName;
+
+  /// No description provided for @horseSortNameHint.
+  ///
+  /// In es, this message translates to:
+  /// **'De la A a la Z'**
+  String get horseSortNameHint;
+
+  /// No description provided for @horseSortRegistered.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de registro'**
+  String get horseSortRegistered;
+
+  /// No description provided for @horseSortRegisteredHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los más recientes primero'**
+  String get horseSortRegisteredHint;
+
+  /// No description provided for @horseSortBirth.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha de nacimiento'**
+  String get horseSortBirth;
+
+  /// No description provided for @horseSortBirthHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los más jóvenes primero; sin fecha, al final'**
+  String get horseSortBirthHint;
 
   /// No description provided for @horsesAdd.
   ///

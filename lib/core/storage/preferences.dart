@@ -18,6 +18,8 @@ class AppPreferences {
   static const _legacyImportedKey = 'ew2_legacyImported';
   // Sistema, claro u oscuro (Más, como eAuction `ea2_themeMode`).
   static const _themeModeKey = 'ew2_themeMode';
+  // El orden de la lista de Caballos (Luis, 8-Dic), como eAuction guarda el suyo (`ea2_hipSort`).
+  static const _horseSortKey = 'ew2_horseSort';
   // Las 12 preferencias del cronómetro (02-MAS, 3.5): local primero. El JSON con sus tipos, la hora del teléfono en que se
   // cambiaron, si falta subirlas a la cuenta y de qué cuenta son (para no subir las de una cuenta a otra).
   static const _chronometerKey = 'ew2_chronometer';
@@ -42,6 +44,9 @@ class AppPreferences {
 
   String? get themeMode => _prefs.getString(_themeModeKey);
   Future<void> setThemeMode(String value) => _prefs.setString(_themeModeKey, value);
+
+  String? get horseSort => _prefs.getString(_horseSortKey);
+  Future<void> setHorseSort(String value) => _prefs.setString(_horseSortKey, value);
 
   String? get chronometerJson => _prefs.getString(_chronometerKey);
   DateTime? get chronometerUpdatedAt => DateTime.tryParse(_prefs.getString(_chronometerUpdatedAtKey) ?? '');
