@@ -37,7 +37,16 @@
    - la foto ya se muestra (8-Dic): la dirección se arma como en la 2.3.1, desde el bucket público `eworkoutspace` (`core/session/profile_photo.dart`). Subirla sigue en 503 hasta que el API tenga almacenamiento (decisión 1: el mismo bucket, prefijo `app/`);
    - el estado real de cada permiso llega con el tramo que lo usa;
    - listas `idUserShared`: se limpian al borrar la cuenta (decisión 3, hecho el 8-Dic, certificación 83/83).
-2. **El tramo siguiente:** propuesto Caballos más la base de la sincronización, a decidir por Luis.
+2. **Caballos (tramo 3, 8-Dic):**
+   - aprobados el 360, la maqueta entrega 2 y los permisos de Luis (`01-DECISIONES.md`);
+   - el API 2.0 está hecho y certificado en `echronometer_test`, con la 002 aplicada: 90/90 y Postman 53/53 (`api_v2/03-CABALLOS.md`).
+
+   **Siguiente:** las pantallas de Caballos en Flutter, con drift y la cola de sincronía, según la maqueta entrega 2.
+
+   **Pendiente de Luis:**
+   - correr la 002b (triggers) como root;
+   - el sí para la página `/h/:código` y el AASA en el droplet;
+   - confirmar el dominio de los enlaces.
 
 1. **Luis prueba en un teléfono físico**, cuando tenga uno:
    - el ícono y el arranque nativo;

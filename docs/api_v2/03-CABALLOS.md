@@ -1,7 +1,8 @@
 # API 2.0, tramo 3: Caballos y la base de la sincronización
 
-> **Estado:** documentado e implementado el 8-Dic-2026, con 21 pruebas unitarias (sección 11). **Falta certificar** contra
-> `echronometer_test`, porque antes hay que aplicar la migración 002, que necesita el sí de Luis (sección 9).
+> **Estado:** documentado, implementado y **certificado** el 8-Dic-2026 (12:30): la migración 002 se aplicó en `echronometer_test`
+> con el sí de Luis. Resultados en la sección 10: 90 de 90 casos, Postman 53 de 53 y 137 pruebas unitarias. Los triggers de la
+> 002b siguen pendientes (necesitan root).
 >
 > **Sale de:**
 > - `sesiones/360_CABALLOS_20261208.md`;
@@ -501,8 +502,8 @@ cascada desde `user` no se cubre, y no hace falta: esa cuenta ya no existe.
 
 ## 9. Abierto, para Luis
 
-1. **Aplicar la migración 002 en `echronometer_test`:** es escritura en la base del droplet. Con el sí, se corre primero
-   `check-002.mjs dry-run`, después `test-db.mjs migrate migrations/002_horses.sql` y al final `check-002.mjs verify`.
+1. ~~Aplicar la migración 002 en `echronometer_test`~~: **hecho el 8-Dic con el sí de Luis** (sección 10). En producción, solo al
+   lanzar, con script auditado y su sí.
 2. **Los triggers (`002b`) necesitan `root`:** los ejecuta Luis, con el script revisado. Sin ellos, el API 2.0 funciona, pero no ve
    las versiones ni las bajas que hacen el API actual y el panel.
 3. **La página pública `/h/:código`,** y las rutas nuevas en el AASA y en `assetlinks.json`, son escritura en el droplet y van con el
@@ -515,7 +516,24 @@ cascada desde `user` no se cubre, y no hace falta: esa cuenta ya no existe.
 - **Unitarias** (`tests/horses.test.ts`, con dobles en memoria): permisos por nivel, crear, reintento del alta, 409, favorito,
   quitar, `LAST_OWNER`, borrar, usuarios, enlaces nuevos y viejos, aceptar (nuevo, sube, igual, bloqueado y vencido) y el cursor.
 - **Certificación** (`scripts/certify-horses.mjs`): está lista. Corre contra `echronometer_test` una vez aplicada la 002, con las
-  huellas de los demás usuarios, como `certify-more`, y correos solo `@example.invalid`. Pendiente del sí de la sección 9.
+  huellas de los demás usuarios, como `certify-more`, y correos solo `@example.invalid`.
+
+### Certificación (8-Dic-2026, 12:30, con el sí de Luis)
+
+1. **`check-002.mjs dry-run`:** 28 de 28.
+   - 0 duplicados.
+   - El usuario de la copia tiene los permisos que necesita la 002; los triggers no, y esos los corre root.
+   - El relleno toca 559 accesos, 5 de ellos bloqueados.
+2. **`test-db.mjs migrate migrations/002_horses.sql`:** 6 sentencias aplicadas, sin errores.
+3. **`check-002.mjs verify`:** 25 de 25. Ninguna `registerDate` se pisó: la huella de las 559 filas es igual antes y después.
+4. **`certify-horses.mjs`:** **90 de 90**.
+   - Los 5 casos de triggers salen omitidos hasta que se aplique la 002b.
+   - Las huellas de las tablas de los demás usuarios no cambiaron.
+   - Al final no quedó ninguna cuenta `cert-*`.
+5. **`postman:e2e`:** **53 de 53.**
+6. **`certify-more.mjs`,** repetida porque la 002 toca tablas del borrado de cuenta: **83 de 83**.
+
+Se usó un túnel propio y se cerró al terminar; los puertos 33306 y 4400 quedaron libres.
 
 ## 11. La implementación (`api_echronometer_v2`, 8-Dic)
 
