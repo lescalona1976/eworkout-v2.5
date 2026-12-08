@@ -59,10 +59,23 @@
    **Hecho el 8-Dic:** las pantallas de Caballos en Flutter, con drift y la cola de sincronía, y los ajustes de Luis al probarlas
    (bitácora del 8-Dic, de 13:40 a 14:06). Luis las probó en el simulador y las aprobó.
 
-   **Siguiente (cuando vuelva Luis):** el tramo 4, **Trabajos**. Su 360 está listo:
-   [sesiones/360_TRABAJOS_20261208.md](sesiones/360_TRABAJOS_20261208.md). Propone partirlo en cinco tramos (1 datos, lista,
-   detalle y archivos; 2 cronómetro; 3 calendario; 4 Tendencias; 5 en vivo). **Luis responde su § 9** (once abiertos; del 1 al
-   6 bloquean la parte 1). Después van la maqueta y `api_v2/04-TRABAJOS.md` con la migración 003.
+   **Tramo 4, Trabajos (en curso, 8-Dic):**
+   - el 360 está en [sesiones/360_TRABAJOS_20261208.md](sesiones/360_TRABAJOS_20261208.md):
+     - del § 11 al § 14, las respuestas de Luis y las recomendaciones N1 a N10, aprobadas;
+     - el § 15, la investigación en las tres fuentes, con sus citas;
+     - del § 16 al § 20, el carrusel y la navegación;
+   - **la navegación está aprobada** en [sesiones/maqueta_navegacion_v3_20261208.html](sesiones/maqueta_navegacion_v3_20261208.html) y en el doc 01, filas del 8-Dic:
+     - «Cronómetro» es la palabra única;
+     - solo carrusel, sin vista de lista;
+     - el ☰ y el logo al centro en Cronómetro y Trabajos;
+     - los avisos van en Más;
+     - «⇇ Trabajos» es la primera herramienta de abajo;
+     - **las tres barras de abajo son una sola pieza**;
+   - **lo siguiente** es rehacer la maqueta de Trabajos con esa navegación, las pestañas de eAuction (Trabajo, Galería y Datos) y la fuente de cada cuadro. La de la entrega 1 ya no vale. Después:
+     - el sí de Luis;
+     - `api_v2/04-TRABAJOS.md` con la migración 003;
+     - las pantallas.
+   - **Al construir:** `ChronometerScreen` ya no es provisional a pantalla completa con barra. La pestaña 0 abre el cronómetro sin barra. La palabra «Entrenar» (`horseTrain`) pasa a «Cronómetro».
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):
    - los enlaces del sistema (AASA, `assetlinks.json`, dominios asociados e intent filters) para que el teléfono abra `/h/<código>`;
