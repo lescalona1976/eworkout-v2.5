@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Caballos como eAuction 2.0 · entrega 1 · 8-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Piezas comunes con la maqueta de «Más» (8-Dic): menús, hojas, AppFormPage y barra de navegación, con el dorado de la 2.5.
+   Las propias de Caballos van al final de este bloque. */
+.device{height:780px}
+svg.s{width:20px;height:20px;display:block}
+.scr{flex:1;overflow:auto;background:var(--sLow)}
+/* Cabecera de Más: AppBar con logo de 38 + título, esquinas de abajo redondeadas */
+.mbar{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;background:var(--card);border-radius:0 0 12.5px 12.5px;box-shadow:0 1px 0 var(--line)}
+.mbar b{font-size:20px;flex:1}
+.hlogo{width:38px;height:38px;border-radius:7px;background:#fff;border:1.5px solid #283583;display:grid;place-items:center;overflow:hidden;flex:none}
+.hlogo img{width:32px;height:32px}
+.q38{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--primary);flex:none;font-weight:800}
+.list{padding:14px;display:grid;gap:14px}
+/* Tarjeta de perfil */
+.pc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.av{width:54px;height:54px;border-radius:50%;background:var(--primaryC);color:var(--onPrimaryC);display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.av.big{width:88px;height:88px;font-size:30px;position:relative;margin:0 auto}
+.av.big .cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;border:2px solid var(--card)}
+.av.big .cam svg{width:16px;height:16px}
+.pc .t{flex:1;min-width:0} .pc .t b{display:block;font-size:16px} .pc .t small{color:var(--muted);font-size:12.5px}
+/* AppMenuGroup / AppMenuTitle / AppMenuRow */
+.mt{font-size:11.5px;font-weight:700;letter-spacing:.8px;color:var(--muted);margin:0 4px 6px}
+.mg{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mr{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px}
+.mr+.mr{border-top:1px solid var(--line)}
+.ic{width:38px;height:38px;border-radius:8px;background:var(--sMid);color:var(--primary);display:grid;place-items:center;flex:none}
+.ic img{width:26px;height:26px}
+.mr .l{flex:1;min-width:0;font-size:14.5px} .mr .l small{display:block;color:var(--muted);font-size:12px}
+.mr .v{color:var(--muted);font-size:13px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr .ch{width:18px;color:var(--outline);flex:none} .mr .ch svg{width:18px;height:18px}
+.mr.danger .ic{color:var(--error)}
+.tg{width:44px;height:26px;border-radius:99px;background:var(--primary);position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.tg.off{background:var(--line)} .tg.off::after{right:auto;left:3px}
+.btn svg{width:18px;height:18px}
+.btn.do{border:1.5px solid var(--error);color:var(--error)}
+/* AppFormPage */
+.fp{display:flex;flex-direction:column;height:100%;background:var(--surface)}
+.hdr{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 12px}
+.back{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.hdr .sp{flex:1}
+.fbody{padding:4px 16px 20px;display:grid;gap:12px;align-content:start;overflow:auto}
+.fbody h3{margin:0;font-size:26px;line-height:1.1} .fbody .sub{font-size:13.5px;color:var(--muted);margin-top:-6px}
+/* Hojas */
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.45);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 22px;display:grid;gap:12px}
+.sheet .grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 4px}
+.sh{display:flex;gap:12px;align-items:flex-start}
+.sh .ic{background:var(--primaryC);color:var(--onPrimaryC)}
+.sh b{font-size:18px;display:block} .sh small{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.seg2{display:flex;background:var(--sMid);border-radius:12px;padding:3px;gap:3px}
+.seg2 span{flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg2 span.on{background:var(--card);color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)}
+.seg2 svg{width:17px;height:17px}
+.sw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:99px;border:1.5px solid var(--line);font-size:12.5px;font-weight:600}
+.chips span.on{border-color:var(--primary);background:var(--primaryC);color:var(--onPrimaryC)}
+.chips i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+.ta{border:1.5px solid var(--line);border-radius:12px;min-height:120px;padding:10px 12px;font-size:14px;color:var(--muted);background:var(--card)}
+.code{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.code span{height:50px;border:1.5px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:700;background:var(--card)}
+.code span.cur{border-color:var(--primary);box-shadow:0 0 0 3px var(--primaryC)}
+.st{font-size:12.5px;font-weight:700} .st.ok{color:#2E7D32} .st.no{color:var(--error)} .st.ask{color:var(--muted);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--primaryC);color:var(--onPrimaryC);margin-left:4px}
+.new{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;background:#2E7D32;color:#fff;margin-left:6px;vertical-align:middle}
+.mejora{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;background:var(--primary);color:var(--onPrimary);margin-left:6px;vertical-align:middle}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.center{text-align:center;font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;font-size:13px;width:100%} td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:var(--sMid)}
+.navb{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 0 10px}
+.navb div{display:grid;justify-items:center;font-size:10.5px;color:var(--muted);gap:2px}
+.navb img{width:26px;height:26px;opacity:.55} .navb .on{color:var(--primary);font-weight:700} .navb .on img{opacity:1}
+/* Caballos (tramo 3). Lista calcada de hip_list_screen de eAuction 2.0 (AppSearchField, AppPillChip, AppSwipeDelete),
+   ficha con AppCardTabs y formulario con AppFormPage. Colores de pelaje = AppChronometerPalette.coat*. 360: 360_CABALLOS_20261208.md */
+.sbar{display:flex;gap:8px;padding:0 14px 8px;background:var(--card)}
+.sf{flex:1;display:flex;align-items:center;gap:8px;height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;color:var(--muted);font-size:14px;background:var(--surface)}
+.sf svg{width:18px;height:18px}
+.pills{display:flex;gap:6px;padding:8px 14px;overflow:hidden}
+.pill{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;background:var(--card);white-space:nowrap}
+.pill.on{background:var(--primary);border-color:var(--primary);color:var(--onPrimary)}
+.pill svg{width:15px;height:15px}
+.pill.w{background:#FFE7C2;border-color:#E8B25A;color:#6B4400}
+.hc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hc .top{display:flex;gap:12px;padding:12px 12px 8px;align-items:flex-start}
+.hav{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;color:#fff;border:2px solid var(--line)}
+.hav.ph{background:linear-gradient(135deg,#7a5230,#3b2a1a)}
+.hc .t{flex:1;min-width:0} .hc .t b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.acc{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-top:5px}
+.acc.ow{background:var(--primaryC);color:var(--onPrimaryC)} .acc.tr{background:#DCEBFF;color:#123E7A} .acc.gu{background:var(--sMid);color:var(--muted)} .acc.bl{background:#FDE2E0;color:var(--error)}
+.acc svg{width:13px;height:13px}
+.stc{color:var(--primary)} .stc svg{width:24px;height:24px} .stc.off{color:var(--outline)}
+.hc .ft{display:flex;gap:8px;padding:8px 12px 12px;align-items:center}
+.hc .ft .note{flex:1}
+.hc .ft .btn img{width:22px;height:22px}
+.pend{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#6B4400}
+.pend svg{width:13px;height:13px}
+.swipe{position:relative;border-radius:14px;overflow:hidden;background:var(--error)}
+.swipe .lbl{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.swipe .lbl svg{width:20px;height:20px}
+.swipe .hc{transform:translateX(-120px);border-radius:14px}
+.empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:60px 26px;color:var(--muted)}
+.empty img{width:84px;height:84px;opacity:.85} .empty b{color:var(--ink);font-size:17px}
+.dhead{display:grid;justify-items:center;gap:6px;padding:4px 16px 12px}
+.dhead .hav{width:92px;height:92px;font-size:30px}
+.dhead b{font-size:22px} .dhead small{color:var(--muted)}
+.tabs{display:flex;margin:0 14px;background:var(--sMid);border-radius:12px;padding:3px;gap:3px}
+.tabs span{flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px;color:var(--muted)}
+.tabs span.on{background:var(--card);color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)}
+.tabs img{width:18px;height:18px}
+.kv{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 14px;overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;font-size:14px}
+.kv div+div{border-top:1px solid var(--line)} .kv span{color:var(--muted)}
+.collapse{display:flex;align-items:center;gap:8px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;color:var(--primary)}
+.collapse svg{width:18px;height:18px}
+.ur{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.ur+.ur{border-top:1px solid var(--line)}
+.ur .av{width:40px;height:40px;font-size:15px}
+.ur .t{flex:1} .ur .t b{display:block;font-size:14.5px} .ur .t small{color:var(--muted);font-size:12px}
+.tok{display:flex;align-items:center;gap:8px;background:var(--sMid);border-radius:12px;padding:10px 12px;font-size:13px;font-family:ui-monospace,monospace;color:var(--ink);overflow:hidden;white-space:nowrap}
+.tok svg{width:18px;height:18px;flex:none;color:var(--primary)}
+.qrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.qrow .t{flex:1;min-width:0} .qrow .t b{display:block;font-size:14px} .qrow .t small{display:block;color:var(--muted);font-size:12px}
+.qrow.bad{border-color:var(--error)} .qrow.bad small.e{color:var(--error);font-weight:600}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:6;background:#2b261c;color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.toast svg{width:18px;height:18px;color:#8BD48F}
+.netb{display:flex;align-items:center;gap:8px;background:var(--offline,#5b5b5b);color:#fff;font-size:12.5px;font-weight:600;padding:7px 14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></g></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></g></symbol>
+  <symbol id="bad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></g></symbol>
+  <symbol id="mid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/></g></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="img" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></g></symbol>
+  <symbol id="tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 12h3M12 6v12M12 6h3M12 18h3"/></g></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></g></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="fact" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9.5l1.5 1.5 3-3M7 15l1.5 1.5 3-3M14 10h4M14 15.5h4"/></g></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+  <symbol id="pdf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></g><text x="12" y="17" font-size="5.5" font-weight="800" text-anchor="middle" fill="currentColor" font-family="sans-serif">PDF</text></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="forum" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></g></symbol>
+  <symbol id="unfold" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M8 15l4 4 4-4"/></symbol>
+  <symbol id="staro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></g></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M15 8l2 2"/></g></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2" stroke-linecap="round"/></g></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/></g></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></g></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M12 13l-2.2-2.1a1.5 1.5 0 012.2-2 1.5 1.5 0 012.2 2z" fill="currentColor"/></g></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
+  <symbol id="play2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></g></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></g></symbol>
+  <symbol id="broom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-4 9M6 12h10l2 9H4z"/></g></symbol>
+  <symbol id="logout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></g></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></g></symbol>
+  <symbol id="archive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></g></symbol>
+  <symbol id="checks" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4 8-9M10 15l2 2 8-9"/></g></symbol>
+  <symbol id="ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></g></symbol>
+  <symbol id="mic2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></g></symbol>
+  <symbol id="palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 100 18c1.2 0 1.6-.9 1.2-1.8-.5-1 .1-2.2 1.3-2.2H17a4 4 0 004-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></g></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></g></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></g></symbol>
+  <symbol id="face" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a4 4 0 005 0"/></g></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="auto" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor"/></g></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3.5 11.5L20.5 4l-6 16.5-3-7z"/></symbol>
+  <symbol id="unlink" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/><path d="M4 4l16 16"/></g></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/><path d="M12 15V10M9.5 12.5L12 10l2.5 2.5"/></g></symbol>
+  <symbol id="cloudoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/><path d="M4 4l16 16"/></g></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="whistle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5"/></g></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></g></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></g></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.3 0 4 1.5 4.7 4"/></g></symbol>
+  <symbol id="remove" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></g></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <h1>Caballos de la 2.5, con el estilo de eAuction 2.0 <span class="tag">entrega 1</span></h1>
+    <p class="lead">La lista sale del teléfono al instante (drift) y se sincroniza sola. Los componentes son los de la lista de HIPs de eAuction
+      (<code>AppSearchField</code>, <code>AppPillChip</code>, <code>AppSwipeDelete</code>, <code>AppCardTabs</code>, <code>AppFormPage</code>, hojas),
+      con <b>todas las funciones de la 2.3.1</b>. <span class="new">NUEVO</span> = no existía en la 2.3.1; <span class="mejora">MEJORA</span> = existía con defectos.
+      Nombres de caballos inventados. El inventario completo, las cifras y lo abierto están en <code>360_CABALLOS_20261208.md</code>.</p>
+  </header>
+
+  <div class="bar">
+    <b>Tema</b>
+    <div class="seg" id="theme"><button class="on" data-t="light">Claro</button><button data-t="dark">Oscuro</button></div>
+  </div>
+
+  <div class="phones">
+    <!-- 1. Lista -->
+    <div class="ph">
+      <div class="cap">1 · Lista<small>Favoritos primero, después los nuevos, después por nombre. Píldoras contadas sobre el total</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Caballos</b><div class="q38" title="Ayuda">?</div><div class="btn p sm"><svg class="s"><use href="#plus"/></svg>Agregar</div></div>
+        <div class="sbar"><div class="sf"><svg><use href="#search"/></svg>Nombre, registro, padre, madre</div></div>
+        <div class="pills"><span class="pill on">Todos 12</span><span class="pill"><svg><use href="#star"/></svg>Favoritos 3</span><span class="pill">Nuevos 1</span></div>
+        <div class="scr"><div class="list">
+          <div class="hc"><div class="top"><div class="hav ph">LT</div><div class="t"><b>Luna Tormenta</b><small>Hijo de Gran Viento y Estrella Azul</small><small>Potranca · 3 años · Castaño</small><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div><span class="stc"><svg><use href="#star"/></svg></span></div>
+            <div class="ft"><span class="note">Listo para entrenar</span><div class="btn p sm"><img src="maqueta_assets/cronometro_karelis.png" alt="">Entrenar</div><div class="btn o sm"><svg class="s"><use href="#more"/></svg>Más</div></div></div>
+          <div class="hc"><div class="top"><div class="hav" style="background:#A55231">RB</div><div class="t"><b>Rayo del Bajío <span class="new">NUEVO</span></b><small>Potro · 2 años · Alazán oscuro</small><span class="acc tr"><svg><use href="#whistle"/></svg>Trainer</span></div><span class="stc off"><svg><use href="#staro"/></svg></span></div>
+            <div class="ft"><span class="note">Listo para entrenar</span><div class="btn p sm"><img src="maqueta_assets/cronometro_karelis.png" alt="">Entrenar</div><div class="btn o sm"><svg class="s"><use href="#more"/></svg>Más</div></div></div>
+          <div class="hc"><div class="top"><div class="hav" style="background:#272726">SN</div><div class="t"><b>Sombra Negra</b><small>Castrado · Negro</small><span class="acc gu"><svg><use href="#eye"/></svg>Guest</span></div><span class="stc off"><svg><use href="#staro"/></svg></span></div>
+            <div class="ft"><span class="note">Solo puedes verlo</span><div class="btn o sm"><svg class="s"><use href="#more"/></svg>Más</div></div></div>
+          <div class="hc"><div class="top"><div class="hav" style="background:#8E8E8E">PG</div><div class="t"><b>Plata Gris</b><small>Yegua · Tordillo / Ruano</small><span class="acc bl"><svg><use href="#lock"/></svg>Bloqueado desde 12-oct-2026</span></div></div></div>
+        </div></div>
+        <div class="navb"><div><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</div><div class="on"><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</div><div><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</div><div><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</div><div><img src="maqueta_assets/more_karelis.png" alt="">Más</div></div>
+      </div>
+    </div>
+
+    <!-- 2. Sin red -->
+    <div class="ph">
+      <div class="cap">2 · Sin red, con cambios por subir <span class="new">NUEVO</span><small>Todo funciona; el chip lleva a «Por subir». Deslizar = quitar de mi lista (AppSwipeDelete)</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>Sin señal</span></div>
+        <div class="netb"><svg class="s"><use href="#cloudoff"/></svg>Sin conexión. Tus cambios se guardan en el teléfono.</div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Caballos</b><div class="q38">?</div><div class="btn p sm"><svg class="s"><use href="#plus"/></svg>Agregar</div></div>
+        <div class="pills"><span class="pill on">Todos 13</span><span class="pill"><svg><use href="#star"/></svg>Favoritos 3</span><span class="pill w"><svg><use href="#cloud"/></svg>2 por subir</span></div>
+        <div class="scr"><div class="list">
+          <div class="hc"><div class="top"><div class="hav" style="background:#DDAD6B">CA</div><div class="t"><b>Canela</b><small>Potranca · 1 año · Castaño</small><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span><br><span class="pend"><svg><use href="#cloud"/></svg>Por subir</span></div><span class="stc off"><svg><use href="#staro"/></svg></span></div>
+            <div class="ft"><span class="note">Listo para entrenar</span><div class="btn p sm"><img src="maqueta_assets/cronometro_karelis.png" alt="">Entrenar</div><div class="btn o sm"><svg class="s"><use href="#more"/></svg>Más</div></div></div>
+          <div class="swipe"><span class="lbl"><svg><use href="#remove"/></svg>Quitar de mi lista</span>
+            <div class="hc"><div class="top"><div class="hav" style="background:#272726">SN</div><div class="t"><b>Sombra Negra</b><small>Castrado · Negro</small><span class="acc gu"><svg><use href="#eye"/></svg>Guest</span></div></div></div></div>
+          <div class="hc"><div class="top"><div class="hav ph">LT</div><div class="t"><b>Luna Tormenta</b><small>Potranca · 3 años · Castaño</small><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div><span class="stc"><svg><use href="#star"/></svg></span></div></div>
+        </div></div>
+        <div class="navb"><div><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</div><div class="on"><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</div><div><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</div><div><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</div><div><img src="maqueta_assets/more_karelis.png" alt="">Más</div></div>
+      </div>
+    </div>
+
+    <!-- 3. Vacía -->
+    <div class="ph">
+      <div class="cap">3 · Sin caballos<small>Los tres vacíos de la 2.3.1 (sin caballos, sin resultados, sin favoritos), traducidos</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Caballos</b><div class="q38">?</div></div>
+        <div class="scr"><div class="empty"><img src="maqueta_assets/caballo_karelis.png" alt=""><b>Todavía no tienes caballos</b><span>Agrega el primero, o pide a su dueño que te comparta el enlace.</span><div class="btn p" style="width:100%"><svg class="s"><use href="#plus"/></svg>Agregar caballo</div></div></div>
+        <div class="navb"><div><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</div><div class="on"><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</div><div><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</div><div><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</div><div><img src="maqueta_assets/more_karelis.png" alt="">Más</div></div>
+      </div>
+    </div>
+
+    <!-- 4. Ficha -->
+    <div class="ph">
+      <div class="cap">4 · Ficha <span class="new">NUEVO</span><small>Toque en la tarjeta (abierto 6). AppCardTabs; Trabajos y Tendencias llegan en su tramo</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38"><svg class="s"><use href="#more"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="dhead"><div class="hav ph">LT</div><b>Luna Tormenta</b><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div>
+        <div class="tabs"><span class="on"><img src="maqueta_assets/caballo_karelis.png" alt="">Datos</span><span><img src="maqueta_assets/cronometro_karelis.png" alt="">Trabajos</span><span><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span></div>
+        <div class="kv"><div><span>Sexo</span>Potranca</div><div><span>Nacimiento</span>14-mar-2023 (3 años)</div><div><span>Pelaje</span>Castaño</div><div><span>Registro</span>JC-2023-0412</div><div><span>Padre</span>Gran Viento</div><div><span>Madre</span>Estrella Azul</div><div><span>Peso · Alzada</span>480 kg · 15,2 manos</div></div>
+        <div class="row" style="padding:0 14px"><div class="btn p"><img src="maqueta_assets/cronometro_karelis.png" alt="" style="width:24px">Entrenar</div><div class="btn o"><svg class="s"><use href="#pencil"/></svg>Editar</div></div>
+      </div></div>
+    </div>
+
+    <!-- 5. Formulario -->
+    <div class="ph">
+      <div class="cap">5 · Agregar o editar <span class="mejora">MEJORA</span><small>AppFormPage. Sin «Mi tipo de acceso»: el creador es Owner. Peso y alzada en «Más datos»</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Nuevo caballo</h3><div class="sub">Se guarda en tu teléfono y se sube solo</div>
+          <div class="av big" style="background:#DDAD6B;color:#fff">CA<span class="cam"><svg><use href="#cam"/></svg></span></div>
+          <div class="field"><label>Nombre *</label><div class="in focus"><span>Canela</span></div></div>
+          <div class="two"><div class="field"><label>Sexo *</label><div class="in"><span>Potranca</span><svg class="s" style="color:var(--outline)"><use href="#chev"/></svg></div></div>
+            <div class="field"><label>Pelaje *</label><div class="in"><i class="sw" style="background:#DDAD6B;width:18px;height:18px"></i><span>Castaño</span><svg class="s" style="color:var(--outline)"><use href="#chev"/></svg></div></div></div>
+          <div class="two"><div class="field"><label>Nacimiento</label><div class="in"><span>12-feb-2025</span></div></div><div class="field"><label>Registro</label><div class="in"><span style="color:var(--muted)">Opcional</span></div></div></div>
+          <div class="two"><div class="field"><label>Padre</label><div class="in"><span style="color:var(--muted)">Opcional</span></div></div><div class="field"><label>Madre</label><div class="in"><span style="color:var(--muted)">Opcional</span></div></div></div>
+          <div class="collapse"><svg><use href="#chev"/></svg>Más datos: peso y alzada</div>
+          <div class="row"><div class="btn o"><svg class="s"><use href="#x"/></svg>Cancelar</div><div class="btn p"><svg class="s"><use href="#save"/></svg>Guardar</div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 6. Hoja de pelaje -->
+    <div class="ph">
+      <div class="cap">6 · Pelaje en hoja<small>Nunca combo. Las mismas 6 muestras de Preferencias; «''» y «Unknown» se leen como «Sin asignar»</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="fbody"><h3>Nuevo caballo</h3></div>
+        <div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt="" style="width:26px"></span><div><b>Pelaje</b><small>Colorea las iniciales cuando no hay foto</small></div></div>
+          <div class="mg">
+            <div class="mr"><i class="sw" style="background:#3A4DB0"></i><span class="l">Sin asignar</span></div>
+            <div class="mr"><i class="sw" style="background:#272726"></i><span class="l">Negro</span></div>
+            <div class="mr"><i class="sw" style="background:#A55231"></i><span class="l">Alazán / Alazán oscuro</span></div>
+            <div class="mr"><i class="sw" style="background:#DDAD6B"></i><span class="l">Castaño</span><span class="ch" style="color:var(--primary)"><svg class="s"><use href="#save"/></svg></span></div>
+            <div class="mr"><i class="sw" style="background:#8E8E8E"></i><span class="l">Tordillo / Ruano</span></div>
+            <div class="mr"><i class="sw" style="background:#F7F7F7"></i><span class="l">Blanco</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 7. Hoja Más -->
+    <div class="ph">
+      <div class="cap">7 · «Más» de la tarjeta <span class="mejora">MEJORA</span><small>Solo lo que tu acceso permite (abierto 1). Aquí, Owner</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Caballos</b></div>
+        <div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt="" style="width:26px"></span><div><b>Luna Tormenta</b><small>Owner</small></div></div>
+          <div class="mg">
+            <div class="mr"><span class="ic"><svg class="s"><use href="#info"/></svg></span><span class="l">Ver ficha</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#pencil"/></svg></span><span class="l">Editar</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#share"/></svg></span><span class="l">Compartir por enlace</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><svg class="s"><use href="#users"/></svg></span><span class="l">Usuarios del caballo</span><span class="v">3</span><span class="ch"><svg class="s"><use href="#right"/></svg></span></div>
+            <div class="mr"><span class="ic"><img src="maqueta_assets/calendario_karelis.png" alt=""></span><span class="l">Agendar<small>Llega con el calendario</small></span></div>
+          </div>
+          <div class="mg">
+            <div class="mr danger"><span class="ic"><svg class="s"><use href="#remove"/></svg></span><span class="l">Quitar de mi lista</span></div>
+            <div class="mr danger"><span class="ic"><svg class="s"><use href="#trash"/></svg></span><span class="l" style="color:var(--error)">Borrar para todos</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Usuarios -->
+    <div class="ph">
+      <div class="cap">8 · Usuarios del caballo <span class="mejora">MEJORA</span><small>En línea; sin correos. Cambiar acceso es una sola llamada; nunca queda sin Owner</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Usuarios</h3><div class="sub">Luna Tormenta</div>
+          <div class="mg">
+            <div class="ur"><div class="av">LE</div><div class="t"><b>Tú</b><small>Desde 14-mar-2023</small></div><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div>
+            <div class="ur"><div class="av">MR</div><div class="t"><b>Mario R.</b><small>Desde 2-jun-2025</small></div><span class="acc tr"><svg><use href="#whistle"/></svg>Trainer</span><span class="ch"><svg class="s"><use href="#chev"/></svg></span></div>
+            <div class="ur"><div class="av">AS</div><div class="t"><b>Ana S.</b><small>Desde 20-nov-2026</small></div><span class="acc gu"><svg><use href="#eye"/></svg>Guest</span><span class="ch"><svg class="s"><use href="#chev"/></svg></span></div>
+          </div>
+          <div class="btn p"><svg class="s"><use href="#share"/></svg>Compartir por enlace</div>
+          <div class="center">Sin red: «Necesita conexión», nunca «Sin usuarios».</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 9. Compartir -->
+    <div class="ph">
+      <div class="cap">9 · Compartir por enlace <span class="mejora">MEJORA</span><small>Nivel hasta el tuyo; vence en 72 h (abierto 3); tarjeta PNG en Android e iOS</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Caballos</b></div>
+        <div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic"><svg class="s"><use href="#share"/></svg></span><div><b>Compartir Luna Tormenta</b><small>Quien abra el enlace lo verá en su lista</small></div></div>
+          <div class="seg2"><span><svg><use href="#eye"/></svg>Guest</span><span class="on"><svg><use href="#whistle"/></svg>Trainer</span><span><svg><use href="#crown"/></svg>Owner</span></div>
+          <div class="note">Guest solo ve. Trainer entrena y edita los datos. Owner hace todo.</div>
+          <div class="tok"><svg><use href="#link"/></svg>https://…/s/8KQ2-7XWD</div>
+          <div class="note"><svg class="s" style="display:inline;width:14px;height:14px;vertical-align:-2px"><use href="#clock"/></svg> Vence el 11-dic-2026 a las 9:41</div>
+          <div class="row"><div class="btn o"><svg class="s"><use href="#link"/></svg>Copiar</div><div class="btn p"><svg class="s"><use href="#share"/></svg>Compartir</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Recibir -->
+    <div class="ph">
+      <div class="cap">10 · Recibir un enlace <span class="mejora">MEJORA</span><small>Vista previa y «Aceptar», como eAuction. Nunca baja ni desbloquea. Sirve también para los enlaces viejos «?ref=»</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Caballos</b></div>
+        <div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt="" style="width:26px"></span><div><b>Te compartieron un caballo</b><small>De Luis E.</small></div></div>
+          <div class="hc"><div class="top"><div class="hav ph">LT</div><div class="t"><b>Luna Tormenta</b><small>Potranca · 3 años · Castaño</small><span class="acc tr"><svg><use href="#whistle"/></svg>Como Trainer</span></div></div></div>
+          <div class="note">Podrás entrenarlo y editar sus datos.</div>
+          <div class="row"><div class="btn o"><svg class="s"><use href="#x"/></svg>Ahora no</div><div class="btn p"><svg class="s"><use href="#save"/></svg>Aceptar</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 11. Borrar -->
+    <div class="ph">
+      <div class="cap">11 · Borrar para todos<small>Hoja roja con lo que se pierde (abierto 2). Solo Owner</small></div>
+      <div class="device">
+        <div class="status" style="background:var(--card)"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="mbar"><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><b>Caballos</b></div>
+        <div class="scrim"></div>
+        <div class="sheet"><div class="grab"></div>
+          <div class="sh"><span class="ic" style="background:#FDE2E0;color:var(--error)"><svg class="s"><use href="#trash"/></svg></span><div><b>¿Borrar Luna Tormenta para todos?</b><small>Lo pierden los 3 usuarios, con sus 18 trabajos. No se puede deshacer.</small></div></div>
+          <div class="note">Si solo quieres dejar de verlo, usa «Quitar de mi lista».</div>
+          <div class="row"><div class="btn o"><svg class="s"><use href="#x"/></svg>Cancelar</div><div class="btn d"><svg class="s"><use href="#trash"/></svg>Borrar</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 12. Por subir -->
+    <div class="ph">
+      <div class="cap">12 · Por subir <span class="new">NUEVO</span><small>Lo que espera la red y lo que el servidor rechazó, con su motivo. Nada se borra solo</small></div>
+      <div class="device"><div class="fp">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38">?</div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+        <div class="fbody">
+          <h3>Por subir</h3><div class="sub">Se sube solo cuando vuelve la señal</div>
+          <div class="qrow"><span class="ic"><svg class="s"><use href="#cloud"/></svg></span><div class="t"><b>Canela</b><small>Nuevo caballo · hace 12 min</small></div><span class="pend">Esperando red</span></div>
+          <div class="qrow"><span class="ic"><svg class="s"><use href="#star"/></svg></span><div class="t"><b>Luna Tormenta</b><small>Favorito · hace 5 min</small></div><span class="pend">Esperando red</span></div>
+          <div class="qrow bad"><span class="ic" style="color:var(--error)"><svg class="s"><use href="#info"/></svg></span><div class="t"><b>Rayo del Bajío</b><small>Edición · ayer</small><small class="e">El dueño te quitó el permiso para editarlo.</small></div></div>
+          <div class="btn p"><svg class="s"><use href="#retry"/></svg>Reintentar ahora</div>
+        </div>
+        <div class="toast"><svg><use href="#ok"/></svg>2 cambios subidos</div>
+      </div></div>
+    </div>
+  </div>
+
+  <section class="q">
+    <h2>De dónde sale cada cosa</h2>
+    <table>
+      <tr><th>Elemento</th><th>2.3.1</th><th>eAuction 2.0</th><th>2.5</th></tr>
+      <tr><td>Lista</td><td>Espera la sincronización; shimmer</td><td>AppAsyncView, 20 por página</td><td>Al instante desde el teléfono</td></tr>
+      <tr><td>Favorito</td><td>Corazón</td><td>Estrella (decisión 45)</td><td>Estrella</td></tr>
+      <tr><td>Insignia «Nuevo»</td><td>Nunca se limpia (172 filas)</td><td>—</td><td>Se limpia al abrir</td></tr>
+      <tr><td>Pie de la tarjeta</td><td>Íconos de 50 sin texto</td><td>Botones de 38 con texto</td><td>Entrenar y Más</td></tr>
+      <tr><td>Deslizar</td><td>Borra o quita, sin decir cuál</td><td>AppSwipeDelete</td><td>Quitar de mi lista</td></tr>
+      <tr><td>Mi tipo de acceso</td><td>En el formulario; el Trainer se sube a Owner</td><td>—</td><td>Se retira; el creador es Owner</td></tr>
+      <tr><td>Usuarios</td><td>Con correo; cambio no atómico</td><td>—</td><td>Sin correo; una llamada</td></tr>
+      <tr><td>Compartir</td><td>Cualquier nivel; sin vencimiento</td><td>72 h, vista previa y aceptar</td><td>Como eAuction</td></tr>
+      <tr><td>Recibir</td><td>Acepta al abrir; desbloquea</td><td>Aceptar</td><td>Aceptar; nunca baja ni desbloquea</td></tr>
+      <tr><td>Por subir</td><td>Invisible</td><td>«Sin subir»</td><td>Chip y pantalla</td></tr>
+    </table>
+  </section>
+
+  <section class="q">
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>Permisos por nivel:</b> propongo que el Trainer entrene, edite y comparta como Guest o Trainer; solo el Owner cambia usuarios y borra para todos.</li>
+      <li><b>Borrar para todos:</b> propongo que sea solo del Owner, con la hoja roja que dice cuánto se pierde.</li>
+      <li><b>Enlace:</b> propongo 72 horas y varios usos dentro de ese plazo.</li>
+      <li><b>Foto nueva:</b> propongo guardarla en el teléfono y subirla cuando llegue el almacenamiento.</li>
+      <li><b>28 caballos sin ningún acceso:</b> propongo devolverlos a su creador con un script, con tu sí.</li>
+      <li><b>Tocar la tarjeta:</b> propongo que abra la ficha; «Entrenar» lleva al cronómetro.</li>
+      <li><b>Orden:</b> propongo favoritos, después nuevos, después nombre.</li>
+    </ol>
+  </section>
+</div>
+<script>
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#theme button').forEach(x=>x.classList.toggle('on',x===b));
+  document.documentElement.dataset.theme=b.dataset.t==='dark'?'dark':''});
+</script>
+</body>
+</html>
