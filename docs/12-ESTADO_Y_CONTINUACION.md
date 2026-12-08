@@ -14,14 +14,15 @@
   - **El API** (`~/Development/APIs/api_echronometer_v2`): los endpoints de acceso están hechos y certificados 83/83, con 86 pruebas.
   - **Postman:** la colección «Equitime Chronometer API 2.0» (19 peticiones) y el entorno «Equitime Chronometer Local».
   - **Para trabajar en local:** `scripts/dev.sh` abre el túnel y el API de un golpe.
+- **GitHub:** `lescalona1976/eworkout-v2.5` y `lescalona1976/echronometer-api-v2`, privados. El CI del API está pendiente porque el token no tiene el permiso `workflow`.
 - **Bitácora del día:** [sesiones/TRABAJO_20261207.md](sesiones/TRABAJO_20261207.md).
 
 ## Siguiente paso
 
-1. **Pantallas de acceso en Flutter** según la maqueta 4, conectadas al API:
-   - login, olvidé mi clave, clave enviada, crear cuenta, verificar el código y login sin señal;
-   - el selector ES · EN que guarda la elección, y la lectura de `wa_language` de la 2.3.1;
-   - la sesión en `secure_store` y el refresco del token.
+1. **Luis prueba en el teléfono el arranque, el ícono, la bienvenida y el acceso** (hechos el 7-Dic: maquetas 4 y 5, 48 pruebas, en GitHub).
+   - Primero borrar la app del teléfono.
+   - Correr `scripts/dev.sh --lan` en el API y luego `fvm flutter run --dart-define=API_BASE_URL=http://<IP>:4400`.
+   - Lo que queda abierto está en `sesiones/360_ARRANQUE_Y_ACCESO_APP_20261207.md`.
 2. **Pendientes del tramo 1:**
    - los ids de Iván y Karelis en `user_device_limit`;
    - el logo para los correos;
