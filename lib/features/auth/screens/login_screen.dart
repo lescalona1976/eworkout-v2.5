@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/failure_messages.dart';
+import '../../../core/network/connectivity_controller.dart';
 import '../../../core/session/biometrics.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/storage/preferences.dart';
@@ -91,9 +92,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         return;
       }
       final l10n = AppLocalizations.of(context);
-      // Sin señal, la primera entrada no se puede: se dice claro y lo escrito se queda (maqueta 4, cuadro 2).
-      final offline = failure.kind == FailureKind.noConnection || failure.kind == FailureKind.timeout;
-      setState(() => _error = offline ? l10n.errorFirstSignInOffline : failureMessage(l10n, failure));
+      // Sin señal, la primera entrada no se puede: se dice claro y lo escrito se queda (maqueta 4, cuadro 2). Solo cuando de
+      // verdad no hay red: con red y el servidor sin contestar, el mensaje es el del servidor (prueba de Luis, 7-Dic).
+      final network = ref.read(connectivityProvider);
+      final unreachable = failure.kind == FailureKind.noConnection || failure.kind == FailureKind.timeout;
+      setState(
+        () => _error = unreachable && network == NetworkStatus.offline
+            ? l10n.errorFirstSignInOffline
+            : failureMessage(l10n, failure, network: network),
+      );
     }
   }
 

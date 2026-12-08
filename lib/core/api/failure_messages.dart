@@ -1,12 +1,17 @@
 import '../../l10n/app_localizations.dart';
+import '../network/connectivity_controller.dart';
 import 'api_failure.dart';
 
 // Lo que ve el usuario ante cada fallo, traducido por `code` (CLAUDE.md: la app traduce por `code`). Devuelve null cuando el
 // fallo ya lo atiende un aviso global, para no mostrarlo dos veces. Los códigos de cada función se agregan con su tramo.
-String? failureMessage(AppLocalizations l10n, ApiFailure failure) {
+//
+// `network` es el estado de red de ese momento (`connectivityProvider`; el cliente lo actualiza antes de lanzar el fallo). Con él
+// se separa «sin señal» de «el servidor no contesta»: con el API apagado y el teléfono con red, decir «sin conexión a internet»
+// engaña (prueba de Luis en el simulador, 7-Dic).
+String? failureMessage(AppLocalizations l10n, ApiFailure failure, {NetworkStatus? network}) {
   switch (failure.kind) {
     case FailureKind.noConnection:
-      return l10n.errorNoConnection;
+      return network == NetworkStatus.serverDown ? l10n.errorServerUnreachable : l10n.errorNoConnection;
     case FailureKind.timeout:
       return l10n.errorTimeout;
     case FailureKind.server:

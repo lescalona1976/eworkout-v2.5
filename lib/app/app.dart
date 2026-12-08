@@ -12,6 +12,7 @@ import '../design/theme.dart';
 import '../design/widgets/app_dialog.dart';
 import '../l10n/app_localizations.dart';
 import 'config.dart';
+import 'connectivity_host.dart';
 import 'router.dart';
 
 class EworkoutApp extends ConsumerWidget {
@@ -32,9 +33,10 @@ class EworkoutApp extends ConsumerWidget {
       themeMode: ThemeMode.system,
       theme: AppTheme.build(Brightness.light),
       darkTheme: AppTheme.build(Brightness.dark),
-      // La franja de conectividad (`ConnectivityHost`) está lista pero sin montar: el API 2.0 aún no tiene `/v2/health` (404 el
-      // 7-Dic) y la franja quedaría fija en «servidor caído». Se monta aquí, como en eAuction, cuando exista.
-      builder: (context, child) => AppNoticeHost(child: child ?? const SizedBox.shrink()),
+      // Arriba de todo, la franja de conectividad; debajo, los avisos globales y la app (eAuction `app.dart`). Montada el 7-Dic a
+      // pedido de Luis: contra el API local responde `/health`. Con la dirección del droplet, mientras el API 2.0 no esté
+      // publicado, dirá «No hay comunicación con el servidor», y es verdad.
+      builder: (context, child) => ConnectivityHost(child: AppNoticeHost(child: child ?? const SizedBox.shrink())),
     );
   }
 }

@@ -133,12 +133,43 @@ void main() {
     });
 
     testWidgets('sin señal, la primera entrada lo dice y lo escrito se queda', (tester) async {
-      await openLogin(tester);
+      final phone = await openLogin(tester);
+      phone.network
+        ..server = false
+        ..setInterface(false);
+      await tester.pumpAndSettle();
       await fillLogin(tester);
       await tapText(tester, l10n.signIn);
       expect(find.text(l10n.errorFirstSignInOffline), findsOneWidget);
+      // La franja roja de arriba también lo dice.
+      expect(find.text(l10n.networkOffline), findsOneWidget);
       // El campo de correo no admite espacios: queda el correo limpio.
       expect(find.text('luis@ejemplo.com'), findsOneWidget);
+    });
+
+    testWidgets('con red y el API apagado: «no se pudo conectar con el servidor», no «sin señal»', (tester) async {
+      // La prueba de Luis en el simulador (7-Dic): el teléfono tiene red y el API no contesta.
+      final phone = await openLogin(tester);
+      phone.network.server = false;
+      await fillLogin(tester);
+      await tapText(tester, l10n.signIn);
+      expect(find.text(l10n.errorServerUnreachable), findsOneWidget);
+      expect(find.text(l10n.errorFirstSignInOffline), findsNothing);
+      expect(find.text(l10n.networkServerDown), findsOneWidget);
+    });
+
+    testWidgets('al volver el API, la franja dice «Conexión restablecida» y se va sola', (tester) async {
+      final phone = await openLogin(tester);
+      phone.network.server = false;
+      await fillLogin(tester);
+      await tapText(tester, l10n.signIn);
+      expect(find.text(l10n.networkServerDown), findsOneWidget);
+      phone.network.server = true;
+      phone.api.on('POST /auth/login', [FakeReply.error(401, 'INVALID_CREDENTIALS')]);
+      await tapText(tester, l10n.signIn);
+      expect(find.text(l10n.networkBack), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 10));
+      expect(find.text(l10n.networkBack), findsNothing);
     });
 
     testWidgets('el límite de aparatos: libera el más viejo y entra', (tester) async {

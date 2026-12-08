@@ -16,6 +16,7 @@
   "networkBack": "Conexión restablecida",
   "errorNoConnection": "Sin conexión a internet.",
   "errorTimeout": "El servidor tardó demasiado en responder.",
+  "errorServerUnreachable": "No se pudo conectar con el servidor. Intenta de nuevo en unos minutos.",
   "errorServer": "El servidor tuvo un problema. Intenta de nuevo.",
   "errorGeneric": "Algo salió mal. Intenta de nuevo.",
   "tagline": "Bienvenido a Equitime Cronómetro",

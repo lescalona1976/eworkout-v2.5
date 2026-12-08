@@ -16,6 +16,7 @@
   "networkBack": "Connection restored",
   "errorNoConnection": "No internet connection.",
   "errorTimeout": "The server took too long to respond.",
+  "errorServerUnreachable": "Couldn't connect to the server. Please try again in a few minutes.",
   "errorServer": "The server had a problem. Please try again.",
   "errorGeneric": "Something went wrong. Please try again.",
   "tagline": "Welcome to Equitime Chronometer",

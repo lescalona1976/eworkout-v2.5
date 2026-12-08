@@ -29,10 +29,9 @@ _AuthResult _$AuthResultFromJson(Map<String, dynamic> json) => _AuthResult(
   user: AuthUser.fromJson(json['user'] as Map<String, dynamic>),
 );
 
-Map<String, dynamic> _$AuthResultToJson(_AuthResult instance) =>
-    <String, dynamic>{
-      'token': instance.token,
-      'refreshToken': instance.refreshToken,
-      'expiresIn': instance.expiresIn,
-      'user': instance.user,
-    };
+Map<String, dynamic> _$AuthResultToJson(_AuthResult instance) => <String, dynamic>{
+  'token': instance.token,
+  'refreshToken': instance.refreshToken,
+  'expiresIn': instance.expiresIn,
+  'user': instance.user,
+};

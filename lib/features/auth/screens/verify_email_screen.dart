@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/failure_messages.dart';
+import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_code_field.dart';
@@ -90,7 +91,9 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       _code.clear();
       setState(() {
         _busy = false;
-        _error = attempts != null ? l10n.verifyAttemptsLeft(attempts) : failureMessage(l10n, failure);
+        _error = attempts != null
+            ? l10n.verifyAttemptsLeft(attempts)
+            : failureMessage(l10n, failure, network: ref.read(connectivityProvider));
       });
     }
   }
@@ -112,7 +115,9 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
       _startWait(pending.resendAfterSeconds);
     } on ApiFailure catch (failure) {
       if (!mounted) return;
-      setState(() => _error = failureMessage(AppLocalizations.of(context), failure));
+      setState(
+        () => _error = failureMessage(AppLocalizations.of(context), failure, network: ref.read(connectivityProvider)),
+      );
       if (retryAfterOf(failure) case final seconds?) _startWait(seconds);
     } finally {
       if (mounted) setState(() => _resending = false);
@@ -245,7 +250,7 @@ class _ChangeEmailSheetState extends ConsumerState<_ChangeEmailSheet> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = failureMessage(AppLocalizations.of(context), failure);
+        _error = failureMessage(AppLocalizations.of(context), failure, network: ref.read(connectivityProvider));
       });
     }
   }

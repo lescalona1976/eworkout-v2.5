@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/failure_messages.dart';
+import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_message.dart';
@@ -60,7 +61,7 @@ class _DeviceLimitSheetState extends ConsumerState<_DeviceLimitSheet> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = failureMessage(AppLocalizations.of(context), failure);
+        _error = failureMessage(AppLocalizations.of(context), failure, network: ref.read(connectivityProvider));
       });
     }
   }

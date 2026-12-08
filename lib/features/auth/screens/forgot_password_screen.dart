@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/failure_messages.dart';
+import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_form_page.dart';
@@ -52,7 +53,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       await ref.read(authActionsProvider).forgotPassword(email);
       if (mounted) setState(() => _sentTo = email);
     } on ApiFailure catch (failure) {
-      if (mounted) setState(() => _error = failureMessage(AppLocalizations.of(context), failure));
+      if (!mounted) return;
+      final network = ref.read(connectivityProvider);
+      setState(() => _error = failureMessage(AppLocalizations.of(context), failure, network: network));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

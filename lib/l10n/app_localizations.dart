@@ -188,6 +188,12 @@ abstract class AppLocalizations {
   /// **'El servidor tardó demasiado en responder.'**
   String get errorTimeout;
 
+  /// No description provided for @errorServerUnreachable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo conectar con el servidor. Intenta de nuevo en unos minutos.'**
+  String get errorServerUnreachable;
+
   /// No description provided for @errorServer.
   ///
   /// In es, this message translates to:

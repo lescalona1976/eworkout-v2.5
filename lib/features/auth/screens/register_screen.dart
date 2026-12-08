@@ -8,6 +8,7 @@ import '../../../app/config.dart';
 import '../../../app/router.dart';
 import '../../../core/api/api_failure.dart';
 import '../../../core/api/failure_messages.dart';
+import '../../../core/network/connectivity_controller.dart';
 import '../../../core/session/biometrics.dart';
 import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
@@ -92,7 +93,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = failureMessage(l10n, failure);
+        _error = failureMessage(l10n, failure, network: ref.read(connectivityProvider));
       });
     }
   }

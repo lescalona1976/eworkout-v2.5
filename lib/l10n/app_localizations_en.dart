@@ -58,6 +58,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorTimeout => 'The server took too long to respond.';
 
   @override
+  String get errorServerUnreachable => 'Couldn\'t connect to the server. Please try again in a few minutes.';
+
+  @override
   String get errorServer => 'The server had a problem. Please try again.';
 
   @override
