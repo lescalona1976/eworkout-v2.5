@@ -25,16 +25,14 @@
   - **El API** (`~/Development/APIs/api_echronometer_v2`): los endpoints de acceso están hechos y certificados 83/83, con 86 pruebas.
   - **Postman:** la colección «Equitime Chronometer API 2.0» (19 peticiones) y el entorno «Equitime Chronometer Local».
   - **Para trabajar en local:** `scripts/dev.sh` abre el túnel y el API de un golpe.
-- **GitHub:** `lescalona1976/eworkout-v2.5` y `lescalona1976/echronometer-api-v2`, privados. El CI del API está pendiente porque el token no tiene el permiso `workflow`.
+- **GitHub:** `lescalona1976/eworkout-v2.5` y `lescalona1976/echronometer-api-v2`, privados. El CI del API está activo desde el 8-Dic; el token no tiene el permiso `workflow`, así que los cambios en `.github/workflows` se hacen por la web.
 - **Bitácora del día:** [sesiones/TRABAJO_20261207.md](sesiones/TRABAJO_20261207.md).
 
 ## Siguiente paso
 
-**Lo primero el 8-Dic (Luis):**
-1. **Activar el CI del API.** Hay dos caminos:
-   - Luis crea `.github/workflows/ci.yml` desde la web de GitHub en `echronometer-api-v2` (15 líneas; el contenido está en la Mac);
-   - o le da al token el permiso `workflow`, y Claude lo sube con un push. Al subirlo, quitar la línea de `.git/info/exclude`.
-2. **Seguir con el tramo siguiente al acceso.**
+**8-Dic:** el CI del API quedó activo (Luis lo creó por la web; `0b01126`).
+
+1. **El tramo siguiente al acceso:** propuesto Caballos más la base de la sincronización, a decidir por Luis.
 
 1. **Luis prueba en un teléfono físico**, cuando tenga uno:
    - el ícono y el arranque nativo;
@@ -57,8 +55,7 @@
 2. **Pendientes del tramo 1:**
    - los ids de Iván y Karelis en `user_device_limit`;
    - el logo para los correos;
-   - la comparación en vivo con el API 1;
-   - subir el CI del API (`.github/workflows/ci.yml`): está en la Mac, excluido en `.git/info/exclude`, hasta que el token tenga el permiso `workflow`.
+   - la comparación en vivo con el API 1.
 3. **Al lanzar:**
    - la migración 001 en producción;
    - la copia `v1-prod` de los 8 usuarios, con el sí de Luis.
