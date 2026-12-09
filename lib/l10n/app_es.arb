@@ -385,7 +385,7 @@
   "prefSaveOnStop": "Guardar el trabajo al detener",
   "prefVolumeButtons": "Usar los botones de volumen",
   "prefVolumeButtonsHint": "Arriba: inicia o marca lapso. Abajo: detiene o guarda.",
-  "helpHorses": "Aquí están tus caballos: por nombre. Con el botón de ordenar, junto al buscador, puedes verlos por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.",
+  "helpHorses": "Aquí están tus caballos: primero el del trabajo más reciente; los que no tienen trabajos, al final. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.",
   "horsesSearchHint": "Nombre, registro, padre, madre",
   "horsesSort": "Ordenar",
   "horsesSortedBy": "Orden: {sort}",
@@ -1242,5 +1242,15 @@
         "type": "String"
       }
     }
-  }
+  },
+  "menuOpen": "Abrir el menú",
+  "menuBrand": "Equitime",
+  "menuViewProfile": "Ver mi perfil",
+  "menuHere": "AQUÍ",
+  "helpChronometer": "Aquí cronometras el trabajo de tu caballo. Con ☰, arriba a la izquierda, vas a Caballos, Tendencias, Calendario y Más. Abajo, «Trabajos» abre el más reciente; luego vienen la cámara, la nota de voz, el comentario y los ajustes del cronómetro.",
+  "chronometerToolCamera": "Cámara",
+  "chronometerToolNote": "Nota",
+  "chronometerToolComment": "Comentario",
+  "chronometerToolSettings": "Ajustes",
+  "chronometerToolSoon": "Llega con el cronómetro"
 }

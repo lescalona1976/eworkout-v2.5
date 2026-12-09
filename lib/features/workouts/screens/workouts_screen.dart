@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
+import '../../../app/shell/app_menu_drawer.dart';
 import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
+import '../../../design/widgets/app_bottom_bar.dart';
+import '../../../design/widgets/app_menu_bar.dart';
 import '../../../design/widgets/app_async_view.dart';
-import '../../../design/widgets/app_bar_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card_tabs.dart';
 import '../../../design/widgets/app_nav_bar.dart';
-import '../../../design/widgets/app_help_button.dart';
-import '../../../design/widgets/app_logo.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_pill_chip.dart';
 import '../../../design/widgets/app_spinner.dart';
@@ -89,31 +91,20 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
 
     return Scaffold(
       backgroundColor: colors.screen,
+      // Navegación v3 (Luis, 8-Dic): ☰ en lugar de Volver; el gesto y el botón de atrás del sistema siguen volviendo.
+      drawer: const AppMenuDrawer(current: AppMenuDestination.workouts),
+      appBar: AppMenuBar(
+        title: l10n.workoutsTitle,
+        menuLabel: l10n.menuOpen,
+        helpLabel: l10n.workoutsHelp,
+        onHelp: () => showHelpSheet(context, l10n.helpWorkouts),
+      ),
       // Abajo sin reserva: la barra de Anterior y Siguiente la maneja, con su color hasta el borde (Luis, 8-Dic).
       body: SafeArea(
+        top: false,
         bottom: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.xs, AppSpace.l, AppSpace.xs),
-              child: Row(
-                children: [
-                  AppBarBackButton(onPressed: () => Navigator.of(context).maybePop(), label: l10n.back),
-                  const Spacer(),
-                  const AppHeaderLogo(),
-                  const SizedBox(width: AppSpace.s),
-                  Semantics(
-                    header: true,
-                    child: Text(l10n.workoutsTitle, style: AppText.headline.copyWith(color: colors.ink)),
-                  ),
-                  const Spacer(),
-                  AppHelpButton(
-                    semanticLabel: l10n.workoutsHelp,
-                    onPressed: () => showHelpSheet(context, l10n.helpWorkouts),
-                  ),
-                ],
-              ),
-            ),
             _FilterBar(filter: filter, all: ref.watch(workoutsProvider).value ?? const []),
             Expanded(
               child: switch (workouts) {
@@ -149,6 +140,7 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                 total: list.length,
                 onPrevious: index < list.length - 1 ? () => _go(index + 1) : null,
                 onNext: index > 0 ? () => _go(index - 1) : null,
+                onChronometer: () => context.go(AppRoutes.home),
               ),
           ],
         ),
@@ -336,14 +328,23 @@ class _WorkoutPage extends ConsumerWidget {
   }
 }
 
-// La barra de abajo del carrusel (navegación v3): ‹ Anterior · N de M · Siguiente ›. Anterior va al más viejo.
+// La barra de abajo del carrusel (navegación v3): ‹ Anterior · N de M · Siguiente ›. Anterior va al más viejo. En el más
+// reciente, Siguiente cede su lugar a «Cronómetro ⇉» (maqueta v3, cuadro 6). Va en `AppBottomBar`, la caja de las otras barras
+// de abajo, pero en una sola fila, compacta (Luis, 8-Dic).
 class _PagerBar extends StatelessWidget {
-  const _PagerBar({required this.number, required this.total, this.onPrevious, this.onNext});
+  const _PagerBar({
+    required this.number,
+    required this.total,
+    required this.onChronometer,
+    this.onPrevious,
+    this.onNext,
+  });
 
   final int number;
   final int total;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final VoidCallback onChronometer;
 
   @override
   Widget build(BuildContext context) {
@@ -360,12 +361,8 @@ class _PagerBar extends StatelessWidget {
         if (leading) ...[const SizedBox(width: AppSpace.xs), label(text, onTap)],
       ],
     );
-    return Container(
-      padding: EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, AppSpace.xs + AppInsets.bottomBar(context)),
-      decoration: BoxDecoration(
-        color: colors.card,
-        border: Border(top: BorderSide(color: colors.line)),
-      ),
+    return AppBottomBar(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.xs),
       child: Row(
         children: [
           side(Icons.chevron_left_rounded, l10n.pagerPrevious, onPrevious, leading: true),
@@ -376,7 +373,10 @@ class _PagerBar extends StatelessWidget {
               style: AppText.link.copyWith(color: colors.primary),
             ),
           ),
-          side(Icons.chevron_right_rounded, l10n.pagerNext, onNext, leading: false),
+          if (onNext == null)
+            side(Icons.keyboard_double_arrow_right_rounded, l10n.navChronometer, onChronometer, leading: false)
+          else
+            side(Icons.chevron_right_rounded, l10n.pagerNext, onNext, leading: false),
         ],
       ),
     );

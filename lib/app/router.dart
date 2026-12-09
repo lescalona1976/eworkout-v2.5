@@ -55,6 +55,8 @@ abstract final class AppRoutes {
   static const moreSupport = '/more/support';
   // El cronómetro a pantalla completa, fuera de la barra.
   static const chronometer = '/chronometer';
+  // Ajustes, la última herramienta del cronómetro: las mismas preferencias de Más, encima de todo (navegación v3).
+  static const chronometerSettings = '/chronometer/settings';
   // Trabajos, el carrusel (maqueta 2.1; navegación v3: sin barra de abajo). Filtrado por un caballo o abierto en un trabajo.
   static const workouts = '/workouts';
   static String workoutsOf({String? idHorse, String? id}) =>
@@ -197,7 +199,11 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
           ),
         ],
       ),
-      GoRoute(path: AppRoutes.chronometer, builder: (context, state) => const ChronometerScreen()),
+      GoRoute(
+        path: AppRoutes.chronometer,
+        builder: (context, state) => const ChronometerScreen(),
+        routes: [GoRoute(path: 'settings', builder: (context, state) => const ChronometerPreferencesScreen())],
+      ),
       GoRoute(
         path: AppRoutes.workouts,
         builder: (context, state) =>

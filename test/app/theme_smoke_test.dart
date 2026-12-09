@@ -1,23 +1,31 @@
 import 'package:eworkout/design/tokens.dart';
+import 'package:eworkout/app/shell/app_menu_drawer.dart';
+import 'package:eworkout/design/widgets/app_bar_back_button.dart';
+import 'package:eworkout/design/widgets/app_bottom_bar.dart';
 import 'package:eworkout/design/widgets/app_button.dart';
+import 'package:eworkout/design/widgets/app_menu_bar.dart';
+import 'package:eworkout/design/widgets/app_menu_button.dart';
 import 'package:eworkout/design/widgets/app_nav_bar.dart';
 import 'package:eworkout/design/widgets/app_sheet.dart';
 import 'package:eworkout/app/router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../support/app_harness.dart';
 
 // Prueba de humo del esqueleto: la app arranca en claro y en oscuro con la paleta dorada de la maqueta, la barra de 5 pestañas
-// navega, el cronómetro abre a pantalla completa y la hoja de confirmar responde.
+// navega, el cronómetro abre a pantalla completa y la hoja de confirmar responde. La navegación v3: el cronómetro sin pestañas,
+// con ☰, el menú lateral y sus herramientas abajo.
 void main() {
-  Future<void> pumpApp(WidgetTester tester, Brightness brightness) async {
-    // Directo a las pestañas: el arranque y el acceso tienen sus propias pruebas. En inglés, como antes del selector.
+  // Directo a las pestañas (Caballos: el cronómetro no lleva la barra): el arranque y el acceso tienen sus propias pruebas. En
+  // inglés, como antes del selector.
+  Future<void> pumpApp(WidgetTester tester, Brightness brightness, {String location = AppRoutes.horses}) async {
     await TestPhone().pump(
       tester,
       brightness: brightness,
-      initialLocation: AppRoutes.home,
+      initialLocation: location,
       preferenceValues: {'ew2_language': 'en'},
     );
     await tester.pumpAndSettle();
@@ -62,6 +70,64 @@ void main() {
     expect(find.byType(AppNavBar), findsNothing);
   });
 
+  testWidgets('navegación v3: el cronómetro sin pestañas, con ☰, menú lateral y herramientas', (tester) async {
+    await pumpApp(tester, Brightness.light, location: AppRoutes.home);
+    // Abajo, las herramientas en la misma caja; ninguna pestaña.
+    expect(find.byType(AppNavBar), findsOneWidget);
+    expect(find.byType(AppBottomBar), findsOneWidget);
+    for (final label in ['Workouts', 'Camera', 'Note', 'Comment', 'Settings']) {
+      expect(find.descendant(of: find.byType(AppNavBar), matching: find.text(label)), findsOneWidget);
+    }
+    expect(find.descendant(of: find.byType(AppNavBar), matching: find.text('Horses')), findsNothing);
+
+    // Cámara todavía no: lo dice con el aviso corto.
+    await tester.tap(find.descendant(of: find.byType(AppNavBar), matching: find.text('Camera')));
+    await tester.pump();
+    expect(find.text('Comes with the chronometer'), findsOneWidget);
+    // Se va solo: el reloj corre cuando terminó de entrar.
+    await tester.pumpAndSettle();
+    await tester.pump(AppDuration.toast);
+    await tester.pumpAndSettle();
+    expect(find.text('Comes with the chronometer'), findsNothing);
+
+    // El ☰ abre el menú con los seis destinos; el cronómetro, marcado.
+    await tester.tap(find.byType(AppMenuButton));
+    await tester.pumpAndSettle();
+    final drawer = find.byType(AppMenuDrawer);
+    for (final label in ['Workouts', 'Horses', 'Trends', 'Calendar', 'More', 'See my profile', 'HERE']) {
+      expect(find.descendant(of: drawer, matching: find.text(label)), findsOneWidget);
+    }
+    // Arriba, la pantalla actual; abajo, el destino.
+    expect(find.descendant(of: drawer, matching: find.text('Chronometer')), findsNWidgets(2));
+    // Caballos: el menú se cierra y vuelve la barra de pestañas.
+    await tester.tap(find.descendant(of: drawer, matching: find.text('Horses')));
+    await tester.pumpAndSettle();
+    expect(drawer, findsNothing);
+    expect(find.descendant(of: find.byType(AppNavBar), matching: find.text('Calendar')), findsOneWidget);
+
+    // Trabajos, encima de todo: ☰ en lugar de Volver, y su menú marca Trabajos.
+    await tester.tap(find.descendant(of: find.byType(AppNavBar), matching: find.text('Chronometer')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(AppNavBar), matching: find.text('Workouts')));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(AppMenuBar, 'Workouts'), findsOneWidget);
+    expect(find.byType(AppBarBackButton), findsNothing);
+    await tester.tap(find.byType(AppMenuButton));
+    await tester.pumpAndSettle();
+    final row = find.ancestor(of: find.text('HERE'), matching: find.byType(InkWell)).first;
+    expect(find.descendant(of: row, matching: find.text('Workouts')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Ajustes del cronómetro abre las preferencias encima de todo', (tester) async {
+    await pumpApp(tester, Brightness.light, location: AppRoutes.home);
+    await tester.tap(find.descendant(of: find.byType(AppNavBar), matching: find.text('Settings')));
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(Scaffold).last);
+    expect(GoRouter.of(context).state.uri.path, AppRoutes.chronometerSettings);
+    expect(find.byType(AppMenuButton), findsNothing);
+  });
+
   testWidgets('la hoja de confirmar: Cancelar con contorno y Eliminar en rojo', (tester) async {
     await pumpApp(tester, Brightness.light);
     final context = tester.element(find.byType(AppNavBar));
@@ -75,7 +141,7 @@ void main() {
       destructive: true,
     );
     await tester.pumpAndSettle();
-    // Solo los de la hoja: la pestaña de inicio ya tiene su propio botón (Trabajos).
+    // Solo los de la hoja.
     final inSheet = find.descendant(of: find.byType(BottomSheet), matching: find.byType(AppButton));
     final buttons = tester.widgetList<AppButton>(inSheet).toList();
     expect(buttons.map((button) => button.variant), [AppButtonVariant.outline, AppButtonVariant.danger]);

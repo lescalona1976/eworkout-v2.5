@@ -1583,7 +1583,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpHorses.
   ///
   /// In es, this message translates to:
-  /// **'Aquí están tus caballos: por nombre. Con el botón de ordenar, junto al buscador, puedes verlos por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.'**
+  /// **'Aquí están tus caballos: primero el del trabajo más reciente; los que no tienen trabajos, al final. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.'**
   String get helpHorses;
 
   /// No description provided for @horsesSearchHint.
@@ -3751,6 +3751,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Último trabajo: {summary}'**
   String horseCardLast(String summary);
+
+  /// No description provided for @menuOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir el menú'**
+  String get menuOpen;
+
+  /// No description provided for @menuBrand.
+  ///
+  /// In es, this message translates to:
+  /// **'Equitime'**
+  String get menuBrand;
+
+  /// No description provided for @menuViewProfile.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver mi perfil'**
+  String get menuViewProfile;
+
+  /// No description provided for @menuHere.
+  ///
+  /// In es, this message translates to:
+  /// **'AQUÍ'**
+  String get menuHere;
+
+  /// No description provided for @helpChronometer.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí cronometras el trabajo de tu caballo. Con ☰, arriba a la izquierda, vas a Caballos, Tendencias, Calendario y Más. Abajo, «Trabajos» abre el más reciente; luego vienen la cámara, la nota de voz, el comentario y los ajustes del cronómetro.'**
+  String get helpChronometer;
+
+  /// No description provided for @chronometerToolCamera.
+  ///
+  /// In es, this message translates to:
+  /// **'Cámara'**
+  String get chronometerToolCamera;
+
+  /// No description provided for @chronometerToolNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota'**
+  String get chronometerToolNote;
+
+  /// No description provided for @chronometerToolComment.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario'**
+  String get chronometerToolComment;
+
+  /// No description provided for @chronometerToolSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get chronometerToolSettings;
+
+  /// No description provided for @chronometerToolSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Llega con el cronómetro'**
+  String get chronometerToolSoon;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

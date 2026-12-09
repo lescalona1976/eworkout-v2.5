@@ -256,7 +256,7 @@
   "prefSaveOnStop": "Save the workout when stopping",
   "prefVolumeButtons": "Use the volume buttons",
   "prefVolumeButtonsHint": "Up: start or mark a lap. Down: stop or save.",
-  "helpHorses": "Your horses are here: by name. With the sort button, next to the search, you can list them by date added or date of birth. Tap one to see its profile. Everything is saved on your phone and uploads by itself; swipe left to remove it from your list.",
+  "helpHorses": "Your horses are here: the one with the most recent workout first; those without workouts, last. With the sort button, next to the search, you can list them by name, date added or date of birth. Tap one to see its profile. Everything is saved on your phone and uploads by itself; swipe left to remove it from your list.",
   "horsesSearchHint": "Name, registration, sire, dam",
   "horsesSort": "Sort",
   "horsesSortedBy": "Sorted by: {sort}",
@@ -624,5 +624,15 @@
   "workoutPlaceAndHere": "{place} local time ({here} here)",
   "horseSortLast": "Last workout",
   "horseSortLastHint": "Most recent first; without workouts, last",
-  "horseCardLast": "Last workout: {summary}"
+  "horseCardLast": "Last workout: {summary}",
+  "menuOpen": "Open the menu",
+  "menuBrand": "Equitime",
+  "menuViewProfile": "See my profile",
+  "menuHere": "HERE",
+  "helpChronometer": "Here you time your horse's workout. With ☰, top left, you go to Horses, Trends, Calendar and More. At the bottom, «Workouts» opens the most recent one; then come the camera, the voice note, the comment and the chronometer settings.",
+  "chronometerToolCamera": "Camera",
+  "chronometerToolNote": "Note",
+  "chronometerToolComment": "Comment",
+  "chronometerToolSettings": "Settings",
+  "chronometerToolSoon": "Comes with the chronometer"
 }

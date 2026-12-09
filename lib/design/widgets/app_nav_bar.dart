@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import 'app_bottom_bar.dart';
 
 // Los íconos de Karelis de la barra de abajo (no se negocian, doc 01, 7-Dic). Son PNG de 1080 × 1080 de la 2.3.1.
 abstract final class AppNavIcons {
@@ -12,57 +13,50 @@ abstract final class AppNavIcons {
 }
 
 class AppNavItem {
-  const AppNavItem({required this.image, required this.label});
+  const AppNavItem({this.image, this.icon, required this.label, this.enabled = true, this.emphasized = false})
+    : assert(image != null || icon != null, 'AppNavItem lleva imagen de Karelis o ícono');
 
-  // La ruta del PNG de Karelis (`AppNavIcons`).
-  final String image;
+  // La ruta del PNG de Karelis (`AppNavIcons`), o un ícono de Material (las herramientas del cronómetro: Cámara, Nota…).
+  final String? image;
+  final IconData? icon;
   final String label;
+  // Apagado: en gris y sin responder (con el trabajo corriendo, navegación v3).
+  final bool enabled;
+  // Con la pastilla crema siempre, aunque no sea la pestaña activa: «⇇ Trabajos» en el cronómetro (maqueta v3, cuadro 3).
+  final bool emphasized;
 }
 
-// La barra de abajo de 5 pestañas, como la 2.3.1 (doc 01, 7-Dic), con el dibujo de la maqueta de la entrega 2: fondo de tarjeta,
-// esquinas de arriba de 20, la pastilla crema detrás del ícono activo y la etiqueta en el color principal. Es propia, no
-// `NavigationBar`, como la de eAuction: los íconos son imágenes y en oscuro van sobre una placa clara.
+// La barra de abajo de 5 botones, como la 2.3.1 (doc 01, 7-Dic), con el dibujo de la maqueta de la entrega 2: la pastilla crema
+// detrás del ícono activo y la etiqueta en el color principal. Es propia, no `NavigationBar`, como la de eAuction: los íconos son
+// imágenes y en oscuro van sobre una placa clara. Va en `AppBottomBar`, la caja común de las barras de abajo. Sirve para las
+// pestañas y para las herramientas del cronómetro, que no tienen una activa ([selectedIndex] null).
 class AppNavBar extends StatelessWidget {
-  const AppNavBar({super.key, required this.items, required this.selectedIndex, required this.onTap});
+  const AppNavBar({super.key, required this.items, required this.onTap, this.selectedIndex});
 
   final List<AppNavItem> items;
-  final int selectedIndex;
+  final int? selectedIndex;
   final ValueChanged<int> onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.navBar)),
-        border: Border(
-          top: BorderSide(color: colors.line, width: AppSize.hairline),
-        ),
-        boxShadow: const [BoxShadow(color: AppPalette.barShadow, blurRadius: 14, offset: Offset(0, -4))],
+  Widget build(BuildContext context) => AppBottomBar(
+    child: SizedBox(
+      height: AppSize.navBar,
+      child: Row(
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Expanded(
+              child: _NavButton(
+                item: items[i],
+                active: i == selectedIndex,
+                position: i + 1,
+                count: items.length,
+                onTap: items[i].enabled ? () => onTap(i) : null,
+              ),
+            ),
+        ],
       ),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: AppInsets.bottomBar(context)),
-        child: SizedBox(
-          height: AppSize.navBar,
-          child: Row(
-            children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: _NavButton(
-                    item: items[i],
-                    active: i == selectedIndex,
-                    position: i + 1,
-                    count: items.length,
-                    onTap: () => onTap(i),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }
 
 class _NavButton extends StatelessWidget {
@@ -78,16 +72,19 @@ class _NavButton extends StatelessWidget {
   final bool active;
   final int position;
   final int count;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final color = active ? colors.primary : colors.muted;
+    final enabled = onTap != null;
+    final lit = active || (item.emphasized && enabled);
+    final color = !enabled ? colors.outline : (lit ? colors.primary : colors.muted);
     return Semantics(
       container: true,
       button: true,
       selected: active,
+      enabled: enabled,
       label: item.label,
       value: '$position / $count',
       excludeSemantics: true,
@@ -104,10 +101,15 @@ class _NavButton extends StatelessWidget {
               height: AppSize.navPill.height,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: active ? colors.primaryContainer : colors.primaryContainer.withValues(alpha: 0),
+                color: lit ? colors.primaryContainer : colors.primaryContainer.withValues(alpha: 0),
                 borderRadius: BorderRadius.circular(AppRadius.field),
               ),
-              child: AppKarelisIcon(item.image),
+              child: Opacity(
+                opacity: enabled ? 1 : 0.6,
+                child: item.image != null
+                    ? AppKarelisIcon(item.image!)
+                    : Icon(item.icon, size: AppSize.iconXl, color: lit ? colors.primary : colors.ink),
+              ),
             ),
             const SizedBox(height: AppSpace.xxs),
             Padding(

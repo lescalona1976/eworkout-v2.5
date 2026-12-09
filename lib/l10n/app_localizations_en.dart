@@ -820,7 +820,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpHorses =>
-      'Your horses are here: by name. With the sort button, next to the search, you can list them by date added or date of birth. Tap one to see its profile. Everything is saved on your phone and uploads by itself; swipe left to remove it from your list.';
+      'Your horses are here: the one with the most recent workout first; those without workouts, last. With the sort button, next to the search, you can list them by name, date added or date of birth. Tap one to see its profile. Everything is saved on your phone and uploads by itself; swipe left to remove it from your list.';
 
   @override
   String get horsesSearchHint => 'Name, registration, sire, dam';
@@ -2093,4 +2093,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String horseCardLast(String summary) {
     return 'Last workout: $summary';
   }
+
+  @override
+  String get menuOpen => 'Open the menu';
+
+  @override
+  String get menuBrand => 'Equitime';
+
+  @override
+  String get menuViewProfile => 'See my profile';
+
+  @override
+  String get menuHere => 'HERE';
+
+  @override
+  String get helpChronometer =>
+      'Here you time your horse\'s workout. With ☰, top left, you go to Horses, Trends, Calendar and More. At the bottom, «Workouts» opens the most recent one; then come the camera, the voice note, the comment and the chronometer settings.';
+
+  @override
+  String get chronometerToolCamera => 'Camera';
+
+  @override
+  String get chronometerToolNote => 'Note';
+
+  @override
+  String get chronometerToolComment => 'Comment';
+
+  @override
+  String get chronometerToolSettings => 'Settings';
+
+  @override
+  String get chronometerToolSoon => 'Comes with the chronometer';
 }

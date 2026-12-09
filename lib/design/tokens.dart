@@ -395,6 +395,8 @@ abstract final class AppRadius {
   static const cover = 18.0;
   // Las esquinas de abajo de la barra de arriba de una pestaña (eAuction, la 1.0: 12,5; maqueta de Más).
   static const bar = 12.5;
+  // El borde derecho del menú lateral (maqueta de navegación v3: 22).
+  static const drawer = 22.0;
 }
 
 abstract final class AppSize {
@@ -493,6 +495,10 @@ abstract final class AppSize {
   static const horseCover = 206.0;
   static const horseCoverSilhouette = 150.0;
   static const factIcon = 32.0;
+  // El menú lateral (maqueta de navegación v3): su ancho, el recuadro del ícono de cada destino y el ícono de Karelis adentro.
+  static const drawerWidth = 268.0;
+  static const drawerRowIcon = 32.0;
+  static const drawerKarelis = 24.0;
   static const pedigreeMark = 44.0;
   // La fila compacta de un trabajo: el día a la izquierda y el punto de «nuevo».
   static const dayBadgeWidth = 44.0;

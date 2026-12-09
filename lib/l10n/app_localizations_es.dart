@@ -819,7 +819,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpHorses =>
-      'Aquí están tus caballos: por nombre. Con el botón de ordenar, junto al buscador, puedes verlos por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.';
+      'Aquí están tus caballos: primero el del trabajo más reciente; los que no tienen trabajos, al final. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.';
 
   @override
   String get horsesSearchHint => 'Nombre, registro, padre, madre';
@@ -2087,4 +2087,35 @@ class AppLocalizationsEs extends AppLocalizations {
   String horseCardLast(String summary) {
     return 'Último trabajo: $summary';
   }
+
+  @override
+  String get menuOpen => 'Abrir el menú';
+
+  @override
+  String get menuBrand => 'Equitime';
+
+  @override
+  String get menuViewProfile => 'Ver mi perfil';
+
+  @override
+  String get menuHere => 'AQUÍ';
+
+  @override
+  String get helpChronometer =>
+      'Aquí cronometras el trabajo de tu caballo. Con ☰, arriba a la izquierda, vas a Caballos, Tendencias, Calendario y Más. Abajo, «Trabajos» abre el más reciente; luego vienen la cámara, la nota de voz, el comentario y los ajustes del cronómetro.';
+
+  @override
+  String get chronometerToolCamera => 'Cámara';
+
+  @override
+  String get chronometerToolNote => 'Nota';
+
+  @override
+  String get chronometerToolComment => 'Comentario';
+
+  @override
+  String get chronometerToolSettings => 'Ajustes';
+
+  @override
+  String get chronometerToolSoon => 'Llega con el cronómetro';
 }

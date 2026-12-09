@@ -46,6 +46,10 @@
 
 ## Siguiente paso
 
+**9-Dic, 09:15:** hechas la zona horaria (API y teléfono), la ficha nueva del caballo, «Último trabajo» y la navegación v3 (☰, menú lateral, herramientas del cronómetro y «Cronómetro ⇉» en Trabajos). Detalle en [sesiones/TRABAJO_20261209.md](sesiones/TRABAJO_20261209.md).
+1. **Luis prueba en el simulador** con un reinicio completo, porque `video_frame` es un plugin nativo.
+2. **Queda para su tramo:** el número de avisos en ☰ y «Notificaciones» en el menú, y apagar ☰ y «Trabajos» con el trabajo corriendo.
+
 **Para retomar el 9-Dic (cierre del 8-Dic, 22:22):**
 1. **Luis prueba en el simulador** lo de la noche (bitácora del 8-Dic, del 21:11 al cierre). Para correrlo: `scripts/dev.sh` en el API y `fvm flutter run --dart-define=API_BASE_URL=http://127.0.0.1:4400`.
    - El túnel 64148 ya no existe (revisado el 9-Dic, 07:47): `dev.sh` abre el suyo.
@@ -62,7 +66,7 @@
      - que el API la acepte en 4.2 y la devuelva en 4.1;
      - tomarla al cronometrar;
      - mostrar las dos horas.
-3. **La navegación v3** (☰ y las barras en una sola pieza), y «Último trabajo» en Caballos.
+3. ~~La navegación v3 y «Último trabajo» en Caballos~~ (hechos el 9-Dic).
 4. **Diagnóstico:** la app imprime `SessionController.refresh =>` y `WorkoutShare =>` cuando fallan. El 401 del 8-Dic venía del túnel de `dev.sh`, cerrado por un pkill de Claude, no de la app.
 
 

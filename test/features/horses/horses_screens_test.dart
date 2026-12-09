@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/core/sync/outbox.dart';
+import 'package:eworkout/design/widgets/app_menu_button.dart';
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_initials_circle.dart';
 import 'package:eworkout/design/widgets/app_mdi_icon.dart';
@@ -72,6 +73,9 @@ void main() {
     prepare?.call(phone);
     await phone.pump(tester, preferenceValues: {'ew2_onboarding': false}, extraOverrides: extraOverrides);
     await tester.pump(AppDuration.splashMinimum);
+    await tester.pumpAndSettle();
+    // El cronómetro no lleva la barra de pestañas (navegación v3): se llega por el ☰.
+    await tester.tap(find.byType(AppMenuButton));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.navHorses).last);
     await tester.pumpAndSettle();
