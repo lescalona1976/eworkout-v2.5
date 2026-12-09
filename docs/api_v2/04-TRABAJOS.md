@@ -529,6 +529,21 @@ Como eAuction, que convierte al leer (`toHundredths`), y sin columnas nuevas que
 
 La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos con repetidos, para que Luis vea unos cuantos.
 
+### 7.5 `004_workout_utc_offset.sql`: la zona horaria (Luis, 8-Dic)
+
+- **La decisión** (doc 01, 8-Dic): la hora principal sigue siendo la del lugar; si quien mira está en otra zona, ve las dos.
+- **La columna:** `workout.utcOffset SMALLINT NULL`, en minutos (Costa Rica: −360). La toma el teléfono al cronometrar y no cambia después.
+  - **Hora exacta:** `date − utcOffset`. Sirve para el orden, el «Hoy» y la ventana del Guest.
+  - **Trabajos viejos:** quedan en NULL y se muestran como hoy.
+- **Qué afecta:**
+  - **la base:** el ALTER no toca filas, así que no dispara `trg_workout_version` ni mueve `updatedAt`. No lleva triggers y la aplica el usuario de la copia;
+  - **el API actual:** no conoce la columna y no cambia;
+  - **el API 2.0:** la valida (entero de −720 a 840) en el alta y la devuelve en `/sync/changes`.
+- **Orden:**
+  1. `scripts/check-004.mjs dry-run`;
+  2. `scripts/test-db.mjs migrate migrations/004_workout_utc_offset.sql`;
+  3. `scripts/check-004.mjs verify`, con la misma huella de `workout`.
+
 ## 8. Resuelto por precedente
 
 | Punto | Se aplica | Fuente |
