@@ -81,8 +81,9 @@
        - Caballos sigue en 89/89 y Más en 83/83;
      - **el módulo `workouts` del API 2.0 está hecho y certificado (8-Dic, 18:45):** `certify-workouts.mjs` 85/85; Caballos 89/89 y Más 83/83 tras la mezcla en `/sync/changes`; tiempos contra el API 1 en 04 § 10 (crear −47 %, editar −38 %, descarga −50 %; favorito +121 ms y borrar +392 ms, explicados allí);
      - **compartir (4.7) y el aviso al crear (4.2) están hechos y certificados (8-Dic, 19:05):** Trabajos 128/128, Caballos 89/89 y Más 83/83. Se sumó `PUT /me/push-token` (02, 3.9), que faltaba;
-     - **abierto para Luis:** la maqueta de la página `/w/:código` y apuntar el push de producción a la cuenta de servicio del droplet (04 § 9.4 y 9.5);
-     - **sigue:** Postman, y después las pantallas.
+     - **la página `/w/:código`:** maqueta entrega 2 aprobada (19:25), con las 5 propuestas de «recibir un trabajo»; falta implementarla en el API, sobre el marco `page.ts` de las páginas públicas;
+     - **abierto para Luis:** apuntar el push de producción a la cuenta de servicio del droplet (04 § 9.5);
+     - **sigue (Luis, 8-Dic, 20:00):** Postman de Trabajos y, enseguida, **las pantallas de Trabajos en Flutter** con la maqueta 2.1 y la navegación v3 ya aprobadas. Las maquetas de Trabajos no se rehacen.
    - **Al construir:** `ChronometerScreen` ya no es provisional a pantalla completa con barra. La pestaña 0 abre el cronómetro sin barra. La palabra «Entrenar» (`horseTrain`) pasa a «Cronómetro».
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):
