@@ -2,13 +2,20 @@ import 'package:flutter/material.dart';
 
 import '../tokens.dart';
 
-// Las pestañas dentro de una tarjeta de eAuction 2.0 (`app_card_tabs.dart`): la activa resaltada en crema y con una barra
-// debajo. Usan el `TabController` de arriba (`DefaultTabController`), así que se combinan con `TabBarView`. La ficha del caballo:
-// Datos, Trabajos y Tendencias.
+// Las pestañas de la app, como un control segmentado (maqueta de la ficha, entrega 3, aprobada por Luis el 9-Dic): una franja
+// gris con las pestañas dentro; la activa en blanco, con borde dorado, y su texto en dorado. Cada una puede llevar su ícono
+// (un ícono de Karelis o uno de Material). Reemplaza el estilo de eAuction (crema con una barra debajo), que Luis cambió el 9-Dic
+// para la ficha del caballo y el carrusel de Trabajos: una pieza, un estilo.
+//
+// Usan el `TabController` de arriba (`DefaultTabController`), así que se combinan con `TabBarView` o con un `ListenableBuilder`.
 class AppCardTabs extends StatelessWidget {
-  const AppCardTabs({super.key, required this.labels, this.controller, this.onTap});
+  const AppCardTabs({super.key, required this.labels, this.icons, this.controller, this.onTap})
+    : assert(icons == null || icons.length == labels.length);
 
   final List<String> labels;
+
+  /// Un ícono por pestaña, en el mismo orden que [labels] (`AppKarelisIcon` o `Icon`). Sin íconos, solo el texto.
+  final List<Widget>? icons;
   final TabController? controller;
   final ValueChanged<int>? onTap;
 
@@ -16,29 +23,38 @@ class AppCardTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Container(
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.field),
-        border: Border.all(color: colors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
+      padding: const EdgeInsets.all(AppSpace.xxs),
+      decoration: BoxDecoration(color: colors.surfaceMid, borderRadius: BorderRadius.circular(AppRadius.field)),
       child: TabBar(
         controller: controller,
         onTap: onTap,
-        labelColor: colors.onPrimaryContainer,
+        labelColor: colors.primary,
         unselectedLabelColor: colors.muted,
         labelStyle: AppText.chip,
         unselectedLabelStyle: AppText.chip,
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
         indicator: BoxDecoration(
-          color: colors.primaryContainer,
-          border: Border(
-            bottom: BorderSide(color: colors.primary, width: AppSize.accentBorder),
-          ),
+          color: colors.card,
+          borderRadius: BorderRadius.circular(AppRadius.tabInner),
+          border: Border.all(color: colors.primary, width: AppSize.borderWidth),
         ),
-        splashBorderRadius: BorderRadius.circular(AppRadius.field),
-        tabs: [for (final label in labels) Tab(text: label, height: AppSize.tabHeight)],
+        labelPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+        splashBorderRadius: BorderRadius.circular(AppRadius.tabInner),
+        tabs: [
+          for (var i = 0; i < labels.length; i++)
+            Tab(
+              height: AppSize.tabInnerHeight,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: AppSpace.xs,
+                children: [
+                  if (icons != null) icons![i],
+                  Flexible(child: Text(labels[i], maxLines: 1, overflow: TextOverflow.ellipsis)),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

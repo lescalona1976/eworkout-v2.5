@@ -178,7 +178,14 @@ class _Body extends ConsumerWidget {
                 ),
               ],
               const SizedBox(height: AppSpace.l),
-              AppCardTabs(labels: [l10n.horseTabData, l10n.horseWorkouts, l10n.horseTrends]),
+              AppCardTabs(
+                labels: [l10n.horseTabData, l10n.horseWorkouts, l10n.horseTrends],
+                icons: const [
+                  AppKarelisIcon(AppNavIcons.horse, size: AppSize.tabIcon),
+                  AppKarelisIcon(AppNavIcons.chronometer, size: AppSize.tabIcon),
+                  AppKarelisIcon(AppNavIcons.trends, size: AppSize.tabIcon),
+                ],
+              ),
               const SizedBox(height: AppSpace.m),
               ListenableBuilder(
                 listenable: controller,

@@ -7,6 +7,7 @@ import '../../../design/widgets/app_async_view.dart';
 import '../../../design/widgets/app_bar_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card_tabs.dart';
+import '../../../design/widgets/app_nav_bar.dart';
 import '../../../design/widgets/app_help_button.dart';
 import '../../../design/widgets/app_logo.dart';
 import '../../../design/widgets/app_message.dart';
@@ -303,6 +304,12 @@ class _WorkoutPage extends ConsumerWidget {
               const SizedBox(height: AppSpace.m),
               AppCardTabs(
                 labels: [l10n.workoutTabWork, l10n.workoutTabGallery(item.media.length), l10n.workoutTabData],
+                // Las mismas pestañas con ícono de la ficha del caballo (Luis, 9-Dic).
+                icons: const [
+                  AppKarelisIcon(AppNavIcons.chronometer, size: AppSize.tabIcon),
+                  Icon(Icons.photo_library_outlined, size: AppSize.tabIcon),
+                  Icon(Icons.fact_check_outlined, size: AppSize.tabIcon),
+                ],
               ),
               const SizedBox(height: AppSpace.m),
               // El bloqueado: solo lectura total (cuadro 13).

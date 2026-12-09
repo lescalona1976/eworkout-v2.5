@@ -375,6 +375,8 @@ abstract final class AppRadius {
   static const plate = 9.0;
   static const sm = 10.0;
   static const field = 12.0;
+  // La pestaña activa dentro de la franja de `AppCardTabs`: el radio de la franja menos su margen.
+  static const tabInner = 10.0;
   static const tile = 14.0;
   // El botón de 48 y el compacto de 38 (maqueta de la entrega 2: 12 y 10).
   static const button = 12.0;
@@ -471,6 +473,10 @@ abstract final class AppSize {
   // Caballos (tramo 3, de eAuction): las pestañas dentro de una tarjeta (`AppCardTabs`) con su barra debajo, la foto de la tarjeta y
   // de la ficha, y la insignia del acceso.
   static const tabHeight = 44.0;
+  // El ícono de una pestaña (`AppCardTabs`).
+  static const tabIcon = 18.0;
+  // La pestaña dentro de la franja: la altura de siempre menos el margen de la franja (2 arriba y 2 abajo).
+  static const tabInnerHeight = 40.0;
   static const accentBorder = 3.0;
   static const horseAvatar = 54.0;
   static const horseAvatarHero = 72.0;
