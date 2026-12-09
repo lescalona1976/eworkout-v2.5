@@ -1987,4 +1987,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorAccessBlocked => 'Tu acceso a este caballo está bloqueado.';
+
+  @override
+  String get errorSessionCheck => 'No se pudo confirmar tu sesión con la nube. Intenta otra vez en un momento.';
 }

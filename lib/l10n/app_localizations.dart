@@ -3583,6 +3583,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Tu acceso a este caballo está bloqueado.'**
   String get errorAccessBlocked;
+
+  /// No description provided for @errorSessionCheck.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo confirmar tu sesión con la nube. Intenta otra vez en un momento.'**
+  String get errorSessionCheck;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

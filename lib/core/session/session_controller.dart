@@ -121,6 +121,9 @@ class SessionController extends Notifier<SessionState> {
       if (state.isSignedIn) state = SessionState(SessionStatus.signedIn, result.user);
       return true;
     } on ApiFailure catch (failure) {
+      // En la consola, el motivo: una renovación que falla sin cerrar la sesión deja las llamadas sin permiso (401
+      // `UNAUTHORIZED`), y sin esta línea no se ve por qué (prueba de Luis, 8-Dic).
+      debugPrint('SessionController.refresh => $failure');
       if (!ref.mounted) return false;
       if (failure.hasCode(ApiFailure.sessionKicked)) {
         await onKicked();

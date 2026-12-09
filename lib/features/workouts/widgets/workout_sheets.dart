@@ -223,6 +223,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
       setState(() => _busy = false);
       await then(url);
     } on ApiFailure catch (failure) {
+      debugPrint('WorkoutShare => $failure');
       if (!mounted) return;
       setState(() {
         _busy = false;
