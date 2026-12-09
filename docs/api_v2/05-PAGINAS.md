@@ -97,7 +97,7 @@ Lo que sirve de la tabla es que las cuatro rutas responden igual, con 200.
 
 ## 6. Pendiente
 
-1. **Publicar en el droplet** junto con el API 2.0, con el sí de Luis. Hoy `/v2/` responde 404 en producción.
+1. **Publicar en el droplet** junto con el API 2.0, con el sí de Luis. Hoy `/v2/` responde 404 en producción. El despliegue tiene que llevar la carpeta `assets/` junto a `dist/`: las páginas leen de ahí los textos, el logo y las insignias.
 2. **Quitar la marca de borrador** (`status` en los cuatro JSON) cuando Luis lea el texto completo.
 3. **Las consolas de las tiendas:** cambiar los enlaces de privacidad y de borrado a `…/v2/privacypolicy` y `…/v2/deleteaccount`. Sus
    secciones de datos tienen que coincidir con el texto (ver la lista de cambios).
