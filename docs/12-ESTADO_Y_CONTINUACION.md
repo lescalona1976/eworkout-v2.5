@@ -48,7 +48,7 @@
 
 **Para retomar el 9-Dic (cierre del 8-Dic, 22:22):**
 1. **Luis prueba en el simulador** lo de la noche (bitácora del 8-Dic, del 21:11 al cierre). Para correrlo: `scripts/dev.sh` en el API y `fvm flutter run --dart-define=API_BASE_URL=http://127.0.0.1:4400`.
-   - Si `dev.sh` dice que el 33306 está ocupado, es el túnel que dejó Claude (`kill 64148`).
+   - El túnel 64148 ya no existe (revisado el 9-Dic, 07:47): `dev.sh` abre el suyo.
    - Hay que probar:
      - compartir;
      - los 8 lapsos sin desplazar;
