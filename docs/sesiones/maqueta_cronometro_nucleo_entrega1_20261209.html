@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Cronómetro, núcleo · entrega 1 · 9-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* El cronómetro, fase 1 (360_CRONOMETRO_20261209; doc 01, 9-Dic). Nombres inventados. */
+.device{height:780px}
+svg.s{width:20px;height:20px;display:block}
+.tagn{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+.tagk{background:var(--sHigh);color:var(--muted)}
+.tagr{background:var(--primary);color:var(--onPrimary)}
+.src{font-size:11px;color:var(--muted)} .src code{font-size:10.5px}
+
+/* Cabecera v3: ☰ con avisos, logo y título al centro, ayuda */
+.hdr2{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.mid{display:flex;align-items:center;justify-content:center;gap:7px}
+.mid .t{font-size:18px;font-weight:700}
+.mid img{width:32px;height:32px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
+.ham{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center;position:relative}
+.ham svg,.b38 svg{width:21px;height:21px}
+.b38{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--card);color:var(--ink);justify-self:end}
+.badge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:10px;background:var(--error);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--card);font-style:normal}
+.off{opacity:.35}
+
+/* Cuerpo */
+.body{padding:8px 14px 0;gap:8px}
+.picks .pick svg{width:16px;height:16px;color:var(--muted)}
+.pick.hz img{width:22px;height:22px;border-radius:50%}
+.pick .cnt{background:var(--primary);color:var(--onPrimary);border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
+.pick.lock{opacity:.45}
+.wx svg{width:18px;height:18px;color:var(--secondary);flex:none}
+.wx .sp{flex:1}
+.wx.wait{color:var(--muted)}
+.startl b{font-weight:700}
+.startl small{font-size:12px;opacity:.85}
+.hint{font-size:12px;color:var(--muted);margin-top:-4px}
+.clock{font-size:46px}
+.clock .st{display:block;font-size:12.5px;color:var(--primary);font-weight:700;margin-top:5px}
+.laps td .tg{display:inline-block;border-radius:6px;font-size:10px;font-weight:800;padding:0 5px;margin-left:4px;vertical-align:1px}
+.laps td .tg.w{background:var(--poleR);color:#fff}
+.laps td .tg.a{background:#283583;color:#fff}
+.laps tr.wire td{background:var(--sMid)}
+.laps{font-size:12.5px} .laps td{padding:4px 6px}
+
+/* La franja de gestos (eAuction, «manitos»), sobre la barra */
+.strip{margin:auto 14px 8px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.strip div{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 6px;font-weight:700;font-size:13.5px;color:var(--ink)}
+.strip div+div{border-left:1px solid var(--line)}
+.strip svg{width:24px;height:24px;color:var(--primary);flex:none}
+.strip small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+
+/* Barra de herramientas v3: la misma caja que las pestañas */
+.tools{display:grid;grid-template-columns:repeat(5,1fr);align-items:start;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:7px 2px 14px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.tools>div{display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted)}
+.tools>div>span{width:42px;height:32px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
+.tools>div>span svg{width:21px;height:21px}
+.tools .tw{color:var(--primary)} .tools .tw span{background:var(--primaryC);color:var(--primary)}
+
+/* Hojas modales */
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.5);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px 22px;display:grid;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+.sh{display:flex;gap:12px;align-items:center}
+.sh .ic{width:44px;height:44px;border-radius:12px;background:var(--primaryC);color:var(--onPrimaryC);display:grid;place-items:center;flex:none}
+.sh .ic.red{background:var(--errorC);color:var(--error)}
+.sh .ic svg{width:22px;height:22px}
+.sh b{display:block;font-size:17px} .sh small{display:block;font-size:12.5px;color:var(--muted)}
+.btn svg{width:20px;height:20px}
+.btn.do{border:1.5px solid var(--error);color:var(--error)}
+.msg{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;background:var(--sMid);border-radius:12px;padding:8px 10px}
+.msg svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--primary)}
+.srch{display:flex;align-items:center;gap:8px;height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;color:var(--muted);background:var(--card);font-size:13.5px}
+.srch svg{width:18px;height:18px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--sMid);font-size:14px;font-weight:600}
+.mr:last-child{border-bottom:0}
+.mr .c{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.mr .c.q{background:var(--sHigh);color:var(--muted)}
+.mr .sp{flex:1}
+.mr small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.mr .cb{width:22px;height:22px;border-radius:6px;border:2px solid var(--outline);flex:none}
+.mr .cb.on{background:var(--primary);border-color:var(--primary);color:#fff;display:grid;place-items:center}
+.mr .cb.on svg{width:16px;height:16px}
+.mr .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--outline);flex:none}
+.mr .rd.on{border:7px solid var(--primary)}
+.mr .val{font-size:12px;color:var(--muted);font-weight:600}
+.toast{position:absolute;left:14px;right:14px;bottom:150px;z-index:4;display:flex;align-items:center;gap:10px;background:#2E2921;color:#fff;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.toast svg{width:20px;height:20px;color:#B1CFA9;flex:none}
+.toast .sp{flex:1}
+.toast .go{color:#EAC16C;font-weight:800;border:1.5px solid #EAC16C;border-radius:10px;padding:5px 12px;display:flex;align-items:center;gap:5px}
+.toast .go svg{width:16px;height:16px;color:#EAC16C}
+.q h2{margin-bottom:4px}
+table.w{border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:13px;width:100%}
+table.w th,table.w td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.w th{background:var(--sMid);font-size:12px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="dleft" viewBox="0 0 24 24"><path d="M12 6l-6 6 6 6M18 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="cam" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="tap" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3-2 5.5-5.5 5.5-2.4 0-3.8-1-5-2.8L5 15.4a1.5 1.5 0 0 1 2.5-1.7L9 15.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M8 4v5h7V4M8 20v-6h8v6" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h10M17 8l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4.5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2L7 7M17 17l1.8 1.8M5.2 18.8L7 17M17 7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="mount" viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M8 12.5l3 3 5-6" stroke="#2E2921" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+    <symbol id="track" viewBox="0 0 320 196">
+      <!-- La pista de la 2.5 (TrackView), la aprobada en las maquetas del 7-Dic y del carrusel. -->
+      <g fill="none">
+        <path d="M225 35H310M10 155H95" stroke="var(--edge)" stroke-width="28"/>
+        <path d="M225 35H95A60 60 0 0 0 95 155H225A60 60 0 0 0 225 35Z" stroke="var(--edge)" stroke-width="28"/>
+        <path d="M225 35H308M12 155H95" stroke="var(--dirt)" stroke-width="24"/>
+        <path d="M225 35H95A60 60 0 0 0 95 155H225A60 60 0 0 0 225 35Z" stroke="var(--dirt)" stroke-width="24"/>
+      </g>
+      <path d="M225 49H95A46 46 0 0 0 95 141H225A46 46 0 0 0 225 49Z" fill="var(--infield)" stroke="var(--turf)" stroke-width="7"/>
+      <path d="M225 47.5H95A47.5 47.5 0 0 0 95 142.5H225A47.5 47.5 0 0 0 225 47.5Z" fill="none" stroke="var(--rail)" stroke-width="1.5"/>
+      <g stroke="var(--rail)" stroke-width="2"><path d="M300 26H310M300 35H310M300 44H310"/><path d="M10 146H20M10 155H20M10 164H20"/></g>
+      <g font-family="Poppins,system-ui,sans-serif" font-size="9.5" font-weight="700" fill="var(--ink)">
+        <text x="292" y="14" text-anchor="middle">Gate A</text><text x="28" y="188" text-anchor="middle">Gate B</text>
+      </g>
+      <g stroke="var(--rail)" stroke-width="1.5">
+        <circle cx="190" cy="49" r="4.5" fill="var(--poleG)"/><circle cx="130" cy="49" r="4.5" fill="var(--poleG)"/>
+        <circle cx="62.5" cy="62.5" r="4.5" fill="var(--poleG)"/><circle cx="62.5" cy="127.5" r="4.5" fill="var(--poleG)"/>
+        <circle cx="130" cy="141" r="4.5" fill="var(--poleG)"/><circle cx="190" cy="141" r="6" fill="var(--poleR)"/>
+        <circle cx="257.5" cy="127.5" r="4.5" fill="var(--poleG)"/><circle cx="257.5" cy="62.5" r="4.5" fill="var(--poleG)"/>
+      </g>
+      <g font-family="Poppins,system-ui,sans-serif" font-size="9.5" font-weight="700" fill="var(--trackInk)" text-anchor="middle">
+        <text x="190" y="66">5F</text><text x="130" y="66">4F</text><text x="84" y="74">3F</text><text x="84" y="122">2F</text>
+        <text x="130" y="131">1F</text><text x="190" y="129" fill="var(--poleR)" font-weight="800">RAYA</text>
+        <text x="234" y="122">+⅛</text><text x="234" y="74">+¼</text>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div>
+    <h1>Cronómetro · núcleo (fase 1) · entrega 1</h1>
+    <p class="lead">El 360 del cronómetro (<code>sesiones/360_CRONOMETRO_20261209.md</code>) y tus respuestas del 9-Dic: la cabecera y la barra de la navegación v3; el cuerpo y los gestos de la 2.3.1 con la pantalla de eAuction 2.0; cronómetro limpio al guardar; caballos antes y después, hasta guardar; y retomar si el sistema cerró la app. Clima, volumen, cámara, nota, comentario, programados y la transmisión van en sus fases. Nombres y tiempos inventados.</p>
+  </div>
+
+  <div class="bar"><b>Tema</b><div class="seg"><button class="on" onclick="theme('light',this)">Claro</button><button onclick="theme('dark',this)">Oscuro</button></div></div>
+
+  <div class="phones">
+
+    <!-- 1 · Listo -->
+    <div class="ph">
+      <div class="cap">1 · Listo para arrancar <span class="tagn tagk">COMO ANTES</span><span class="tagn">MEJORA</span>
+        <small>Arriba, los caballos, la superficie y el color del trazado, cada uno en su hoja. El clima se toma al arrancar (fase 2). Tocar la pista mueve la salida: 5F → 4F → 3F → 2F → 1F → raya → Gate B → Gate A → 6F. Por defecto, 5F, como la 2.3.1. Tocar cualquier otro lugar arranca.</small>
+        <span class="src">2.3.1 <code>chronometer_provider.dart:280-307</code>, <code>app_utilities.dart:993-1013</code> · eAuction <code>chronometer_screen.dart:572-771</code> · v3 cuadro 3</span></div>
+      <div class="device">
+        <div class="status"><span>6:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg><i class="badge">3</i></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick hz"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta<svg><use href="#chev"/></svg></span>
+            <span class="pick"><svg style="color:var(--primary)"><use href="#mount"/></svg>Dirt<svg><use href="#chev"/></svg></span>
+            <span class="pick"><i class="dot" style="background:#1F1B13"></i>Trazado<svg><use href="#chev"/></svg></span>
+          </div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/><image href="maqueta_assets/horse_running_unassigned_right.gif" x="172" y="14" width="38" height="38"/></svg>
+          <div class="startl"><span>Salida: <b>5F</b> · 5 lapsos hasta la raya</span><small>hasta 8 lapsos</small></div>
+          <div class="hint">Toca la pista para mover la salida</div>
+          <div class="clock">0:00.00<small>0:00</small></div>
+        </div>
+        <div class="strip"><div><svg><use href="#tap"/></svg><span>Comenzar<small>toca la pantalla</small></span></div></div>
+        <div class="tools">
+          <div class="tw"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
+          <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
+          <div><span><svg><use href="#mic"/></svg></span>Nota</div>
+          <div><span><svg><use href="#note"/></svg></span>Comentario</div>
+          <div><span><svg><use href="#gear"/></svg></span>Ajustes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · Corriendo -->
+    <div class="ph">
+      <div class="cap">2 · Corriendo <span class="tagn tagk">COMO ANTES</span>
+        <small>Tocar marca el lapso, con su pitido; el caballo avanza suave por la pista. Deslizar arriba marca el último lapso y detiene. Los lapsos entran arriba y el 1 queda al final (Luis, 8-Dic). Se apagan ☰, «Trabajos» y los botones de arriba, para que un toque no cambie nada.</small>
+        <span class="src">2.3.1 <code>chronometer_page.dart:1263-1451</code> · eAuction <code>chronometer_controller.dart:190-235</code> · doc 01, 8-Dic</span></div>
+      <div class="device">
+        <div class="status"><span>6:42</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham off"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick hz lock"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta</span>
+            <span class="pick lock"><svg style="color:var(--primary)"><use href="#mount"/></svg>Dirt</span>
+            <span class="pick lock"><i class="dot" style="background:#1F1B13"></i>Trazado</span>
+          </div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/>
+            <path d="M190 35H95A60 60 0 0 0 40 120" fill="none" stroke="#1F1B13" stroke-width="3.5" stroke-linecap="round"/>
+            <image href="maqueta_assets/horse_running_unassigned_right.gif" x="22" y="110" width="38" height="38" transform="scale(-1,1) translate(-82,0)"/></svg>
+          <div class="clock">0:51.37<span class="st">Lapso 4 de 8 · pantalla encendida</span></div>
+          <table class="laps">
+            <tr><th>Lapso</th><th>Parcial</th><th>Total</th><th>mph</th></tr>
+            <tr class="last"><td>4</td><td>11.90</td><td>48.60</td><td>37,6</td></tr>
+            <tr><td>3</td><td>12.20</td><td>36.70</td><td>36,7</td></tr>
+            <tr><td>2</td><td>12.10</td><td>24.50</td><td>37,0</td></tr>
+            <tr><td>1</td><td>12.40</td><td>12.40</td><td>36,1</td></tr>
+          </table>
+        </div>
+        <div class="strip"><div><svg><use href="#tap"/></svg><span>Lapso<small>toca</small></span></div><div><svg><use href="#up"/></svg><span>Detener<small>desliza arriba</small></span></div></div>
+        <div class="tools">
+          <div class="tw off"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
+          <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
+          <div><span><svg><use href="#mic"/></svg></span>Nota</div>
+          <div><span><svg><use href="#note"/></svg></span>Comentario</div>
+          <div class="off"><span><svg><use href="#gear"/></svg></span>Ajustes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 · Detenido -->
+    <div class="ph">
+      <div class="cap">3 · Detenido, sin guardar <span class="tagn">MEJORA</span>
+        <small>Con el guardado automático apagado. Detenido, <b>tocar ya no reanuda</b> (en la 2.3.1 sí, y revolvía los lapsos). Deslizar abajo guarda. Los caballos se pueden elegir otra vez hasta guardar (Luis, 9-Dic). Con el guardado automático encendido, deslizar arriba detiene y guarda de una vez.</small>
+        <span class="src">2.3.1 D1 (<code>inventario_231/02_cronometro.md</code>) · eAuction sin reiniciar (12-Nov) · doc 01, 9-Dic</span></div>
+      <div class="device">
+        <div class="status"><span>6:43</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg><i class="badge">3</i></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick hz"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta <span class="cnt">+1</span><svg><use href="#chev"/></svg></span>
+            <span class="pick"><svg style="color:var(--primary)"><use href="#mount"/></svg>Dirt<svg><use href="#chev"/></svg></span>
+          </div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/>
+            <path d="M190 35H95A60 60 0 0 0 95 155H190" fill="none" stroke="#1F1B13" stroke-width="3.5" stroke-linecap="round"/>
+            <image href="maqueta_assets/horse_running_unassigned_right.gif" x="170" y="132" width="38" height="38"/></svg>
+          <div class="clock">1:01.20<small>1:01 ⅕</small><span class="st">Detenido en 1:01.20 · 5 lapsos</span></div>
+          <table class="laps">
+            <tr><th>Lapso</th><th>Parcial</th><th>Total</th><th>mph</th></tr>
+            <tr class="wire"><td>5 <span class="tg w">Raya</span></td><td>12.60</td><td>1:01.20</td><td>35,5</td></tr>
+            <tr><td>4</td><td>11.90</td><td>48.60</td><td>37,6</td></tr>
+            <tr><td>3</td><td>12.20</td><td>36.70</td><td>36,7</td></tr>
+            <tr><td>2</td><td>12.10</td><td>24.50</td><td>37,0</td></tr>
+            <tr><td>1</td><td>12.40</td><td>12.40</td><td>36,1</td></tr>
+          </table>
+        </div>
+        <div class="strip"><div><svg><use href="#down"/></svg><span>Guardar<small>desliza abajo</small></span></div></div>
+        <div class="tools">
+          <div class="tw"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
+          <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
+          <div><span><svg><use href="#mic"/></svg></span>Nota</div>
+          <div><span><svg><use href="#note"/></svg></span>Comentario</div>
+          <div><span><svg><use href="#gear"/></svg></span>Ajustes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 · Caballos -->
+    <div class="ph">
+      <div class="cap">4 · Hoja de caballos <span class="tagn tagk">COMO ANTES</span><span class="tagn">MEJORA</span>
+        <small>Hasta 6, con búsqueda; tus caballos donde puedes cronometrar (Owner o Trainer), «Sin caballo» y «Crear caballo» abajo, como la hoja de Asignar. Con varios, un trabajo por caballo, con los mismos lapsos y la misma sesión. Si entraste desde un caballo, ya viene marcado.</small>
+        <span class="src">2.3.1 <code>chronometer_page.dart:1630-1727</code>, <code>4099-4162</code> · 2.5 hoja de Asignar (<code>workout_sheets.dart</code>)</span></div>
+      <div class="device">
+        <div class="status"><span>6:43</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body"><svg class="track" viewBox="0 0 320 196"><use href="#track"/></svg></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh"><div class="ic"><img src="maqueta_assets/caballo_karelis.png" alt="" style="width:30px"></div><div><b>Caballos del trabajo</b><small>Hasta 6 · un trabajo por caballo</small></div></div>
+          <div class="srch"><svg><use href="#search"/></svg>Buscar caballo</div>
+          <div class="grp">
+            <div class="mr"><span class="c" style="background:#A55231">LT</span><span class="sp">Luna Tormenta</span><span class="cb on"><svg><use href="#check"/></svg></span></div>
+            <div class="mr"><span class="c" style="background:#3E2A1E">RB</span><span class="sp">Rayo del Bajío</span><span class="cb on"><svg><use href="#check"/></svg></span></div>
+            <div class="mr"><span class="c" style="background:#6B6B6B">SN</span><span class="sp">Sombra Negra</span><span class="cb"></span></div>
+            <div class="mr"><span class="c" style="background:#C9A25E">BD</span><span class="sp">Brisa Dorada</span><span class="cb"></span></div>
+            <div class="mr"><span class="c q">?</span><span class="sp">Sin caballo<small>Solo lo ves tú; se le asigna después</small></span><span class="cb"></span></div>
+          </div>
+          <div class="row"><div class="btn o"><svg><use href="#plus"/></svg>Crear caballo</div><div class="btn p"><svg><use href="#check"/></svg>Listo · 2</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 · Distancia -->
+    <div class="ph">
+      <div class="cap">5 · Confirmar la distancia <span class="tagn tagk">COMO ANTES</span>
+        <small>Solo si se tomaron menos lapsos que los de la salida: aquí, 3 de 5. Elige cuántos furlongs hizo; la de la salida va marcada y, si se cierra la hoja, queda esa. Recalcula la velocidad y guarda <code>actualDistanceFurlongs</code>. Antes era un diálogo; ahora, una hoja.</small>
+        <span class="src">2.3.1 <code>workout_dialog_distance_confirm.dart</code>, <code>chronometer_page.dart:3725-3745</code>, <code>3989-4012</code></span></div>
+      <div class="device">
+        <div class="status"><span>6:43</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body"><svg class="track" viewBox="0 0 320 196"><use href="#track"/></svg><div class="clock">37.20<small>37 ⅕</small></div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh"><div class="ic"><svg><use href="#flag"/></svg></div><div><b>¿Qué distancia hizo?</b><small>Tomaste 3 lapsos; la salida 5F pedía 5</small></div></div>
+          <div class="grp">
+            <div class="mr"><span class="rd"></span><span class="sp">1 furlong</span></div>
+            <div class="mr"><span class="rd"></span><span class="sp">2 furlongs</span></div>
+            <div class="mr"><span class="rd"></span><span class="sp">3 furlongs</span><span class="val">un furlong por lapso</span></div>
+            <div class="mr"><span class="rd"></span><span class="sp">4 furlongs</span></div>
+            <div class="mr"><span class="rd on"></span><span class="sp">5 furlongs</span><span class="val">la de la salida</span></div>
+          </div>
+          <div class="row"><div class="btn o">Cancelar</div><div class="btn p"><svg><use href="#save"/></svg>Guardar</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 · Guardado -->
+    <div class="ph">
+      <div class="cap">6 · Guardado: el cronómetro queda limpio <span class="tagn">MEJORA</span>
+        <small>Se guarda en el teléfono al instante y sube solo (local primero). El cronómetro vuelve limpio para el siguiente caballo (Luis, 9-Dic), con el mismo caballo, superficie y salida elegidos. El aviso corto dice «Trabajo guardado» y «Ver» lo abre en el carrusel. La 2.3.1 recargaba la pantalla entera.</small>
+        <span class="src">2.3.1 <code>chronometer_page.dart:4247-4267</code> · doc 01, 9-Dic · regla de avisos cortos de la 2.5</span></div>
+      <div class="device">
+        <div class="status"><span>6:43</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg><i class="badge">3</i></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick hz"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta<svg><use href="#chev"/></svg></span>
+            <span class="pick"><svg style="color:var(--primary)"><use href="#mount"/></svg>Dirt<svg><use href="#chev"/></svg></span>
+            <span class="pick"><i class="dot" style="background:#1F1B13"></i>Trazado<svg><use href="#chev"/></svg></span>
+          </div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/><image href="maqueta_assets/horse_running_unassigned_right.gif" x="172" y="14" width="38" height="38"/></svg>
+          <div class="startl"><span>Salida: <b>5F</b> · 5 lapsos hasta la raya</span><small>hasta 8 lapsos</small></div>
+          <div class="clock">0:00.00<small>0:00</small></div>
+        </div>
+        <div class="toast"><svg><use href="#ok"/></svg><span class="sp">Trabajo guardado</span><span class="go"><svg><use href="#eye"/></svg>Ver</span></div>
+        <div class="strip"><div><svg><use href="#tap"/></svg><span>Comenzar<small>toca la pantalla</small></span></div></div>
+        <div class="tools">
+          <div class="tw"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
+          <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
+          <div><span><svg><use href="#mic"/></svg></span>Nota</div>
+          <div><span><svg><use href="#note"/></svg></span>Comentario</div>
+          <div><span><svg><use href="#gear"/></svg></span>Ajustes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 · Salir sin guardar -->
+    <div class="ph">
+      <div class="cap">7 · Salir con lapsos sin guardar <span class="tagn">NUEVO</span>
+        <small>Con lapsos detenidos sin guardar, ☰, «Trabajos» o el atrás del teléfono preguntan antes. «Guardar y salir» es el principal; «Salir sin guardar», en rojo con contorno. En la 2.3.1 se perdía sin preguntar.</small>
+        <span class="src">eAuction <code>chronometer_screen.dart:505-541</code> · 2.3.1 N6 (sin <code>PopScope</code>)</span></div>
+      <div class="device">
+        <div class="status"><span>6:43</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body"><svg class="track" viewBox="0 0 320 196"><use href="#track"/></svg><div class="clock">1:01.20<small>1:01 ⅕</small></div></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh"><div class="ic"><svg><use href="#save"/></svg></div><div><b>¿Guardar el trabajo?</b><small>Luna Tormenta · 5 lapsos · 1:01.20</small></div></div>
+          <div class="msg"><svg><use href="#help"/></svg>Si sales sin guardar, estos tiempos se pierden.</div>
+          <div class="btn p"><svg><use href="#save"/></svg>Guardar y salir</div>
+          <div class="btn do"><svg><use href="#exit"/></svg>Salir sin guardar</div>
+          <div class="btn o">Cancelar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8 · Retomar -->
+    <div class="ph">
+      <div class="cap">8 · Retomar un trabajo <span class="tagn">NUEVO</span>
+        <small>Cada toque queda guardado en el teléfono. Si el sistema cerró la app con el reloj corriendo, al volver al cronómetro se ofrece retomarlo: el reloj sigue desde la hora real del arranque. Si pasaron más de 10 minutos, ya no se ofrece retomar, solo guardar lo tomado o descartarlo.</small>
+        <span class="src">2.3.1 N6 (la app cerrada pierde el trabajo) · doc 01, 9-Dic (punto 3)</span></div>
+      <div class="device">
+        <div class="status"><span>6:46</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body"><svg class="track" viewBox="0 0 320 196"><use href="#track"/></svg></div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh"><div class="ic"><svg><use href="#restore"/></svg></div><div><b>Quedó un trabajo corriendo</b><small>Luna Tormenta · arrancó a las 6:42 a. m. · 3 lapsos</small></div></div>
+          <div class="msg"><svg><use href="#help"/></svg>La app se cerró mientras cronometrabas. Los lapsos que marcaste están a salvo.</div>
+          <div class="btn p"><svg><use href="#restore"/></svg>Retomar</div>
+          <div class="btn o"><svg><use href="#save"/></svg>Guardar los 3 lapsos</div>
+          <div class="btn do"><svg><use href="#trash"/></svg>Descartar</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="q">
+    <h2>Resuelto por precedente</h2>
+    <ol>
+      <li><b>La cabecera y la barra</b> son las de la navegación v3, ya aprobada (☰ con avisos, logo, ayuda; «⇇ Trabajos» primero). Cámara, Nota y Comentario siguen diciendo «Llega con el cronómetro» hasta su fase.</li>
+      <li><b>Los gestos</b> son los de la 2.3.1, que eAuction también usa: tocar = arrancar o lapso; deslizar arriba = último lapso y detener; deslizar abajo = guardar. La franja de abajo dice qué hace cada gesto.</li>
+      <li><b>La salida, el tope y la velocidad</b> son los de la 2.3.1: 5F por defecto, la raya y 3 lapsos más, máximo 8, y 200 m por lapso. Al llegar al tope, se detiene y guarda solo. La pista copiada de eAuction se corrige: decía la raya y 4 más, y la salida en la raya. Después de la raya, la pista marca +⅛, +¼ y +⅜.</li>
+      <li><b>No se pide ningún dato al guardar</b> (la 2.3.1 y eAuction). El tipo va «Breezing» y la condición «good», y lo demás se edita después en el carrusel. La superficie y el color se eligen arriba y <b>ya no cambian tu preferencia</b> (N10).</li>
+      <li><b>Sonidos y pantalla encendida:</b> arrancada, galope y pitido según tus preferencias, y la pantalla siempre encendida mientras cronometras (eAuction, <code>audioplayers</code> y <code>wakelock_plus</code>).</li>
+      <li><b>El reloj</b> es el de eAuction: monotónico, en centésimas, con los quintos debajo; dos toques en la misma centésima cuentan un solo lapso.</li>
+    </ol>
+  </div>
+
+  <div class="q">
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>Mientras corre, los botones de arriba se apagan</b> (cuadro 2): los caballos se eligen antes y al detenerse, hasta guardar. Recomiendo así, porque un toque en ellos mientras corre sería un lapso perdido.</li>
+      <li><b>Retomar solo dentro de 10 minutos</b> (cuadro 8). Después, el reloj ya no dice nada útil: queda guardar lo tomado o descartarlo. Recomiendo 10 minutos.</li>
+      <li><b>¿Cambias algo de los textos o del orden de la pantalla?</b></li>
+    </ol>
+  </div>
+
+  <div class="q">
+    <h2>Orden de programación, si apruebas</h2>
+    <table class="w">
+      <tr><th>Paso</th><th>Qué</th></tr>
+      <tr><td>1</td><td>El controlador (copia de eAuction en milisegundos, con la salida y el tope de la 2.3.1) y sus pruebas con reloj falso.</td></tr>
+      <tr><td>2</td><td>La pantalla: la pista con el caballo y el trazado, el reloj, los lapsos, la franja y los gestos.</td></tr>
+      <tr><td>3</td><td>Las hojas de caballos, superficie, color y distancia. Guardar en el teléfono (uno por caballo, con su sesión).</td></tr>
+      <tr><td>4</td><td>Sonidos, pantalla encendida, la hoja de salir y retomar.</td></tr>
+      <tr><td>5</td><td>Pruebas de pantalla por estado y por perfil, y analyze limpio. Luego, la fase 2 (el clima).</td></tr>
+    </table>
+  </div>
+</div>
+<script>
+function theme(t,b){document.documentElement.dataset.theme=t==='dark'?'dark':'';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))}
+</script>
+</body>
+</html>
