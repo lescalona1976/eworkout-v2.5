@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 21:51 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 22:23 (Costa Rica).
 
 ## Dónde estamos
 
@@ -45,6 +45,26 @@
 - **Bitácora del día:** [sesiones/TRABAJO_20261207.md](sesiones/TRABAJO_20261207.md).
 
 ## Siguiente paso
+
+**Para retomar el 9-Dic (cierre del 8-Dic, 22:22):**
+1. **Luis prueba en el simulador** lo de la noche (bitácora del 8-Dic, del 21:11 al cierre). Para correrlo: `scripts/dev.sh` en el API y `fvm flutter run --dart-define=API_BASE_URL=http://127.0.0.1:4400`.
+   - Si `dev.sh` dice que el 33306 está ocupado, es el túnel que dejó Claude (`kill 64148`).
+   - Hay que probar:
+     - compartir;
+     - los 8 lapsos sin desplazar;
+     - las barras de abajo;
+     - los visores y los audios;
+     - el filtro de varios caballos;
+     - «Crear caballo» desde Asignar.
+2. **La zona horaria en el teléfono.**
+   - Ya está hecho: la 004 del API en `echronometer_test` y drift en el esquema 4 con `workout.utcOffset`.
+   - Falta:
+     - que el API la acepte en 4.2 y la devuelva en 4.1;
+     - tomarla al cronometrar;
+     - mostrar las dos horas.
+3. **La navegación v3** (☰ y las barras en una sola pieza), y «Último trabajo» en Caballos.
+4. **Diagnóstico:** la app imprime `SessionController.refresh =>` y `WorkoutShare =>` cuando fallan. El 401 del 8-Dic venía del túnel de `dev.sh`, cerrado por un pkill de Claude, no de la app.
+
 
 **8-Dic, 19:50:** las páginas públicas del API 2.0 (portada, privacidad, términos y borrar cuenta) están hechas como eAuction y certificadas 62/62 ([api_v2/05-PAGINAS.md](api_v2/05-PAGINAS.md)). Los textos salen como borrador hasta que Luis los lea; sus pendientes están en el §6 de ese documento.
 
