@@ -46,6 +46,8 @@
 
 ## Siguiente paso
 
+**8-Dic, 19:50:** las páginas públicas del API 2.0 (portada, privacidad, términos y borrar cuenta) están hechas como eAuction y certificadas 62/62 ([api_v2/05-PAGINAS.md](api_v2/05-PAGINAS.md)). Los textos salen como borrador hasta que Luis los lea; sus pendientes están en el §6 de ese documento.
+
 **8-Dic:** el CI del API quedó activo (Luis lo creó por la web; `0b01126`).
 
 1. **«Más» en el teléfono:** Luis lo prueba en el simulador con `scripts/dev.sh`. Hay paquetes nuevos (`image_picker`, `path_provider`, `cached_network_image`): en iOS, `pod install` corre solo con `fvm flutter run`. Abiertos de este tramo, en la bitácora del 8-Dic (10:20):
