@@ -559,6 +559,14 @@ La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos co
 
 ## 10. Pruebas y certificación
 
+**Postman (8-Dic, 20:04):** la colección «Equitime Chronometer API 2.0» tiene 15 peticiones nuevas de Trabajos (46 a 60), antes de borrar el caballo y la cuenta:
+- agendar con el id del teléfono, el reintento, y correrlo cuando llegan los lapsos;
+- `LAPS_LOCKED`, `VERSION_CONFLICT` con la copia del servidor y `PARENT_NOT_FOUND`;
+- editar, el favorito y el comentario propio por la ruta ajena (400);
+- el enlace, el mismo enlace otra vez, la vista pública sin sesión (sin comentarios, clima ni correo), borrar dos veces y el enlace del trabajo borrado (404).
+
+La versión se toma de la respuesta, porque los lapsos la suben en la base (003b). Resultado: **68/68 de punta a punta** con `scripts/postman-e2e.mjs` contra `echronometer_test`. Publicada con `postman-sync.mjs`.
+
 ### Ensayo en seco (8-Dic-2026, 17:19)
 
 `check-003.mjs dry-run` en `echronometer_test`: **27 de 27**, sin escribir nada.
