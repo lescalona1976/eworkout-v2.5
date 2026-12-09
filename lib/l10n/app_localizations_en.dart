@@ -1610,6 +1610,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutAssign => 'Assign';
 
   @override
+  String workoutOpenHorse(String name) {
+    return 'Open the profile of $name';
+  }
+
+  @override
   String get workoutFavorite => 'Favorite';
 
   @override

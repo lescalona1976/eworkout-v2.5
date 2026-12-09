@@ -1604,6 +1604,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get workoutAssign => 'Asignar';
 
   @override
+  String workoutOpenHorse(String name) {
+    return 'Abrir la ficha de $name';
+  }
+
+  @override
   String get workoutFavorite => 'Favorito';
 
   @override

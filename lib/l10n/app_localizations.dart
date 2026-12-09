@@ -2900,6 +2900,12 @@ abstract class AppLocalizations {
   /// **'Asignar'**
   String get workoutAssign;
 
+  /// No description provided for @workoutOpenHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir la ficha de {name}'**
+  String workoutOpenHorse(String name);
+
   /// No description provided for @workoutFavorite.
   ///
   /// In es, this message translates to:

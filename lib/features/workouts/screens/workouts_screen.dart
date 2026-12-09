@@ -128,6 +128,7 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
                   itemBuilder: (context, page) => _WorkoutPage(
                     key: ValueKey(list[page].id),
                     item: list[page],
+                    fromHorse: widget.idHorse,
                     all: ref.watch(workoutsProvider).value ?? const [],
                     onJump: (id) => setState(() => _currentId = id),
                   ),
@@ -211,9 +212,11 @@ class _FilterBar extends ConsumerWidget {
 }
 
 class _WorkoutPage extends ConsumerWidget {
-  const _WorkoutPage({super.key, required this.item, required this.all, required this.onJump});
+  const _WorkoutPage({super.key, required this.item, required this.all, required this.onJump, this.fromHorse});
 
   final WorkoutItem item;
+  // El caballo de cuya ficha se llegó (solo la ficha abre el carrusel con caballo): tocarlo vuelve a ella.
+  final String? fromHorse;
   final List<WorkoutItem> all;
   final ValueChanged<String> onJump;
 
@@ -237,13 +240,31 @@ class _WorkoutPage extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  WorkoutHorseAvatar(item: item),
+                  // Tocar el caballo lleva a su ficha, como la 2.3.1 (`workout_carousel_page.dart:1957-2063`; Luis, 9-Dic).
+                  _HorseLink(
+                    item: item,
+                    fromHorse: fromHorse,
+                    child: WorkoutHorseAvatar(item: item),
+                  ),
                   const SizedBox(width: AppSpace.m),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(name, style: AppText.title.copyWith(color: colors.ink)),
+                        _HorseLink(
+                          item: item,
+                          fromHorse: fromHorse,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(name, style: AppText.title.copyWith(color: colors.ink)),
+                              ),
+                              if (_HorseLink.opens(item))
+                                Icon(Icons.chevron_right_rounded, size: AppSize.iconXl, color: colors.muted),
+                            ],
+                          ),
+                        ),
                         Text(
                           workoutWhen(context, item.date, utcOffset: item.workout.utcOffset),
                           style: AppText.small.copyWith(color: colors.muted),
@@ -331,6 +352,42 @@ class _WorkoutPage extends ConsumerWidget {
 // La barra de abajo del carrusel (navegación v3): ‹ Anterior · N de M · Siguiente ›. Anterior va al más viejo. En el más
 // reciente, Siguiente cede su lugar a «Cronómetro ⇉» (maqueta v3, cuadro 6). Va en `AppBottomBar`, la caja de las otras barras
 // de abajo, pero en una sola fila, compacta (Luis, 8-Dic).
+// El caballo de la cabecera, que abre su ficha. Sin caballo, o bloqueado en él, no abre nada: igual que la lista de Caballos
+// (`horse_card.dart`) y la 2.3.1. Si el carrusel se abrió desde la ficha de ese caballo, vuelve a ella (atrás).
+class _HorseLink extends StatelessWidget {
+  const _HorseLink({required this.item, required this.fromHorse, required this.child});
+
+  final WorkoutItem item;
+  final String? fromHorse;
+  final Widget child;
+
+  static bool opens(WorkoutItem item) => !item.horseless && item.access != null && !item.blocked;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!opens(item)) return child;
+    final id = item.workout.idHorse!;
+    return Semantics(
+      button: true,
+      label: AppLocalizations.of(context).workoutOpenHorse(item.horseName),
+      excludeSemantics: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.tile),
+        onTap: () {
+          if (fromHorse == id && context.canPop()) {
+            context.pop();
+          } else {
+            // `go`, no `push`: el carrusel vive fuera de las pestañas y la ficha dentro; apilarla arma dos veces el navegador
+            // de las pestañas. Es como llega a la ficha recibir un enlace (`share_receive_screen.dart`).
+            context.go(AppRoutes.horseDetail(id));
+          }
+        },
+        child: child,
+      ),
+    );
+  }
+}
+
 class _PagerBar extends StatelessWidget {
   const _PagerBar({
     required this.number,

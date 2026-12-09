@@ -921,6 +921,8 @@
   },
   "workoutShare": "Compartir el trabajo",
   "workoutAssign": "Asignar",
+  "workoutOpenHorse": "Abrir la ficha de {name}",
+  "@workoutOpenHorse": {"placeholders": {"name": {"type": "String"}}},
   "workoutFavorite": "Favorito",
   "workoutPendingBadge": "Por subir",
   "workoutSession": "Sesión · {count} caballos",

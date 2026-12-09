@@ -476,6 +476,8 @@
   "workoutDateTime": "{date} · {time}",
   "workoutShare": "Share the workout",
   "workoutAssign": "Assign",
+  "workoutOpenHorse": "Open the profile of {name}",
+  "@workoutOpenHorse": {"placeholders": {"name": {"type": "String"}}},
   "workoutFavorite": "Favorite",
   "workoutPendingBadge": "To upload",
   "workoutSession": "Session · {count} horses",
