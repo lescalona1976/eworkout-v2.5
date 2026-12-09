@@ -1440,4 +1440,463 @@ class AppLocalizationsEn extends AppLocalizations {
   String syncReasonOther(String code) {
     return 'The server didn\'t accept it ($code).';
   }
+
+  @override
+  String get chronoTrackGateA => 'Gate A';
+
+  @override
+  String get chronoTrackGateB => 'Gate B';
+
+  @override
+  String get chronoStartLabel => 'Start';
+
+  @override
+  String get chronoStartHint => 'Tap the track to move it';
+
+  @override
+  String get chronoStartAtWire => 'At the finish';
+
+  @override
+  String get chronoTrackWire => 'Finish';
+
+  @override
+  String chronoWeatherCondition(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'thunderstorm': 'thunderstorm',
+      'drizzle': 'drizzle',
+      'lightRain': 'light rain',
+      'sleet': 'sleet',
+      'rain': 'rain',
+      'snow': 'snow',
+      'mist': 'mist',
+      'fog': 'fog',
+      'windy': 'windy',
+      'clear': 'clear',
+      'partlyCloudy': 'partly cloudy',
+      'cloudy': 'cloudy',
+      'overcast': 'overcast',
+      'other': 'no data',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chronoWindDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'N': 'N',
+      'NE': 'NE',
+      'E': 'E',
+      'SE': 'SE',
+      'S': 'S',
+      'SW': 'SW',
+      'W': 'W',
+      'NW': 'NW',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get workoutsTitle => 'Workouts';
+
+  @override
+  String get workoutsFilters => 'Filters';
+
+  @override
+  String get workoutsHelp => 'Workouts help';
+
+  @override
+  String get workoutsEmpty => 'No workouts yet';
+
+  @override
+  String get workoutsEmptyBody => 'The workouts you time show up here, newest first.';
+
+  @override
+  String get workoutsEmptyFiltered => 'No workouts with these filters';
+
+  @override
+  String get workoutsClearFilters => 'Clear filters';
+
+  @override
+  String get workoutTabWork => 'Workout';
+
+  @override
+  String workoutTabGallery(int count) {
+    return 'Gallery · $count';
+  }
+
+  @override
+  String get workoutTabData => 'Details';
+
+  @override
+  String workoutStartValue(String start) {
+    return 'Start $start';
+  }
+
+  @override
+  String workoutLapsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count laps', one: '1 lap');
+    return '$_temp0';
+  }
+
+  @override
+  String get workoutNoLaps => 'This workout has no laps.';
+
+  @override
+  String get lapsHeaderLap => 'Lap';
+
+  @override
+  String get lapsHeaderPartial => 'Split';
+
+  @override
+  String get lapsHeaderTotal => 'Total';
+
+  @override
+  String get lapsHeaderMph => 'mph';
+
+  @override
+  String get pagerPrevious => 'Previous';
+
+  @override
+  String get pagerNext => 'Next';
+
+  @override
+  String pagerCount(int index, int total) {
+    return '$index of $total';
+  }
+
+  @override
+  String get workoutToday => 'Today';
+
+  @override
+  String get workoutYesterday => 'Yesterday';
+
+  @override
+  String workoutDateTime(String date, String time) {
+    return '$date · $time';
+  }
+
+  @override
+  String get workoutShare => 'Share the workout';
+
+  @override
+  String get workoutAssign => 'Assign';
+
+  @override
+  String get workoutFavorite => 'Favorite';
+
+  @override
+  String get workoutPendingBadge => 'To upload';
+
+  @override
+  String workoutSession(int count) {
+    return 'Session · $count horses';
+  }
+
+  @override
+  String workoutSessionTitle(int count) {
+    return 'Shared session ($count)';
+  }
+
+  @override
+  String workoutSessionBody(String date) {
+    return 'Timed together · $date';
+  }
+
+  @override
+  String workoutBlockedSince(String date) {
+    return 'Blocked since $date: you see the workouts up to that date, without changes.';
+  }
+
+  @override
+  String get galleryAdd => 'Add';
+
+  @override
+  String get galleryAddSoon =>
+      'Adding files arrives when the cloud has a place to keep them. The ones that already exist show here.';
+
+  @override
+  String get galleryGrid => 'Grid';
+
+  @override
+  String get galleryList => 'List';
+
+  @override
+  String galleryAll(int count) {
+    return 'All $count';
+  }
+
+  @override
+  String galleryPhotos(int count) {
+    return 'Photos $count';
+  }
+
+  @override
+  String galleryVideos(int count) {
+    return 'Videos $count';
+  }
+
+  @override
+  String galleryAudios(int count) {
+    return 'Audio $count';
+  }
+
+  @override
+  String get galleryEmpty => 'This workout has no files.';
+
+  @override
+  String get galleryAudioDuring => 'During the workout';
+
+  @override
+  String get galleryAudioAfter => 'After the workout';
+
+  @override
+  String galleryVoiceNote(int index) {
+    return 'Note $index';
+  }
+
+  @override
+  String get galleryOpen => 'Open the file';
+
+  @override
+  String get audiencePublic => 'Public';
+
+  @override
+  String get audienceTeam => 'Team';
+
+  @override
+  String get audiencePrivate => 'Private';
+
+  @override
+  String get weatherTitle => 'Weather when timed';
+
+  @override
+  String get weatherNone => 'This workout has no weather data.';
+
+  @override
+  String get weatherTemperature => 'Temperature';
+
+  @override
+  String get weatherHumidity => 'Humidity';
+
+  @override
+  String get weatherWind => 'Wind';
+
+  @override
+  String get weatherTime => 'Time';
+
+  @override
+  String get workoutFieldStart => 'Start';
+
+  @override
+  String get workoutFieldSurface => 'Surface';
+
+  @override
+  String get workoutFieldCondition => 'Condition';
+
+  @override
+  String get workoutFieldType => 'Type';
+
+  @override
+  String get workoutFieldColor => 'Route color';
+
+  @override
+  String get workoutFieldTrainer => 'Trainer';
+
+  @override
+  String get workoutFieldJockey => 'Jockey';
+
+  @override
+  String get workoutFieldRacecourse => 'Racecourse';
+
+  @override
+  String get workoutColorHint => 'The color of the route on the track.';
+
+  @override
+  String get workoutSaved => 'Saved';
+
+  @override
+  String get workoutSavedPending => 'Saved on this phone; it uploads when the signal is back';
+
+  @override
+  String get commentsTitle => 'Comments';
+
+  @override
+  String get commentYours => 'Your comment';
+
+  @override
+  String get commentOnlyMe => 'Only me';
+
+  @override
+  String get commentVisible => 'Visible';
+
+  @override
+  String get commentVisibleSwitch => 'Visible to everyone';
+
+  @override
+  String get commentVisibleHint => 'Off: only you see it';
+
+  @override
+  String get commentAdd => 'Write a comment';
+
+  @override
+  String get commentField => 'Comment';
+
+  @override
+  String get commentSave => 'Save';
+
+  @override
+  String get commentDelete => 'Delete my comment';
+
+  @override
+  String get commentSaved => 'Comment saved';
+
+  @override
+  String get commentDeleted => 'Comment deleted';
+
+  @override
+  String get workoutDelete => 'Delete workout';
+
+  @override
+  String get workoutDeleteTitle => 'Delete this workout?';
+
+  @override
+  String get workoutDeleteMessage => 'It is deleted on your devices and in the cloud, with its laps and files.';
+
+  @override
+  String get workoutDeleteConfirm => 'Delete';
+
+  @override
+  String get workoutDeleted => 'Workout deleted';
+
+  @override
+  String get shareBasic => 'Basic information';
+
+  @override
+  String get shareBasicHint => 'Horse, times, laps and track';
+
+  @override
+  String get shareMore => 'More information';
+
+  @override
+  String get shareMoreHint => 'Trainer, jockey, type and racecourse';
+
+  @override
+  String sharePhotos(int count) {
+    return 'Public photos ($count)';
+  }
+
+  @override
+  String shareVideos(int count) {
+    return 'Public videos ($count)';
+  }
+
+  @override
+  String shareAudios(int count) {
+    return 'Public voice notes ($count)';
+  }
+
+  @override
+  String get shareNote => 'Team and private files never go through the link. The link is reused.';
+
+  @override
+  String get shareCopy => 'Copy';
+
+  @override
+  String get shareSend => 'Send';
+
+  @override
+  String get shareCopied => 'Link copied';
+
+  @override
+  String get shareNeedsNetwork => 'Sharing needs a connection.';
+
+  @override
+  String shareWorkoutText(String horse, String date, String time) {
+    return '$horse · $date · $time';
+  }
+
+  @override
+  String get filterTitle => 'Filter workouts';
+
+  @override
+  String get filterHint => 'They combine with each other';
+
+  @override
+  String get filterHorse => 'Horse';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterAllFem => 'All';
+
+  @override
+  String get filterPick => 'Choose…';
+
+  @override
+  String get filterDistance => 'Distance';
+
+  @override
+  String get filterShort => 'Short 1-3F';
+
+  @override
+  String get filterMiddle => 'Middle 4-6F';
+
+  @override
+  String get filterGates => 'Gate A/B';
+
+  @override
+  String get filterDate => 'Date';
+
+  @override
+  String get filterAlways => 'Always';
+
+  @override
+  String filterDays(int count) {
+    return '$count days';
+  }
+
+  @override
+  String get filterClear => 'Clear';
+
+  @override
+  String filterApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'See $count workouts',
+      one: 'See 1 workout',
+      zero: 'No workouts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assignTitle => 'Assign horse';
+
+  @override
+  String get assignHint => 'Your horses where you can time';
+
+  @override
+  String get assignSearch => 'Search horse';
+
+  @override
+  String get assignCreate => 'Create horse';
+
+  @override
+  String get assignNone => 'You have no horses where you can time.';
+
+  @override
+  String get assignDone => 'Horse assigned';
+
+  @override
+  String get helpWorkouts =>
+      'Here are your workouts, one per page, newest first. Swipe or use Previous and Next. Workout shows the track and the laps; Gallery, the photos, videos and voice notes; Details, the weather, the choices and the comments. Everything is saved on your phone and uploads by itself.';
+
+  @override
+  String get workoutsOpen => 'Workouts';
+
+  @override
+  String get horseSeeWorkouts => 'See its workouts';
 }

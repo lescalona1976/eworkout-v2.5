@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router.dart';
 
 import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
@@ -181,7 +184,7 @@ class _Body extends ConsumerWidget {
                 listenable: controller,
                 builder: (context, _) => switch (HorseTab.values[controller.index]) {
                   HorseTab.data => _DataTab(item: item),
-                  HorseTab.workouts => _ComingTab(item: item, image: AppNavIcons.horse),
+                  HorseTab.workouts => _WorkoutsTab(item: item),
                   HorseTab.trends => _ComingTab(item: item, image: AppNavIcons.trends),
                 },
               ),
@@ -268,7 +271,33 @@ class _DataRow extends StatelessWidget {
   }
 }
 
-// Trabajos y Tendencias: llegan con su tramo. El Guest ya ve desde cuándo verá los trabajos.
+// Trabajos: el historial del caballo es el mismo carrusel, filtrado por él (doc 01, 8-Dic). El Guest ve desde cuándo los ve.
+class _WorkoutsTab extends StatelessWidget {
+  const _WorkoutsTab({required this.item});
+
+  final HorseItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (item.level.limitedHistory && item.firstAccessAt != null) ...[
+          AppMessage(text: l10n.horseGuestNotice(shortDate(context, item.firstAccessAt!))),
+          const SizedBox(height: AppSpace.m),
+        ],
+        AppButton(
+          label: l10n.horseSeeWorkouts,
+          icon: Icons.keyboard_double_arrow_right_rounded,
+          onPressed: () => context.push(AppRoutes.workoutsOf(idHorse: item.id)),
+        ),
+      ],
+    );
+  }
+}
+
+// Tendencias: llega con su tramo. El Guest ya ve desde cuándo verá los trabajos.
 class _ComingTab extends StatelessWidget {
   const _ComingTab({required this.item, required this.image});
 

@@ -1,0 +1,597 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../../app/router.dart';
+import '../../../core/api/api_failure.dart';
+import '../../../core/api/failure_messages.dart';
+import '../../../core/network/connectivity_controller.dart';
+import '../../../design/tokens.dart';
+import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_message.dart';
+import '../../../design/widgets/app_search_field.dart';
+import '../../../design/widgets/app_segmented.dart';
+import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/app_swatch.dart';
+import '../../../design/widgets/app_switch.dart';
+import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/app_toast.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../horses/horse_labels.dart';
+import '../../horses/horse_models.dart';
+import '../../horses/horses_providers.dart';
+import '../../horses/widgets/horse_widgets.dart';
+import '../workout_labels.dart';
+import '../workout_models.dart';
+import '../workouts_api.dart';
+import '../workouts_providers.dart';
+
+// Las hojas de Trabajos (maqueta 2.1): toda selección va en hoja, nunca en combo; Eliminar en rojo y Cancelar con contorno.
+
+// Una lista de valores para elegir (salida, superficie, condición, tipo). Devuelve el elegido.
+Future<String?> showWorkoutOptionSheet(
+  BuildContext context, {
+  required String title,
+  required IconData icon,
+  required List<(String value, String label)> options,
+  required String current,
+}) => showAppSheet<String>(
+  context: context,
+  builder: (sheetContext) => AppSheetBody(
+    title: title,
+    leading: AppSheetIcon(icon),
+    children: [
+      AppMenuGroup(
+        children: [
+          for (final (value, label) in options)
+            AppMenuRow(
+              icon: Icons.circle_outlined,
+              label: label,
+              trailing: value == current ? Icon(Icons.check_rounded, color: sheetContext.colors.primary) : null,
+              onTap: () => Navigator.of(sheetContext).pop(value),
+            ),
+        ],
+      ),
+    ],
+  ),
+);
+
+// El color del trazo: las muestras de la preferencia del cronómetro, como la 2.3.1. Devuelve el número de color de Flutter.
+Future<int?> showWorkoutColorSheet(BuildContext context, {required int? current}) {
+  final l10n = AppLocalizations.of(context);
+  return showAppSheet<int>(
+    context: context,
+    builder: (sheetContext) => AppSheetBody(
+      title: l10n.workoutFieldColor,
+      message: l10n.workoutColorHint,
+      leading: const AppSheetIcon(Icons.palette_outlined),
+      children: [
+        Wrap(
+          spacing: AppSpace.m,
+          runSpacing: AppSpace.m,
+          children: [
+            for (final color in AppChronometerPalette.options)
+              Semantics(
+                button: true,
+                selected: color.toARGB32() == current,
+                label: '#${color.toARGB32().toRadixString(16).toUpperCase()}',
+                excludeSemantics: true,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(sheetContext).pop(color.toARGB32()),
+                  child: AppSwatch(color: color, size: AppSize.swatchPick, selected: color.toARGB32() == current),
+                ),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+// Mi comentario (N2): el texto y si lo ven todos. Privado por defecto (decisión N2 para el Guest; la 2.3.1 lo guardaba privado).
+Future<void> showCommentSheet(BuildContext context, WidgetRef ref, WorkoutItem item, WorkoutComment? mine) =>
+    showAppSheet<void>(
+      context: context,
+      builder: (_) => _CommentSheet(item: item, mine: mine),
+    );
+
+class _CommentSheet extends ConsumerStatefulWidget {
+  const _CommentSheet({required this.item, required this.mine});
+
+  final WorkoutItem item;
+  final WorkoutComment? mine;
+
+  @override
+  ConsumerState<_CommentSheet> createState() => _CommentSheetState();
+}
+
+class _CommentSheetState extends ConsumerState<_CommentSheet> {
+  late final _text = TextEditingController(text: widget.mine?.text ?? '');
+  late bool _visible = widget.mine?.visible ?? false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    if (_text.text.trim().isEmpty) return;
+    await ref.read(workoutsActionsProvider).saveComment(widget.item.id, text: _text.text, visible: _visible);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    showAppToast(context, l10n.commentSaved);
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    await ref.read(workoutsActionsProvider).deleteComment(widget.item.id);
+    if (!mounted) return;
+    Navigator.of(context).pop();
+    showAppToast(context, l10n.commentDeleted);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    return AppSheetBody(
+      title: l10n.commentYours,
+      leading: const AppSheetIcon(Icons.chat_bubble_outline_rounded),
+      children: [
+        AppTextField(label: l10n.commentField, controller: _text, kind: AppFieldKind.multiline, autofocus: true),
+        const SizedBox(height: AppSpace.s),
+        AppSwitchRow(
+          label: l10n.commentVisibleSwitch,
+          value: _visible,
+          onChanged: (value) => setState(() => _visible = value),
+        ),
+        Text(l10n.commentVisibleHint, style: AppText.small.copyWith(color: colors.muted)),
+        const SizedBox(height: AppSpace.l),
+        AppButton(label: l10n.commentSave, icon: Icons.check_rounded, onPressed: _save),
+        if (widget.mine != null) ...[
+          const SizedBox(height: AppSpace.s),
+          AppButton(
+            label: l10n.commentDelete,
+            icon: Icons.delete_outline_rounded,
+            variant: AppButtonVariant.dangerOutline,
+            onPressed: _delete,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+// Eliminar (cuadro 8): para todos, en la hoja de confirmar. Devuelve si se borró.
+Future<bool> showDeleteWorkoutSheet(BuildContext context, WidgetRef ref, WorkoutItem item) async {
+  final l10n = AppLocalizations.of(context);
+  final name = item.horseless ? l10n.workoutNoHorse : horseName(l10n, item.horseName);
+  final confirmed = await showAppConfirmSheet(
+    context: context,
+    title: l10n.workoutDeleteTitle,
+    message: '$name · ${workoutWhen(context, item.date)}\n\n${l10n.workoutDeleteMessage}',
+    icon: Icons.delete_outline_rounded,
+    confirmLabel: l10n.workoutDeleteConfirm,
+    confirmIcon: Icons.delete_outline_rounded,
+    cancelLabel: l10n.cancel,
+    destructive: true,
+  );
+  if (!confirmed) return false;
+  await ref.read(workoutsActionsProvider).delete(item.id);
+  if (context.mounted) showAppToast(context, l10n.workoutDeleted);
+  return true;
+}
+
+// Compartir (cuadro 9): los cinco interruptores de la 2.3.1, solo con lo público, y un enlace por trabajo. Pide red.
+Future<void> showWorkoutShareSheet(BuildContext context, WorkoutItem item) => showAppSheet<void>(
+  context: context,
+  builder: (_) => _ShareSheet(item: item),
+);
+
+class _ShareSheet extends ConsumerStatefulWidget {
+  const _ShareSheet({required this.item});
+
+  final WorkoutItem item;
+
+  @override
+  ConsumerState<_ShareSheet> createState() => _ShareSheetState();
+}
+
+class _ShareSheetState extends ConsumerState<_ShareSheet> {
+  var _options = const WorkoutShareOptions(photos: true, videos: true, details: true);
+  bool _busy = false;
+  String? _error;
+
+  int _public(MediaKind kind) =>
+      widget.item.media.where((file) => file.kind == kind && file.audience == MediaAudience.public).length;
+
+  Future<void> _run(Future<void> Function(String url) then) async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final url = await ref.read(workoutsActionsProvider).shareLink(widget.item.id, _options);
+      if (!mounted) return;
+      setState(() => _busy = false);
+      await then(url);
+    } on ApiFailure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _error = failureMessage(l10n, failure, network: ref.read(connectivityProvider)) ?? l10n.shareNeedsNetwork;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final item = widget.item;
+    final name = item.horseless ? l10n.workoutNoHorse : horseName(l10n, item.horseName);
+    final subtitle = [
+      name,
+      workoutWhen(context, item.date),
+      if (item.totalMs > 0) formatLapTime(item.totalMs),
+      if (workoutStart(item).isNotEmpty) workoutStart(item),
+    ].join(' · ');
+    final photos = _public(MediaKind.photo);
+    final videos = _public(MediaKind.video);
+    final audios = _public(MediaKind.audio);
+    return AppSheetBody(
+      title: l10n.workoutShare,
+      message: subtitle,
+      leading: const AppSheetIcon(Icons.share_outlined),
+      children: [
+        // Lo básico va siempre: el interruptor está encendido y fijo, como la 2.3.1.
+        _Option(label: l10n.shareBasic, hint: l10n.shareBasicHint, value: true, onChanged: null),
+        _Option(
+          label: l10n.shareMore,
+          hint: l10n.shareMoreHint,
+          value: _options.details,
+          onChanged: (value) => setState(() => _options = _options.copyWith(details: value)),
+        ),
+        _Option(
+          label: l10n.sharePhotos(photos),
+          value: _options.photos && photos > 0,
+          onChanged: photos == 0 ? null : (value) => setState(() => _options = _options.copyWith(photos: value)),
+        ),
+        _Option(
+          label: l10n.shareVideos(videos),
+          value: _options.videos && videos > 0,
+          onChanged: videos == 0 ? null : (value) => setState(() => _options = _options.copyWith(videos: value)),
+        ),
+        _Option(
+          label: l10n.shareAudios(audios),
+          value: _options.audios && audios > 0,
+          onChanged: audios == 0 ? null : (value) => setState(() => _options = _options.copyWith(audios: value)),
+        ),
+        const SizedBox(height: AppSpace.s),
+        AppMessage(text: l10n.shareNote),
+        const SizedBox(height: AppSpace.m),
+        Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: l10n.shareCopy,
+                icon: Icons.copy_rounded,
+                variant: AppButtonVariant.outline,
+                loading: _busy,
+                onPressed: () => _run((url) async {
+                  await Clipboard.setData(ClipboardData(text: url));
+                  if (context.mounted) showAppToast(context, l10n.shareCopied);
+                }),
+              ),
+            ),
+            const SizedBox(width: AppSpace.m),
+            Expanded(
+              child: AppButton(
+                label: l10n.shareSend,
+                icon: Icons.send_rounded,
+                loading: _busy,
+                onPressed: () => _run(
+                  (url) => SharePlus.instance.share(
+                    ShareParams(
+                      text:
+                          '${l10n.shareWorkoutText(name, workoutWhen(context, item.date), formatLapTime(item.totalMs))}\n$url',
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: AppSpace.m),
+          AppMessage(text: _error!, kind: AppMessageKind.error),
+        ],
+      ],
+    );
+  }
+}
+
+class _Option extends StatelessWidget {
+  const _Option({required this.label, this.hint, required this.value, required this.onChanged});
+
+  final String label;
+  final String? hint;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpace.xs),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppText.link.copyWith(color: onChanged == null && !value ? colors.muted : colors.ink),
+                ),
+                if (hint != null) Text(hint!, style: AppText.small.copyWith(color: colors.muted)),
+              ],
+            ),
+          ),
+          AppSwitch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+// Filtros (cuadro 11): caballo o «Sin caballo», superficie, distancia y fecha, combinables. Muestra cuántos quedan.
+Future<void> showWorkoutFilterSheet(BuildContext context) =>
+    showAppSheet<void>(context: context, builder: (_) => const _FilterSheet());
+
+class _FilterSheet extends ConsumerStatefulWidget {
+  const _FilterSheet();
+
+  @override
+  ConsumerState<_FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends ConsumerState<_FilterSheet> {
+  late var _filter = ref.read(workoutFilterProvider);
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final all = ref.watch(workoutsProvider).value ?? const <WorkoutItem>[];
+    final now = DateTime.now();
+    final count = all.where((item) => _filter.matches(item, now)).length;
+    // Los caballos que tienen trabajos, por nombre.
+    final horses = <String, String>{
+      for (final item in all)
+        if (item.workout.idHorse != null && item.horse != null) item.workout.idHorse!: horseName(l10n, item.horseName),
+    }.entries.toList()..sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
+    Widget section(String title, List<Widget> chips) => Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.m),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title.toUpperCase(), style: AppText.label.copyWith(color: colors.muted)),
+          const SizedBox(height: AppSpace.s),
+          Wrap(spacing: AppSpace.s, runSpacing: AppSpace.s, children: chips),
+        ],
+      ),
+    );
+    final pickedHorse = _filter.idHorse == null
+        ? null
+        : horses.where((entry) => entry.key == _filter.idHorse).map((entry) => entry.value).firstOrNull;
+    return AppSheetBody(
+      title: l10n.filterTitle,
+      message: l10n.filterHint,
+      leading: const AppSheetIcon(Icons.filter_list_rounded),
+      children: [
+        section(l10n.filterHorse, [
+          AppChoiceChip(
+            label: l10n.filterAll,
+            selected: _filter.idHorse == null && !_filter.horseless,
+            onTap: () => setState(() => _filter = _filter.copyWith(idHorse: null, horseless: false)),
+          ),
+          if (pickedHorse != null) AppChoiceChip(label: pickedHorse, selected: true, onTap: () {}),
+          AppChoiceChip(
+            label: l10n.workoutNoHorse,
+            selected: _filter.horseless,
+            onTap: () => setState(() => _filter = _filter.copyWith(idHorse: null, horseless: true)),
+          ),
+          AppChoiceChip(
+            label: l10n.filterPick,
+            selected: false,
+            onTap: () async {
+              final picked = await showWorkoutOptionSheet(
+                context,
+                title: l10n.filterHorse,
+                icon: Icons.search_rounded,
+                options: [for (final entry in horses) (entry.key, entry.value)],
+                current: _filter.idHorse ?? '',
+              );
+              if (picked != null && mounted) {
+                setState(() => _filter = _filter.copyWith(idHorse: picked, horseless: false));
+              }
+            },
+          ),
+        ]),
+        section(l10n.workoutFieldSurface, [
+          AppChoiceChip(
+            label: l10n.filterAllFem,
+            selected: _filter.surface == null,
+            onTap: () => setState(() => _filter = _filter.copyWith(surface: null)),
+          ),
+          for (final surface in WorkoutValues.surfaces)
+            AppChoiceChip(
+              label: surface,
+              selected: _filter.surface == surface,
+              onTap: () => setState(() => _filter = _filter.copyWith(surface: surface)),
+            ),
+        ]),
+        section(l10n.filterDistance, [
+          AppChoiceChip(
+            label: l10n.filterAllFem,
+            selected: _filter.band == null,
+            onTap: () => setState(() => _filter = _filter.copyWith(band: null)),
+          ),
+          for (final (band, label) in [
+            (DistanceBand.short, l10n.filterShort),
+            (DistanceBand.middle, l10n.filterMiddle),
+            (DistanceBand.gates, l10n.filterGates),
+          ])
+            AppChoiceChip(
+              label: label,
+              selected: _filter.band == band,
+              onTap: () => setState(() => _filter = _filter.copyWith(band: band)),
+            ),
+        ]),
+        section(l10n.filterDate, [
+          for (final (window, label) in [
+            (DateWindow.always, l10n.filterAlways),
+            (DateWindow.days7, l10n.filterDays(7)),
+            (DateWindow.days30, l10n.filterDays(30)),
+            (DateWindow.days90, l10n.filterDays(90)),
+          ])
+            AppChoiceChip(
+              label: label,
+              selected: _filter.window == window,
+              onTap: () => setState(() => _filter = _filter.copyWith(window: window)),
+            ),
+        ]),
+        Row(
+          children: [
+            Expanded(
+              child: AppButton(
+                label: l10n.filterClear,
+                icon: Icons.clear_all_rounded,
+                variant: AppButtonVariant.outline,
+                onPressed: () => setState(() => _filter = WorkoutFilter.none),
+              ),
+            ),
+            const SizedBox(width: AppSpace.m),
+            Expanded(
+              child: AppButton(
+                label: l10n.filterApply(count),
+                icon: Icons.check_rounded,
+                onPressed: count == 0
+                    ? null
+                    : () {
+                        ref.read(workoutFilterProvider.notifier).set(_filter);
+                        Navigator.of(context).pop();
+                      },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// Asignar caballo (cuadro 10): mis caballos donde puedo cronometrar, con búsqueda, o crear uno.
+Future<void> showAssignHorseSheet(BuildContext context, WorkoutItem item) => showAppSheet<void>(
+  context: context,
+  builder: (_) => _AssignSheet(item: item),
+);
+
+class _AssignSheet extends ConsumerStatefulWidget {
+  const _AssignSheet({required this.item});
+
+  final WorkoutItem item;
+
+  @override
+  ConsumerState<_AssignSheet> createState() => _AssignSheetState();
+}
+
+class _AssignSheetState extends ConsumerState<_AssignSheet> {
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final query = _search.text.trim().toLowerCase();
+    final horses = (ref.watch(horsesProvider).value ?? const <HorseItem>[])
+        .where((horse) => horse.level.canTrain && horse.name.toLowerCase().contains(query))
+        .toList();
+    return AppSheetBody(
+      title: l10n.assignTitle,
+      message: l10n.assignHint,
+      leading: const AppSheetIcon(Icons.link_rounded),
+      children: [
+        AppSearchField(controller: _search, hint: l10n.assignSearch, onChanged: (_) => setState(() {})),
+        const SizedBox(height: AppSpace.m),
+        if (horses.isEmpty)
+          Text(l10n.assignNone, style: AppText.small.copyWith(color: context.colors.muted))
+        else
+          AppMenuGroup(
+            children: [
+              for (final horse in horses)
+                AppMenuRow(
+                  icon: Icons.circle,
+                  glyph: HorseAvatar(item: horse, size: AppSize.iconXl),
+                  label: horseName(l10n, horse.name),
+                  onTap: () async {
+                    await ref.read(workoutsActionsProvider).assignHorse(widget.item.id, horse.id);
+                    if (!context.mounted) return;
+                    Navigator.of(context).pop();
+                    showAppToast(context, l10n.assignDone);
+                  },
+                ),
+            ],
+          ),
+        const SizedBox(height: AppSpace.m),
+        AppButton(
+          label: l10n.assignCreate,
+          icon: Icons.add_rounded,
+          variant: AppButtonVariant.outline,
+          onPressed: () {
+            Navigator.of(context).pop();
+            context.push(AppRoutes.horseNew);
+          },
+        ),
+      ],
+    );
+  }
+}
+
+// Sesión compartida (cuadro 12): los trabajos cronometrados juntos; tocar uno salta a él. Devuelve su id.
+Future<String?> showSessionSheet(BuildContext context, WorkoutItem item, List<WorkoutItem> session) {
+  final l10n = AppLocalizations.of(context);
+  return showAppSheet<String>(
+    context: context,
+    builder: (sheetContext) => AppSheetBody(
+      title: l10n.workoutSessionTitle(session.length),
+      message: l10n.workoutSessionBody(workoutWhen(context, item.date)),
+      leading: const AppSheetIcon(Icons.groups_outlined),
+      children: [
+        AppMenuGroup(
+          children: [
+            for (final other in session)
+              AppMenuRow(
+                icon: Icons.circle,
+                label: other.horseless ? l10n.workoutNoHorse : horseName(l10n, other.horseName),
+                value: other.totalMs == 0 ? '—' : formatLapTime(other.totalMs),
+                trailing: other.id == item.id ? Icon(Icons.check_rounded, color: sheetContext.colors.primary) : null,
+                onTap: () => Navigator.of(sheetContext).pop(other.id),
+              ),
+          ],
+        ),
+      ],
+    ),
+  );
+}

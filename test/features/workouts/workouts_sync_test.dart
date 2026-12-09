@@ -191,7 +191,9 @@ void main() {
     );
     final laps = decodeLaps((await workouts.workoutRow(id))!.laps);
     expect(laps.map((lap) => lap.timeMs), [12300, 12100]);
-    expect(laps.first.speedMph, 36.59);
+    expect(laps.first.speedMph, 36.37);
+    // La misma fórmula del API 1: 13 s dan 34.416 mph.
+    expect(lapSpeedMph(13000).toStringAsFixed(3), '34.416');
 
     api.on('PUT /workouts/$id', [FakeReply(201, workoutView(id: id, idHorse: null, version: 2))]);
     await engine.push('u1');

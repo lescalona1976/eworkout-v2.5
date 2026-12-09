@@ -33,7 +33,16 @@ void main() {
   });
 
   test('sin foto o sin entenderla: vacía, y el avatar muestra las iniciales', () {
-    for (final media in <Object?>[null, '', 'null', '[]', [], 'no es json', [<String, Object?>{}], [item('  ,; ')]]) {
+    for (final media in <Object?>[
+      null,
+      '',
+      'null',
+      '[]',
+      [],
+      'no es json',
+      [<String, Object?>{}],
+      [item('  ,; ')],
+    ]) {
       expect(profilePhotoUrl(media), '', reason: '$media');
     }
   });

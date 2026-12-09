@@ -12,7 +12,15 @@ part 'app_database.g.dart';
 // Esquema 2 (tramo 3, Caballos; 360 § 5.1): `horse`, `userhorse`, `outbox` y `sync_state`. Solo se agregan tablas.
 // Esquema 3 (tramo 4, Trabajos; 04-TRABAJOS § 4.1): `workout`, `userhorseworkout` y `workoutcomment`.
 @DriftDatabase(
-  tables: [HorseTable, UserHorseTable, OutboxTable, SyncStateTable, WorkoutTable, WorkoutMarkTable, WorkoutCommentTable],
+  tables: [
+    HorseTable,
+    UserHorseTable,
+    OutboxTable,
+    SyncStateTable,
+    WorkoutTable,
+    WorkoutMarkTable,
+    WorkoutCommentTable,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openDefault());

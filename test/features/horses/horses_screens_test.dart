@@ -103,47 +103,48 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('la lista sale del teléfono por nombre, sin subir a favoritos ni nuevos; cada nivel con sus accesos directos', (
-    tester,
-  ) async {
-    await openHorses(tester);
-    // El orden, de arriba abajo (el último se arma al bajar).
-    final names = tester.widgetList<HorseCard>(find.byType(HorseCard)).map((widget) => widget.item.name).toList();
-    expect(names.take(3), ['Luna Tormenta', 'Plata Gris', 'Rayo del Bajío']);
+  testWidgets(
+    'la lista sale del teléfono por nombre, sin subir a favoritos ni nuevos; cada nivel con sus accesos directos',
+    (tester) async {
+      await openHorses(tester);
+      // El orden, de arriba abajo (el último se arma al bajar).
+      final names = tester.widgetList<HorseCard>(find.byType(HorseCard)).map((widget) => widget.item.name).toList();
+      expect(names.take(3), ['Luna Tormenta', 'Plata Gris', 'Rayo del Bajío']);
 
-    for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseTrends, l10n.horseUsers, l10n.horseShare]) {
-      expect(shortcutIn('Luna Tormenta', text), findsOneWidget, reason: 'Owner: $text');
-    }
-    expect(shortcutIn('Luna Tormenta', l10n.horseWorkouts), findsNothing);
+      for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseTrends, l10n.horseUsers, l10n.horseShare]) {
+        expect(shortcutIn('Luna Tormenta', text), findsOneWidget, reason: 'Owner: $text');
+      }
+      expect(shortcutIn('Luna Tormenta', l10n.horseWorkouts), findsNothing);
 
-    for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseWorkouts, l10n.horseTrends]) {
-      expect(shortcutIn('Rayo del Bajío', text), findsOneWidget, reason: 'Trainer: $text');
-    }
-    // Solo ícono: ningún texto de acceso directo dentro de la tarjeta, y todos en una sola fila.
-    expect(inCard('Rayo del Bajío', l10n.horseEdit), findsNothing);
-    final rows = {
-      for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseWorkouts, l10n.horseTrends])
-        tester.getTopLeft(shortcutIn('Rayo del Bajío', text)).dy,
-    };
-    expect(rows, hasLength(1));
-    expect(shortcutIn('Rayo del Bajío', l10n.horseShare), findsNothing);
-    expect(shortcutIn('Rayo del Bajío', l10n.horseUsers), findsNothing);
+      for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseWorkouts, l10n.horseTrends]) {
+        expect(shortcutIn('Rayo del Bajío', text), findsOneWidget, reason: 'Trainer: $text');
+      }
+      // Solo ícono: ningún texto de acceso directo dentro de la tarjeta, y todos en una sola fila.
+      expect(inCard('Rayo del Bajío', l10n.horseEdit), findsNothing);
+      final rows = {
+        for (final text in [l10n.horseTrain, l10n.horseEdit, l10n.horseWorkouts, l10n.horseTrends])
+          tester.getTopLeft(shortcutIn('Rayo del Bajío', text)).dy,
+      };
+      expect(rows, hasLength(1));
+      expect(shortcutIn('Rayo del Bajío', l10n.horseShare), findsNothing);
+      expect(shortcutIn('Rayo del Bajío', l10n.horseUsers), findsNothing);
 
-    expect(shortcutIn('Sombra Negra', l10n.horseWorkouts), findsOneWidget);
-    expect(shortcutIn('Sombra Negra', l10n.horseTrends), findsOneWidget);
-    expect(shortcutIn('Sombra Negra', l10n.horseTrain), findsNothing);
-    expect(shortcutIn('Sombra Negra', l10n.horseEdit), findsNothing);
-    expect(inCard('Sombra Negra', l10n.horseNewBadge), findsOneWidget);
-    expect(find.textContaining('Ves sus trabajos desde el'), findsOneWidget);
-    // Traducidos: «Castrado · … · Negro».
-    expect(find.textContaining('Castrado'), findsOneWidget);
+      expect(shortcutIn('Sombra Negra', l10n.horseWorkouts), findsOneWidget);
+      expect(shortcutIn('Sombra Negra', l10n.horseTrends), findsOneWidget);
+      expect(shortcutIn('Sombra Negra', l10n.horseTrain), findsNothing);
+      expect(shortcutIn('Sombra Negra', l10n.horseEdit), findsNothing);
+      expect(inCard('Sombra Negra', l10n.horseNewBadge), findsOneWidget);
+      expect(find.textContaining('Ves sus trabajos desde el'), findsOneWidget);
+      // Traducidos: «Castrado · … · Negro».
+      expect(find.textContaining('Castrado'), findsOneWidget);
 
-    await reveal(tester, 'Plata Gris');
-    expect(find.textContaining('Bloqueado desde'), findsOneWidget);
-    expect(shortcutIn('Plata Gris', l10n.horseTrain), findsNothing);
-    // El caballo se dibuja con los íconos de Karelis, nunca con una pata.
-    expect(find.byIcon(Icons.pets), findsNothing);
-  });
+      await reveal(tester, 'Plata Gris');
+      expect(find.textContaining('Bloqueado desde'), findsOneWidget);
+      expect(shortcutIn('Plata Gris', l10n.horseTrain), findsNothing);
+      // El caballo se dibuja con los íconos de Karelis, nunca con una pata.
+      expect(find.byIcon(Icons.pets), findsNothing);
+    },
+  );
 
   testWidgets('«⋯» guarda lo poco frecuente según el nivel', (tester) async {
     await openHorses(tester);
@@ -185,7 +186,7 @@ void main() {
     expect(find.text('JC-2023-0412'), findsOneWidget);
     await tester.tap(find.text(l10n.horseWorkouts));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.horseComingWithWorkouts), findsOneWidget);
+    expect(find.text(l10n.horseSeeWorkouts), findsOneWidget);
   });
 
   testWidgets('la ficha del Guest: sin accesos directos, con el aviso de su fecha; abrirla limpia «Nuevo»', (
@@ -225,7 +226,7 @@ void main() {
       await openHorses(tester, extraOverrides: [horseHasWorkoutsProvider.overrideWith((ref, id) => true)]);
       await tapAndWait(tester, shortcutIn('Luna Tormenta', l10n.horseTrain));
       expect(location(tester).toString(), '/horses/h1?tab=workouts');
-      expect(find.text(l10n.horseComingWithWorkouts), findsOneWidget);
+      expect(find.text(l10n.horseSeeWorkouts), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel(l10n.back).first);
       await tester.pumpAndSettle();
@@ -264,49 +265,57 @@ void main() {
     expect(find.textContaining(l10n.horsesPendingChip(1)), findsNothing);
   });
 
-  testWidgets('ordenar la lista en su hoja: nombre, registro y nacimiento; se dice a la vista y se recuerda (Luis, 8-Dic)', (
-    tester,
-  ) async {
-    final phone = await openHorses(
-      tester,
-      horses: [
-        horseChange(id: 'h1', name: 'Luna Tormenta', dob: '2021-05-01', registerDate: '2024-01-10T10:00:00.000Z'),
-        horseChange(id: 'h2', name: 'Rayo del Bajío', isFavorite: true, dob: null, registerDate: '2026-06-01T10:00:00.000Z'),
-        horseChange(id: 'h3', name: 'Canela Fina', dob: '2024-02-02', registerDate: '2025-08-15T10:00:00.000Z'),
-      ],
-    );
-    List<String> names() => tester.widgetList<HorseCard>(find.byType(HorseCard)).map((card) => card.item.name).toList();
-    Future<void> choose(String label) async {
+  testWidgets(
+    'ordenar la lista en su hoja: nombre, registro y nacimiento; se dice a la vista y se recuerda (Luis, 8-Dic)',
+    (tester) async {
+      final phone = await openHorses(
+        tester,
+        horses: [
+          horseChange(id: 'h1', name: 'Luna Tormenta', dob: '2021-05-01', registerDate: '2024-01-10T10:00:00.000Z'),
+          horseChange(
+            id: 'h2',
+            name: 'Rayo del Bajío',
+            isFavorite: true,
+            dob: null,
+            registerDate: '2026-06-01T10:00:00.000Z',
+          ),
+          horseChange(id: 'h3', name: 'Canela Fina', dob: '2024-02-02', registerDate: '2025-08-15T10:00:00.000Z'),
+        ],
+      );
+      List<String> names() =>
+          tester.widgetList<HorseCard>(find.byType(HorseCard)).map((card) => card.item.name).toList();
+      Future<void> choose(String label) async {
+        await tester.tap(find.byTooltip(l10n.horsesSort));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+
+      // El de entrada es el nombre, aunque Rayo sea favorito, y no lleva la línea del orden.
+      expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
+      expect(find.textContaining('Orden:'), findsNothing);
+      // Sin «Favoritos primero» en la hoja.
       await tester.tap(find.byTooltip(l10n.horsesSort));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(label));
+      expect(find.text('Favoritos primero'), findsNothing);
+      await tester.tap(find.text(l10n.horseSortName));
       await tester.pumpAndSettle();
-    }
 
-    // El de entrada es el nombre, aunque Rayo sea favorito, y no lleva la línea del orden.
-    expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
-    expect(find.textContaining('Orden:'), findsNothing);
-    // Sin «Favoritos primero» en la hoja.
-    await tester.tap(find.byTooltip(l10n.horsesSort));
-    await tester.pumpAndSettle();
-    expect(find.text('Favoritos primero'), findsNothing);
-    await tester.tap(find.text(l10n.horseSortName));
-    await tester.pumpAndSettle();
+      // Los más recientes primero, con la línea del orden.
+      await choose(l10n.horseSortRegistered);
+      expect(names(), ['Rayo del Bajío', 'Canela Fina', 'Luna Tormenta']);
+      expect(find.text(l10n.horsesSortedBy(l10n.horseSortRegistered)), findsOneWidget);
 
-    // Los más recientes primero, con la línea del orden.
-    await choose(l10n.horseSortRegistered);
-    expect(names(), ['Rayo del Bajío', 'Canela Fina', 'Luna Tormenta']);
-    expect(find.text(l10n.horsesSortedBy(l10n.horseSortRegistered)), findsOneWidget);
+      // Los más jóvenes primero; el que no tiene fecha, al final.
+      await choose(l10n.horseSortBirth);
+      expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
+      expect(phone.preferences.horseSort, 'birth');
 
-    // Los más jóvenes primero; el que no tiene fecha, al final.
-    await choose(l10n.horseSortBirth);
-    expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
-    expect(phone.preferences.horseSort, 'birth');
-
-    await choose(l10n.horseSortName);
-    expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
-    expect(find.textContaining('Orden:'), findsNothing);
-  });
+      await choose(l10n.horseSortName);
+      expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
+      expect(find.textContaining('Orden:'), findsNothing);
+    },
+  );
 
   testWidgets('el orden «Favoritos primero» que quedó guardado vuelve al nombre', (tester) async {
     expect(HorseSort.parse('smart'), HorseSort.name);

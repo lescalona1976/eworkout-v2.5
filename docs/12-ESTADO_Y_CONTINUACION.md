@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 17:49 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 21:11 (Costa Rica).
 
 ## Dónde estamos
 
@@ -92,7 +92,22 @@
        - la bajada: `workout`, `comment` y `removed`;
        - «Por subir» ya nombra los trabajos;
        - 18 pruebas en `test/features/workouts/`; el total pasa a 141, con el análisis limpio.
-     - **Sigue:** el carrusel con sus pestañas Trabajo, Galería y Datos, y sus hojas. Después, la navegación v3 y la tarjeta del caballo con su último trabajo.
+     - **Sincronía de un caballo compartido certificada (20:47):** `certify-workouts.mjs` 136/136.
+     - **Zona horaria aprobada por Luis (doc 01, 8-Dic):** la hora del lugar manda, cada trabajo nuevo guarda `utcOffset` y, si quien mira está en otra zona, se muestran las dos horas. **Falta implementarla:**
+       - la migración del API, que se aplica en `echronometer_test` con el sí de Luis;
+       - la columna en drift;
+       - la toma al cronometrar;
+       - la pantalla.
+     - **El carrusel está hecho (8-Dic, 21:11)**, con la maqueta 2.1:
+       - las pestañas Trabajo (la pista de eAuction y los lapsos), Galería (subir, apagado hasta que haya almacenamiento) y Datos (el clima en solo lectura, los campos y los comentarios);
+       - todas las hojas;
+       - las entradas: el botón «⇇ Trabajos» en la pestaña Cronómetro y «Ver sus trabajos» en la ficha del caballo;
+       - 141 pruebas en verde. Detalle en la bitácora del 8-Dic, 21:11;
+       - **Luis lo prueba en el simulador.**
+     - **Sigue:**
+       - la zona horaria;
+       - la navegación v3 (☰ y las barras en una sola pieza);
+       - «Último trabajo» en la tarjeta del caballo y como orden de entrada de Caballos.
    - **Al construir:** `ChronometerScreen` ya no es provisional a pantalla completa con barra. La pestaña 0 abre el cronómetro sin barra. La palabra «Entrenar» (`horseTrain`) pasa a «Cronómetro».
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):

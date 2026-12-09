@@ -44,10 +44,12 @@ void main() {
   ];
 
   test('fuera de lib/design no hay tamaños, espacios ni radios escritos a mano', () {
+    // Excepción con motivo, la de eAuction 2.0: la pista es un dibujo a escala.
+    const exceptions = {'lib/features/chronometer/track/track_view.dart'};
     final offenders = <String>[];
     for (final file in _sources('lib')) {
       final path = _path(file);
-      if (path.startsWith('lib/design/') || path.startsWith('lib/l10n/')) continue;
+      if (path.startsWith('lib/design/') || path.startsWith('lib/l10n/') || exceptions.contains(path)) continue;
       final lines = file.readAsLinesSync();
       for (var i = 0; i < lines.length; i++) {
         final line = lines[i].trimLeft();

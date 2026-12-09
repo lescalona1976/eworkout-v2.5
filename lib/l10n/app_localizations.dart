@@ -2647,6 +2647,762 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El servidor no lo aceptó ({code}).'**
   String syncReasonOther(String code);
+
+  /// No description provided for @chronoTrackGateA.
+  ///
+  /// In es, this message translates to:
+  /// **'Gate A'**
+  String get chronoTrackGateA;
+
+  /// No description provided for @chronoTrackGateB.
+  ///
+  /// In es, this message translates to:
+  /// **'Gate B'**
+  String get chronoTrackGateB;
+
+  /// No description provided for @chronoStartLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida'**
+  String get chronoStartLabel;
+
+  /// No description provided for @chronoStartHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca la pista para moverla'**
+  String get chronoStartHint;
+
+  /// No description provided for @chronoStartAtWire.
+  ///
+  /// In es, this message translates to:
+  /// **'En la raya'**
+  String get chronoStartAtWire;
+
+  /// No description provided for @chronoTrackWire.
+  ///
+  /// In es, this message translates to:
+  /// **'Raya'**
+  String get chronoTrackWire;
+
+  /// El código de clima que manda el API (GET /weather), con la tabla de la 1.0.
+  ///
+  /// In es, this message translates to:
+  /// **'{code, select, thunderstorm{tormenta eléctrica} drizzle{llovizna} lightRain{lluvia ligera} sleet{aguanieve} rain{lluvia} snow{nieve} mist{neblina} fog{niebla} windy{ventoso} clear{despejado} partlyCloudy{parcialmente nublado} cloudy{nublado} overcast{cubierto} other{sin dato}}'**
+  String chronoWeatherCondition(String code);
+
+  /// El rumbo del viento que manda el API, en 8 puntos.
+  ///
+  /// In es, this message translates to:
+  /// **'{direction, select, N{N} NE{NE} E{E} SE{SE} S{S} SW{SO} W{O} NW{NO} other{—}}'**
+  String chronoWindDirection(String direction);
+
+  /// No description provided for @workoutsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos'**
+  String get workoutsTitle;
+
+  /// No description provided for @workoutsFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtros'**
+  String get workoutsFilters;
+
+  /// No description provided for @workoutsHelp.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayuda de Trabajos'**
+  String get workoutsHelp;
+
+  /// No description provided for @workoutsEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay trabajos'**
+  String get workoutsEmpty;
+
+  /// No description provided for @workoutsEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Los trabajos que cronometres aparecen aquí, del más nuevo al más viejo.'**
+  String get workoutsEmptyBody;
+
+  /// No description provided for @workoutsEmptyFiltered.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún trabajo con estos filtros'**
+  String get workoutsEmptyFiltered;
+
+  /// No description provided for @workoutsClearFilters.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar filtros'**
+  String get workoutsClearFilters;
+
+  /// No description provided for @workoutTabWork.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo'**
+  String get workoutTabWork;
+
+  /// No description provided for @workoutTabGallery.
+  ///
+  /// In es, this message translates to:
+  /// **'Galería · {count}'**
+  String workoutTabGallery(int count);
+
+  /// No description provided for @workoutTabData.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get workoutTabData;
+
+  /// No description provided for @workoutStartValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida {start}'**
+  String workoutStartValue(String start);
+
+  /// No description provided for @workoutLapsCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 lapso} other{{count} lapsos}}'**
+  String workoutLapsCount(int count);
+
+  /// No description provided for @workoutNoLaps.
+  ///
+  /// In es, this message translates to:
+  /// **'Este trabajo no tiene lapsos.'**
+  String get workoutNoLaps;
+
+  /// No description provided for @lapsHeaderLap.
+  ///
+  /// In es, this message translates to:
+  /// **'Lapso'**
+  String get lapsHeaderLap;
+
+  /// No description provided for @lapsHeaderPartial.
+  ///
+  /// In es, this message translates to:
+  /// **'Parcial'**
+  String get lapsHeaderPartial;
+
+  /// No description provided for @lapsHeaderTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get lapsHeaderTotal;
+
+  /// No description provided for @lapsHeaderMph.
+  ///
+  /// In es, this message translates to:
+  /// **'mph'**
+  String get lapsHeaderMph;
+
+  /// No description provided for @pagerPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'Anterior'**
+  String get pagerPrevious;
+
+  /// No description provided for @pagerNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get pagerNext;
+
+  /// No description provided for @pagerCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{index} de {total}'**
+  String pagerCount(int index, int total);
+
+  /// No description provided for @workoutToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get workoutToday;
+
+  /// No description provided for @workoutYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get workoutYesterday;
+
+  /// No description provided for @workoutDateTime.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · {time}'**
+  String workoutDateTime(String date, String time);
+
+  /// No description provided for @workoutShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir el trabajo'**
+  String get workoutShare;
+
+  /// No description provided for @workoutAssign.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar'**
+  String get workoutAssign;
+
+  /// No description provided for @workoutFavorite.
+  ///
+  /// In es, this message translates to:
+  /// **'Favorito'**
+  String get workoutFavorite;
+
+  /// No description provided for @workoutPendingBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'Por subir'**
+  String get workoutPendingBadge;
+
+  /// No description provided for @workoutSession.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión · {count} caballos'**
+  String workoutSession(int count);
+
+  /// No description provided for @workoutSessionTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sesión compartida ({count})'**
+  String workoutSessionTitle(int count);
+
+  /// No description provided for @workoutSessionBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cronometrados juntos · {date}'**
+  String workoutSessionBody(String date);
+
+  /// No description provided for @workoutBlockedSince.
+  ///
+  /// In es, this message translates to:
+  /// **'Bloqueado desde el {date}: ves los trabajos hasta esa fecha, sin cambios.'**
+  String workoutBlockedSince(String date);
+
+  /// No description provided for @galleryAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get galleryAdd;
+
+  /// No description provided for @galleryAddSoon.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar archivos llega cuando la nube tenga dónde guardarlos. Los que ya existen se ven aquí.'**
+  String get galleryAddSoon;
+
+  /// No description provided for @galleryGrid.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuadrícula'**
+  String get galleryGrid;
+
+  /// No description provided for @galleryList.
+  ///
+  /// In es, this message translates to:
+  /// **'Lista'**
+  String get galleryList;
+
+  /// No description provided for @galleryAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo {count}'**
+  String galleryAll(int count);
+
+  /// No description provided for @galleryPhotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos {count}'**
+  String galleryPhotos(int count);
+
+  /// No description provided for @galleryVideos.
+  ///
+  /// In es, this message translates to:
+  /// **'Videos {count}'**
+  String galleryVideos(int count);
+
+  /// No description provided for @galleryAudios.
+  ///
+  /// In es, this message translates to:
+  /// **'Audios {count}'**
+  String galleryAudios(int count);
+
+  /// No description provided for @galleryEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'Este trabajo no tiene archivos.'**
+  String get galleryEmpty;
+
+  /// No description provided for @galleryAudioDuring.
+  ///
+  /// In es, this message translates to:
+  /// **'Durante el trabajo'**
+  String get galleryAudioDuring;
+
+  /// No description provided for @galleryAudioAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'Después del trabajo'**
+  String get galleryAudioAfter;
+
+  /// No description provided for @galleryVoiceNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota {index}'**
+  String galleryVoiceNote(int index);
+
+  /// No description provided for @galleryOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir el archivo'**
+  String get galleryOpen;
+
+  /// No description provided for @audiencePublic.
+  ///
+  /// In es, this message translates to:
+  /// **'Público'**
+  String get audiencePublic;
+
+  /// No description provided for @audienceTeam.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo'**
+  String get audienceTeam;
+
+  /// No description provided for @audiencePrivate.
+  ///
+  /// In es, this message translates to:
+  /// **'Privado'**
+  String get audiencePrivate;
+
+  /// No description provided for @weatherTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Clima al tomarlo'**
+  String get weatherTitle;
+
+  /// No description provided for @weatherNone.
+  ///
+  /// In es, this message translates to:
+  /// **'Este trabajo no tiene datos del clima.'**
+  String get weatherNone;
+
+  /// No description provided for @weatherTemperature.
+  ///
+  /// In es, this message translates to:
+  /// **'Temperatura'**
+  String get weatherTemperature;
+
+  /// No description provided for @weatherHumidity.
+  ///
+  /// In es, this message translates to:
+  /// **'Humedad'**
+  String get weatherHumidity;
+
+  /// No description provided for @weatherWind.
+  ///
+  /// In es, this message translates to:
+  /// **'Viento'**
+  String get weatherWind;
+
+  /// No description provided for @weatherTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora'**
+  String get weatherTime;
+
+  /// No description provided for @workoutFieldStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Salida'**
+  String get workoutFieldStart;
+
+  /// No description provided for @workoutFieldSurface.
+  ///
+  /// In es, this message translates to:
+  /// **'Superficie'**
+  String get workoutFieldSurface;
+
+  /// No description provided for @workoutFieldCondition.
+  ///
+  /// In es, this message translates to:
+  /// **'Condición'**
+  String get workoutFieldCondition;
+
+  /// No description provided for @workoutFieldType.
+  ///
+  /// In es, this message translates to:
+  /// **'Tipo'**
+  String get workoutFieldType;
+
+  /// No description provided for @workoutFieldColor.
+  ///
+  /// In es, this message translates to:
+  /// **'Color del trazo'**
+  String get workoutFieldColor;
+
+  /// No description provided for @workoutFieldTrainer.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenador'**
+  String get workoutFieldTrainer;
+
+  /// No description provided for @workoutFieldJockey.
+  ///
+  /// In es, this message translates to:
+  /// **'Jinete'**
+  String get workoutFieldJockey;
+
+  /// No description provided for @workoutFieldRacecourse.
+  ///
+  /// In es, this message translates to:
+  /// **'Hipódromo'**
+  String get workoutFieldRacecourse;
+
+  /// No description provided for @workoutColorHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El color de la ruta en la pista.'**
+  String get workoutColorHint;
+
+  /// No description provided for @workoutSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado'**
+  String get workoutSaved;
+
+  /// No description provided for @workoutSavedPending.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en el teléfono; se sube al volver la señal'**
+  String get workoutSavedPending;
+
+  /// No description provided for @commentsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentarios'**
+  String get commentsTitle;
+
+  /// No description provided for @commentYours.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu comentario'**
+  String get commentYours;
+
+  /// No description provided for @commentOnlyMe.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo yo'**
+  String get commentOnlyMe;
+
+  /// No description provided for @commentVisible.
+  ///
+  /// In es, this message translates to:
+  /// **'Visible'**
+  String get commentVisible;
+
+  /// No description provided for @commentVisibleSwitch.
+  ///
+  /// In es, this message translates to:
+  /// **'Visible para todos'**
+  String get commentVisibleSwitch;
+
+  /// No description provided for @commentVisibleHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Apagado: solo tú lo ves'**
+  String get commentVisibleHint;
+
+  /// No description provided for @commentAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir un comentario'**
+  String get commentAdd;
+
+  /// No description provided for @commentField.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario'**
+  String get commentField;
+
+  /// No description provided for @commentSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get commentSave;
+
+  /// No description provided for @commentDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar mi comentario'**
+  String get commentDelete;
+
+  /// No description provided for @commentSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario guardado'**
+  String get commentSaved;
+
+  /// No description provided for @commentDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario borrado'**
+  String get commentDeleted;
+
+  /// No description provided for @workoutDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar trabajo'**
+  String get workoutDelete;
+
+  /// No description provided for @workoutDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Eliminar este trabajo?'**
+  String get workoutDeleteTitle;
+
+  /// No description provided for @workoutDeleteMessage.
+  ///
+  /// In es, this message translates to:
+  /// **'Se borra en tus equipos y en la nube, con sus lapsos y archivos.'**
+  String get workoutDeleteMessage;
+
+  /// No description provided for @workoutDeleteConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get workoutDeleteConfirm;
+
+  /// No description provided for @workoutDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo eliminado'**
+  String get workoutDeleted;
+
+  /// No description provided for @shareBasic.
+  ///
+  /// In es, this message translates to:
+  /// **'Información básica'**
+  String get shareBasic;
+
+  /// No description provided for @shareBasicHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo, tiempos, lapsos y pista'**
+  String get shareBasicHint;
+
+  /// No description provided for @shareMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Más información'**
+  String get shareMore;
+
+  /// No description provided for @shareMoreHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Entrenador, jinete, tipo e hipódromo'**
+  String get shareMoreHint;
+
+  /// No description provided for @sharePhotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos públicas ({count})'**
+  String sharePhotos(int count);
+
+  /// No description provided for @shareVideos.
+  ///
+  /// In es, this message translates to:
+  /// **'Videos públicos ({count})'**
+  String shareVideos(int count);
+
+  /// No description provided for @shareAudios.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas de voz públicas ({count})'**
+  String shareAudios(int count);
+
+  /// No description provided for @shareNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo de equipo y lo privado nunca va por el enlace. El enlace se reutiliza.'**
+  String get shareNote;
+
+  /// No description provided for @shareCopy.
+  ///
+  /// In es, this message translates to:
+  /// **'Copiar'**
+  String get shareCopy;
+
+  /// No description provided for @shareSend.
+  ///
+  /// In es, this message translates to:
+  /// **'Enviar'**
+  String get shareSend;
+
+  /// No description provided for @shareCopied.
+  ///
+  /// In es, this message translates to:
+  /// **'Enlace copiado'**
+  String get shareCopied;
+
+  /// No description provided for @shareNeedsNetwork.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir necesita conexión.'**
+  String get shareNeedsNetwork;
+
+  /// No description provided for @shareWorkoutText.
+  ///
+  /// In es, this message translates to:
+  /// **'{horse} · {date} · {time}'**
+  String shareWorkoutText(String horse, String date, String time);
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar trabajos'**
+  String get filterTitle;
+
+  /// No description provided for @filterHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se combinan entre sí'**
+  String get filterHint;
+
+  /// No description provided for @filterHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo'**
+  String get filterHorse;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get filterAll;
+
+  /// No description provided for @filterAllFem.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas'**
+  String get filterAllFem;
+
+  /// No description provided for @filterPick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir…'**
+  String get filterPick;
+
+  /// No description provided for @filterDistance.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia'**
+  String get filterDistance;
+
+  /// No description provided for @filterShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Corta 1-3F'**
+  String get filterShort;
+
+  /// No description provided for @filterMiddle.
+  ///
+  /// In es, this message translates to:
+  /// **'Media 4-6F'**
+  String get filterMiddle;
+
+  /// No description provided for @filterGates.
+  ///
+  /// In es, this message translates to:
+  /// **'Gate A/B'**
+  String get filterGates;
+
+  /// No description provided for @filterDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Fecha'**
+  String get filterDate;
+
+  /// No description provided for @filterAlways.
+  ///
+  /// In es, this message translates to:
+  /// **'Siempre'**
+  String get filterAlways;
+
+  /// No description provided for @filterDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} días'**
+  String filterDays(int count);
+
+  /// No description provided for @filterClear.
+  ///
+  /// In es, this message translates to:
+  /// **'Limpiar'**
+  String get filterClear;
+
+  /// No description provided for @filterApply.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Ningún trabajo} =1{Ver 1 trabajo} other{Ver {count} trabajos}}'**
+  String filterApply(int count);
+
+  /// No description provided for @assignTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Asignar caballo'**
+  String get assignTitle;
+
+  /// No description provided for @assignHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus caballos donde puedes cronometrar'**
+  String get assignHint;
+
+  /// No description provided for @assignSearch.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar caballo'**
+  String get assignSearch;
+
+  /// No description provided for @assignCreate.
+  ///
+  /// In es, this message translates to:
+  /// **'Crear caballo'**
+  String get assignCreate;
+
+  /// No description provided for @assignNone.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes caballos donde cronometrar.'**
+  String get assignNone;
+
+  /// No description provided for @assignDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo asignado'**
+  String get assignDone;
+
+  /// No description provided for @helpWorkouts.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí están tus trabajos, uno por página: el más nuevo primero. Desliza o usa Anterior y Siguiente. Trabajo muestra la pista y los lapsos; Galería, las fotos, los videos y las notas de voz; Datos, el clima, lo que se elige y los comentarios. Todo se guarda en tu teléfono y se sube solo.'**
+  String get helpWorkouts;
+
+  /// No description provided for @workoutsOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos'**
+  String get workoutsOpen;
+
+  /// No description provided for @horseSeeWorkouts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver sus trabajos'**
+  String get horseSeeWorkouts;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

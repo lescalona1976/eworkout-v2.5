@@ -75,7 +75,9 @@ void main() {
       destructive: true,
     );
     await tester.pumpAndSettle();
-    final buttons = tester.widgetList<AppButton>(find.byType(AppButton)).toList();
+    // Solo los de la hoja: la pestaña de inicio ya tiene su propio botón (Trabajos).
+    final inSheet = find.descendant(of: find.byType(BottomSheet), matching: find.byType(AppButton));
+    final buttons = tester.widgetList<AppButton>(inSheet).toList();
     expect(buttons.map((button) => button.variant), [AppButtonVariant.outline, AppButtonVariant.danger]);
     await tester.tap(find.widgetWithText(AppButton, 'Eliminar'));
     await tester.pumpAndSettle();

@@ -9,6 +9,7 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/verify_email_screen.dart';
 import '../features/chronometer/chronometer_screen.dart';
+import '../features/workouts/screens/workouts_screen.dart';
 import '../features/horses/horses_api.dart';
 import '../features/horses/screens/horse_detail_screen.dart';
 import '../features/horses/screens/horse_form_screen.dart';
@@ -54,6 +55,10 @@ abstract final class AppRoutes {
   static const moreSupport = '/more/support';
   // El cronómetro a pantalla completa, fuera de la barra.
   static const chronometer = '/chronometer';
+  // Trabajos, el carrusel (maqueta 2.1; navegación v3: sin barra de abajo). Filtrado por un caballo o abierto en un trabajo.
+  static const workouts = '/workouts';
+  static String workoutsOf({String? idHorse, String? id}) =>
+      Uri(path: workouts, queryParameters: {'horse': ?idHorse, 'id': ?id}).toString();
   // Caballos (tramo 3), dentro de su pestaña: la lista, el alta, «Por subir», la ficha, editar y los usuarios.
   static const horseNew = '/horses/new';
   static const horsesPending = '/horses/pending';
@@ -138,7 +143,10 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [
-          _branch(AppRoutes.home, (l10n) => l10n.navChronometer),
+          // El cronómetro (provisional hasta su tramo), con la entrada a Trabajos.
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.home, builder: (context, state) => const ChronometerHomeScreen())],
+          ),
           // Caballos (tramo 3; 360_CABALLOS y su maqueta, entregas 1 y 2), con sus páginas dentro de la pestaña.
           StatefulShellBranch(
             routes: [
@@ -189,6 +197,11 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
         ],
       ),
       GoRoute(path: AppRoutes.chronometer, builder: (context, state) => const ChronometerScreen()),
+      GoRoute(
+        path: AppRoutes.workouts,
+        builder: (context, state) =>
+            WorkoutsScreen(idHorse: state.uri.queryParameters['horse'], initialId: state.uri.queryParameters['id']),
+      ),
       // Recibir un caballo: vista previa y «Aceptar», nunca al abrir (360, 4.6).
       GoRoute(
         path: '${AppRoutes.shareLinkPrefix}:token',

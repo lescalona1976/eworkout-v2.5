@@ -1,0 +1,375 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/network/connectivity_controller.dart';
+import '../../../design/tokens.dart';
+import '../../../design/widgets/app_async_view.dart';
+import '../../../design/widgets/app_bar_back_button.dart';
+import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_card_tabs.dart';
+import '../../../design/widgets/app_help_button.dart';
+import '../../../design/widgets/app_initials_circle.dart';
+import '../../../design/widgets/app_logo.dart';
+import '../../../design/widgets/app_message.dart';
+import '../../../design/widgets/app_pill_chip.dart';
+import '../../../design/widgets/app_spinner.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../help/help_sheet.dart';
+import '../../horses/horse_labels.dart';
+import '../../horses/horse_models.dart';
+import '../../horses/widgets/horse_widgets.dart';
+import '../workout_labels.dart';
+import '../workout_models.dart';
+import '../workouts_providers.dart';
+import '../widgets/workout_data_tab.dart';
+import '../widgets/workout_gallery_tab.dart';
+import '../widgets/workout_sheets.dart';
+import '../widgets/workout_work_tab.dart';
+
+// Trabajos (maqueta 2.1; navegación v3): el carrusel, un trabajo por página, del más nuevo al más viejo; el más nuevo lleva el
+// número más alto («128 de 128»). Arriba, los filtros; en cada página, el caballo, la fecha y compartir, y las pestañas Trabajo,
+// Galería y Datos (las de eAuction 2.0). Abajo, Anterior · N de M · Siguiente. Se abre filtrado por un caballo desde su ficha
+// (`idHorse`) o en un trabajo dado (`initialId`, la sesión, un aviso).
+//
+// La cabecera lleva Atrás mientras llega el ☰ de la navegación v3 (paso 3 del plan); el resto ya es el de la maqueta.
+class WorkoutsScreen extends ConsumerStatefulWidget {
+  const WorkoutsScreen({super.key, this.idHorse, this.initialId});
+
+  final String? idHorse;
+  final String? initialId;
+
+  @override
+  ConsumerState<WorkoutsScreen> createState() => _WorkoutsScreenState();
+}
+
+class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
+  final _pages = PageController();
+  // El trabajo a la vista: al cambiar la lista (llega uno nuevo, se borra otro), la página lo sigue por su id.
+  String? _currentId;
+  final _seen = <String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _currentId = widget.initialId;
+    if (widget.idHorse != null) {
+      Future.microtask(() => ref.read(workoutFilterProvider.notifier).set(WorkoutFilter(idHorse: widget.idHorse)));
+    }
+  }
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  void _go(int page) =>
+      _pages.animateToPage(page, duration: const Duration(milliseconds: 250), curve: Curves.easeOutCubic);
+
+  // «Nuevo» se limpia al ver el trabajo, como la ficha del caballo.
+  void _markSeen(WorkoutItem item) {
+    if (!item.isNew || item.blocked || !_seen.add(item.id)) return;
+    Future.microtask(() => ref.read(workoutsActionsProvider).markSeen(item.id));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final workouts = ref.watch(filteredWorkoutsProvider);
+    final filter = ref.watch(workoutFilterProvider);
+    final list = workouts.value ?? const <WorkoutItem>[];
+    var index = _currentId == null ? 0 : list.indexWhere((item) => item.id == _currentId);
+    if (index < 0) index = 0;
+    if (list.isNotEmpty && _pages.hasClients && _pages.page?.round() != index) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_pages.hasClients) _pages.jumpToPage(index);
+      });
+    }
+    if (list.isNotEmpty) _markSeen(list[index]);
+
+    return Scaffold(
+      backgroundColor: colors.screen,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.xs, AppSpace.l, AppSpace.xs),
+              child: Row(
+                children: [
+                  AppBarBackButton(onPressed: () => Navigator.of(context).maybePop(), label: l10n.back),
+                  const Spacer(),
+                  const AppHeaderLogo(),
+                  const SizedBox(width: AppSpace.s),
+                  Semantics(
+                    header: true,
+                    child: Text(l10n.workoutsTitle, style: AppText.headline.copyWith(color: colors.ink)),
+                  ),
+                  const Spacer(),
+                  AppHelpButton(
+                    semanticLabel: l10n.workoutsHelp,
+                    onPressed: () => showHelpSheet(context, l10n.helpWorkouts),
+                  ),
+                ],
+              ),
+            ),
+            _FilterBar(filter: filter, all: ref.watch(workoutsProvider).value ?? const []),
+            Expanded(
+              child: switch (workouts) {
+                AsyncValue(hasValue: false) => const Center(child: AppSpinner()),
+                _ when list.isEmpty && !filter.isEmpty => AppStateMessage(
+                  icon: Icons.filter_list_off_rounded,
+                  title: l10n.workoutsEmptyFiltered,
+                  onRetry: () => ref.read(workoutFilterProvider.notifier).clear(),
+                  actionLabel: l10n.workoutsClearFilters,
+                  actionIcon: Icons.filter_alt_off_rounded,
+                ),
+                _ when list.isEmpty => AppStateMessage(
+                  icon: Icons.timer_outlined,
+                  title: l10n.workoutsEmpty,
+                  body: l10n.workoutsEmptyBody,
+                ),
+                _ => PageView.builder(
+                  controller: _pages,
+                  itemCount: list.length,
+                  onPageChanged: (page) => setState(() => _currentId = list[page].id),
+                  itemBuilder: (context, page) => _WorkoutPage(
+                    key: ValueKey(list[page].id),
+                    item: list[page],
+                    all: ref.watch(workoutsProvider).value ?? const [],
+                    onJump: (id) => setState(() => _currentId = id),
+                  ),
+                ),
+              },
+            ),
+            if (list.isNotEmpty)
+              _PagerBar(
+                number: list.length - index,
+                total: list.length,
+                onPrevious: index < list.length - 1 ? () => _go(index + 1) : null,
+                onNext: index > 0 ? () => _go(index - 1) : null,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// «Filtros» y lo que está puesto, cada uno con su ✕ (cuadro 11).
+class _FilterBar extends ConsumerWidget {
+  const _FilterBar({required this.filter, required this.all});
+
+  final WorkoutFilter filter;
+  final List<WorkoutItem> all;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final controller = ref.read(workoutFilterProvider.notifier);
+    final horse = filter.idHorse == null
+        ? null
+        : all.where((item) => item.workout.idHorse == filter.idHorse).map((item) => item.horseName).firstOrNull;
+    final chips = <(String, WorkoutFilter)>[
+      if (filter.idHorse != null) (horseName(l10n, horse ?? ''), filter.copyWith(idHorse: null)),
+      if (filter.horseless) (l10n.workoutNoHorse, filter.copyWith(horseless: false)),
+      if (filter.surface != null) (filter.surface!, filter.copyWith(surface: null)),
+      if (filter.band != null)
+        (
+          switch (filter.band!) {
+            DistanceBand.short => l10n.filterShort,
+            DistanceBand.middle => l10n.filterMiddle,
+            DistanceBand.gates => l10n.filterGates,
+          },
+          filter.copyWith(band: null),
+        ),
+      if (filter.window != DateWindow.always)
+        (
+          l10n.filterDays(switch (filter.window) {
+            DateWindow.days7 => 7,
+            DateWindow.days30 => 30,
+            _ => 90,
+          }),
+          filter.copyWith(window: DateWindow.always),
+        ),
+    ];
+    return SizedBox(
+      height: AppSize.touch,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
+        children: [
+          AppPillChip(
+            icon: Icons.filter_list_rounded,
+            label: l10n.workoutsFilters,
+            active: !filter.isEmpty,
+            onTap: () => showWorkoutFilterSheet(context),
+          ),
+          for (final (label, without) in chips) ...[
+            const SizedBox(width: AppSpace.s),
+            AppPillChip(icon: Icons.close_rounded, label: label, active: true, onTap: () => controller.set(without)),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _WorkoutPage extends ConsumerWidget {
+  const _WorkoutPage({super.key, required this.item, required this.all, required this.onJump});
+
+  final WorkoutItem item;
+  final List<WorkoutItem> all;
+  final ValueChanged<String> onJump;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final sessionId = item.workout.sessionId;
+    final session = sessionId == null
+        ? const <WorkoutItem>[]
+        : all.where((other) => other.workout.sessionId == sessionId).toList();
+    final name = item.horseless ? l10n.workoutNoHorse : horseName(l10n, item.horseName);
+    final showPending = item.quarantined || (item.pending && ref.watch(connectivityProvider).isDown);
+    return DefaultTabController(
+      length: 3,
+      child: Builder(
+        builder: (context) {
+          final tabs = DefaultTabController.of(context);
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.xl),
+            children: [
+              Row(
+                children: [
+                  if (item.horseless || item.horse == null || item.access == null)
+                    AppInitialsCircle(initials: '?', color: colors.muted, size: AppSize.horseAvatar)
+                  else
+                    HorseAvatar(
+                      item: HorseItem(horse: item.horse!, access: item.access!),
+                    ),
+                  const SizedBox(width: AppSpace.m),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name, style: AppText.title.copyWith(color: colors.ink)),
+                        Text(workoutWhen(context, item.date), style: AppText.small.copyWith(color: colors.muted)),
+                        if (session.length > 1 || showPending) ...[
+                          const SizedBox(height: AppSpace.xs),
+                          Wrap(
+                            spacing: AppSpace.xs,
+                            runSpacing: AppSpace.xs,
+                            children: [
+                              if (session.length > 1)
+                                GestureDetector(
+                                  onTap: () async {
+                                    final id = await showSessionSheet(context, item, session);
+                                    if (id != null && id != item.id) onJump(id);
+                                  },
+                                  child: HorseTag(
+                                    icon: Icons.groups_outlined,
+                                    label: l10n.workoutSession(session.length),
+                                    background: colors.primaryContainer,
+                                    ink: colors.onPrimaryContainer,
+                                  ),
+                                ),
+                              if (showPending)
+                                HorseTag(
+                                  icon: item.quarantined ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
+                                  label: l10n.workoutPendingBadge,
+                                  background: item.quarantined ? colors.errorContainer : colors.surfaceHigh,
+                                  ink: item.quarantined ? colors.error : colors.ink,
+                                ),
+                            ],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  if (item.canAssign)
+                    AppButton(
+                      label: l10n.workoutAssign,
+                      icon: Icons.link_rounded,
+                      size: AppButtonSize.compact,
+                      expand: false,
+                      onPressed: () => showAssignHorseSheet(context, item),
+                    )
+                  else if (item.canShare)
+                    AppIconButton(
+                      icon: Icons.share_outlined,
+                      semanticLabel: l10n.workoutShare,
+                      onPressed: () => showWorkoutShareSheet(context, item),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppSpace.m),
+              AppCardTabs(
+                labels: [l10n.workoutTabWork, l10n.workoutTabGallery(item.media.length), l10n.workoutTabData],
+              ),
+              const SizedBox(height: AppSpace.m),
+              // El bloqueado: solo lectura total (cuadro 13).
+              if (item.blocked && item.blockedSince != null) ...[
+                AppMessage(text: l10n.workoutBlockedSince(shortDate(context, item.blockedSince!))),
+                const SizedBox(height: AppSpace.m),
+              ],
+              ListenableBuilder(
+                listenable: tabs,
+                builder: (context, _) => switch (tabs.index) {
+                  0 => WorkoutWorkTab(item: item),
+                  1 => WorkoutGalleryTab(item: item),
+                  _ => WorkoutDataTab(item: item, onDeleted: () {}),
+                },
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+// La barra de abajo del carrusel (navegación v3): ‹ Anterior · N de M · Siguiente ›. Anterior va al más viejo.
+class _PagerBar extends StatelessWidget {
+  const _PagerBar({required this.number, required this.total, this.onPrevious, this.onNext});
+
+  final int number;
+  final int total;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    Widget side(IconData icon, String label, VoidCallback? onTap, CrossAxisAlignment align) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: align,
+      children: [
+        AppIconButton(icon: icon, semanticLabel: label, onPressed: onTap),
+        const SizedBox(height: AppSpace.xxs),
+        Text(label, style: AppText.label.copyWith(color: onTap == null ? colors.muted : colors.ink)),
+      ],
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.s),
+      decoration: BoxDecoration(
+        color: colors.card,
+        border: Border(top: BorderSide(color: colors.line)),
+      ),
+      child: Row(
+        children: [
+          side(Icons.chevron_left_rounded, l10n.pagerPrevious, onPrevious, CrossAxisAlignment.start),
+          Expanded(
+            child: Text(
+              l10n.pagerCount(number, total),
+              textAlign: TextAlign.center,
+              style: AppText.link.copyWith(color: colors.primary),
+            ),
+          ),
+          side(Icons.chevron_right_rounded, l10n.pagerNext, onNext, CrossAxisAlignment.end),
+        ],
+      ),
+    );
+  }
+}

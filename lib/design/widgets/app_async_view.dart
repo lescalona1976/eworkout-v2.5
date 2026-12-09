@@ -50,14 +50,25 @@ class AppAsyncView extends StatelessWidget {
 }
 
 // El mensaje de una pantalla sin datos, sin red o con error: el ícono grande, el título y, si hace falta, reintentar. Lo usan
-// `AppAsyncView` y las pantallas con su propio vacío (el reporte de comentarios).
+// `AppAsyncView` y las pantallas con su propio vacío (el reporte de comentarios). El botón dice «Reintentar» salvo que la
+// pantalla pida otro (los Trabajos filtrados sin resultados: «Limpiar filtros»).
 class AppStateMessage extends StatelessWidget {
-  const AppStateMessage({super.key, required this.icon, required this.title, this.body, this.onRetry});
+  const AppStateMessage({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.body,
+    this.onRetry,
+    this.actionLabel,
+    this.actionIcon,
+  });
 
   final IconData icon;
   final String title;
   final String? body;
   final VoidCallback? onRetry;
+  final String? actionLabel;
+  final IconData? actionIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -88,8 +99,8 @@ class AppStateMessage extends StatelessWidget {
               if (onRetry != null) ...[
                 const SizedBox(height: AppSpace.l),
                 AppButton(
-                  label: AppLocalizations.of(context).retry,
-                  icon: Icons.refresh_rounded,
+                  label: actionLabel ?? AppLocalizations.of(context).retry,
+                  icon: actionIcon ?? Icons.refresh_rounded,
                   onPressed: onRetry,
                   variant: AppButtonVariant.outline,
                   expand: false,

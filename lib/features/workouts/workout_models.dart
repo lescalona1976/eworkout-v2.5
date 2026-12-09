@@ -57,6 +57,20 @@ class WorkoutLap {
   Map<String, Object?> toJson() => {'lap': lap, 'timeMs': timeMs, 'totalMs': totalMs, 'speedMph': speedMph};
 }
 
+// La velocidad de un lapso como la base y el API 2.0 (200 m por lapso, `workouts.model.ts`): 13 s dan 34.416 mph.
+// Con la distancia confirmada (`actualDistanceFurlongs`) distinta de los lapsos, se corrige por ella (`calculateSpeedMphForDistance`).
+double lapSpeedMph(int timeMs, {int? actualFurlongs, int? recordedLaps}) {
+  if (timeMs <= 0) return 0;
+  // Los redondeos de `calculate_lap_speed_mph` (la base) y del API 2.0 (`LAP_MILES`): millas y horas a 6 decimales.
+  const miles = 0.124275;
+  final hours = (timeMs / 3600000 * 1e6).round() / 1e6;
+  final speed = miles / hours;
+  if (actualFurlongs == null || recordedLaps == null || recordedLaps <= 0 || actualFurlongs == recordedLaps) {
+    return speed;
+  }
+  return speed * actualFurlongs / recordedLaps;
+}
+
 List<WorkoutLap> decodeLaps(String raw) {
   try {
     return [for (final item in jsonDecode(raw) as List) WorkoutLap.fromJson(Map<String, dynamic>.from(item as Map))];
@@ -141,13 +155,22 @@ List<WorkoutMedia> decodeMedia(String? raw) {
 
 // El clima al tomarlo, con las claves de la 2.3.1. Solo lectura.
 class WorkoutWeather {
-  const WorkoutWeather({this.temperature, this.humidity, this.windSpeed, this.windDirection, this.condition});
+  const WorkoutWeather({
+    this.temperature,
+    this.humidity,
+    this.windSpeed,
+    this.windDirection,
+    this.condition,
+    this.recordedAt,
+  });
 
   final double? temperature;
   final double? humidity;
   final double? windSpeed;
   final String? windDirection;
   final String? condition;
+  // La hora del lugar al tomarlo, sin zona, como la guardan la 2.3.1 y eAuction.
+  final DateTime? recordedAt;
 
   static WorkoutWeather? parse(String? raw) {
     if (raw == null || raw.isEmpty) return null;
@@ -161,6 +184,7 @@ class WorkoutWeather {
         windSpeed: number(json['windSpeed']),
         windDirection: json['windDirection'] as String?,
         condition: json['condition'] as String?,
+        recordedAt: DateTime.tryParse('${json['recordedAt'] ?? ''}'),
       );
       return weather.temperature == null && weather.humidity == null && weather.windSpeed == null ? null : weather;
     } catch (_) {

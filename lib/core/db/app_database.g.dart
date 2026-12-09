@@ -3,15 +3,12 @@
 part of 'app_database.dart';
 
 // ignore_for_file: type=lint
-class $HorseTableTable extends HorseTable
-    with TableInfo<$HorseTableTable, HorseRow> {
+class $HorseTableTable extends HorseTable with TableInfo<$HorseTableTable, HorseRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $HorseTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _versionMeta = const VerificationMeta(
-    'version',
-  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -21,9 +18,7 @@ class $HorseTableTable extends HorseTable
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
-    'serverUpdatedAt',
-  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta('serverUpdatedAt');
   @override
   late final GeneratedColumn<String> serverUpdatedAt = GeneratedColumn<String>(
     'serverUpdatedAt',
@@ -32,21 +27,16 @@ class $HorseTableTable extends HorseTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta(
-    'localUpdatedAt',
-  );
+  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta('localUpdatedAt');
   @override
-  late final GeneratedColumn<DateTime> localUpdatedAt =
-      GeneratedColumn<DateTime>(
-        'localUpdatedAt',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta(
-    'dirtyFields',
+  late final GeneratedColumn<DateTime> localUpdatedAt = GeneratedColumn<DateTime>(
+    'localUpdatedAt',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta('dirtyFields');
   @override
   late final GeneratedColumn<String> dirtyFields = GeneratedColumn<String>(
     'dirtyFields',
@@ -56,9 +46,7 @@ class $HorseTableTable extends HorseTable
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _syncStateMeta = const VerificationMeta(
-    'syncState',
-  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta('syncState');
   @override
   late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
     'syncState',
@@ -68,9 +56,7 @@ class $HorseTableTable extends HorseTable
     requiredDuringInsert: false,
     defaultValue: const Constant('synced'),
   );
-  static const VerificationMeta _quarantineCodeMeta = const VerificationMeta(
-    'quarantineCode',
-  );
+  static const VerificationMeta _quarantineCodeMeta = const VerificationMeta('quarantineCode');
   @override
   late final GeneratedColumn<String> quarantineCode = GeneratedColumn<String>(
     'quarantineCode',
@@ -98,17 +84,15 @@ class $HorseTableTable extends HorseTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _registrationNumberMeta =
-      const VerificationMeta('registrationNumber');
+  static const VerificationMeta _registrationNumberMeta = const VerificationMeta('registrationNumber');
   @override
-  late final GeneratedColumn<String> registrationNumber =
-      GeneratedColumn<String>(
-        'registrationNumber',
-        aliasedName,
-        true,
-        type: DriftSqlType.string,
-        requiredDuringInsert: false,
-      );
+  late final GeneratedColumn<String> registrationNumber = GeneratedColumn<String>(
+    'registrationNumber',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _genderMeta = const VerificationMeta('gender');
   @override
   late final GeneratedColumn<String> gender = GeneratedColumn<String>(
@@ -200,9 +184,7 @@ class $HorseTableTable extends HorseTable
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
-  static const VerificationMeta _registerDateMeta = const VerificationMeta(
-    'registerDate',
-  );
+  static const VerificationMeta _registerDateMeta = const VerificationMeta('registerDate');
   @override
   late final GeneratedColumn<String> registerDate = GeneratedColumn<String>(
     'registerDate',
@@ -211,9 +193,7 @@ class $HorseTableTable extends HorseTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta(
-    'createdBy',
-  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'createdBy',
@@ -222,9 +202,7 @@ class $HorseTableTable extends HorseTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updatedBy',
@@ -264,58 +242,34 @@ class $HorseTableTable extends HorseTable
   String get actualTableName => $name;
   static const String $name = 'horse';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<HorseRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<HorseRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('version')) {
-      context.handle(
-        _versionMeta,
-        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
-      );
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
     }
     if (data.containsKey('serverUpdatedAt')) {
       context.handle(
         _serverUpdatedAtMeta,
-        serverUpdatedAt.isAcceptableOrUnknown(
-          data['serverUpdatedAt']!,
-          _serverUpdatedAtMeta,
-        ),
+        serverUpdatedAt.isAcceptableOrUnknown(data['serverUpdatedAt']!, _serverUpdatedAtMeta),
       );
     }
     if (data.containsKey('localUpdatedAt')) {
       context.handle(
         _localUpdatedAtMeta,
-        localUpdatedAt.isAcceptableOrUnknown(
-          data['localUpdatedAt']!,
-          _localUpdatedAtMeta,
-        ),
+        localUpdatedAt.isAcceptableOrUnknown(data['localUpdatedAt']!, _localUpdatedAtMeta),
       );
     }
     if (data.containsKey('dirtyFields')) {
-      context.handle(
-        _dirtyFieldsMeta,
-        dirtyFields.isAcceptableOrUnknown(
-          data['dirtyFields']!,
-          _dirtyFieldsMeta,
-        ),
-      );
+      context.handle(_dirtyFieldsMeta, dirtyFields.isAcceptableOrUnknown(data['dirtyFields']!, _dirtyFieldsMeta));
     }
     if (data.containsKey('syncState')) {
-      context.handle(
-        _syncStateMeta,
-        syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta),
-      );
+      context.handle(_syncStateMeta, syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta));
     }
     if (data.containsKey('quarantineCode')) {
       context.handle(
         _quarantineCodeMeta,
-        quarantineCode.isAcceptableOrUnknown(
-          data['quarantineCode']!,
-          _quarantineCodeMeta,
-        ),
+        quarantineCode.isAcceptableOrUnknown(data['quarantineCode']!, _quarantineCodeMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -324,100 +278,52 @@ class $HorseTableTable extends HorseTable
       context.missing(_idMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(
-        _nameMeta,
-        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
-      );
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     }
     if (data.containsKey('registrationNumber')) {
       context.handle(
         _registrationNumberMeta,
-        registrationNumber.isAcceptableOrUnknown(
-          data['registrationNumber']!,
-          _registrationNumberMeta,
-        ),
+        registrationNumber.isAcceptableOrUnknown(data['registrationNumber']!, _registrationNumberMeta),
       );
     }
     if (data.containsKey('gender')) {
-      context.handle(
-        _genderMeta,
-        gender.isAcceptableOrUnknown(data['gender']!, _genderMeta),
-      );
+      context.handle(_genderMeta, gender.isAcceptableOrUnknown(data['gender']!, _genderMeta));
     }
     if (data.containsKey('color')) {
-      context.handle(
-        _colorMeta,
-        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
-      );
+      context.handle(_colorMeta, color.isAcceptableOrUnknown(data['color']!, _colorMeta));
     }
     if (data.containsKey('breed')) {
-      context.handle(
-        _breedMeta,
-        breed.isAcceptableOrUnknown(data['breed']!, _breedMeta),
-      );
+      context.handle(_breedMeta, breed.isAcceptableOrUnknown(data['breed']!, _breedMeta));
     }
     if (data.containsKey('sire')) {
-      context.handle(
-        _sireMeta,
-        sire.isAcceptableOrUnknown(data['sire']!, _sireMeta),
-      );
+      context.handle(_sireMeta, sire.isAcceptableOrUnknown(data['sire']!, _sireMeta));
     }
     if (data.containsKey('dame')) {
-      context.handle(
-        _dameMeta,
-        dame.isAcceptableOrUnknown(data['dame']!, _dameMeta),
-      );
+      context.handle(_dameMeta, dame.isAcceptableOrUnknown(data['dame']!, _dameMeta));
     }
     if (data.containsKey('dob')) {
-      context.handle(
-        _dobMeta,
-        dob.isAcceptableOrUnknown(data['dob']!, _dobMeta),
-      );
+      context.handle(_dobMeta, dob.isAcceptableOrUnknown(data['dob']!, _dobMeta));
     }
     if (data.containsKey('weight')) {
-      context.handle(
-        _weightMeta,
-        weight.isAcceptableOrUnknown(data['weight']!, _weightMeta),
-      );
+      context.handle(_weightMeta, weight.isAcceptableOrUnknown(data['weight']!, _weightMeta));
     }
     if (data.containsKey('height')) {
-      context.handle(
-        _heightMeta,
-        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
-      );
+      context.handle(_heightMeta, height.isAcceptableOrUnknown(data['height']!, _heightMeta));
     }
     if (data.containsKey('media')) {
-      context.handle(
-        _mediaMeta,
-        media.isAcceptableOrUnknown(data['media']!, _mediaMeta),
-      );
+      context.handle(_mediaMeta, media.isAcceptableOrUnknown(data['media']!, _mediaMeta));
     }
     if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
     }
     if (data.containsKey('registerDate')) {
-      context.handle(
-        _registerDateMeta,
-        registerDate.isAcceptableOrUnknown(
-          data['registerDate']!,
-          _registerDateMeta,
-        ),
-      );
+      context.handle(_registerDateMeta, registerDate.isAcceptableOrUnknown(data['registerDate']!, _registerDateMeta));
     }
     if (data.containsKey('createdBy')) {
-      context.handle(
-        _createdByMeta,
-        createdBy.isAcceptableOrUnknown(data['createdBy']!, _createdByMeta),
-      );
+      context.handle(_createdByMeta, createdBy.isAcceptableOrUnknown(data['createdBy']!, _createdByMeta));
     }
     if (data.containsKey('updatedBy')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updatedBy']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updatedBy']!, _updatedByMeta));
     }
     return context;
   }
@@ -428,10 +334,7 @@ class $HorseTableTable extends HorseTable
   HorseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return HorseRow(
-      version: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}version'],
-      )!,
+      version: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}version'])!,
       serverUpdatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}serverUpdatedAt'],
@@ -440,82 +343,28 @@ class $HorseTableTable extends HorseTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}localUpdatedAt'],
       ),
-      dirtyFields: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dirtyFields'],
-      )!,
-      syncState: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}syncState'],
-      )!,
-      quarantineCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}quarantineCode'],
-      ),
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      name: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}name'],
-      )!,
+      dirtyFields: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dirtyFields'])!,
+      syncState: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}syncState'])!,
+      quarantineCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}quarantineCode']),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
       registrationNumber: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}registrationNumber'],
       ),
-      gender: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}gender'],
-      ),
-      color: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}color'],
-      ),
-      breed: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}breed'],
-      ),
-      sire: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sire'],
-      ),
-      dame: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dame'],
-      ),
-      dob: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dob'],
-      ),
-      weight: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}weight'],
-      ),
-      height: attachedDatabase.typeMapping.read(
-        DriftSqlType.double,
-        data['${effectivePrefix}height'],
-      ),
-      media: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}media'],
-      ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}status'],
-      )!,
-      registerDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}registerDate'],
-      ),
-      createdBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}createdBy'],
-      ),
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updatedBy'],
-      ),
+      gender: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}gender']),
+      color: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}color']),
+      breed: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}breed']),
+      sire: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sire']),
+      dame: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dame']),
+      dob: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dob']),
+      weight: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}weight']),
+      height: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}height']),
+      media: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}media']),
+      status: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}status'])!,
+      registerDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}registerDate']),
+      createdBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}createdBy']),
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updatedBy']),
     );
   }
 
@@ -635,60 +484,31 @@ class HorseRow extends DataClass implements Insertable<HorseRow> {
   HorseTableCompanion toCompanion(bool nullToAbsent) {
     return HorseTableCompanion(
       version: Value(version),
-      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverUpdatedAt),
-      localUpdatedAt: localUpdatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(localUpdatedAt),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent ? const Value.absent() : Value(serverUpdatedAt),
+      localUpdatedAt: localUpdatedAt == null && nullToAbsent ? const Value.absent() : Value(localUpdatedAt),
       dirtyFields: Value(dirtyFields),
       syncState: Value(syncState),
-      quarantineCode: quarantineCode == null && nullToAbsent
-          ? const Value.absent()
-          : Value(quarantineCode),
+      quarantineCode: quarantineCode == null && nullToAbsent ? const Value.absent() : Value(quarantineCode),
       id: Value(id),
       name: Value(name),
-      registrationNumber: registrationNumber == null && nullToAbsent
-          ? const Value.absent()
-          : Value(registrationNumber),
-      gender: gender == null && nullToAbsent
-          ? const Value.absent()
-          : Value(gender),
-      color: color == null && nullToAbsent
-          ? const Value.absent()
-          : Value(color),
-      breed: breed == null && nullToAbsent
-          ? const Value.absent()
-          : Value(breed),
+      registrationNumber: registrationNumber == null && nullToAbsent ? const Value.absent() : Value(registrationNumber),
+      gender: gender == null && nullToAbsent ? const Value.absent() : Value(gender),
+      color: color == null && nullToAbsent ? const Value.absent() : Value(color),
+      breed: breed == null && nullToAbsent ? const Value.absent() : Value(breed),
       sire: sire == null && nullToAbsent ? const Value.absent() : Value(sire),
       dame: dame == null && nullToAbsent ? const Value.absent() : Value(dame),
       dob: dob == null && nullToAbsent ? const Value.absent() : Value(dob),
-      weight: weight == null && nullToAbsent
-          ? const Value.absent()
-          : Value(weight),
-      height: height == null && nullToAbsent
-          ? const Value.absent()
-          : Value(height),
-      media: media == null && nullToAbsent
-          ? const Value.absent()
-          : Value(media),
+      weight: weight == null && nullToAbsent ? const Value.absent() : Value(weight),
+      height: height == null && nullToAbsent ? const Value.absent() : Value(height),
+      media: media == null && nullToAbsent ? const Value.absent() : Value(media),
       status: Value(status),
-      registerDate: registerDate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(registerDate),
-      createdBy: createdBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(createdBy),
-      updatedBy: updatedBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedBy),
+      registerDate: registerDate == null && nullToAbsent ? const Value.absent() : Value(registerDate),
+      createdBy: createdBy == null && nullToAbsent ? const Value.absent() : Value(createdBy),
+      updatedBy: updatedBy == null && nullToAbsent ? const Value.absent() : Value(updatedBy),
     );
   }
 
-  factory HorseRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory HorseRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return HorseRow(
       version: serializer.fromJson<int>(json['version']),
@@ -699,9 +519,7 @@ class HorseRow extends DataClass implements Insertable<HorseRow> {
       quarantineCode: serializer.fromJson<String?>(json['quarantineCode']),
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
-      registrationNumber: serializer.fromJson<String?>(
-        json['registrationNumber'],
-      ),
+      registrationNumber: serializer.fromJson<String?>(json['registrationNumber']),
       gender: serializer.fromJson<String?>(json['gender']),
       color: serializer.fromJson<String?>(json['color']),
       breed: serializer.fromJson<String?>(json['breed']),
@@ -771,22 +589,14 @@ class HorseRow extends DataClass implements Insertable<HorseRow> {
     Value<String?> updatedBy = const Value.absent(),
   }) => HorseRow(
     version: version ?? this.version,
-    serverUpdatedAt: serverUpdatedAt.present
-        ? serverUpdatedAt.value
-        : this.serverUpdatedAt,
-    localUpdatedAt: localUpdatedAt.present
-        ? localUpdatedAt.value
-        : this.localUpdatedAt,
+    serverUpdatedAt: serverUpdatedAt.present ? serverUpdatedAt.value : this.serverUpdatedAt,
+    localUpdatedAt: localUpdatedAt.present ? localUpdatedAt.value : this.localUpdatedAt,
     dirtyFields: dirtyFields ?? this.dirtyFields,
     syncState: syncState ?? this.syncState,
-    quarantineCode: quarantineCode.present
-        ? quarantineCode.value
-        : this.quarantineCode,
+    quarantineCode: quarantineCode.present ? quarantineCode.value : this.quarantineCode,
     id: id ?? this.id,
     name: name ?? this.name,
-    registrationNumber: registrationNumber.present
-        ? registrationNumber.value
-        : this.registrationNumber,
+    registrationNumber: registrationNumber.present ? registrationNumber.value : this.registrationNumber,
     gender: gender.present ? gender.value : this.gender,
     color: color.present ? color.value : this.color,
     breed: breed.present ? breed.value : this.breed,
@@ -804,24 +614,14 @@ class HorseRow extends DataClass implements Insertable<HorseRow> {
   HorseRow copyWithCompanion(HorseTableCompanion data) {
     return HorseRow(
       version: data.version.present ? data.version.value : this.version,
-      serverUpdatedAt: data.serverUpdatedAt.present
-          ? data.serverUpdatedAt.value
-          : this.serverUpdatedAt,
-      localUpdatedAt: data.localUpdatedAt.present
-          ? data.localUpdatedAt.value
-          : this.localUpdatedAt,
-      dirtyFields: data.dirtyFields.present
-          ? data.dirtyFields.value
-          : this.dirtyFields,
+      serverUpdatedAt: data.serverUpdatedAt.present ? data.serverUpdatedAt.value : this.serverUpdatedAt,
+      localUpdatedAt: data.localUpdatedAt.present ? data.localUpdatedAt.value : this.localUpdatedAt,
+      dirtyFields: data.dirtyFields.present ? data.dirtyFields.value : this.dirtyFields,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      quarantineCode: data.quarantineCode.present
-          ? data.quarantineCode.value
-          : this.quarantineCode,
+      quarantineCode: data.quarantineCode.present ? data.quarantineCode.value : this.quarantineCode,
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      registrationNumber: data.registrationNumber.present
-          ? data.registrationNumber.value
-          : this.registrationNumber,
+      registrationNumber: data.registrationNumber.present ? data.registrationNumber.value : this.registrationNumber,
       gender: data.gender.present ? data.gender.value : this.gender,
       color: data.color.present ? data.color.value : this.color,
       breed: data.breed.present ? data.breed.value : this.breed,
@@ -832,9 +632,7 @@ class HorseRow extends DataClass implements Insertable<HorseRow> {
       height: data.height.present ? data.height.value : this.height,
       media: data.media.present ? data.media.value : this.media,
       status: data.status.present ? data.status.value : this.status,
-      registerDate: data.registerDate.present
-          ? data.registerDate.value
-          : this.registerDate,
+      registerDate: data.registerDate.present ? data.registerDate.value : this.registerDate,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
     );
@@ -1206,15 +1004,12 @@ class HorseTableCompanion extends UpdateCompanion<HorseRow> {
   }
 }
 
-class $UserHorseTableTable extends UserHorseTable
-    with TableInfo<$UserHorseTableTable, UserHorseRow> {
+class $UserHorseTableTable extends UserHorseTable with TableInfo<$UserHorseTableTable, UserHorseRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $UserHorseTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _versionMeta = const VerificationMeta(
-    'version',
-  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -1224,9 +1019,7 @@ class $UserHorseTableTable extends UserHorseTable
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
-    'serverUpdatedAt',
-  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta('serverUpdatedAt');
   @override
   late final GeneratedColumn<String> serverUpdatedAt = GeneratedColumn<String>(
     'serverUpdatedAt',
@@ -1235,21 +1028,16 @@ class $UserHorseTableTable extends UserHorseTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta(
-    'localUpdatedAt',
-  );
+  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta('localUpdatedAt');
   @override
-  late final GeneratedColumn<DateTime> localUpdatedAt =
-      GeneratedColumn<DateTime>(
-        'localUpdatedAt',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta(
-    'dirtyFields',
+  late final GeneratedColumn<DateTime> localUpdatedAt = GeneratedColumn<DateTime>(
+    'localUpdatedAt',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta('dirtyFields');
   @override
   late final GeneratedColumn<String> dirtyFields = GeneratedColumn<String>(
     'dirtyFields',
@@ -1259,9 +1047,7 @@ class $UserHorseTableTable extends UserHorseTable
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _syncStateMeta = const VerificationMeta(
-    'syncState',
-  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta('syncState');
   @override
   late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
     'syncState',
@@ -1271,9 +1057,7 @@ class $UserHorseTableTable extends UserHorseTable
     requiredDuringInsert: false,
     defaultValue: const Constant('synced'),
   );
-  static const VerificationMeta _quarantineCodeMeta = const VerificationMeta(
-    'quarantineCode',
-  );
+  static const VerificationMeta _quarantineCodeMeta = const VerificationMeta('quarantineCode');
   @override
   late final GeneratedColumn<String> quarantineCode = GeneratedColumn<String>(
     'quarantineCode',
@@ -1300,9 +1084,7 @@ class $UserHorseTableTable extends UserHorseTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _idHorseMeta = const VerificationMeta(
-    'idHorse',
-  );
+  static const VerificationMeta _idHorseMeta = const VerificationMeta('idHorse');
   @override
   late final GeneratedColumn<String> idHorse = GeneratedColumn<String>(
     'idHorse',
@@ -1310,13 +1092,9 @@ class $UserHorseTableTable extends UserHorseTable
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES horse (id) ON DELETE CASCADE',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES horse (id) ON DELETE CASCADE'),
   );
-  static const VerificationMeta _accessTypeMeta = const VerificationMeta(
-    'accessType',
-  );
+  static const VerificationMeta _accessTypeMeta = const VerificationMeta('accessType');
   @override
   late final GeneratedColumn<String> accessType = GeneratedColumn<String>(
     'accessType',
@@ -1333,14 +1111,10 @@ class $UserHorseTableTable extends UserHorseTable
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("isNew" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("isNew" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
-    'isFavorite',
-  );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta('isFavorite');
   @override
   late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
     'isFavorite',
@@ -1348,14 +1122,10 @@ class $UserHorseTableTable extends UserHorseTable
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("isFavorite" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("isFavorite" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _firstAccessAtMeta = const VerificationMeta(
-    'firstAccessAt',
-  );
+  static const VerificationMeta _firstAccessAtMeta = const VerificationMeta('firstAccessAt');
   @override
   late final GeneratedColumn<String> firstAccessAt = GeneratedColumn<String>(
     'firstAccessAt',
@@ -1364,9 +1134,7 @@ class $UserHorseTableTable extends UserHorseTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _accessChangedAtMeta = const VerificationMeta(
-    'accessChangedAt',
-  );
+  static const VerificationMeta _accessChangedAtMeta = const VerificationMeta('accessChangedAt');
   @override
   late final GeneratedColumn<String> accessChangedAt = GeneratedColumn<String>(
     'accessChangedAt',
@@ -1375,9 +1143,7 @@ class $UserHorseTableTable extends UserHorseTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _registerDateMeta = const VerificationMeta(
-    'registerDate',
-  );
+  static const VerificationMeta _registerDateMeta = const VerificationMeta('registerDate');
   @override
   late final GeneratedColumn<String> registerDate = GeneratedColumn<String>(
     'registerDate',
@@ -1386,9 +1152,7 @@ class $UserHorseTableTable extends UserHorseTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta(
-    'createdBy',
-  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'createdBy',
@@ -1422,58 +1186,34 @@ class $UserHorseTableTable extends UserHorseTable
   String get actualTableName => $name;
   static const String $name = 'userhorse';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<UserHorseRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<UserHorseRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('version')) {
-      context.handle(
-        _versionMeta,
-        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
-      );
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
     }
     if (data.containsKey('serverUpdatedAt')) {
       context.handle(
         _serverUpdatedAtMeta,
-        serverUpdatedAt.isAcceptableOrUnknown(
-          data['serverUpdatedAt']!,
-          _serverUpdatedAtMeta,
-        ),
+        serverUpdatedAt.isAcceptableOrUnknown(data['serverUpdatedAt']!, _serverUpdatedAtMeta),
       );
     }
     if (data.containsKey('localUpdatedAt')) {
       context.handle(
         _localUpdatedAtMeta,
-        localUpdatedAt.isAcceptableOrUnknown(
-          data['localUpdatedAt']!,
-          _localUpdatedAtMeta,
-        ),
+        localUpdatedAt.isAcceptableOrUnknown(data['localUpdatedAt']!, _localUpdatedAtMeta),
       );
     }
     if (data.containsKey('dirtyFields')) {
-      context.handle(
-        _dirtyFieldsMeta,
-        dirtyFields.isAcceptableOrUnknown(
-          data['dirtyFields']!,
-          _dirtyFieldsMeta,
-        ),
-      );
+      context.handle(_dirtyFieldsMeta, dirtyFields.isAcceptableOrUnknown(data['dirtyFields']!, _dirtyFieldsMeta));
     }
     if (data.containsKey('syncState')) {
-      context.handle(
-        _syncStateMeta,
-        syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta),
-      );
+      context.handle(_syncStateMeta, syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta));
     }
     if (data.containsKey('quarantineCode')) {
       context.handle(
         _quarantineCodeMeta,
-        quarantineCode.isAcceptableOrUnknown(
-          data['quarantineCode']!,
-          _quarantineCodeMeta,
-        ),
+        quarantineCode.isAcceptableOrUnknown(data['quarantineCode']!, _quarantineCodeMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -1482,73 +1222,43 @@ class $UserHorseTableTable extends UserHorseTable
       context.missing(_idMeta);
     }
     if (data.containsKey('idUser')) {
-      context.handle(
-        _idUserMeta,
-        idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta),
-      );
+      context.handle(_idUserMeta, idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta));
     } else if (isInserting) {
       context.missing(_idUserMeta);
     }
     if (data.containsKey('idHorse')) {
-      context.handle(
-        _idHorseMeta,
-        idHorse.isAcceptableOrUnknown(data['idHorse']!, _idHorseMeta),
-      );
+      context.handle(_idHorseMeta, idHorse.isAcceptableOrUnknown(data['idHorse']!, _idHorseMeta));
     } else if (isInserting) {
       context.missing(_idHorseMeta);
     }
     if (data.containsKey('accessType')) {
-      context.handle(
-        _accessTypeMeta,
-        accessType.isAcceptableOrUnknown(data['accessType']!, _accessTypeMeta),
-      );
+      context.handle(_accessTypeMeta, accessType.isAcceptableOrUnknown(data['accessType']!, _accessTypeMeta));
     } else if (isInserting) {
       context.missing(_accessTypeMeta);
     }
     if (data.containsKey('isNew')) {
-      context.handle(
-        _isNewMeta,
-        isNew.isAcceptableOrUnknown(data['isNew']!, _isNewMeta),
-      );
+      context.handle(_isNewMeta, isNew.isAcceptableOrUnknown(data['isNew']!, _isNewMeta));
     }
     if (data.containsKey('isFavorite')) {
-      context.handle(
-        _isFavoriteMeta,
-        isFavorite.isAcceptableOrUnknown(data['isFavorite']!, _isFavoriteMeta),
-      );
+      context.handle(_isFavoriteMeta, isFavorite.isAcceptableOrUnknown(data['isFavorite']!, _isFavoriteMeta));
     }
     if (data.containsKey('firstAccessAt')) {
       context.handle(
         _firstAccessAtMeta,
-        firstAccessAt.isAcceptableOrUnknown(
-          data['firstAccessAt']!,
-          _firstAccessAtMeta,
-        ),
+        firstAccessAt.isAcceptableOrUnknown(data['firstAccessAt']!, _firstAccessAtMeta),
       );
     }
     if (data.containsKey('accessChangedAt')) {
       context.handle(
         _accessChangedAtMeta,
-        accessChangedAt.isAcceptableOrUnknown(
-          data['accessChangedAt']!,
-          _accessChangedAtMeta,
-        ),
+        accessChangedAt.isAcceptableOrUnknown(data['accessChangedAt']!, _accessChangedAtMeta),
       );
     }
     if (data.containsKey('registerDate')) {
-      context.handle(
-        _registerDateMeta,
-        registerDate.isAcceptableOrUnknown(
-          data['registerDate']!,
-          _registerDateMeta,
-        ),
-      );
+      context.handle(_registerDateMeta, registerDate.isAcceptableOrUnknown(data['registerDate']!, _registerDateMeta));
     }
     if (data.containsKey('createdBy')) {
-      context.handle(
-        _createdByMeta,
-        createdBy.isAcceptableOrUnknown(data['createdBy']!, _createdByMeta),
-      );
+      context.handle(_createdByMeta, createdBy.isAcceptableOrUnknown(data['createdBy']!, _createdByMeta));
     }
     return context;
   }
@@ -1563,10 +1273,7 @@ class $UserHorseTableTable extends UserHorseTable
   UserHorseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return UserHorseRow(
-      version: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}version'],
-      )!,
+      version: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}version'])!,
       serverUpdatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}serverUpdatedAt'],
@@ -1575,58 +1282,22 @@ class $UserHorseTableTable extends UserHorseTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}localUpdatedAt'],
       ),
-      dirtyFields: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dirtyFields'],
-      )!,
-      syncState: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}syncState'],
-      )!,
-      quarantineCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}quarantineCode'],
-      ),
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      idUser: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idUser'],
-      )!,
-      idHorse: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idHorse'],
-      )!,
-      accessType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}accessType'],
-      )!,
-      isNew: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}isNew'],
-      )!,
-      isFavorite: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}isFavorite'],
-      )!,
-      firstAccessAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}firstAccessAt'],
-      ),
+      dirtyFields: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dirtyFields'])!,
+      syncState: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}syncState'])!,
+      quarantineCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}quarantineCode']),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      idUser: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idUser'])!,
+      idHorse: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idHorse'])!,
+      accessType: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}accessType'])!,
+      isNew: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}isNew'])!,
+      isFavorite: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}isFavorite'])!,
+      firstAccessAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}firstAccessAt']),
       accessChangedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}accessChangedAt'],
       ),
-      registerDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}registerDate'],
-      ),
-      createdBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}createdBy'],
-      ),
+      registerDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}registerDate']),
+      createdBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}createdBy']),
     );
   }
 
@@ -1710,42 +1381,25 @@ class UserHorseRow extends DataClass implements Insertable<UserHorseRow> {
   UserHorseTableCompanion toCompanion(bool nullToAbsent) {
     return UserHorseTableCompanion(
       version: Value(version),
-      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverUpdatedAt),
-      localUpdatedAt: localUpdatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(localUpdatedAt),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent ? const Value.absent() : Value(serverUpdatedAt),
+      localUpdatedAt: localUpdatedAt == null && nullToAbsent ? const Value.absent() : Value(localUpdatedAt),
       dirtyFields: Value(dirtyFields),
       syncState: Value(syncState),
-      quarantineCode: quarantineCode == null && nullToAbsent
-          ? const Value.absent()
-          : Value(quarantineCode),
+      quarantineCode: quarantineCode == null && nullToAbsent ? const Value.absent() : Value(quarantineCode),
       id: Value(id),
       idUser: Value(idUser),
       idHorse: Value(idHorse),
       accessType: Value(accessType),
       isNew: Value(isNew),
       isFavorite: Value(isFavorite),
-      firstAccessAt: firstAccessAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(firstAccessAt),
-      accessChangedAt: accessChangedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(accessChangedAt),
-      registerDate: registerDate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(registerDate),
-      createdBy: createdBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(createdBy),
+      firstAccessAt: firstAccessAt == null && nullToAbsent ? const Value.absent() : Value(firstAccessAt),
+      accessChangedAt: accessChangedAt == null && nullToAbsent ? const Value.absent() : Value(accessChangedAt),
+      registerDate: registerDate == null && nullToAbsent ? const Value.absent() : Value(registerDate),
+      createdBy: createdBy == null && nullToAbsent ? const Value.absent() : Value(createdBy),
     );
   }
 
-  factory UserHorseRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory UserHorseRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return UserHorseRow(
       version: serializer.fromJson<int>(json['version']),
@@ -1808,67 +1462,39 @@ class UserHorseRow extends DataClass implements Insertable<UserHorseRow> {
     Value<String?> createdBy = const Value.absent(),
   }) => UserHorseRow(
     version: version ?? this.version,
-    serverUpdatedAt: serverUpdatedAt.present
-        ? serverUpdatedAt.value
-        : this.serverUpdatedAt,
-    localUpdatedAt: localUpdatedAt.present
-        ? localUpdatedAt.value
-        : this.localUpdatedAt,
+    serverUpdatedAt: serverUpdatedAt.present ? serverUpdatedAt.value : this.serverUpdatedAt,
+    localUpdatedAt: localUpdatedAt.present ? localUpdatedAt.value : this.localUpdatedAt,
     dirtyFields: dirtyFields ?? this.dirtyFields,
     syncState: syncState ?? this.syncState,
-    quarantineCode: quarantineCode.present
-        ? quarantineCode.value
-        : this.quarantineCode,
+    quarantineCode: quarantineCode.present ? quarantineCode.value : this.quarantineCode,
     id: id ?? this.id,
     idUser: idUser ?? this.idUser,
     idHorse: idHorse ?? this.idHorse,
     accessType: accessType ?? this.accessType,
     isNew: isNew ?? this.isNew,
     isFavorite: isFavorite ?? this.isFavorite,
-    firstAccessAt: firstAccessAt.present
-        ? firstAccessAt.value
-        : this.firstAccessAt,
-    accessChangedAt: accessChangedAt.present
-        ? accessChangedAt.value
-        : this.accessChangedAt,
+    firstAccessAt: firstAccessAt.present ? firstAccessAt.value : this.firstAccessAt,
+    accessChangedAt: accessChangedAt.present ? accessChangedAt.value : this.accessChangedAt,
     registerDate: registerDate.present ? registerDate.value : this.registerDate,
     createdBy: createdBy.present ? createdBy.value : this.createdBy,
   );
   UserHorseRow copyWithCompanion(UserHorseTableCompanion data) {
     return UserHorseRow(
       version: data.version.present ? data.version.value : this.version,
-      serverUpdatedAt: data.serverUpdatedAt.present
-          ? data.serverUpdatedAt.value
-          : this.serverUpdatedAt,
-      localUpdatedAt: data.localUpdatedAt.present
-          ? data.localUpdatedAt.value
-          : this.localUpdatedAt,
-      dirtyFields: data.dirtyFields.present
-          ? data.dirtyFields.value
-          : this.dirtyFields,
+      serverUpdatedAt: data.serverUpdatedAt.present ? data.serverUpdatedAt.value : this.serverUpdatedAt,
+      localUpdatedAt: data.localUpdatedAt.present ? data.localUpdatedAt.value : this.localUpdatedAt,
+      dirtyFields: data.dirtyFields.present ? data.dirtyFields.value : this.dirtyFields,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      quarantineCode: data.quarantineCode.present
-          ? data.quarantineCode.value
-          : this.quarantineCode,
+      quarantineCode: data.quarantineCode.present ? data.quarantineCode.value : this.quarantineCode,
       id: data.id.present ? data.id.value : this.id,
       idUser: data.idUser.present ? data.idUser.value : this.idUser,
       idHorse: data.idHorse.present ? data.idHorse.value : this.idHorse,
-      accessType: data.accessType.present
-          ? data.accessType.value
-          : this.accessType,
+      accessType: data.accessType.present ? data.accessType.value : this.accessType,
       isNew: data.isNew.present ? data.isNew.value : this.isNew,
-      isFavorite: data.isFavorite.present
-          ? data.isFavorite.value
-          : this.isFavorite,
-      firstAccessAt: data.firstAccessAt.present
-          ? data.firstAccessAt.value
-          : this.firstAccessAt,
-      accessChangedAt: data.accessChangedAt.present
-          ? data.accessChangedAt.value
-          : this.accessChangedAt,
-      registerDate: data.registerDate.present
-          ? data.registerDate.value
-          : this.registerDate,
+      isFavorite: data.isFavorite.present ? data.isFavorite.value : this.isFavorite,
+      firstAccessAt: data.firstAccessAt.present ? data.firstAccessAt.value : this.firstAccessAt,
+      accessChangedAt: data.accessChangedAt.present ? data.accessChangedAt.value : this.accessChangedAt,
+      registerDate: data.registerDate.present ? data.registerDate.value : this.registerDate,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
     );
   }
@@ -2158,8 +1784,7 @@ class UserHorseTableCompanion extends UpdateCompanion<UserHorseRow> {
   }
 }
 
-class $OutboxTableTable extends OutboxTable
-    with TableInfo<$OutboxTableTable, OutboxRow> {
+class $OutboxTableTable extends OutboxTable with TableInfo<$OutboxTableTable, OutboxRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2173,9 +1798,7 @@ class $OutboxTableTable extends OutboxTable
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'PRIMARY KEY AUTOINCREMENT',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
   );
   static const VerificationMeta _entityMeta = const VerificationMeta('entity');
   @override
@@ -2186,9 +1809,7 @@ class $OutboxTableTable extends OutboxTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _entityIdMeta = const VerificationMeta(
-    'entityId',
-  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta('entityId');
   @override
   late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
     'entityId',
@@ -2225,9 +1846,7 @@ class $OutboxTableTable extends OutboxTable
     requiredDuringInsert: false,
     defaultValue: const Constant('pending'),
   );
-  static const VerificationMeta _attemptsMeta = const VerificationMeta(
-    'attempts',
-  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta('attempts');
   @override
   late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
     'attempts',
@@ -2237,21 +1856,16 @@ class $OutboxTableTable extends OutboxTable
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _nextAttemptAtMeta = const VerificationMeta(
-    'nextAttemptAt',
-  );
+  static const VerificationMeta _nextAttemptAtMeta = const VerificationMeta('nextAttemptAt');
   @override
-  late final GeneratedColumn<DateTime> nextAttemptAt =
-      GeneratedColumn<DateTime>(
-        'nextAttemptAt',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _lastCodeMeta = const VerificationMeta(
-    'lastCode',
+  late final GeneratedColumn<DateTime> nextAttemptAt = GeneratedColumn<DateTime>(
+    'nextAttemptAt',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _lastCodeMeta = const VerificationMeta('lastCode');
   @override
   late final GeneratedColumn<String> lastCode = GeneratedColumn<String>(
     'lastCode',
@@ -2260,9 +1874,7 @@ class $OutboxTableTable extends OutboxTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'createdAt',
@@ -2290,28 +1902,19 @@ class $OutboxTableTable extends OutboxTable
   String get actualTableName => $name;
   static const String $name = 'outbox';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<OutboxRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<OutboxRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     }
     if (data.containsKey('entity')) {
-      context.handle(
-        _entityMeta,
-        entity.isAcceptableOrUnknown(data['entity']!, _entityMeta),
-      );
+      context.handle(_entityMeta, entity.isAcceptableOrUnknown(data['entity']!, _entityMeta));
     } else if (isInserting) {
       context.missing(_entityMeta);
     }
     if (data.containsKey('entityId')) {
-      context.handle(
-        _entityIdMeta,
-        entityId.isAcceptableOrUnknown(data['entityId']!, _entityIdMeta),
-      );
+      context.handle(_entityIdMeta, entityId.isAcceptableOrUnknown(data['entityId']!, _entityIdMeta));
     } else if (isInserting) {
       context.missing(_entityIdMeta);
     }
@@ -2321,45 +1924,27 @@ class $OutboxTableTable extends OutboxTable
       context.missing(_opMeta);
     }
     if (data.containsKey('idUser')) {
-      context.handle(
-        _idUserMeta,
-        idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta),
-      );
+      context.handle(_idUserMeta, idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta));
     } else if (isInserting) {
       context.missing(_idUserMeta);
     }
     if (data.containsKey('state')) {
-      context.handle(
-        _stateMeta,
-        state.isAcceptableOrUnknown(data['state']!, _stateMeta),
-      );
+      context.handle(_stateMeta, state.isAcceptableOrUnknown(data['state']!, _stateMeta));
     }
     if (data.containsKey('attempts')) {
-      context.handle(
-        _attemptsMeta,
-        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
-      );
+      context.handle(_attemptsMeta, attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta));
     }
     if (data.containsKey('nextAttemptAt')) {
       context.handle(
         _nextAttemptAtMeta,
-        nextAttemptAt.isAcceptableOrUnknown(
-          data['nextAttemptAt']!,
-          _nextAttemptAtMeta,
-        ),
+        nextAttemptAt.isAcceptableOrUnknown(data['nextAttemptAt']!, _nextAttemptAtMeta),
       );
     }
     if (data.containsKey('lastCode')) {
-      context.handle(
-        _lastCodeMeta,
-        lastCode.isAcceptableOrUnknown(data['lastCode']!, _lastCodeMeta),
-      );
+      context.handle(_lastCodeMeta, lastCode.isAcceptableOrUnknown(data['lastCode']!, _lastCodeMeta));
     }
     if (data.containsKey('createdAt')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['createdAt']!, _createdAtMeta),
-      );
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['createdAt']!, _createdAtMeta));
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
@@ -2376,46 +1961,16 @@ class $OutboxTableTable extends OutboxTable
   OutboxRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return OutboxRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}id'],
-      )!,
-      entity: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entity'],
-      )!,
-      entityId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entityId'],
-      )!,
-      op: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}op'],
-      )!,
-      idUser: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idUser'],
-      )!,
-      state: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}state'],
-      )!,
-      attempts: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}attempts'],
-      )!,
-      nextAttemptAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}nextAttemptAt'],
-      ),
-      lastCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}lastCode'],
-      ),
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}createdAt'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      entity: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}entity'])!,
+      entityId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}entityId'])!,
+      op: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}op'])!,
+      idUser: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idUser'])!,
+      state: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}state'])!,
+      attempts: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
+      nextAttemptAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}nextAttemptAt']),
+      lastCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}lastCode']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}createdAt'])!,
     );
   }
 
@@ -2477,20 +2032,13 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       idUser: Value(idUser),
       state: Value(state),
       attempts: Value(attempts),
-      nextAttemptAt: nextAttemptAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(nextAttemptAt),
-      lastCode: lastCode == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastCode),
+      nextAttemptAt: nextAttemptAt == null && nullToAbsent ? const Value.absent() : Value(nextAttemptAt),
+      lastCode: lastCode == null && nullToAbsent ? const Value.absent() : Value(lastCode),
       createdAt: Value(createdAt),
     );
   }
 
-  factory OutboxRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory OutboxRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return OutboxRow(
       id: serializer.fromJson<int>(json['id']),
@@ -2541,9 +2089,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
     idUser: idUser ?? this.idUser,
     state: state ?? this.state,
     attempts: attempts ?? this.attempts,
-    nextAttemptAt: nextAttemptAt.present
-        ? nextAttemptAt.value
-        : this.nextAttemptAt,
+    nextAttemptAt: nextAttemptAt.present ? nextAttemptAt.value : this.nextAttemptAt,
     lastCode: lastCode.present ? lastCode.value : this.lastCode,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -2556,9 +2102,7 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
       idUser: data.idUser.present ? data.idUser.value : this.idUser,
       state: data.state.present ? data.state.value : this.state,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
-      nextAttemptAt: data.nextAttemptAt.present
-          ? data.nextAttemptAt.value
-          : this.nextAttemptAt,
+      nextAttemptAt: data.nextAttemptAt.present ? data.nextAttemptAt.value : this.nextAttemptAt,
       lastCode: data.lastCode.present ? data.lastCode.value : this.lastCode,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -2582,18 +2126,8 @@ class OutboxRow extends DataClass implements Insertable<OutboxRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    id,
-    entity,
-    entityId,
-    op,
-    idUser,
-    state,
-    attempts,
-    nextAttemptAt,
-    lastCode,
-    createdAt,
-  );
+  int get hashCode =>
+      Object.hash(id, entity, entityId, op, idUser, state, attempts, nextAttemptAt, lastCode, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2755,8 +2289,7 @@ class OutboxTableCompanion extends UpdateCompanion<OutboxRow> {
   }
 }
 
-class $SyncStateTableTable extends SyncStateTable
-    with TableInfo<$SyncStateTableTable, SyncStateRow> {
+class $SyncStateTableTable extends SyncStateTable with TableInfo<$SyncStateTableTable, SyncStateRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -2780,8 +2313,7 @@ class $SyncStateTableTable extends SyncStateTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _initialSyncCompletedMeta =
-      const VerificationMeta('initialSyncCompleted');
+  static const VerificationMeta _initialSyncCompletedMeta = const VerificationMeta('initialSyncCompleted');
   @override
   late final GeneratedColumn<bool> initialSyncCompleted = GeneratedColumn<bool>(
     'initialSyncCompleted',
@@ -2789,14 +2321,10 @@ class $SyncStateTableTable extends SyncStateTable
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("initialSyncCompleted" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("initialSyncCompleted" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _lastPullAtMeta = const VerificationMeta(
-    'lastPullAt',
-  );
+  static const VerificationMeta _lastPullAtMeta = const VerificationMeta('lastPullAt');
   @override
   late final GeneratedColumn<String> lastPullAt = GeneratedColumn<String>(
     'lastPullAt',
@@ -2806,52 +2334,32 @@ class $SyncStateTableTable extends SyncStateTable
     requiredDuringInsert: false,
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    idUser,
-    cursor,
-    initialSyncCompleted,
-    lastPullAt,
-  ];
+  List<GeneratedColumn> get $columns => [idUser, cursor, initialSyncCompleted, lastPullAt];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'sync_state';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<SyncStateRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<SyncStateRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('idUser')) {
-      context.handle(
-        _idUserMeta,
-        idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta),
-      );
+      context.handle(_idUserMeta, idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta));
     } else if (isInserting) {
       context.missing(_idUserMeta);
     }
     if (data.containsKey('cursor')) {
-      context.handle(
-        _cursorMeta,
-        cursor.isAcceptableOrUnknown(data['cursor']!, _cursorMeta),
-      );
+      context.handle(_cursorMeta, cursor.isAcceptableOrUnknown(data['cursor']!, _cursorMeta));
     }
     if (data.containsKey('initialSyncCompleted')) {
       context.handle(
         _initialSyncCompletedMeta,
-        initialSyncCompleted.isAcceptableOrUnknown(
-          data['initialSyncCompleted']!,
-          _initialSyncCompletedMeta,
-        ),
+        initialSyncCompleted.isAcceptableOrUnknown(data['initialSyncCompleted']!, _initialSyncCompletedMeta),
       );
     }
     if (data.containsKey('lastPullAt')) {
-      context.handle(
-        _lastPullAtMeta,
-        lastPullAt.isAcceptableOrUnknown(data['lastPullAt']!, _lastPullAtMeta),
-      );
+      context.handle(_lastPullAtMeta, lastPullAt.isAcceptableOrUnknown(data['lastPullAt']!, _lastPullAtMeta));
     }
     return context;
   }
@@ -2862,22 +2370,13 @@ class $SyncStateTableTable extends SyncStateTable
   SyncStateRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SyncStateRow(
-      idUser: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idUser'],
-      )!,
-      cursor: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}cursor'],
-      )!,
+      idUser: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idUser'])!,
+      cursor: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}cursor'])!,
       initialSyncCompleted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}initialSyncCompleted'],
       )!,
-      lastPullAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}lastPullAt'],
-      ),
+      lastPullAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}lastPullAt']),
     );
   }
 
@@ -2892,12 +2391,7 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
   final String cursor;
   final bool initialSyncCompleted;
   final String? lastPullAt;
-  const SyncStateRow({
-    required this.idUser,
-    required this.cursor,
-    required this.initialSyncCompleted,
-    this.lastPullAt,
-  });
+  const SyncStateRow({required this.idUser, required this.cursor, required this.initialSyncCompleted, this.lastPullAt});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -2915,23 +2409,16 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
       idUser: Value(idUser),
       cursor: Value(cursor),
       initialSyncCompleted: Value(initialSyncCompleted),
-      lastPullAt: lastPullAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(lastPullAt),
+      lastPullAt: lastPullAt == null && nullToAbsent ? const Value.absent() : Value(lastPullAt),
     );
   }
 
-  factory SyncStateRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory SyncStateRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SyncStateRow(
       idUser: serializer.fromJson<String>(json['idUser']),
       cursor: serializer.fromJson<String>(json['cursor']),
-      initialSyncCompleted: serializer.fromJson<bool>(
-        json['initialSyncCompleted'],
-      ),
+      initialSyncCompleted: serializer.fromJson<bool>(json['initialSyncCompleted']),
       lastPullAt: serializer.fromJson<String?>(json['lastPullAt']),
     );
   }
@@ -2964,9 +2451,7 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
       initialSyncCompleted: data.initialSyncCompleted.present
           ? data.initialSyncCompleted.value
           : this.initialSyncCompleted,
-      lastPullAt: data.lastPullAt.present
-          ? data.lastPullAt.value
-          : this.lastPullAt,
+      lastPullAt: data.lastPullAt.present ? data.lastPullAt.value : this.lastPullAt,
     );
   }
 
@@ -2982,8 +2467,7 @@ class SyncStateRow extends DataClass implements Insertable<SyncStateRow> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(idUser, cursor, initialSyncCompleted, lastPullAt);
+  int get hashCode => Object.hash(idUser, cursor, initialSyncCompleted, lastPullAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3024,8 +2508,7 @@ class SyncStateTableCompanion extends UpdateCompanion<SyncStateRow> {
     return RawValuesInsertable({
       if (idUser != null) 'idUser': idUser,
       if (cursor != null) 'cursor': cursor,
-      if (initialSyncCompleted != null)
-        'initialSyncCompleted': initialSyncCompleted,
+      if (initialSyncCompleted != null) 'initialSyncCompleted': initialSyncCompleted,
       if (lastPullAt != null) 'lastPullAt': lastPullAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -3081,15 +2564,12 @@ class SyncStateTableCompanion extends UpdateCompanion<SyncStateRow> {
   }
 }
 
-class $WorkoutTableTable extends WorkoutTable
-    with TableInfo<$WorkoutTableTable, WorkoutRow> {
+class $WorkoutTableTable extends WorkoutTable with TableInfo<$WorkoutTableTable, WorkoutRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $WorkoutTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _versionMeta = const VerificationMeta(
-    'version',
-  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -3099,9 +2579,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta(
-    'serverUpdatedAt',
-  );
+  static const VerificationMeta _serverUpdatedAtMeta = const VerificationMeta('serverUpdatedAt');
   @override
   late final GeneratedColumn<String> serverUpdatedAt = GeneratedColumn<String>(
     'serverUpdatedAt',
@@ -3110,21 +2588,16 @@ class $WorkoutTableTable extends WorkoutTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta(
-    'localUpdatedAt',
-  );
+  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta('localUpdatedAt');
   @override
-  late final GeneratedColumn<DateTime> localUpdatedAt =
-      GeneratedColumn<DateTime>(
-        'localUpdatedAt',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta(
-    'dirtyFields',
+  late final GeneratedColumn<DateTime> localUpdatedAt = GeneratedColumn<DateTime>(
+    'localUpdatedAt',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta('dirtyFields');
   @override
   late final GeneratedColumn<String> dirtyFields = GeneratedColumn<String>(
     'dirtyFields',
@@ -3134,9 +2607,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _syncStateMeta = const VerificationMeta(
-    'syncState',
-  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta('syncState');
   @override
   late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
     'syncState',
@@ -3146,9 +2617,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant('synced'),
   );
-  static const VerificationMeta _quarantineCodeMeta = const VerificationMeta(
-    'quarantineCode',
-  );
+  static const VerificationMeta _quarantineCodeMeta = const VerificationMeta('quarantineCode');
   @override
   late final GeneratedColumn<String> quarantineCode = GeneratedColumn<String>(
     'quarantineCode',
@@ -3166,9 +2635,7 @@ class $WorkoutTableTable extends WorkoutTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _idHorseMeta = const VerificationMeta(
-    'idHorse',
-  );
+  static const VerificationMeta _idHorseMeta = const VerificationMeta('idHorse');
   @override
   late final GeneratedColumn<String> idHorse = GeneratedColumn<String>(
     'idHorse',
@@ -3186,9 +2653,7 @@ class $WorkoutTableTable extends WorkoutTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _trainerMeta = const VerificationMeta(
-    'trainer',
-  );
+  static const VerificationMeta _trainerMeta = const VerificationMeta('trainer');
   @override
   late final GeneratedColumn<String> trainer = GeneratedColumn<String>(
     'trainer',
@@ -3208,9 +2673,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _racecourseMeta = const VerificationMeta(
-    'racecourse',
-  );
+  static const VerificationMeta _racecourseMeta = const VerificationMeta('racecourse');
   @override
   late final GeneratedColumn<String> racecourse = GeneratedColumn<String>(
     'racecourse',
@@ -3220,9 +2683,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _surfaceMeta = const VerificationMeta(
-    'surface',
-  );
+  static const VerificationMeta _surfaceMeta = const VerificationMeta('surface');
   @override
   late final GeneratedColumn<String> surface = GeneratedColumn<String>(
     'surface',
@@ -3232,9 +2693,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _distanceMeta = const VerificationMeta(
-    'distance',
-  );
+  static const VerificationMeta _distanceMeta = const VerificationMeta('distance');
   @override
   late final GeneratedColumn<String> distance = GeneratedColumn<String>(
     'distance',
@@ -3244,9 +2703,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _workoutTypeMeta = const VerificationMeta(
-    'workoutType',
-  );
+  static const VerificationMeta _workoutTypeMeta = const VerificationMeta('workoutType');
   @override
   late final GeneratedColumn<String> workoutType = GeneratedColumn<String>(
     'workoutType',
@@ -3256,9 +2713,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _workoutTimeMeta = const VerificationMeta(
-    'workoutTime',
-  );
+  static const VerificationMeta _workoutTimeMeta = const VerificationMeta('workoutTime');
   @override
   late final GeneratedColumn<String> workoutTime = GeneratedColumn<String>(
     'workoutTime',
@@ -3268,9 +2723,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _trackConditionMeta = const VerificationMeta(
-    'trackCondition',
-  );
+  static const VerificationMeta _trackConditionMeta = const VerificationMeta('trackCondition');
   @override
   late final GeneratedColumn<String> trackCondition = GeneratedColumn<String>(
     'trackCondition',
@@ -3280,9 +2733,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _weatherDataMeta = const VerificationMeta(
-    'weatherData',
-  );
+  static const VerificationMeta _weatherDataMeta = const VerificationMeta('weatherData');
   @override
   late final GeneratedColumn<String> weatherData = GeneratedColumn<String>(
     'weatherData',
@@ -3300,9 +2751,7 @@ class $WorkoutTableTable extends WorkoutTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _customColorMeta = const VerificationMeta(
-    'customColor',
-  );
+  static const VerificationMeta _customColorMeta = const VerificationMeta('customColor');
   @override
   late final GeneratedColumn<String> customColor = GeneratedColumn<String>(
     'customColor',
@@ -3312,9 +2761,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _isCalendarMeta = const VerificationMeta(
-    'isCalendar',
-  );
+  static const VerificationMeta _isCalendarMeta = const VerificationMeta('isCalendar');
   @override
   late final GeneratedColumn<bool> isCalendar = GeneratedColumn<bool>(
     'isCalendar',
@@ -3322,14 +2769,10 @@ class $WorkoutTableTable extends WorkoutTable
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("isCalendar" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("isCalendar" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _commentsMeta = const VerificationMeta(
-    'comments',
-  );
+  static const VerificationMeta _commentsMeta = const VerificationMeta('comments');
   @override
   late final GeneratedColumn<String> comments = GeneratedColumn<String>(
     'comments',
@@ -3339,9 +2782,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _isVisibleCommentsMeta = const VerificationMeta(
-    'isVisibleComments',
-  );
+  static const VerificationMeta _isVisibleCommentsMeta = const VerificationMeta('isVisibleComments');
   @override
   late final GeneratedColumn<bool> isVisibleComments = GeneratedColumn<bool>(
     'isVisibleComments',
@@ -3349,14 +2790,10 @@ class $WorkoutTableTable extends WorkoutTable
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("isVisibleComments" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("isVisibleComments" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
-    'sessionId',
-  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta('sessionId');
   @override
   late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
     'sessionId',
@@ -3365,8 +2802,7 @@ class $WorkoutTableTable extends WorkoutTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _actualDistanceFurlongsMeta =
-      const VerificationMeta('actualDistanceFurlongs');
+  static const VerificationMeta _actualDistanceFurlongsMeta = const VerificationMeta('actualDistanceFurlongs');
   @override
   late final GeneratedColumn<int> actualDistanceFurlongs = GeneratedColumn<int>(
     'actualDistanceFurlongs',
@@ -3385,9 +2821,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _registerDateMeta = const VerificationMeta(
-    'registerDate',
-  );
+  static const VerificationMeta _registerDateMeta = const VerificationMeta('registerDate');
   @override
   late final GeneratedColumn<String> registerDate = GeneratedColumn<String>(
     'registerDate',
@@ -3396,9 +2830,7 @@ class $WorkoutTableTable extends WorkoutTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta(
-    'createdBy',
-  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'createdBy',
@@ -3407,9 +2839,7 @@ class $WorkoutTableTable extends WorkoutTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdByNameMeta = const VerificationMeta(
-    'createdByName',
-  );
+  static const VerificationMeta _createdByNameMeta = const VerificationMeta('createdByName');
   @override
   late final GeneratedColumn<String> createdByName = GeneratedColumn<String>(
     'createdByName',
@@ -3419,9 +2849,7 @@ class $WorkoutTableTable extends WorkoutTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _updatedByMeta = const VerificationMeta(
-    'updatedBy',
-  );
+  static const VerificationMeta _updatedByMeta = const VerificationMeta('updatedBy');
   @override
   late final GeneratedColumn<String> updatedBy = GeneratedColumn<String>(
     'updatedBy',
@@ -3469,58 +2897,34 @@ class $WorkoutTableTable extends WorkoutTable
   String get actualTableName => $name;
   static const String $name = 'workout';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<WorkoutRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<WorkoutRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('version')) {
-      context.handle(
-        _versionMeta,
-        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
-      );
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
     }
     if (data.containsKey('serverUpdatedAt')) {
       context.handle(
         _serverUpdatedAtMeta,
-        serverUpdatedAt.isAcceptableOrUnknown(
-          data['serverUpdatedAt']!,
-          _serverUpdatedAtMeta,
-        ),
+        serverUpdatedAt.isAcceptableOrUnknown(data['serverUpdatedAt']!, _serverUpdatedAtMeta),
       );
     }
     if (data.containsKey('localUpdatedAt')) {
       context.handle(
         _localUpdatedAtMeta,
-        localUpdatedAt.isAcceptableOrUnknown(
-          data['localUpdatedAt']!,
-          _localUpdatedAtMeta,
-        ),
+        localUpdatedAt.isAcceptableOrUnknown(data['localUpdatedAt']!, _localUpdatedAtMeta),
       );
     }
     if (data.containsKey('dirtyFields')) {
-      context.handle(
-        _dirtyFieldsMeta,
-        dirtyFields.isAcceptableOrUnknown(
-          data['dirtyFields']!,
-          _dirtyFieldsMeta,
-        ),
-      );
+      context.handle(_dirtyFieldsMeta, dirtyFields.isAcceptableOrUnknown(data['dirtyFields']!, _dirtyFieldsMeta));
     }
     if (data.containsKey('syncState')) {
-      context.handle(
-        _syncStateMeta,
-        syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta),
-      );
+      context.handle(_syncStateMeta, syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta));
     }
     if (data.containsKey('quarantineCode')) {
       context.handle(
         _quarantineCodeMeta,
-        quarantineCode.isAcceptableOrUnknown(
-          data['quarantineCode']!,
-          _quarantineCodeMeta,
-        ),
+        quarantineCode.isAcceptableOrUnknown(data['quarantineCode']!, _quarantineCodeMeta),
       );
     }
     if (data.containsKey('id')) {
@@ -3529,171 +2933,87 @@ class $WorkoutTableTable extends WorkoutTable
       context.missing(_idMeta);
     }
     if (data.containsKey('idHorse')) {
-      context.handle(
-        _idHorseMeta,
-        idHorse.isAcceptableOrUnknown(data['idHorse']!, _idHorseMeta),
-      );
+      context.handle(_idHorseMeta, idHorse.isAcceptableOrUnknown(data['idHorse']!, _idHorseMeta));
     }
     if (data.containsKey('date')) {
-      context.handle(
-        _dateMeta,
-        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
-      );
+      context.handle(_dateMeta, date.isAcceptableOrUnknown(data['date']!, _dateMeta));
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
     if (data.containsKey('trainer')) {
-      context.handle(
-        _trainerMeta,
-        trainer.isAcceptableOrUnknown(data['trainer']!, _trainerMeta),
-      );
+      context.handle(_trainerMeta, trainer.isAcceptableOrUnknown(data['trainer']!, _trainerMeta));
     }
     if (data.containsKey('jockey')) {
-      context.handle(
-        _jockeyMeta,
-        jockey.isAcceptableOrUnknown(data['jockey']!, _jockeyMeta),
-      );
+      context.handle(_jockeyMeta, jockey.isAcceptableOrUnknown(data['jockey']!, _jockeyMeta));
     }
     if (data.containsKey('racecourse')) {
-      context.handle(
-        _racecourseMeta,
-        racecourse.isAcceptableOrUnknown(data['racecourse']!, _racecourseMeta),
-      );
+      context.handle(_racecourseMeta, racecourse.isAcceptableOrUnknown(data['racecourse']!, _racecourseMeta));
     }
     if (data.containsKey('surface')) {
-      context.handle(
-        _surfaceMeta,
-        surface.isAcceptableOrUnknown(data['surface']!, _surfaceMeta),
-      );
+      context.handle(_surfaceMeta, surface.isAcceptableOrUnknown(data['surface']!, _surfaceMeta));
     }
     if (data.containsKey('distance')) {
-      context.handle(
-        _distanceMeta,
-        distance.isAcceptableOrUnknown(data['distance']!, _distanceMeta),
-      );
+      context.handle(_distanceMeta, distance.isAcceptableOrUnknown(data['distance']!, _distanceMeta));
     }
     if (data.containsKey('workoutType')) {
-      context.handle(
-        _workoutTypeMeta,
-        workoutType.isAcceptableOrUnknown(
-          data['workoutType']!,
-          _workoutTypeMeta,
-        ),
-      );
+      context.handle(_workoutTypeMeta, workoutType.isAcceptableOrUnknown(data['workoutType']!, _workoutTypeMeta));
     }
     if (data.containsKey('workoutTime')) {
-      context.handle(
-        _workoutTimeMeta,
-        workoutTime.isAcceptableOrUnknown(
-          data['workoutTime']!,
-          _workoutTimeMeta,
-        ),
-      );
+      context.handle(_workoutTimeMeta, workoutTime.isAcceptableOrUnknown(data['workoutTime']!, _workoutTimeMeta));
     }
     if (data.containsKey('trackCondition')) {
       context.handle(
         _trackConditionMeta,
-        trackCondition.isAcceptableOrUnknown(
-          data['trackCondition']!,
-          _trackConditionMeta,
-        ),
+        trackCondition.isAcceptableOrUnknown(data['trackCondition']!, _trackConditionMeta),
       );
     }
     if (data.containsKey('weatherData')) {
-      context.handle(
-        _weatherDataMeta,
-        weatherData.isAcceptableOrUnknown(
-          data['weatherData']!,
-          _weatherDataMeta,
-        ),
-      );
+      context.handle(_weatherDataMeta, weatherData.isAcceptableOrUnknown(data['weatherData']!, _weatherDataMeta));
     }
     if (data.containsKey('media')) {
-      context.handle(
-        _mediaMeta,
-        media.isAcceptableOrUnknown(data['media']!, _mediaMeta),
-      );
+      context.handle(_mediaMeta, media.isAcceptableOrUnknown(data['media']!, _mediaMeta));
     }
     if (data.containsKey('customColor')) {
-      context.handle(
-        _customColorMeta,
-        customColor.isAcceptableOrUnknown(
-          data['customColor']!,
-          _customColorMeta,
-        ),
-      );
+      context.handle(_customColorMeta, customColor.isAcceptableOrUnknown(data['customColor']!, _customColorMeta));
     }
     if (data.containsKey('isCalendar')) {
-      context.handle(
-        _isCalendarMeta,
-        isCalendar.isAcceptableOrUnknown(data['isCalendar']!, _isCalendarMeta),
-      );
+      context.handle(_isCalendarMeta, isCalendar.isAcceptableOrUnknown(data['isCalendar']!, _isCalendarMeta));
     }
     if (data.containsKey('comments')) {
-      context.handle(
-        _commentsMeta,
-        comments.isAcceptableOrUnknown(data['comments']!, _commentsMeta),
-      );
+      context.handle(_commentsMeta, comments.isAcceptableOrUnknown(data['comments']!, _commentsMeta));
     }
     if (data.containsKey('isVisibleComments')) {
       context.handle(
         _isVisibleCommentsMeta,
-        isVisibleComments.isAcceptableOrUnknown(
-          data['isVisibleComments']!,
-          _isVisibleCommentsMeta,
-        ),
+        isVisibleComments.isAcceptableOrUnknown(data['isVisibleComments']!, _isVisibleCommentsMeta),
       );
     }
     if (data.containsKey('sessionId')) {
-      context.handle(
-        _sessionIdMeta,
-        sessionId.isAcceptableOrUnknown(data['sessionId']!, _sessionIdMeta),
-      );
+      context.handle(_sessionIdMeta, sessionId.isAcceptableOrUnknown(data['sessionId']!, _sessionIdMeta));
     }
     if (data.containsKey('actualDistanceFurlongs')) {
       context.handle(
         _actualDistanceFurlongsMeta,
-        actualDistanceFurlongs.isAcceptableOrUnknown(
-          data['actualDistanceFurlongs']!,
-          _actualDistanceFurlongsMeta,
-        ),
+        actualDistanceFurlongs.isAcceptableOrUnknown(data['actualDistanceFurlongs']!, _actualDistanceFurlongsMeta),
       );
     }
     if (data.containsKey('laps')) {
-      context.handle(
-        _lapsMeta,
-        laps.isAcceptableOrUnknown(data['laps']!, _lapsMeta),
-      );
+      context.handle(_lapsMeta, laps.isAcceptableOrUnknown(data['laps']!, _lapsMeta));
     }
     if (data.containsKey('registerDate')) {
-      context.handle(
-        _registerDateMeta,
-        registerDate.isAcceptableOrUnknown(
-          data['registerDate']!,
-          _registerDateMeta,
-        ),
-      );
+      context.handle(_registerDateMeta, registerDate.isAcceptableOrUnknown(data['registerDate']!, _registerDateMeta));
     }
     if (data.containsKey('createdBy')) {
-      context.handle(
-        _createdByMeta,
-        createdBy.isAcceptableOrUnknown(data['createdBy']!, _createdByMeta),
-      );
+      context.handle(_createdByMeta, createdBy.isAcceptableOrUnknown(data['createdBy']!, _createdByMeta));
     }
     if (data.containsKey('createdByName')) {
       context.handle(
         _createdByNameMeta,
-        createdByName.isAcceptableOrUnknown(
-          data['createdByName']!,
-          _createdByNameMeta,
-        ),
+        createdByName.isAcceptableOrUnknown(data['createdByName']!, _createdByNameMeta),
       );
     }
     if (data.containsKey('updatedBy')) {
-      context.handle(
-        _updatedByMeta,
-        updatedBy.isAcceptableOrUnknown(data['updatedBy']!, _updatedByMeta),
-      );
+      context.handle(_updatedByMeta, updatedBy.isAcceptableOrUnknown(data['updatedBy']!, _updatedByMeta));
     }
     return context;
   }
@@ -3704,10 +3024,7 @@ class $WorkoutTableTable extends WorkoutTable
   WorkoutRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WorkoutRow(
-      version: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}version'],
-      )!,
+      version: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}version'])!,
       serverUpdatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}serverUpdatedAt'],
@@ -3716,114 +3033,39 @@ class $WorkoutTableTable extends WorkoutTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}localUpdatedAt'],
       ),
-      dirtyFields: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dirtyFields'],
-      )!,
-      syncState: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}syncState'],
-      )!,
-      quarantineCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}quarantineCode'],
-      ),
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      idHorse: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idHorse'],
-      ),
-      date: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}date'],
-      )!,
-      trainer: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}trainer'],
-      )!,
-      jockey: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}jockey'],
-      )!,
-      racecourse: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}racecourse'],
-      )!,
-      surface: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}surface'],
-      )!,
-      distance: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}distance'],
-      )!,
-      workoutType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}workoutType'],
-      )!,
-      workoutTime: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}workoutTime'],
-      )!,
-      trackCondition: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}trackCondition'],
-      )!,
-      weatherData: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}weatherData'],
-      ),
-      media: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}media'],
-      ),
-      customColor: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}customColor'],
-      )!,
-      isCalendar: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}isCalendar'],
-      )!,
-      comments: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}comments'],
-      )!,
+      dirtyFields: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dirtyFields'])!,
+      syncState: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}syncState'])!,
+      quarantineCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}quarantineCode']),
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      idHorse: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idHorse']),
+      date: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}date'])!,
+      trainer: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}trainer'])!,
+      jockey: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}jockey'])!,
+      racecourse: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}racecourse'])!,
+      surface: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}surface'])!,
+      distance: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}distance'])!,
+      workoutType: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}workoutType'])!,
+      workoutTime: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}workoutTime'])!,
+      trackCondition: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}trackCondition'])!,
+      weatherData: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}weatherData']),
+      media: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}media']),
+      customColor: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}customColor'])!,
+      isCalendar: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}isCalendar'])!,
+      comments: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}comments'])!,
       isVisibleComments: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}isVisibleComments'],
       )!,
-      sessionId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sessionId'],
-      ),
+      sessionId: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}sessionId']),
       actualDistanceFurlongs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}actualDistanceFurlongs'],
       ),
-      laps: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}laps'],
-      )!,
-      registerDate: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}registerDate'],
-      ),
-      createdBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}createdBy'],
-      ),
-      createdByName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}createdByName'],
-      )!,
-      updatedBy: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updatedBy'],
-      ),
+      laps: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}laps'])!,
+      registerDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}registerDate']),
+      createdBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}createdBy']),
+      createdByName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}createdByName'])!,
+      updatedBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updatedBy']),
     );
   }
 
@@ -3957,21 +3199,13 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
   WorkoutTableCompanion toCompanion(bool nullToAbsent) {
     return WorkoutTableCompanion(
       version: Value(version),
-      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(serverUpdatedAt),
-      localUpdatedAt: localUpdatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(localUpdatedAt),
+      serverUpdatedAt: serverUpdatedAt == null && nullToAbsent ? const Value.absent() : Value(serverUpdatedAt),
+      localUpdatedAt: localUpdatedAt == null && nullToAbsent ? const Value.absent() : Value(localUpdatedAt),
       dirtyFields: Value(dirtyFields),
       syncState: Value(syncState),
-      quarantineCode: quarantineCode == null && nullToAbsent
-          ? const Value.absent()
-          : Value(quarantineCode),
+      quarantineCode: quarantineCode == null && nullToAbsent ? const Value.absent() : Value(quarantineCode),
       id: Value(id),
-      idHorse: idHorse == null && nullToAbsent
-          ? const Value.absent()
-          : Value(idHorse),
+      idHorse: idHorse == null && nullToAbsent ? const Value.absent() : Value(idHorse),
       date: Value(date),
       trainer: Value(trainer),
       jockey: Value(jockey),
@@ -3981,40 +3215,25 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       workoutType: Value(workoutType),
       workoutTime: Value(workoutTime),
       trackCondition: Value(trackCondition),
-      weatherData: weatherData == null && nullToAbsent
-          ? const Value.absent()
-          : Value(weatherData),
-      media: media == null && nullToAbsent
-          ? const Value.absent()
-          : Value(media),
+      weatherData: weatherData == null && nullToAbsent ? const Value.absent() : Value(weatherData),
+      media: media == null && nullToAbsent ? const Value.absent() : Value(media),
       customColor: Value(customColor),
       isCalendar: Value(isCalendar),
       comments: Value(comments),
       isVisibleComments: Value(isVisibleComments),
-      sessionId: sessionId == null && nullToAbsent
-          ? const Value.absent()
-          : Value(sessionId),
+      sessionId: sessionId == null && nullToAbsent ? const Value.absent() : Value(sessionId),
       actualDistanceFurlongs: actualDistanceFurlongs == null && nullToAbsent
           ? const Value.absent()
           : Value(actualDistanceFurlongs),
       laps: Value(laps),
-      registerDate: registerDate == null && nullToAbsent
-          ? const Value.absent()
-          : Value(registerDate),
-      createdBy: createdBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(createdBy),
+      registerDate: registerDate == null && nullToAbsent ? const Value.absent() : Value(registerDate),
+      createdBy: createdBy == null && nullToAbsent ? const Value.absent() : Value(createdBy),
       createdByName: Value(createdByName),
-      updatedBy: updatedBy == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedBy),
+      updatedBy: updatedBy == null && nullToAbsent ? const Value.absent() : Value(updatedBy),
     );
   }
 
-  factory WorkoutRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory WorkoutRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WorkoutRow(
       version: serializer.fromJson<int>(json['version']),
@@ -4041,9 +3260,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       comments: serializer.fromJson<String>(json['comments']),
       isVisibleComments: serializer.fromJson<bool>(json['isVisibleComments']),
       sessionId: serializer.fromJson<String?>(json['sessionId']),
-      actualDistanceFurlongs: serializer.fromJson<int?>(
-        json['actualDistanceFurlongs'],
-      ),
+      actualDistanceFurlongs: serializer.fromJson<int?>(json['actualDistanceFurlongs']),
       laps: serializer.fromJson<String>(json['laps']),
       registerDate: serializer.fromJson<String?>(json['registerDate']),
       createdBy: serializer.fromJson<String?>(json['createdBy']),
@@ -4121,17 +3338,11 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     Value<String?> updatedBy = const Value.absent(),
   }) => WorkoutRow(
     version: version ?? this.version,
-    serverUpdatedAt: serverUpdatedAt.present
-        ? serverUpdatedAt.value
-        : this.serverUpdatedAt,
-    localUpdatedAt: localUpdatedAt.present
-        ? localUpdatedAt.value
-        : this.localUpdatedAt,
+    serverUpdatedAt: serverUpdatedAt.present ? serverUpdatedAt.value : this.serverUpdatedAt,
+    localUpdatedAt: localUpdatedAt.present ? localUpdatedAt.value : this.localUpdatedAt,
     dirtyFields: dirtyFields ?? this.dirtyFields,
     syncState: syncState ?? this.syncState,
-    quarantineCode: quarantineCode.present
-        ? quarantineCode.value
-        : this.quarantineCode,
+    quarantineCode: quarantineCode.present ? quarantineCode.value : this.quarantineCode,
     id: id ?? this.id,
     idHorse: idHorse.present ? idHorse.value : this.idHorse,
     date: date ?? this.date,
@@ -4150,9 +3361,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     comments: comments ?? this.comments,
     isVisibleComments: isVisibleComments ?? this.isVisibleComments,
     sessionId: sessionId.present ? sessionId.value : this.sessionId,
-    actualDistanceFurlongs: actualDistanceFurlongs.present
-        ? actualDistanceFurlongs.value
-        : this.actualDistanceFurlongs,
+    actualDistanceFurlongs: actualDistanceFurlongs.present ? actualDistanceFurlongs.value : this.actualDistanceFurlongs,
     laps: laps ?? this.laps,
     registerDate: registerDate.present ? registerDate.value : this.registerDate,
     createdBy: createdBy.present ? createdBy.value : this.createdBy,
@@ -4162,64 +3371,36 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
   WorkoutRow copyWithCompanion(WorkoutTableCompanion data) {
     return WorkoutRow(
       version: data.version.present ? data.version.value : this.version,
-      serverUpdatedAt: data.serverUpdatedAt.present
-          ? data.serverUpdatedAt.value
-          : this.serverUpdatedAt,
-      localUpdatedAt: data.localUpdatedAt.present
-          ? data.localUpdatedAt.value
-          : this.localUpdatedAt,
-      dirtyFields: data.dirtyFields.present
-          ? data.dirtyFields.value
-          : this.dirtyFields,
+      serverUpdatedAt: data.serverUpdatedAt.present ? data.serverUpdatedAt.value : this.serverUpdatedAt,
+      localUpdatedAt: data.localUpdatedAt.present ? data.localUpdatedAt.value : this.localUpdatedAt,
+      dirtyFields: data.dirtyFields.present ? data.dirtyFields.value : this.dirtyFields,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      quarantineCode: data.quarantineCode.present
-          ? data.quarantineCode.value
-          : this.quarantineCode,
+      quarantineCode: data.quarantineCode.present ? data.quarantineCode.value : this.quarantineCode,
       id: data.id.present ? data.id.value : this.id,
       idHorse: data.idHorse.present ? data.idHorse.value : this.idHorse,
       date: data.date.present ? data.date.value : this.date,
       trainer: data.trainer.present ? data.trainer.value : this.trainer,
       jockey: data.jockey.present ? data.jockey.value : this.jockey,
-      racecourse: data.racecourse.present
-          ? data.racecourse.value
-          : this.racecourse,
+      racecourse: data.racecourse.present ? data.racecourse.value : this.racecourse,
       surface: data.surface.present ? data.surface.value : this.surface,
       distance: data.distance.present ? data.distance.value : this.distance,
-      workoutType: data.workoutType.present
-          ? data.workoutType.value
-          : this.workoutType,
-      workoutTime: data.workoutTime.present
-          ? data.workoutTime.value
-          : this.workoutTime,
-      trackCondition: data.trackCondition.present
-          ? data.trackCondition.value
-          : this.trackCondition,
-      weatherData: data.weatherData.present
-          ? data.weatherData.value
-          : this.weatherData,
+      workoutType: data.workoutType.present ? data.workoutType.value : this.workoutType,
+      workoutTime: data.workoutTime.present ? data.workoutTime.value : this.workoutTime,
+      trackCondition: data.trackCondition.present ? data.trackCondition.value : this.trackCondition,
+      weatherData: data.weatherData.present ? data.weatherData.value : this.weatherData,
       media: data.media.present ? data.media.value : this.media,
-      customColor: data.customColor.present
-          ? data.customColor.value
-          : this.customColor,
-      isCalendar: data.isCalendar.present
-          ? data.isCalendar.value
-          : this.isCalendar,
+      customColor: data.customColor.present ? data.customColor.value : this.customColor,
+      isCalendar: data.isCalendar.present ? data.isCalendar.value : this.isCalendar,
       comments: data.comments.present ? data.comments.value : this.comments,
-      isVisibleComments: data.isVisibleComments.present
-          ? data.isVisibleComments.value
-          : this.isVisibleComments,
+      isVisibleComments: data.isVisibleComments.present ? data.isVisibleComments.value : this.isVisibleComments,
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
       actualDistanceFurlongs: data.actualDistanceFurlongs.present
           ? data.actualDistanceFurlongs.value
           : this.actualDistanceFurlongs,
       laps: data.laps.present ? data.laps.value : this.laps,
-      registerDate: data.registerDate.present
-          ? data.registerDate.value
-          : this.registerDate,
+      registerDate: data.registerDate.present ? data.registerDate.value : this.registerDate,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
-      createdByName: data.createdByName.present
-          ? data.createdByName.value
-          : this.createdByName,
+      createdByName: data.createdByName.present ? data.createdByName.value : this.createdByName,
       updatedBy: data.updatedBy.present ? data.updatedBy.value : this.updatedBy,
     );
   }
@@ -4487,8 +3668,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
       if (comments != null) 'comments': comments,
       if (isVisibleComments != null) 'isVisibleComments': isVisibleComments,
       if (sessionId != null) 'sessionId': sessionId,
-      if (actualDistanceFurlongs != null)
-        'actualDistanceFurlongs': actualDistanceFurlongs,
+      if (actualDistanceFurlongs != null) 'actualDistanceFurlongs': actualDistanceFurlongs,
       if (laps != null) 'laps': laps,
       if (registerDate != null) 'registerDate': registerDate,
       if (createdBy != null) 'createdBy': createdBy,
@@ -4556,8 +3736,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
       comments: comments ?? this.comments,
       isVisibleComments: isVisibleComments ?? this.isVisibleComments,
       sessionId: sessionId ?? this.sessionId,
-      actualDistanceFurlongs:
-          actualDistanceFurlongs ?? this.actualDistanceFurlongs,
+      actualDistanceFurlongs: actualDistanceFurlongs ?? this.actualDistanceFurlongs,
       laps: laps ?? this.laps,
       registerDate: registerDate ?? this.registerDate,
       createdBy: createdBy ?? this.createdBy,
@@ -4643,9 +3822,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
       map['sessionId'] = Variable<String>(sessionId.value);
     }
     if (actualDistanceFurlongs.present) {
-      map['actualDistanceFurlongs'] = Variable<int>(
-        actualDistanceFurlongs.value,
-      );
+      map['actualDistanceFurlongs'] = Variable<int>(actualDistanceFurlongs.value);
     }
     if (laps.present) {
       map['laps'] = Variable<String>(laps.value);
@@ -4707,8 +3884,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
   }
 }
 
-class $WorkoutMarkTableTable extends WorkoutMarkTable
-    with TableInfo<$WorkoutMarkTableTable, WorkoutMarkRow> {
+class $WorkoutMarkTableTable extends WorkoutMarkTable with TableInfo<$WorkoutMarkTableTable, WorkoutMarkRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -4722,9 +3898,7 @@ class $WorkoutMarkTableTable extends WorkoutMarkTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _idWorkoutMeta = const VerificationMeta(
-    'idWorkout',
-  );
+  static const VerificationMeta _idWorkoutMeta = const VerificationMeta('idWorkout');
   @override
   late final GeneratedColumn<String> idWorkout = GeneratedColumn<String>(
     'idWorkout',
@@ -4732,13 +3906,9 @@ class $WorkoutMarkTableTable extends WorkoutMarkTable
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES workout (id) ON DELETE CASCADE',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('REFERENCES workout (id) ON DELETE CASCADE'),
   );
-  static const VerificationMeta _isFavoriteMeta = const VerificationMeta(
-    'isFavorite',
-  );
+  static const VerificationMeta _isFavoriteMeta = const VerificationMeta('isFavorite');
   @override
   late final GeneratedColumn<bool> isFavorite = GeneratedColumn<bool>(
     'isFavorite',
@@ -4746,9 +3916,7 @@ class $WorkoutMarkTableTable extends WorkoutMarkTable
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("isFavorite" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("isFavorite" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _isNewMeta = const VerificationMeta('isNew');
@@ -4759,26 +3927,19 @@ class $WorkoutMarkTableTable extends WorkoutMarkTable
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("isNew" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("isNew" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta(
-    'localUpdatedAt',
-  );
+  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta('localUpdatedAt');
   @override
-  late final GeneratedColumn<DateTime> localUpdatedAt =
-      GeneratedColumn<DateTime>(
-        'localUpdatedAt',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta(
-    'dirtyFields',
+  late final GeneratedColumn<DateTime> localUpdatedAt = GeneratedColumn<DateTime>(
+    'localUpdatedAt',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _dirtyFieldsMeta = const VerificationMeta('dirtyFields');
   @override
   late final GeneratedColumn<String> dirtyFields = GeneratedColumn<String>(
     'dirtyFields',
@@ -4788,9 +3949,7 @@ class $WorkoutMarkTableTable extends WorkoutMarkTable
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
-  static const VerificationMeta _syncStateMeta = const VerificationMeta(
-    'syncState',
-  );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta('syncState');
   @override
   late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
     'syncState',
@@ -4801,78 +3960,43 @@ class $WorkoutMarkTableTable extends WorkoutMarkTable
     defaultValue: const Constant('synced'),
   );
   @override
-  List<GeneratedColumn> get $columns => [
-    idUser,
-    idWorkout,
-    isFavorite,
-    isNew,
-    localUpdatedAt,
-    dirtyFields,
-    syncState,
-  ];
+  List<GeneratedColumn> get $columns => [idUser, idWorkout, isFavorite, isNew, localUpdatedAt, dirtyFields, syncState];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
   static const String $name = 'userhorseworkout';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<WorkoutMarkRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<WorkoutMarkRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('idUser')) {
-      context.handle(
-        _idUserMeta,
-        idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta),
-      );
+      context.handle(_idUserMeta, idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta));
     } else if (isInserting) {
       context.missing(_idUserMeta);
     }
     if (data.containsKey('idWorkout')) {
-      context.handle(
-        _idWorkoutMeta,
-        idWorkout.isAcceptableOrUnknown(data['idWorkout']!, _idWorkoutMeta),
-      );
+      context.handle(_idWorkoutMeta, idWorkout.isAcceptableOrUnknown(data['idWorkout']!, _idWorkoutMeta));
     } else if (isInserting) {
       context.missing(_idWorkoutMeta);
     }
     if (data.containsKey('isFavorite')) {
-      context.handle(
-        _isFavoriteMeta,
-        isFavorite.isAcceptableOrUnknown(data['isFavorite']!, _isFavoriteMeta),
-      );
+      context.handle(_isFavoriteMeta, isFavorite.isAcceptableOrUnknown(data['isFavorite']!, _isFavoriteMeta));
     }
     if (data.containsKey('isNew')) {
-      context.handle(
-        _isNewMeta,
-        isNew.isAcceptableOrUnknown(data['isNew']!, _isNewMeta),
-      );
+      context.handle(_isNewMeta, isNew.isAcceptableOrUnknown(data['isNew']!, _isNewMeta));
     }
     if (data.containsKey('localUpdatedAt')) {
       context.handle(
         _localUpdatedAtMeta,
-        localUpdatedAt.isAcceptableOrUnknown(
-          data['localUpdatedAt']!,
-          _localUpdatedAtMeta,
-        ),
+        localUpdatedAt.isAcceptableOrUnknown(data['localUpdatedAt']!, _localUpdatedAtMeta),
       );
     }
     if (data.containsKey('dirtyFields')) {
-      context.handle(
-        _dirtyFieldsMeta,
-        dirtyFields.isAcceptableOrUnknown(
-          data['dirtyFields']!,
-          _dirtyFieldsMeta,
-        ),
-      );
+      context.handle(_dirtyFieldsMeta, dirtyFields.isAcceptableOrUnknown(data['dirtyFields']!, _dirtyFieldsMeta));
     }
     if (data.containsKey('syncState')) {
-      context.handle(
-        _syncStateMeta,
-        syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta),
-      );
+      context.handle(_syncStateMeta, syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta));
     }
     return context;
   }
@@ -4883,34 +4007,16 @@ class $WorkoutMarkTableTable extends WorkoutMarkTable
   WorkoutMarkRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WorkoutMarkRow(
-      idUser: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idUser'],
-      )!,
-      idWorkout: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idWorkout'],
-      )!,
-      isFavorite: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}isFavorite'],
-      )!,
-      isNew: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}isNew'],
-      )!,
+      idUser: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idUser'])!,
+      idWorkout: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idWorkout'])!,
+      isFavorite: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}isFavorite'])!,
+      isNew: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}isNew'])!,
       localUpdatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}localUpdatedAt'],
       ),
-      dirtyFields: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}dirtyFields'],
-      )!,
-      syncState: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}syncState'],
-      )!,
+      dirtyFields: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}dirtyFields'])!,
+      syncState: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}syncState'])!,
     );
   }
 
@@ -4958,18 +4064,13 @@ class WorkoutMarkRow extends DataClass implements Insertable<WorkoutMarkRow> {
       idWorkout: Value(idWorkout),
       isFavorite: Value(isFavorite),
       isNew: Value(isNew),
-      localUpdatedAt: localUpdatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(localUpdatedAt),
+      localUpdatedAt: localUpdatedAt == null && nullToAbsent ? const Value.absent() : Value(localUpdatedAt),
       dirtyFields: Value(dirtyFields),
       syncState: Value(syncState),
     );
   }
 
-  factory WorkoutMarkRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory WorkoutMarkRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WorkoutMarkRow(
       idUser: serializer.fromJson<String>(json['idUser']),
@@ -5008,9 +4109,7 @@ class WorkoutMarkRow extends DataClass implements Insertable<WorkoutMarkRow> {
     idWorkout: idWorkout ?? this.idWorkout,
     isFavorite: isFavorite ?? this.isFavorite,
     isNew: isNew ?? this.isNew,
-    localUpdatedAt: localUpdatedAt.present
-        ? localUpdatedAt.value
-        : this.localUpdatedAt,
+    localUpdatedAt: localUpdatedAt.present ? localUpdatedAt.value : this.localUpdatedAt,
     dirtyFields: dirtyFields ?? this.dirtyFields,
     syncState: syncState ?? this.syncState,
   );
@@ -5018,16 +4117,10 @@ class WorkoutMarkRow extends DataClass implements Insertable<WorkoutMarkRow> {
     return WorkoutMarkRow(
       idUser: data.idUser.present ? data.idUser.value : this.idUser,
       idWorkout: data.idWorkout.present ? data.idWorkout.value : this.idWorkout,
-      isFavorite: data.isFavorite.present
-          ? data.isFavorite.value
-          : this.isFavorite,
+      isFavorite: data.isFavorite.present ? data.isFavorite.value : this.isFavorite,
       isNew: data.isNew.present ? data.isNew.value : this.isNew,
-      localUpdatedAt: data.localUpdatedAt.present
-          ? data.localUpdatedAt.value
-          : this.localUpdatedAt,
-      dirtyFields: data.dirtyFields.present
-          ? data.dirtyFields.value
-          : this.dirtyFields,
+      localUpdatedAt: data.localUpdatedAt.present ? data.localUpdatedAt.value : this.localUpdatedAt,
+      dirtyFields: data.dirtyFields.present ? data.dirtyFields.value : this.dirtyFields,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
     );
   }
@@ -5047,15 +4140,7 @@ class WorkoutMarkRow extends DataClass implements Insertable<WorkoutMarkRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
-    idUser,
-    idWorkout,
-    isFavorite,
-    isNew,
-    localUpdatedAt,
-    dirtyFields,
-    syncState,
-  );
+  int get hashCode => Object.hash(idUser, idWorkout, isFavorite, isNew, localUpdatedAt, dirtyFields, syncState);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5204,9 +4289,7 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _idWorkoutMeta = const VerificationMeta(
-    'idWorkout',
-  );
+  static const VerificationMeta _idWorkoutMeta = const VerificationMeta('idWorkout');
   @override
   late final GeneratedColumn<String> idWorkout = GeneratedColumn<String>(
     'idWorkout',
@@ -5224,9 +4307,7 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _commentsMeta = const VerificationMeta(
-    'comments',
-  );
+  static const VerificationMeta _commentsMeta = const VerificationMeta('comments');
   @override
   late final GeneratedColumn<String> comments = GeneratedColumn<String>(
     'comments',
@@ -5236,9 +4317,7 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _isVisibleCommentsMeta = const VerificationMeta(
-    'isVisibleComments',
-  );
+  static const VerificationMeta _isVisibleCommentsMeta = const VerificationMeta('isVisibleComments');
   @override
   late final GeneratedColumn<bool> isVisibleComments = GeneratedColumn<bool>(
     'isVisibleComments',
@@ -5246,14 +4325,10 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("isVisibleComments" IN (0, 1))',
-    ),
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("isVisibleComments" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _firstNameMeta = const VerificationMeta(
-    'firstName',
-  );
+  static const VerificationMeta _firstNameMeta = const VerificationMeta('firstName');
   @override
   late final GeneratedColumn<String> firstName = GeneratedColumn<String>(
     'firstName',
@@ -5263,9 +4338,7 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _lastNameMeta = const VerificationMeta(
-    'lastName',
-  );
+  static const VerificationMeta _lastNameMeta = const VerificationMeta('lastName');
   @override
   late final GeneratedColumn<String> lastName = GeneratedColumn<String>(
     'lastName',
@@ -5275,9 +4348,7 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta('updatedAt');
   @override
   late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
     'updatedAt',
@@ -5286,21 +4357,16 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta(
-    'localUpdatedAt',
-  );
+  static const VerificationMeta _localUpdatedAtMeta = const VerificationMeta('localUpdatedAt');
   @override
-  late final GeneratedColumn<DateTime> localUpdatedAt =
-      GeneratedColumn<DateTime>(
-        'localUpdatedAt',
-        aliasedName,
-        true,
-        type: DriftSqlType.dateTime,
-        requiredDuringInsert: false,
-      );
-  static const VerificationMeta _syncStateMeta = const VerificationMeta(
-    'syncState',
+  late final GeneratedColumn<DateTime> localUpdatedAt = GeneratedColumn<DateTime>(
+    'localUpdatedAt',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
   );
+  static const VerificationMeta _syncStateMeta = const VerificationMeta('syncState');
   @override
   late final GeneratedColumn<String> syncState = GeneratedColumn<String>(
     'syncState',
@@ -5310,9 +4376,7 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
     requiredDuringInsert: false,
     defaultValue: const Constant('synced'),
   );
-  static const VerificationMeta _quarantineCodeMeta = const VerificationMeta(
-    'quarantineCode',
-  );
+  static const VerificationMeta _quarantineCodeMeta = const VerificationMeta('quarantineCode');
   @override
   late final GeneratedColumn<String> quarantineCode = GeneratedColumn<String>(
     'quarantineCode',
@@ -5341,10 +4405,7 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
   String get actualTableName => $name;
   static const String $name = 'workoutcomment';
   @override
-  VerificationContext validateIntegrity(
-    Insertable<WorkoutCommentRow> instance, {
-    bool isInserting = false,
-  }) {
+  VerificationContext validateIntegrity(Insertable<WorkoutCommentRow> instance, {bool isInserting = false}) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
@@ -5353,76 +4414,46 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
       context.missing(_idMeta);
     }
     if (data.containsKey('idWorkout')) {
-      context.handle(
-        _idWorkoutMeta,
-        idWorkout.isAcceptableOrUnknown(data['idWorkout']!, _idWorkoutMeta),
-      );
+      context.handle(_idWorkoutMeta, idWorkout.isAcceptableOrUnknown(data['idWorkout']!, _idWorkoutMeta));
     } else if (isInserting) {
       context.missing(_idWorkoutMeta);
     }
     if (data.containsKey('idUser')) {
-      context.handle(
-        _idUserMeta,
-        idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta),
-      );
+      context.handle(_idUserMeta, idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta));
     } else if (isInserting) {
       context.missing(_idUserMeta);
     }
     if (data.containsKey('comments')) {
-      context.handle(
-        _commentsMeta,
-        comments.isAcceptableOrUnknown(data['comments']!, _commentsMeta),
-      );
+      context.handle(_commentsMeta, comments.isAcceptableOrUnknown(data['comments']!, _commentsMeta));
     }
     if (data.containsKey('isVisibleComments')) {
       context.handle(
         _isVisibleCommentsMeta,
-        isVisibleComments.isAcceptableOrUnknown(
-          data['isVisibleComments']!,
-          _isVisibleCommentsMeta,
-        ),
+        isVisibleComments.isAcceptableOrUnknown(data['isVisibleComments']!, _isVisibleCommentsMeta),
       );
     }
     if (data.containsKey('firstName')) {
-      context.handle(
-        _firstNameMeta,
-        firstName.isAcceptableOrUnknown(data['firstName']!, _firstNameMeta),
-      );
+      context.handle(_firstNameMeta, firstName.isAcceptableOrUnknown(data['firstName']!, _firstNameMeta));
     }
     if (data.containsKey('lastName')) {
-      context.handle(
-        _lastNameMeta,
-        lastName.isAcceptableOrUnknown(data['lastName']!, _lastNameMeta),
-      );
+      context.handle(_lastNameMeta, lastName.isAcceptableOrUnknown(data['lastName']!, _lastNameMeta));
     }
     if (data.containsKey('updatedAt')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updatedAt']!, _updatedAtMeta),
-      );
+      context.handle(_updatedAtMeta, updatedAt.isAcceptableOrUnknown(data['updatedAt']!, _updatedAtMeta));
     }
     if (data.containsKey('localUpdatedAt')) {
       context.handle(
         _localUpdatedAtMeta,
-        localUpdatedAt.isAcceptableOrUnknown(
-          data['localUpdatedAt']!,
-          _localUpdatedAtMeta,
-        ),
+        localUpdatedAt.isAcceptableOrUnknown(data['localUpdatedAt']!, _localUpdatedAtMeta),
       );
     }
     if (data.containsKey('syncState')) {
-      context.handle(
-        _syncStateMeta,
-        syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta),
-      );
+      context.handle(_syncStateMeta, syncState.isAcceptableOrUnknown(data['syncState']!, _syncStateMeta));
     }
     if (data.containsKey('quarantineCode')) {
       context.handle(
         _quarantineCodeMeta,
-        quarantineCode.isAcceptableOrUnknown(
-          data['quarantineCode']!,
-          _quarantineCodeMeta,
-        ),
+        quarantineCode.isAcceptableOrUnknown(data['quarantineCode']!, _quarantineCodeMeta),
       );
     }
     return context;
@@ -5438,50 +4469,23 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
   WorkoutCommentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return WorkoutCommentRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      idWorkout: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idWorkout'],
-      )!,
-      idUser: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}idUser'],
-      )!,
-      comments: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}comments'],
-      )!,
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      idWorkout: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idWorkout'])!,
+      idUser: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idUser'])!,
+      comments: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}comments'])!,
       isVisibleComments: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}isVisibleComments'],
       )!,
-      firstName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}firstName'],
-      )!,
-      lastName: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}lastName'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}updatedAt'],
-      ),
+      firstName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}firstName'])!,
+      lastName: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}lastName'])!,
+      updatedAt: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}updatedAt']),
       localUpdatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}localUpdatedAt'],
       ),
-      syncState: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}syncState'],
-      )!,
-      quarantineCode: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}quarantineCode'],
-      ),
+      syncState: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}syncState'])!,
+      quarantineCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}quarantineCode']),
     );
   }
 
@@ -5491,8 +4495,7 @@ class $WorkoutCommentTableTable extends WorkoutCommentTable
   }
 }
 
-class WorkoutCommentRow extends DataClass
-    implements Insertable<WorkoutCommentRow> {
+class WorkoutCommentRow extends DataClass implements Insertable<WorkoutCommentRow> {
   final String id;
   final String idWorkout;
   final String idUser;
@@ -5549,23 +4552,14 @@ class WorkoutCommentRow extends DataClass
       isVisibleComments: Value(isVisibleComments),
       firstName: Value(firstName),
       lastName: Value(lastName),
-      updatedAt: updatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(updatedAt),
-      localUpdatedAt: localUpdatedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(localUpdatedAt),
+      updatedAt: updatedAt == null && nullToAbsent ? const Value.absent() : Value(updatedAt),
+      localUpdatedAt: localUpdatedAt == null && nullToAbsent ? const Value.absent() : Value(localUpdatedAt),
       syncState: Value(syncState),
-      quarantineCode: quarantineCode == null && nullToAbsent
-          ? const Value.absent()
-          : Value(quarantineCode),
+      quarantineCode: quarantineCode == null && nullToAbsent ? const Value.absent() : Value(quarantineCode),
     );
   }
 
-  factory WorkoutCommentRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
+  factory WorkoutCommentRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return WorkoutCommentRow(
       id: serializer.fromJson<String>(json['id']),
@@ -5620,13 +4614,9 @@ class WorkoutCommentRow extends DataClass
     firstName: firstName ?? this.firstName,
     lastName: lastName ?? this.lastName,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
-    localUpdatedAt: localUpdatedAt.present
-        ? localUpdatedAt.value
-        : this.localUpdatedAt,
+    localUpdatedAt: localUpdatedAt.present ? localUpdatedAt.value : this.localUpdatedAt,
     syncState: syncState ?? this.syncState,
-    quarantineCode: quarantineCode.present
-        ? quarantineCode.value
-        : this.quarantineCode,
+    quarantineCode: quarantineCode.present ? quarantineCode.value : this.quarantineCode,
   );
   WorkoutCommentRow copyWithCompanion(WorkoutCommentTableCompanion data) {
     return WorkoutCommentRow(
@@ -5634,19 +4624,13 @@ class WorkoutCommentRow extends DataClass
       idWorkout: data.idWorkout.present ? data.idWorkout.value : this.idWorkout,
       idUser: data.idUser.present ? data.idUser.value : this.idUser,
       comments: data.comments.present ? data.comments.value : this.comments,
-      isVisibleComments: data.isVisibleComments.present
-          ? data.isVisibleComments.value
-          : this.isVisibleComments,
+      isVisibleComments: data.isVisibleComments.present ? data.isVisibleComments.value : this.isVisibleComments,
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
       lastName: data.lastName.present ? data.lastName.value : this.lastName,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      localUpdatedAt: data.localUpdatedAt.present
-          ? data.localUpdatedAt.value
-          : this.localUpdatedAt,
+      localUpdatedAt: data.localUpdatedAt.present ? data.localUpdatedAt.value : this.localUpdatedAt,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      quarantineCode: data.quarantineCode.present
-          ? data.quarantineCode.value
-          : this.quarantineCode,
+      quarantineCode: data.quarantineCode.present ? data.quarantineCode.value : this.quarantineCode,
     );
   }
 
@@ -5872,14 +4856,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OutboxTableTable outboxTable = $OutboxTableTable(this);
   late final $SyncStateTableTable syncStateTable = $SyncStateTableTable(this);
   late final $WorkoutTableTable workoutTable = $WorkoutTableTable(this);
-  late final $WorkoutMarkTableTable workoutMarkTable = $WorkoutMarkTableTable(
-    this,
-  );
-  late final $WorkoutCommentTableTable workoutCommentTable =
-      $WorkoutCommentTableTable(this);
+  late final $WorkoutMarkTableTable workoutMarkTable = $WorkoutMarkTableTable(this);
+  late final $WorkoutCommentTableTable workoutCommentTable = $WorkoutCommentTableTable(this);
   @override
-  Iterable<TableInfo<Table, Object?>> get allTables =>
-      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     horseTable,
@@ -5893,17 +4873,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'horse',
-        limitUpdateKind: UpdateKind.delete,
-      ),
+      on: TableUpdateQuery.onTableName('horse', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('userhorse', kind: UpdateKind.delete)],
     ),
     WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'workout',
-        limitUpdateKind: UpdateKind.delete,
-      ),
+      on: TableUpdateQuery.onTableName('workout', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('userhorseworkout', kind: UpdateKind.delete)],
     ),
   ]);
@@ -5960,15 +4934,11 @@ typedef $$HorseTableTableUpdateCompanionBuilder = HorseTableCompanion Function({
   Value<int> rowid,
 });
 
-final class $$HorseTableTableReferences
-    extends BaseReferences<_$AppDatabase, $HorseTableTable, HorseRow> {
+final class $$HorseTableTableReferences extends BaseReferences<_$AppDatabase, $HorseTableTable, HorseRow> {
   $$HorseTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$UserHorseTableTable, List<UserHorseRow>>
-  _userHorseTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.userHorseTable,
-    aliasName: 'horse__id__userhorse__idHorse',
-  );
+  static MultiTypedResultKey<$UserHorseTableTable, List<UserHorseRow>> _userHorseTableRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(db.userHorseTable, aliasName: 'horse__id__userhorse__idHorse');
 
   $$UserHorseTableTableProcessedTableManager get userHorseTableRefs {
     final manager = $$UserHorseTableTableTableManager(
@@ -5977,14 +4947,11 @@ final class $$HorseTableTableReferences
     ).filter((f) => f.idHorse.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_userHorseTableRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
-class $$HorseTableTableFilterComposer
-    extends Composer<_$AppDatabase, $HorseTableTable> {
+class $$HorseTableTableFilterComposer extends Composer<_$AppDatabase, $HorseTableTable> {
   $$HorseTableTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -5992,144 +4959,87 @@ class $$HorseTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get name => $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get registrationNumber => $composableBuilder(
-    column: $table.registrationNumber,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get registrationNumber =>
+      $composableBuilder(column: $table.registrationNumber, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get gender => $composableBuilder(
-    column: $table.gender,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get gender =>
+      $composableBuilder(column: $table.gender, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get color => $composableBuilder(
-    column: $table.color,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get breed => $composableBuilder(
-    column: $table.breed,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get breed =>
+      $composableBuilder(column: $table.breed, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get sire => $composableBuilder(
-    column: $table.sire,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get sire => $composableBuilder(column: $table.sire, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get dame => $composableBuilder(
-    column: $table.dame,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get dame => $composableBuilder(column: $table.dame, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get dob => $composableBuilder(
-    column: $table.dob,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get dob => $composableBuilder(column: $table.dob, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get weight => $composableBuilder(
-    column: $table.weight,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<double> get height => $composableBuilder(
-    column: $table.height,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<double> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get media => $composableBuilder(
-    column: $table.media,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get media =>
+      $composableBuilder(column: $table.media, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get createdBy => $composableBuilder(
-    column: $table.createdBy,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => ColumnFilters(column));
 
-  Expression<bool> userHorseTableRefs(
-    Expression<bool> Function($$UserHorseTableTableFilterComposer f) f,
-  ) {
+  Expression<bool> userHorseTableRefs(Expression<bool> Function($$UserHorseTableTableFilterComposer f) f) {
     final $$UserHorseTableTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.userHorseTable,
       getReferencedColumn: (t) => t.idHorse,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$UserHorseTableTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$UserHorseTableTableFilterComposer(
             $db: $db,
             $table: $db.userHorseTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$HorseTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $HorseTableTable> {
+class $$HorseTableTableOrderingComposer extends Composer<_$AppDatabase, $HorseTableTable> {
   $$HorseTableTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6137,119 +5047,73 @@ class $$HorseTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get name => $composableBuilder(
-    column: $table.name,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get registrationNumber => $composableBuilder(
-    column: $table.registrationNumber,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get registrationNumber =>
+      $composableBuilder(column: $table.registrationNumber, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get gender => $composableBuilder(
-    column: $table.gender,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get gender =>
+      $composableBuilder(column: $table.gender, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get color => $composableBuilder(
-    column: $table.color,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get breed => $composableBuilder(
-    column: $table.breed,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get breed =>
+      $composableBuilder(column: $table.breed, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get sire => $composableBuilder(
-    column: $table.sire,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get sire =>
+      $composableBuilder(column: $table.sire, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get dame => $composableBuilder(
-    column: $table.dame,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get dame =>
+      $composableBuilder(column: $table.dame, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get dob => $composableBuilder(
-    column: $table.dob,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get dob =>
+      $composableBuilder(column: $table.dob, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get weight => $composableBuilder(
-    column: $table.weight,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<double> get height => $composableBuilder(
-    column: $table.height,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<double> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get media => $composableBuilder(
-    column: $table.media,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get media =>
+      $composableBuilder(column: $table.media, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get createdBy => $composableBuilder(
-    column: $table.createdBy,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => ColumnOrderings(column));
 }
 
-class $$HorseTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $HorseTableTable> {
+class $$HorseTableTableAnnotationComposer extends Composer<_$AppDatabase, $HorseTableTable> {
   $$HorseTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6257,83 +5121,55 @@ class $$HorseTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => column);
+  GeneratedColumn<int> get version => $composableBuilder(column: $table.version, builder: (column) => column);
 
-  GeneratedColumn<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => column);
 
-  GeneratedColumn<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => column);
+  GeneratedColumn<String> get syncState => $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => column);
 
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => column);
+  GeneratedColumn<String> get name => $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get registrationNumber => $composableBuilder(
-    column: $table.registrationNumber,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get registrationNumber =>
+      $composableBuilder(column: $table.registrationNumber, builder: (column) => column);
 
-  GeneratedColumn<String> get gender =>
-      $composableBuilder(column: $table.gender, builder: (column) => column);
+  GeneratedColumn<String> get gender => $composableBuilder(column: $table.gender, builder: (column) => column);
 
-  GeneratedColumn<String> get color =>
-      $composableBuilder(column: $table.color, builder: (column) => column);
+  GeneratedColumn<String> get color => $composableBuilder(column: $table.color, builder: (column) => column);
 
-  GeneratedColumn<String> get breed =>
-      $composableBuilder(column: $table.breed, builder: (column) => column);
+  GeneratedColumn<String> get breed => $composableBuilder(column: $table.breed, builder: (column) => column);
 
-  GeneratedColumn<String> get sire =>
-      $composableBuilder(column: $table.sire, builder: (column) => column);
+  GeneratedColumn<String> get sire => $composableBuilder(column: $table.sire, builder: (column) => column);
 
-  GeneratedColumn<String> get dame =>
-      $composableBuilder(column: $table.dame, builder: (column) => column);
+  GeneratedColumn<String> get dame => $composableBuilder(column: $table.dame, builder: (column) => column);
 
-  GeneratedColumn<String> get dob =>
-      $composableBuilder(column: $table.dob, builder: (column) => column);
+  GeneratedColumn<String> get dob => $composableBuilder(column: $table.dob, builder: (column) => column);
 
-  GeneratedColumn<double> get weight =>
-      $composableBuilder(column: $table.weight, builder: (column) => column);
+  GeneratedColumn<double> get weight => $composableBuilder(column: $table.weight, builder: (column) => column);
 
-  GeneratedColumn<double> get height =>
-      $composableBuilder(column: $table.height, builder: (column) => column);
+  GeneratedColumn<double> get height => $composableBuilder(column: $table.height, builder: (column) => column);
 
-  GeneratedColumn<String> get media =>
-      $composableBuilder(column: $table.media, builder: (column) => column);
+  GeneratedColumn<String> get media => $composableBuilder(column: $table.media, builder: (column) => column);
 
-  GeneratedColumn<int> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
+  GeneratedColumn<int> get status => $composableBuilder(column: $table.status, builder: (column) => column);
 
-  GeneratedColumn<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => column);
 
-  GeneratedColumn<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+  GeneratedColumn<String> get createdBy => $composableBuilder(column: $table.createdBy, builder: (column) => column);
 
-  GeneratedColumn<String> get updatedBy =>
-      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+  GeneratedColumn<String> get updatedBy => $composableBuilder(column: $table.updatedBy, builder: (column) => column);
 
   Expression<T> userHorseTableRefs<T extends Object>(
     Expression<T> Function($$UserHorseTableTableAnnotationComposer a) f,
@@ -6343,18 +5179,13 @@ class $$HorseTableTableAnnotationComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.userHorseTable,
       getReferencedColumn: (t) => t.idHorse,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$UserHorseTableTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$UserHorseTableTableAnnotationComposer(
             $db: $db,
             $table: $db.userHorseTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -6381,12 +5212,9 @@ class $$HorseTableTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$HorseTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$HorseTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$HorseTableTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$HorseTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$HorseTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$HorseTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> version = const Value.absent(),
@@ -6488,38 +5316,20 @@ class $$HorseTableTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$HorseTableTable, HorseRow>(table),
-                  $$HorseTableTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable<$HorseTableTable, HorseRow>(table), $$HorseTableTableReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: ({userHorseTableRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [
-                if (userHorseTableRefs) db.userHorseTable,
-              ],
+              explicitlyWatchedTables: [if (userHorseTableRefs) db.userHorseTable],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (userHorseTableRefs)
-                    await $_getPrefetchedDataByColumns<
-                      HorseRow,
-                      $HorseTableTable,
-                      UserHorseRow,
-                      $UserHorseTableTable
-                    >(
+                    await $_getPrefetchedDataByColumns<HorseRow, $HorseTableTable, UserHorseRow, $UserHorseTableTable>(
                       currentTable: table,
-                      referencedTable: $$HorseTableTableReferences
-                          ._userHorseTableRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$HorseTableTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).userHorseTableRefs,
+                      referencedTable: $$HorseTableTableReferences._userHorseTableRefsTable(db),
+                      managerFromTypedResult: (p0) => $$HorseTableTableReferences(db, table, p0).userHorseTableRefs,
                       currentColumn: 'id',
                       referencedColumn: 'idHorse',
                       typedResults: items,
@@ -6546,75 +5356,61 @@ typedef $$HorseTableTableProcessedTableManager =
       HorseRow,
       PrefetchHooks Function({bool userHorseTableRefs})
     >;
-typedef $$UserHorseTableTableCreateCompanionBuilder =
-    UserHorseTableCompanion Function({
-      Value<int> version,
-      Value<String?> serverUpdatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<String> dirtyFields,
-      Value<String> syncState,
-      Value<String?> quarantineCode,
-      required String id,
-      required String idUser,
-      required String idHorse,
-      required String accessType,
-      Value<bool> isNew,
-      Value<bool> isFavorite,
-      Value<String?> firstAccessAt,
-      Value<String?> accessChangedAt,
-      Value<String?> registerDate,
-      Value<String?> createdBy,
-      Value<int> rowid,
-    });
-typedef $$UserHorseTableTableUpdateCompanionBuilder =
-    UserHorseTableCompanion Function({
-      Value<int> version,
-      Value<String?> serverUpdatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<String> dirtyFields,
-      Value<String> syncState,
-      Value<String?> quarantineCode,
-      Value<String> id,
-      Value<String> idUser,
-      Value<String> idHorse,
-      Value<String> accessType,
-      Value<bool> isNew,
-      Value<bool> isFavorite,
-      Value<String?> firstAccessAt,
-      Value<String?> accessChangedAt,
-      Value<String?> registerDate,
-      Value<String?> createdBy,
-      Value<int> rowid,
-    });
+typedef $$UserHorseTableTableCreateCompanionBuilder = UserHorseTableCompanion Function({
+  Value<int> version,
+  Value<String?> serverUpdatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<String> dirtyFields,
+  Value<String> syncState,
+  Value<String?> quarantineCode,
+  required String id,
+  required String idUser,
+  required String idHorse,
+  required String accessType,
+  Value<bool> isNew,
+  Value<bool> isFavorite,
+  Value<String?> firstAccessAt,
+  Value<String?> accessChangedAt,
+  Value<String?> registerDate,
+  Value<String?> createdBy,
+  Value<int> rowid,
+});
+typedef $$UserHorseTableTableUpdateCompanionBuilder = UserHorseTableCompanion Function({
+  Value<int> version,
+  Value<String?> serverUpdatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<String> dirtyFields,
+  Value<String> syncState,
+  Value<String?> quarantineCode,
+  Value<String> id,
+  Value<String> idUser,
+  Value<String> idHorse,
+  Value<String> accessType,
+  Value<bool> isNew,
+  Value<bool> isFavorite,
+  Value<String?> firstAccessAt,
+  Value<String?> accessChangedAt,
+  Value<String?> registerDate,
+  Value<String?> createdBy,
+  Value<int> rowid,
+});
 
-final class $$UserHorseTableTableReferences
-    extends BaseReferences<_$AppDatabase, $UserHorseTableTable, UserHorseRow> {
-  $$UserHorseTableTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
+final class $$UserHorseTableTableReferences extends BaseReferences<_$AppDatabase, $UserHorseTableTable, UserHorseRow> {
+  $$UserHorseTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static $HorseTableTable _idHorseTable(_$AppDatabase db) =>
-      db.horseTable.createAlias('userhorse__idHorse__horse__id');
+  static $HorseTableTable _idHorseTable(_$AppDatabase db) => db.horseTable.createAlias('userhorse__idHorse__horse__id');
 
   $$HorseTableTableProcessedTableManager get idHorse {
     final $_column = $_itemColumn<String>('idHorse')!;
 
-    final manager = $$HorseTableTableTableManager(
-      $_db,
-      $_db.horseTable,
-    ).filter((f) => f.id.sqlEquals($_column));
+    final manager = $$HorseTableTableTableManager($_db, $_db.horseTable).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_idHorseTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$UserHorseTableTableFilterComposer
-    extends Composer<_$AppDatabase, $UserHorseTableTable> {
+class $$UserHorseTableTableFilterComposer extends Composer<_$AppDatabase, $UserHorseTableTable> {
   $$UserHorseTableTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -6622,80 +5418,48 @@ class $$UserHorseTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get accessType => $composableBuilder(
-    column: $table.accessType,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get accessType =>
+      $composableBuilder(column: $table.accessType, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isNew => $composableBuilder(
-    column: $table.isNew,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isNew => $composableBuilder(column: $table.isNew, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isFavorite => $composableBuilder(
-    column: $table.isFavorite,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isFavorite =>
+      $composableBuilder(column: $table.isFavorite, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get firstAccessAt => $composableBuilder(
-    column: $table.firstAccessAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get firstAccessAt =>
+      $composableBuilder(column: $table.firstAccessAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get accessChangedAt => $composableBuilder(
-    column: $table.accessChangedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get accessChangedAt =>
+      $composableBuilder(column: $table.accessChangedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get createdBy => $composableBuilder(
-    column: $table.createdBy,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
 
   $$HorseTableTableFilterComposer get idHorse {
     final $$HorseTableTableFilterComposer composer = $composerBuilder(
@@ -6703,26 +5467,20 @@ class $$UserHorseTableTableFilterComposer
       getCurrentColumn: (t) => t.idHorse,
       referencedTable: $db.horseTable,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$HorseTableTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$HorseTableTableFilterComposer(
             $db: $db,
             $table: $db.horseTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$UserHorseTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $UserHorseTableTable> {
+class $$UserHorseTableTableOrderingComposer extends Composer<_$AppDatabase, $UserHorseTableTable> {
   $$UserHorseTableTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -6730,80 +5488,49 @@ class $$UserHorseTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get accessType => $composableBuilder(
-    column: $table.accessType,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get accessType =>
+      $composableBuilder(column: $table.accessType, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isNew => $composableBuilder(
-    column: $table.isNew,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isNew =>
+      $composableBuilder(column: $table.isNew, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isFavorite => $composableBuilder(
-    column: $table.isFavorite,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isFavorite =>
+      $composableBuilder(column: $table.isFavorite, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get firstAccessAt => $composableBuilder(
-    column: $table.firstAccessAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get firstAccessAt =>
+      $composableBuilder(column: $table.firstAccessAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get accessChangedAt => $composableBuilder(
-    column: $table.accessChangedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get accessChangedAt =>
+      $composableBuilder(column: $table.accessChangedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get createdBy => $composableBuilder(
-    column: $table.createdBy,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
 
   $$HorseTableTableOrderingComposer get idHorse {
     final $$HorseTableTableOrderingComposer composer = $composerBuilder(
@@ -6811,26 +5538,20 @@ class $$UserHorseTableTableOrderingComposer
       getCurrentColumn: (t) => t.idHorse,
       referencedTable: $db.horseTable,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$HorseTableTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$HorseTableTableOrderingComposer(
             $db: $db,
             $table: $db.horseTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$UserHorseTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $UserHorseTableTable> {
+class $$UserHorseTableTableAnnotationComposer extends Composer<_$AppDatabase, $UserHorseTableTable> {
   $$UserHorseTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -6838,68 +5559,42 @@ class $$UserHorseTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => column);
+  GeneratedColumn<int> get version => $composableBuilder(column: $table.version, builder: (column) => column);
 
-  GeneratedColumn<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => column);
 
-  GeneratedColumn<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => column);
+  GeneratedColumn<String> get syncState => $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => column);
 
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get idUser =>
-      $composableBuilder(column: $table.idUser, builder: (column) => column);
+  GeneratedColumn<String> get idUser => $composableBuilder(column: $table.idUser, builder: (column) => column);
 
-  GeneratedColumn<String> get accessType => $composableBuilder(
-    column: $table.accessType,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get accessType => $composableBuilder(column: $table.accessType, builder: (column) => column);
 
-  GeneratedColumn<bool> get isNew =>
-      $composableBuilder(column: $table.isNew, builder: (column) => column);
+  GeneratedColumn<bool> get isNew => $composableBuilder(column: $table.isNew, builder: (column) => column);
 
-  GeneratedColumn<bool> get isFavorite => $composableBuilder(
-    column: $table.isFavorite,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(column: $table.isFavorite, builder: (column) => column);
 
-  GeneratedColumn<String> get firstAccessAt => $composableBuilder(
-    column: $table.firstAccessAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get firstAccessAt =>
+      $composableBuilder(column: $table.firstAccessAt, builder: (column) => column);
 
-  GeneratedColumn<String> get accessChangedAt => $composableBuilder(
-    column: $table.accessChangedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get accessChangedAt =>
+      $composableBuilder(column: $table.accessChangedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => column);
 
-  GeneratedColumn<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+  GeneratedColumn<String> get createdBy => $composableBuilder(column: $table.createdBy, builder: (column) => column);
 
   $$HorseTableTableAnnotationComposer get idHorse {
     final $$HorseTableTableAnnotationComposer composer = $composerBuilder(
@@ -6907,18 +5602,13 @@ class $$UserHorseTableTableAnnotationComposer
       getCurrentColumn: (t) => t.idHorse,
       referencedTable: $db.horseTable,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$HorseTableTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$HorseTableTableAnnotationComposer(
             $db: $db,
             $table: $db.horseTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -6940,19 +5630,14 @@ class $$UserHorseTableTableTableManager
           UserHorseRow,
           PrefetchHooks Function({bool idHorse})
         > {
-  $$UserHorseTableTableTableManager(
-    _$AppDatabase db,
-    $UserHorseTableTable table,
-  ) : super(
+  $$UserHorseTableTableTableManager(_$AppDatabase db, $UserHorseTableTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$UserHorseTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$UserHorseTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$UserHorseTableTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$UserHorseTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$UserHorseTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$UserHorseTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> version = const Value.absent(),
@@ -7061,11 +5746,8 @@ class $$UserHorseTableTableTableManager
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.idHorse,
-                        referencedTable: $$UserHorseTableTableReferences
-                            ._idHorseTable(db),
-                        referencedColumn: $$UserHorseTableTableReferences
-                            ._idHorseTable(db)
-                            .id,
+                        referencedTable: $$UserHorseTableTableReferences._idHorseTable(db),
+                        referencedColumn: $$UserHorseTableTableReferences._idHorseTable(db).id,
                       ) as T;
                     }
 
@@ -7094,35 +5776,32 @@ typedef $$UserHorseTableTableProcessedTableManager =
       UserHorseRow,
       PrefetchHooks Function({bool idHorse})
     >;
-typedef $$OutboxTableTableCreateCompanionBuilder =
-    OutboxTableCompanion Function({
-      Value<int> id,
-      required String entity,
-      required String entityId,
-      required String op,
-      required String idUser,
-      Value<String> state,
-      Value<int> attempts,
-      Value<DateTime?> nextAttemptAt,
-      Value<String?> lastCode,
-      required DateTime createdAt,
-    });
-typedef $$OutboxTableTableUpdateCompanionBuilder =
-    OutboxTableCompanion Function({
-      Value<int> id,
-      Value<String> entity,
-      Value<String> entityId,
-      Value<String> op,
-      Value<String> idUser,
-      Value<String> state,
-      Value<int> attempts,
-      Value<DateTime?> nextAttemptAt,
-      Value<String?> lastCode,
-      Value<DateTime> createdAt,
-    });
+typedef $$OutboxTableTableCreateCompanionBuilder = OutboxTableCompanion Function({
+  Value<int> id,
+  required String entity,
+  required String entityId,
+  required String op,
+  required String idUser,
+  Value<String> state,
+  Value<int> attempts,
+  Value<DateTime?> nextAttemptAt,
+  Value<String?> lastCode,
+  required DateTime createdAt,
+});
+typedef $$OutboxTableTableUpdateCompanionBuilder = OutboxTableCompanion Function({
+  Value<int> id,
+  Value<String> entity,
+  Value<String> entityId,
+  Value<String> op,
+  Value<String> idUser,
+  Value<String> state,
+  Value<int> attempts,
+  Value<DateTime?> nextAttemptAt,
+  Value<String?> lastCode,
+  Value<DateTime> createdAt,
+});
 
-class $$OutboxTableTableFilterComposer
-    extends Composer<_$AppDatabase, $OutboxTableTable> {
+class $$OutboxTableTableFilterComposer extends Composer<_$AppDatabase, $OutboxTableTable> {
   $$OutboxTableTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7130,59 +5809,36 @@ class $$OutboxTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get entity => $composableBuilder(
-    column: $table.entity,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get entity =>
+      $composableBuilder(column: $table.entity, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get entityId => $composableBuilder(
-    column: $table.entityId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get op => $composableBuilder(
-    column: $table.op,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get op => $composableBuilder(column: $table.op, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get state => $composableBuilder(
-    column: $table.state,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get attempts => $composableBuilder(
-    column: $table.attempts,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get nextAttemptAt => $composableBuilder(
-    column: $table.nextAttemptAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get nextAttemptAt =>
+      $composableBuilder(column: $table.nextAttemptAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get lastCode => $composableBuilder(
-    column: $table.lastCode,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lastCode =>
+      $composableBuilder(column: $table.lastCode, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$OutboxTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $OutboxTableTable> {
+class $$OutboxTableTableOrderingComposer extends Composer<_$AppDatabase, $OutboxTableTable> {
   $$OutboxTableTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7190,59 +5846,36 @@ class $$OutboxTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get entity => $composableBuilder(
-    column: $table.entity,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get entity =>
+      $composableBuilder(column: $table.entity, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get entityId => $composableBuilder(
-    column: $table.entityId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get op => $composableBuilder(
-    column: $table.op,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get op => $composableBuilder(column: $table.op, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get state => $composableBuilder(
-    column: $table.state,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get attempts => $composableBuilder(
-    column: $table.attempts,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get nextAttemptAt => $composableBuilder(
-    column: $table.nextAttemptAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get nextAttemptAt =>
+      $composableBuilder(column: $table.nextAttemptAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get lastCode => $composableBuilder(
-    column: $table.lastCode,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get lastCode =>
+      $composableBuilder(column: $table.lastCode, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$OutboxTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $OutboxTableTable> {
+class $$OutboxTableTableAnnotationComposer extends Composer<_$AppDatabase, $OutboxTableTable> {
   $$OutboxTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7250,37 +5883,26 @@ class $$OutboxTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get entity =>
-      $composableBuilder(column: $table.entity, builder: (column) => column);
+  GeneratedColumn<String> get entity => $composableBuilder(column: $table.entity, builder: (column) => column);
 
-  GeneratedColumn<String> get entityId =>
-      $composableBuilder(column: $table.entityId, builder: (column) => column);
+  GeneratedColumn<String> get entityId => $composableBuilder(column: $table.entityId, builder: (column) => column);
 
-  GeneratedColumn<String> get op =>
-      $composableBuilder(column: $table.op, builder: (column) => column);
+  GeneratedColumn<String> get op => $composableBuilder(column: $table.op, builder: (column) => column);
 
-  GeneratedColumn<String> get idUser =>
-      $composableBuilder(column: $table.idUser, builder: (column) => column);
+  GeneratedColumn<String> get idUser => $composableBuilder(column: $table.idUser, builder: (column) => column);
 
-  GeneratedColumn<String> get state =>
-      $composableBuilder(column: $table.state, builder: (column) => column);
+  GeneratedColumn<String> get state => $composableBuilder(column: $table.state, builder: (column) => column);
 
-  GeneratedColumn<int> get attempts =>
-      $composableBuilder(column: $table.attempts, builder: (column) => column);
+  GeneratedColumn<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get nextAttemptAt => $composableBuilder(
-    column: $table.nextAttemptAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get nextAttemptAt =>
+      $composableBuilder(column: $table.nextAttemptAt, builder: (column) => column);
 
-  GeneratedColumn<String> get lastCode =>
-      $composableBuilder(column: $table.lastCode, builder: (column) => column);
+  GeneratedColumn<String> get lastCode => $composableBuilder(column: $table.lastCode, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
 
 class $$OutboxTableTableTableManager
@@ -7294,10 +5916,7 @@ class $$OutboxTableTableTableManager
           $$OutboxTableTableAnnotationComposer,
           $$OutboxTableTableCreateCompanionBuilder,
           $$OutboxTableTableUpdateCompanionBuilder,
-          (
-            OutboxRow,
-            BaseReferences<_$AppDatabase, $OutboxTableTable, OutboxRow>,
-          ),
+          (OutboxRow, BaseReferences<_$AppDatabase, $OutboxTableTable, OutboxRow>),
           OutboxRow,
           PrefetchHooks Function()
         > {
@@ -7306,12 +5925,9 @@ class $$OutboxTableTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$OutboxTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$OutboxTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$OutboxTableTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$OutboxTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$OutboxTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$OutboxTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> id = const Value.absent(),
@@ -7364,11 +5980,7 @@ class $$OutboxTableTableTableManager
               .map(
                 (e) => (
                   e.readTable<$OutboxTableTable, OutboxRow>(table),
-                  BaseReferences<_$AppDatabase, $OutboxTableTable, OutboxRow>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<_$AppDatabase, $OutboxTableTable, OutboxRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -7391,25 +6003,22 @@ typedef $$OutboxTableTableProcessedTableManager =
       OutboxRow,
       PrefetchHooks Function()
     >;
-typedef $$SyncStateTableTableCreateCompanionBuilder =
-    SyncStateTableCompanion Function({
-      required String idUser,
-      Value<String> cursor,
-      Value<bool> initialSyncCompleted,
-      Value<String?> lastPullAt,
-      Value<int> rowid,
-    });
-typedef $$SyncStateTableTableUpdateCompanionBuilder =
-    SyncStateTableCompanion Function({
-      Value<String> idUser,
-      Value<String> cursor,
-      Value<bool> initialSyncCompleted,
-      Value<String?> lastPullAt,
-      Value<int> rowid,
-    });
+typedef $$SyncStateTableTableCreateCompanionBuilder = SyncStateTableCompanion Function({
+  required String idUser,
+  Value<String> cursor,
+  Value<bool> initialSyncCompleted,
+  Value<String?> lastPullAt,
+  Value<int> rowid,
+});
+typedef $$SyncStateTableTableUpdateCompanionBuilder = SyncStateTableCompanion Function({
+  Value<String> idUser,
+  Value<String> cursor,
+  Value<bool> initialSyncCompleted,
+  Value<String?> lastPullAt,
+  Value<int> rowid,
+});
 
-class $$SyncStateTableTableFilterComposer
-    extends Composer<_$AppDatabase, $SyncStateTableTable> {
+class $$SyncStateTableTableFilterComposer extends Composer<_$AppDatabase, $SyncStateTableTable> {
   $$SyncStateTableTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7417,29 +6026,20 @@ class $$SyncStateTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get cursor => $composableBuilder(
-    column: $table.cursor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get cursor =>
+      $composableBuilder(column: $table.cursor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get initialSyncCompleted => $composableBuilder(
-    column: $table.initialSyncCompleted,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get initialSyncCompleted =>
+      $composableBuilder(column: $table.initialSyncCompleted, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get lastPullAt => $composableBuilder(
-    column: $table.lastPullAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lastPullAt =>
+      $composableBuilder(column: $table.lastPullAt, builder: (column) => ColumnFilters(column));
 }
 
-class $$SyncStateTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $SyncStateTableTable> {
+class $$SyncStateTableTableOrderingComposer extends Composer<_$AppDatabase, $SyncStateTableTable> {
   $$SyncStateTableTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7447,29 +6047,20 @@ class $$SyncStateTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get cursor => $composableBuilder(
-    column: $table.cursor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get cursor =>
+      $composableBuilder(column: $table.cursor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get initialSyncCompleted => $composableBuilder(
-    column: $table.initialSyncCompleted,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get initialSyncCompleted =>
+      $composableBuilder(column: $table.initialSyncCompleted, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get lastPullAt => $composableBuilder(
-    column: $table.lastPullAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get lastPullAt =>
+      $composableBuilder(column: $table.lastPullAt, builder: (column) => ColumnOrderings(column));
 }
 
-class $$SyncStateTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $SyncStateTableTable> {
+class $$SyncStateTableTableAnnotationComposer extends Composer<_$AppDatabase, $SyncStateTableTable> {
   $$SyncStateTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -7477,21 +6068,14 @@ class $$SyncStateTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get idUser =>
-      $composableBuilder(column: $table.idUser, builder: (column) => column);
+  GeneratedColumn<String> get idUser => $composableBuilder(column: $table.idUser, builder: (column) => column);
 
-  GeneratedColumn<String> get cursor =>
-      $composableBuilder(column: $table.cursor, builder: (column) => column);
+  GeneratedColumn<String> get cursor => $composableBuilder(column: $table.cursor, builder: (column) => column);
 
-  GeneratedColumn<bool> get initialSyncCompleted => $composableBuilder(
-    column: $table.initialSyncCompleted,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get initialSyncCompleted =>
+      $composableBuilder(column: $table.initialSyncCompleted, builder: (column) => column);
 
-  GeneratedColumn<String> get lastPullAt => $composableBuilder(
-    column: $table.lastPullAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get lastPullAt => $composableBuilder(column: $table.lastPullAt, builder: (column) => column);
 }
 
 class $$SyncStateTableTableTableManager
@@ -7505,26 +6089,18 @@ class $$SyncStateTableTableTableManager
           $$SyncStateTableTableAnnotationComposer,
           $$SyncStateTableTableCreateCompanionBuilder,
           $$SyncStateTableTableUpdateCompanionBuilder,
-          (
-            SyncStateRow,
-            BaseReferences<_$AppDatabase, $SyncStateTableTable, SyncStateRow>,
-          ),
+          (SyncStateRow, BaseReferences<_$AppDatabase, $SyncStateTableTable, SyncStateRow>),
           SyncStateRow,
           PrefetchHooks Function()
         > {
-  $$SyncStateTableTableTableManager(
-    _$AppDatabase db,
-    $SyncStateTableTable table,
-  ) : super(
+  $$SyncStateTableTableTableManager(_$AppDatabase db, $SyncStateTableTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$SyncStateTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$SyncStateTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$SyncStateTableTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$SyncStateTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$SyncStateTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$SyncStateTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> idUser = const Value.absent(),
@@ -7557,11 +6133,7 @@ class $$SyncStateTableTableTableManager
               .map(
                 (e) => (
                   e.readTable<$SyncStateTableTable, SyncStateRow>(table),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $SyncStateTableTable,
-                    SyncStateRow
-                  >(db, table, e),
+                  BaseReferences<_$AppDatabase, $SyncStateTableTable, SyncStateRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -7580,91 +6152,83 @@ typedef $$SyncStateTableTableProcessedTableManager =
       $$SyncStateTableTableAnnotationComposer,
       $$SyncStateTableTableCreateCompanionBuilder,
       $$SyncStateTableTableUpdateCompanionBuilder,
-      (
-        SyncStateRow,
-        BaseReferences<_$AppDatabase, $SyncStateTableTable, SyncStateRow>,
-      ),
+      (SyncStateRow, BaseReferences<_$AppDatabase, $SyncStateTableTable, SyncStateRow>),
       SyncStateRow,
       PrefetchHooks Function()
     >;
-typedef $$WorkoutTableTableCreateCompanionBuilder =
-    WorkoutTableCompanion Function({
-      Value<int> version,
-      Value<String?> serverUpdatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<String> dirtyFields,
-      Value<String> syncState,
-      Value<String?> quarantineCode,
-      required String id,
-      Value<String?> idHorse,
-      required String date,
-      Value<String> trainer,
-      Value<String> jockey,
-      Value<String> racecourse,
-      Value<String> surface,
-      Value<String> distance,
-      Value<String> workoutType,
-      Value<String> workoutTime,
-      Value<String> trackCondition,
-      Value<String?> weatherData,
-      Value<String?> media,
-      Value<String> customColor,
-      Value<bool> isCalendar,
-      Value<String> comments,
-      Value<bool> isVisibleComments,
-      Value<String?> sessionId,
-      Value<int?> actualDistanceFurlongs,
-      Value<String> laps,
-      Value<String?> registerDate,
-      Value<String?> createdBy,
-      Value<String> createdByName,
-      Value<String?> updatedBy,
-      Value<int> rowid,
-    });
-typedef $$WorkoutTableTableUpdateCompanionBuilder =
-    WorkoutTableCompanion Function({
-      Value<int> version,
-      Value<String?> serverUpdatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<String> dirtyFields,
-      Value<String> syncState,
-      Value<String?> quarantineCode,
-      Value<String> id,
-      Value<String?> idHorse,
-      Value<String> date,
-      Value<String> trainer,
-      Value<String> jockey,
-      Value<String> racecourse,
-      Value<String> surface,
-      Value<String> distance,
-      Value<String> workoutType,
-      Value<String> workoutTime,
-      Value<String> trackCondition,
-      Value<String?> weatherData,
-      Value<String?> media,
-      Value<String> customColor,
-      Value<bool> isCalendar,
-      Value<String> comments,
-      Value<bool> isVisibleComments,
-      Value<String?> sessionId,
-      Value<int?> actualDistanceFurlongs,
-      Value<String> laps,
-      Value<String?> registerDate,
-      Value<String?> createdBy,
-      Value<String> createdByName,
-      Value<String?> updatedBy,
-      Value<int> rowid,
-    });
+typedef $$WorkoutTableTableCreateCompanionBuilder = WorkoutTableCompanion Function({
+  Value<int> version,
+  Value<String?> serverUpdatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<String> dirtyFields,
+  Value<String> syncState,
+  Value<String?> quarantineCode,
+  required String id,
+  Value<String?> idHorse,
+  required String date,
+  Value<String> trainer,
+  Value<String> jockey,
+  Value<String> racecourse,
+  Value<String> surface,
+  Value<String> distance,
+  Value<String> workoutType,
+  Value<String> workoutTime,
+  Value<String> trackCondition,
+  Value<String?> weatherData,
+  Value<String?> media,
+  Value<String> customColor,
+  Value<bool> isCalendar,
+  Value<String> comments,
+  Value<bool> isVisibleComments,
+  Value<String?> sessionId,
+  Value<int?> actualDistanceFurlongs,
+  Value<String> laps,
+  Value<String?> registerDate,
+  Value<String?> createdBy,
+  Value<String> createdByName,
+  Value<String?> updatedBy,
+  Value<int> rowid,
+});
+typedef $$WorkoutTableTableUpdateCompanionBuilder = WorkoutTableCompanion Function({
+  Value<int> version,
+  Value<String?> serverUpdatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<String> dirtyFields,
+  Value<String> syncState,
+  Value<String?> quarantineCode,
+  Value<String> id,
+  Value<String?> idHorse,
+  Value<String> date,
+  Value<String> trainer,
+  Value<String> jockey,
+  Value<String> racecourse,
+  Value<String> surface,
+  Value<String> distance,
+  Value<String> workoutType,
+  Value<String> workoutTime,
+  Value<String> trackCondition,
+  Value<String?> weatherData,
+  Value<String?> media,
+  Value<String> customColor,
+  Value<bool> isCalendar,
+  Value<String> comments,
+  Value<bool> isVisibleComments,
+  Value<String?> sessionId,
+  Value<int?> actualDistanceFurlongs,
+  Value<String> laps,
+  Value<String?> registerDate,
+  Value<String?> createdBy,
+  Value<String> createdByName,
+  Value<String?> updatedBy,
+  Value<int> rowid,
+});
 
-final class $$WorkoutTableTableReferences
-    extends BaseReferences<_$AppDatabase, $WorkoutTableTable, WorkoutRow> {
+final class $$WorkoutTableTableReferences extends BaseReferences<_$AppDatabase, $WorkoutTableTable, WorkoutRow> {
   $$WorkoutTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
-  static MultiTypedResultKey<$WorkoutMarkTableTable, List<WorkoutMarkRow>>
-  _workoutMarkTableRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.workoutMarkTable,
-    aliasName: 'workout__id__userhorseworkout__idWorkout',
-  );
+  static MultiTypedResultKey<$WorkoutMarkTableTable, List<WorkoutMarkRow>> _workoutMarkTableRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(db.workoutMarkTable, aliasName: 'workout__id__userhorseworkout__idWorkout');
 
   $$WorkoutMarkTableTableProcessedTableManager get workoutMarkTableRefs {
     final manager = $$WorkoutMarkTableTableTableManager(
@@ -7672,17 +6236,12 @@ final class $$WorkoutTableTableReferences
       $_db.workoutMarkTable,
     ).filter((f) => f.idWorkout.id.sqlEquals($_itemColumn<String>('id')!));
 
-    final cache = $_typedResult.readTableOrNull(
-      _workoutMarkTableRefsTable($_db),
-    );
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
+    final cache = $_typedResult.readTableOrNull(_workoutMarkTableRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
 }
 
-class $$WorkoutTableTableFilterComposer
-    extends Composer<_$AppDatabase, $WorkoutTableTable> {
+class $$WorkoutTableTableFilterComposer extends Composer<_$AppDatabase, $WorkoutTableTable> {
   $$WorkoutTableTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -7690,184 +6249,113 @@ class $$WorkoutTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get idHorse => $composableBuilder(
-    column: $table.idHorse,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idHorse =>
+      $composableBuilder(column: $table.idHorse, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get date => $composableBuilder(
-    column: $table.date,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get date => $composableBuilder(column: $table.date, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get trainer => $composableBuilder(
-    column: $table.trainer,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get trainer =>
+      $composableBuilder(column: $table.trainer, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get jockey => $composableBuilder(
-    column: $table.jockey,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get jockey =>
+      $composableBuilder(column: $table.jockey, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get racecourse => $composableBuilder(
-    column: $table.racecourse,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get racecourse =>
+      $composableBuilder(column: $table.racecourse, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get surface => $composableBuilder(
-    column: $table.surface,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get surface =>
+      $composableBuilder(column: $table.surface, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get distance => $composableBuilder(
-    column: $table.distance,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get distance =>
+      $composableBuilder(column: $table.distance, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get workoutType => $composableBuilder(
-    column: $table.workoutType,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get workoutType =>
+      $composableBuilder(column: $table.workoutType, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get workoutTime => $composableBuilder(
-    column: $table.workoutTime,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get workoutTime =>
+      $composableBuilder(column: $table.workoutTime, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get trackCondition => $composableBuilder(
-    column: $table.trackCondition,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get trackCondition =>
+      $composableBuilder(column: $table.trackCondition, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get weatherData => $composableBuilder(
-    column: $table.weatherData,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get weatherData =>
+      $composableBuilder(column: $table.weatherData, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get media => $composableBuilder(
-    column: $table.media,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get media =>
+      $composableBuilder(column: $table.media, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get customColor => $composableBuilder(
-    column: $table.customColor,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get customColor =>
+      $composableBuilder(column: $table.customColor, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isCalendar => $composableBuilder(
-    column: $table.isCalendar,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isCalendar =>
+      $composableBuilder(column: $table.isCalendar, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get comments => $composableBuilder(
-    column: $table.comments,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get comments =>
+      $composableBuilder(column: $table.comments, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isVisibleComments => $composableBuilder(
-    column: $table.isVisibleComments,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isVisibleComments =>
+      $composableBuilder(column: $table.isVisibleComments, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get sessionId => $composableBuilder(
-    column: $table.sessionId,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<int> get actualDistanceFurlongs => $composableBuilder(
-    column: $table.actualDistanceFurlongs,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<int> get actualDistanceFurlongs =>
+      $composableBuilder(column: $table.actualDistanceFurlongs, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get laps => $composableBuilder(
-    column: $table.laps,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get laps => $composableBuilder(column: $table.laps, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get createdBy => $composableBuilder(
-    column: $table.createdBy,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get createdByName => $composableBuilder(
-    column: $table.createdByName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get createdByName =>
+      $composableBuilder(column: $table.createdByName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => ColumnFilters(column));
 
-  Expression<bool> workoutMarkTableRefs(
-    Expression<bool> Function($$WorkoutMarkTableTableFilterComposer f) f,
-  ) {
+  Expression<bool> workoutMarkTableRefs(Expression<bool> Function($$WorkoutMarkTableTableFilterComposer f) f) {
     final $$WorkoutMarkTableTableFilterComposer composer = $composerBuilder(
       composer: this,
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.workoutMarkTable,
       getReferencedColumn: (t) => t.idWorkout,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WorkoutMarkTableTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WorkoutMarkTableTableFilterComposer(
             $db: $db,
             $table: $db.workoutMarkTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
   }
 }
 
-class $$WorkoutTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $WorkoutTableTable> {
+class $$WorkoutTableTableOrderingComposer extends Composer<_$AppDatabase, $WorkoutTableTable> {
   $$WorkoutTableTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -7875,159 +6363,97 @@ class $$WorkoutTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get version => $composableBuilder(
-    column: $table.version,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get idHorse => $composableBuilder(
-    column: $table.idHorse,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get idHorse =>
+      $composableBuilder(column: $table.idHorse, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get date => $composableBuilder(
-    column: $table.date,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get trainer => $composableBuilder(
-    column: $table.trainer,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get trainer =>
+      $composableBuilder(column: $table.trainer, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get jockey => $composableBuilder(
-    column: $table.jockey,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get jockey =>
+      $composableBuilder(column: $table.jockey, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get racecourse => $composableBuilder(
-    column: $table.racecourse,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get racecourse =>
+      $composableBuilder(column: $table.racecourse, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get surface => $composableBuilder(
-    column: $table.surface,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get surface =>
+      $composableBuilder(column: $table.surface, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get distance => $composableBuilder(
-    column: $table.distance,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get distance =>
+      $composableBuilder(column: $table.distance, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get workoutType => $composableBuilder(
-    column: $table.workoutType,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get workoutType =>
+      $composableBuilder(column: $table.workoutType, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get workoutTime => $composableBuilder(
-    column: $table.workoutTime,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get workoutTime =>
+      $composableBuilder(column: $table.workoutTime, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get trackCondition => $composableBuilder(
-    column: $table.trackCondition,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get trackCondition =>
+      $composableBuilder(column: $table.trackCondition, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get weatherData => $composableBuilder(
-    column: $table.weatherData,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get weatherData =>
+      $composableBuilder(column: $table.weatherData, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get media => $composableBuilder(
-    column: $table.media,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get media =>
+      $composableBuilder(column: $table.media, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get customColor => $composableBuilder(
-    column: $table.customColor,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get customColor =>
+      $composableBuilder(column: $table.customColor, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isCalendar => $composableBuilder(
-    column: $table.isCalendar,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isCalendar =>
+      $composableBuilder(column: $table.isCalendar, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get comments => $composableBuilder(
-    column: $table.comments,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get comments =>
+      $composableBuilder(column: $table.comments, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isVisibleComments => $composableBuilder(
-    column: $table.isVisibleComments,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isVisibleComments =>
+      $composableBuilder(column: $table.isVisibleComments, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get sessionId => $composableBuilder(
-    column: $table.sessionId,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<int> get actualDistanceFurlongs => $composableBuilder(
-    column: $table.actualDistanceFurlongs,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<int> get actualDistanceFurlongs =>
+      $composableBuilder(column: $table.actualDistanceFurlongs, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get laps => $composableBuilder(
-    column: $table.laps,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get laps =>
+      $composableBuilder(column: $table.laps, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get createdBy => $composableBuilder(
-    column: $table.createdBy,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get createdByName => $composableBuilder(
-    column: $table.createdByName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get createdByName =>
+      $composableBuilder(column: $table.createdByName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get updatedBy => $composableBuilder(
-    column: $table.updatedBy,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get updatedBy =>
+      $composableBuilder(column: $table.updatedBy, builder: (column) => ColumnOrderings(column));
 }
 
-class $$WorkoutTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $WorkoutTableTable> {
+class $$WorkoutTableTableAnnotationComposer extends Composer<_$AppDatabase, $WorkoutTableTable> {
   $$WorkoutTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8035,125 +6461,78 @@ class $$WorkoutTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => column);
+  GeneratedColumn<int> get version => $composableBuilder(column: $table.version, builder: (column) => column);
 
-  GeneratedColumn<String> get serverUpdatedAt => $composableBuilder(
-    column: $table.serverUpdatedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get serverUpdatedAt =>
+      $composableBuilder(column: $table.serverUpdatedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => column);
 
-  GeneratedColumn<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => column);
+  GeneratedColumn<String> get syncState => $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => column);
 
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get idHorse =>
-      $composableBuilder(column: $table.idHorse, builder: (column) => column);
+  GeneratedColumn<String> get idHorse => $composableBuilder(column: $table.idHorse, builder: (column) => column);
 
-  GeneratedColumn<String> get date =>
-      $composableBuilder(column: $table.date, builder: (column) => column);
+  GeneratedColumn<String> get date => $composableBuilder(column: $table.date, builder: (column) => column);
 
-  GeneratedColumn<String> get trainer =>
-      $composableBuilder(column: $table.trainer, builder: (column) => column);
+  GeneratedColumn<String> get trainer => $composableBuilder(column: $table.trainer, builder: (column) => column);
 
-  GeneratedColumn<String> get jockey =>
-      $composableBuilder(column: $table.jockey, builder: (column) => column);
+  GeneratedColumn<String> get jockey => $composableBuilder(column: $table.jockey, builder: (column) => column);
 
-  GeneratedColumn<String> get racecourse => $composableBuilder(
-    column: $table.racecourse,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get racecourse => $composableBuilder(column: $table.racecourse, builder: (column) => column);
 
-  GeneratedColumn<String> get surface =>
-      $composableBuilder(column: $table.surface, builder: (column) => column);
+  GeneratedColumn<String> get surface => $composableBuilder(column: $table.surface, builder: (column) => column);
 
-  GeneratedColumn<String> get distance =>
-      $composableBuilder(column: $table.distance, builder: (column) => column);
+  GeneratedColumn<String> get distance => $composableBuilder(column: $table.distance, builder: (column) => column);
 
-  GeneratedColumn<String> get workoutType => $composableBuilder(
-    column: $table.workoutType,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get workoutType =>
+      $composableBuilder(column: $table.workoutType, builder: (column) => column);
 
-  GeneratedColumn<String> get workoutTime => $composableBuilder(
-    column: $table.workoutTime,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get workoutTime =>
+      $composableBuilder(column: $table.workoutTime, builder: (column) => column);
 
-  GeneratedColumn<String> get trackCondition => $composableBuilder(
-    column: $table.trackCondition,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get trackCondition =>
+      $composableBuilder(column: $table.trackCondition, builder: (column) => column);
 
-  GeneratedColumn<String> get weatherData => $composableBuilder(
-    column: $table.weatherData,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get weatherData =>
+      $composableBuilder(column: $table.weatherData, builder: (column) => column);
 
-  GeneratedColumn<String> get media =>
-      $composableBuilder(column: $table.media, builder: (column) => column);
+  GeneratedColumn<String> get media => $composableBuilder(column: $table.media, builder: (column) => column);
 
-  GeneratedColumn<String> get customColor => $composableBuilder(
-    column: $table.customColor,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get customColor =>
+      $composableBuilder(column: $table.customColor, builder: (column) => column);
 
-  GeneratedColumn<bool> get isCalendar => $composableBuilder(
-    column: $table.isCalendar,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isCalendar => $composableBuilder(column: $table.isCalendar, builder: (column) => column);
 
-  GeneratedColumn<String> get comments =>
-      $composableBuilder(column: $table.comments, builder: (column) => column);
+  GeneratedColumn<String> get comments => $composableBuilder(column: $table.comments, builder: (column) => column);
 
-  GeneratedColumn<bool> get isVisibleComments => $composableBuilder(
-    column: $table.isVisibleComments,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isVisibleComments =>
+      $composableBuilder(column: $table.isVisibleComments, builder: (column) => column);
 
-  GeneratedColumn<String> get sessionId =>
-      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+  GeneratedColumn<String> get sessionId => $composableBuilder(column: $table.sessionId, builder: (column) => column);
 
-  GeneratedColumn<int> get actualDistanceFurlongs => $composableBuilder(
-    column: $table.actualDistanceFurlongs,
-    builder: (column) => column,
-  );
+  GeneratedColumn<int> get actualDistanceFurlongs =>
+      $composableBuilder(column: $table.actualDistanceFurlongs, builder: (column) => column);
 
-  GeneratedColumn<String> get laps =>
-      $composableBuilder(column: $table.laps, builder: (column) => column);
+  GeneratedColumn<String> get laps => $composableBuilder(column: $table.laps, builder: (column) => column);
 
-  GeneratedColumn<String> get registerDate => $composableBuilder(
-    column: $table.registerDate,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get registerDate =>
+      $composableBuilder(column: $table.registerDate, builder: (column) => column);
 
-  GeneratedColumn<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+  GeneratedColumn<String> get createdBy => $composableBuilder(column: $table.createdBy, builder: (column) => column);
 
-  GeneratedColumn<String> get createdByName => $composableBuilder(
-    column: $table.createdByName,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get createdByName =>
+      $composableBuilder(column: $table.createdByName, builder: (column) => column);
 
-  GeneratedColumn<String> get updatedBy =>
-      $composableBuilder(column: $table.updatedBy, builder: (column) => column);
+  GeneratedColumn<String> get updatedBy => $composableBuilder(column: $table.updatedBy, builder: (column) => column);
 
   Expression<T> workoutMarkTableRefs<T extends Object>(
     Expression<T> Function($$WorkoutMarkTableTableAnnotationComposer a) f,
@@ -8163,18 +6542,13 @@ class $$WorkoutTableTableAnnotationComposer
       getCurrentColumn: (t) => t.id,
       referencedTable: $db.workoutMarkTable,
       getReferencedColumn: (t) => t.idWorkout,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WorkoutMarkTableTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WorkoutMarkTableTableAnnotationComposer(
             $db: $db,
             $table: $db.workoutMarkTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return f(composer);
@@ -8201,12 +6575,9 @@ class $$WorkoutTableTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$WorkoutTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$WorkoutTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$WorkoutTableTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$WorkoutTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$WorkoutTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$WorkoutTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<int> version = const Value.absent(),
@@ -8341,18 +6712,14 @@ class $$WorkoutTableTableTableManager
               ),
           withReferenceMapper: (p0) => p0
               .map(
-                (e) => (
-                  e.readTable<$WorkoutTableTable, WorkoutRow>(table),
-                  $$WorkoutTableTableReferences(db, table, e),
-                ),
+                (e) =>
+                    (e.readTable<$WorkoutTableTable, WorkoutRow>(table), $$WorkoutTableTableReferences(db, table, e)),
               )
               .toList(),
           prefetchHooksCallback: ({workoutMarkTableRefs = false}) {
             return PrefetchHooks(
               db: db,
-              explicitlyWatchedTables: [
-                if (workoutMarkTableRefs) db.workoutMarkTable,
-              ],
+              explicitlyWatchedTables: [if (workoutMarkTableRefs) db.workoutMarkTable],
               addJoins: null,
               getPrefetchedDataCallback: (items) async {
                 return [
@@ -8364,14 +6731,8 @@ class $$WorkoutTableTableTableManager
                       $WorkoutMarkTableTable
                     >(
                       currentTable: table,
-                      referencedTable: $$WorkoutTableTableReferences
-                          ._workoutMarkTableRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$WorkoutTableTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).workoutMarkTableRefs,
+                      referencedTable: $$WorkoutTableTableReferences._workoutMarkTableRefsTable(db),
+                      managerFromTypedResult: (p0) => $$WorkoutTableTableReferences(db, table, p0).workoutMarkTableRefs,
                       currentColumn: 'id',
                       referencedColumn: 'idWorkout',
                       typedResults: items,
@@ -8398,37 +6759,30 @@ typedef $$WorkoutTableTableProcessedTableManager =
       WorkoutRow,
       PrefetchHooks Function({bool workoutMarkTableRefs})
     >;
-typedef $$WorkoutMarkTableTableCreateCompanionBuilder =
-    WorkoutMarkTableCompanion Function({
-      required String idUser,
-      required String idWorkout,
-      Value<bool> isFavorite,
-      Value<bool> isNew,
-      Value<DateTime?> localUpdatedAt,
-      Value<String> dirtyFields,
-      Value<String> syncState,
-      Value<int> rowid,
-    });
-typedef $$WorkoutMarkTableTableUpdateCompanionBuilder =
-    WorkoutMarkTableCompanion Function({
-      Value<String> idUser,
-      Value<String> idWorkout,
-      Value<bool> isFavorite,
-      Value<bool> isNew,
-      Value<DateTime?> localUpdatedAt,
-      Value<String> dirtyFields,
-      Value<String> syncState,
-      Value<int> rowid,
-    });
+typedef $$WorkoutMarkTableTableCreateCompanionBuilder = WorkoutMarkTableCompanion Function({
+  required String idUser,
+  required String idWorkout,
+  Value<bool> isFavorite,
+  Value<bool> isNew,
+  Value<DateTime?> localUpdatedAt,
+  Value<String> dirtyFields,
+  Value<String> syncState,
+  Value<int> rowid,
+});
+typedef $$WorkoutMarkTableTableUpdateCompanionBuilder = WorkoutMarkTableCompanion Function({
+  Value<String> idUser,
+  Value<String> idWorkout,
+  Value<bool> isFavorite,
+  Value<bool> isNew,
+  Value<DateTime?> localUpdatedAt,
+  Value<String> dirtyFields,
+  Value<String> syncState,
+  Value<int> rowid,
+});
 
 final class $$WorkoutMarkTableTableReferences
-    extends
-        BaseReferences<_$AppDatabase, $WorkoutMarkTableTable, WorkoutMarkRow> {
-  $$WorkoutMarkTableTableReferences(
-    super.$_db,
-    super.$_table,
-    super.$_typedResult,
-  );
+    extends BaseReferences<_$AppDatabase, $WorkoutMarkTableTable, WorkoutMarkRow> {
+  $$WorkoutMarkTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $WorkoutTableTable _idWorkoutTable(_$AppDatabase db) =>
       db.workoutTable.createAlias('userhorseworkout__idWorkout__workout__id');
@@ -8436,20 +6790,14 @@ final class $$WorkoutMarkTableTableReferences
   $$WorkoutTableTableProcessedTableManager get idWorkout {
     final $_column = $_itemColumn<String>('idWorkout')!;
 
-    final manager = $$WorkoutTableTableTableManager(
-      $_db,
-      $_db.workoutTable,
-    ).filter((f) => f.id.sqlEquals($_column));
+    final manager = $$WorkoutTableTableTableManager($_db, $_db.workoutTable).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_idWorkoutTable($_db));
     if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
   }
 }
 
-class $$WorkoutMarkTableTableFilterComposer
-    extends Composer<_$AppDatabase, $WorkoutMarkTableTable> {
+class $$WorkoutMarkTableTableFilterComposer extends Composer<_$AppDatabase, $WorkoutMarkTableTable> {
   $$WorkoutMarkTableTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8457,35 +6805,22 @@ class $$WorkoutMarkTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isFavorite => $composableBuilder(
-    column: $table.isFavorite,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isFavorite =>
+      $composableBuilder(column: $table.isFavorite, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isNew => $composableBuilder(
-    column: $table.isNew,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isNew => $composableBuilder(column: $table.isNew, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnFilters(column));
 
   $$WorkoutTableTableFilterComposer get idWorkout {
     final $$WorkoutTableTableFilterComposer composer = $composerBuilder(
@@ -8493,26 +6828,20 @@ class $$WorkoutMarkTableTableFilterComposer
       getCurrentColumn: (t) => t.idWorkout,
       referencedTable: $db.workoutTable,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WorkoutTableTableFilterComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WorkoutTableTableFilterComposer(
             $db: $db,
             $table: $db.workoutTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$WorkoutMarkTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $WorkoutMarkTableTable> {
+class $$WorkoutMarkTableTableOrderingComposer extends Composer<_$AppDatabase, $WorkoutMarkTableTable> {
   $$WorkoutMarkTableTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8520,35 +6849,23 @@ class $$WorkoutMarkTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isFavorite => $composableBuilder(
-    column: $table.isFavorite,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isFavorite =>
+      $composableBuilder(column: $table.isFavorite, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isNew => $composableBuilder(
-    column: $table.isNew,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isNew =>
+      $composableBuilder(column: $table.isNew, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
 
   $$WorkoutTableTableOrderingComposer get idWorkout {
     final $$WorkoutTableTableOrderingComposer composer = $composerBuilder(
@@ -8556,26 +6873,20 @@ class $$WorkoutMarkTableTableOrderingComposer
       getCurrentColumn: (t) => t.idWorkout,
       referencedTable: $db.workoutTable,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WorkoutTableTableOrderingComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WorkoutTableTableOrderingComposer(
             $db: $db,
             $table: $db.workoutTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
   }
 }
 
-class $$WorkoutMarkTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $WorkoutMarkTableTable> {
+class $$WorkoutMarkTableTableAnnotationComposer extends Composer<_$AppDatabase, $WorkoutMarkTableTable> {
   $$WorkoutMarkTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8583,29 +6894,19 @@ class $$WorkoutMarkTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get idUser =>
-      $composableBuilder(column: $table.idUser, builder: (column) => column);
+  GeneratedColumn<String> get idUser => $composableBuilder(column: $table.idUser, builder: (column) => column);
 
-  GeneratedColumn<bool> get isFavorite => $composableBuilder(
-    column: $table.isFavorite,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isFavorite => $composableBuilder(column: $table.isFavorite, builder: (column) => column);
 
-  GeneratedColumn<bool> get isNew =>
-      $composableBuilder(column: $table.isNew, builder: (column) => column);
+  GeneratedColumn<bool> get isNew => $composableBuilder(column: $table.isNew, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get dirtyFields => $composableBuilder(
-    column: $table.dirtyFields,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get dirtyFields =>
+      $composableBuilder(column: $table.dirtyFields, builder: (column) => column);
 
-  GeneratedColumn<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => column);
+  GeneratedColumn<String> get syncState => $composableBuilder(column: $table.syncState, builder: (column) => column);
 
   $$WorkoutTableTableAnnotationComposer get idWorkout {
     final $$WorkoutTableTableAnnotationComposer composer = $composerBuilder(
@@ -8613,18 +6914,13 @@ class $$WorkoutMarkTableTableAnnotationComposer
       getCurrentColumn: (t) => t.idWorkout,
       referencedTable: $db.workoutTable,
       getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$WorkoutTableTableAnnotationComposer(
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$WorkoutTableTableAnnotationComposer(
             $db: $db,
             $table: $db.workoutTable,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
           ),
     );
     return composer;
@@ -8646,19 +6942,14 @@ class $$WorkoutMarkTableTableTableManager
           WorkoutMarkRow,
           PrefetchHooks Function({bool idWorkout})
         > {
-  $$WorkoutMarkTableTableTableManager(
-    _$AppDatabase db,
-    $WorkoutMarkTableTable table,
-  ) : super(
+  $$WorkoutMarkTableTableTableManager(_$AppDatabase db, $WorkoutMarkTableTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$WorkoutMarkTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$WorkoutMarkTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$WorkoutMarkTableTableAnnotationComposer($db: db, $table: table),
+          createFilteringComposer: () => $$WorkoutMarkTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$WorkoutMarkTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$WorkoutMarkTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> idUser = const Value.absent(),
@@ -8731,11 +7022,8 @@ class $$WorkoutMarkTableTableTableManager
                       state = state.withJoin(
                         currentTable: table,
                         currentColumn: table.idWorkout,
-                        referencedTable: $$WorkoutMarkTableTableReferences
-                            ._idWorkoutTable(db),
-                        referencedColumn: $$WorkoutMarkTableTableReferences
-                            ._idWorkoutTable(db)
-                            .id,
+                        referencedTable: $$WorkoutMarkTableTableReferences._idWorkoutTable(db),
+                        referencedColumn: $$WorkoutMarkTableTableReferences._idWorkoutTable(db).id,
                       ) as T;
                     }
 
@@ -8764,39 +7052,36 @@ typedef $$WorkoutMarkTableTableProcessedTableManager =
       WorkoutMarkRow,
       PrefetchHooks Function({bool idWorkout})
     >;
-typedef $$WorkoutCommentTableTableCreateCompanionBuilder =
-    WorkoutCommentTableCompanion Function({
-      required String id,
-      required String idWorkout,
-      required String idUser,
-      Value<String> comments,
-      Value<bool> isVisibleComments,
-      Value<String> firstName,
-      Value<String> lastName,
-      Value<String?> updatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<String> syncState,
-      Value<String?> quarantineCode,
-      Value<int> rowid,
-    });
-typedef $$WorkoutCommentTableTableUpdateCompanionBuilder =
-    WorkoutCommentTableCompanion Function({
-      Value<String> id,
-      Value<String> idWorkout,
-      Value<String> idUser,
-      Value<String> comments,
-      Value<bool> isVisibleComments,
-      Value<String> firstName,
-      Value<String> lastName,
-      Value<String?> updatedAt,
-      Value<DateTime?> localUpdatedAt,
-      Value<String> syncState,
-      Value<String?> quarantineCode,
-      Value<int> rowid,
-    });
+typedef $$WorkoutCommentTableTableCreateCompanionBuilder = WorkoutCommentTableCompanion Function({
+  required String id,
+  required String idWorkout,
+  required String idUser,
+  Value<String> comments,
+  Value<bool> isVisibleComments,
+  Value<String> firstName,
+  Value<String> lastName,
+  Value<String?> updatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<String> syncState,
+  Value<String?> quarantineCode,
+  Value<int> rowid,
+});
+typedef $$WorkoutCommentTableTableUpdateCompanionBuilder = WorkoutCommentTableCompanion Function({
+  Value<String> id,
+  Value<String> idWorkout,
+  Value<String> idUser,
+  Value<String> comments,
+  Value<bool> isVisibleComments,
+  Value<String> firstName,
+  Value<String> lastName,
+  Value<String?> updatedAt,
+  Value<DateTime?> localUpdatedAt,
+  Value<String> syncState,
+  Value<String?> quarantineCode,
+  Value<int> rowid,
+});
 
-class $$WorkoutCommentTableTableFilterComposer
-    extends Composer<_$AppDatabase, $WorkoutCommentTableTable> {
+class $$WorkoutCommentTableTableFilterComposer extends Composer<_$AppDatabase, $WorkoutCommentTableTable> {
   $$WorkoutCommentTableTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -8804,64 +7089,40 @@ class $$WorkoutCommentTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get idWorkout => $composableBuilder(
-    column: $table.idWorkout,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idWorkout =>
+      $composableBuilder(column: $table.idWorkout, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get comments => $composableBuilder(
-    column: $table.comments,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get comments =>
+      $composableBuilder(column: $table.comments, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<bool> get isVisibleComments => $composableBuilder(
-    column: $table.isVisibleComments,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<bool> get isVisibleComments =>
+      $composableBuilder(column: $table.isVisibleComments, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get firstName => $composableBuilder(
-    column: $table.firstName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get firstName =>
+      $composableBuilder(column: $table.firstName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get lastName => $composableBuilder(
-    column: $table.lastName,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get lastName =>
+      $composableBuilder(column: $table.lastName, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnFilters(column));
 
-  ColumnFilters<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnFilters<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => ColumnFilters(column));
 }
 
-class $$WorkoutCommentTableTableOrderingComposer
-    extends Composer<_$AppDatabase, $WorkoutCommentTableTable> {
+class $$WorkoutCommentTableTableOrderingComposer extends Composer<_$AppDatabase, $WorkoutCommentTableTable> {
   $$WorkoutCommentTableTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -8869,64 +7130,40 @@ class $$WorkoutCommentTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get idWorkout => $composableBuilder(
-    column: $table.idWorkout,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get idWorkout =>
+      $composableBuilder(column: $table.idWorkout, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get idUser => $composableBuilder(
-    column: $table.idUser,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get comments => $composableBuilder(
-    column: $table.comments,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get comments =>
+      $composableBuilder(column: $table.comments, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<bool> get isVisibleComments => $composableBuilder(
-    column: $table.isVisibleComments,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<bool> get isVisibleComments =>
+      $composableBuilder(column: $table.isVisibleComments, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get firstName => $composableBuilder(
-    column: $table.firstName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get firstName =>
+      $composableBuilder(column: $table.firstName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get lastName => $composableBuilder(
-    column: $table.lastName,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get lastName =>
+      $composableBuilder(column: $table.lastName, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get syncState => $composableBuilder(
-    column: $table.syncState,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
 
-  ColumnOrderings<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => ColumnOrderings(column),
-  );
+  ColumnOrderings<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => ColumnOrderings(column));
 }
 
-class $$WorkoutCommentTableTableAnnotationComposer
-    extends Composer<_$AppDatabase, $WorkoutCommentTableTable> {
+class $$WorkoutCommentTableTableAnnotationComposer extends Composer<_$AppDatabase, $WorkoutCommentTableTable> {
   $$WorkoutCommentTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -8934,44 +7171,30 @@ class $$WorkoutCommentTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get idWorkout =>
-      $composableBuilder(column: $table.idWorkout, builder: (column) => column);
+  GeneratedColumn<String> get idWorkout => $composableBuilder(column: $table.idWorkout, builder: (column) => column);
 
-  GeneratedColumn<String> get idUser =>
-      $composableBuilder(column: $table.idUser, builder: (column) => column);
+  GeneratedColumn<String> get idUser => $composableBuilder(column: $table.idUser, builder: (column) => column);
 
-  GeneratedColumn<String> get comments =>
-      $composableBuilder(column: $table.comments, builder: (column) => column);
+  GeneratedColumn<String> get comments => $composableBuilder(column: $table.comments, builder: (column) => column);
 
-  GeneratedColumn<bool> get isVisibleComments => $composableBuilder(
-    column: $table.isVisibleComments,
-    builder: (column) => column,
-  );
+  GeneratedColumn<bool> get isVisibleComments =>
+      $composableBuilder(column: $table.isVisibleComments, builder: (column) => column);
 
-  GeneratedColumn<String> get firstName =>
-      $composableBuilder(column: $table.firstName, builder: (column) => column);
+  GeneratedColumn<String> get firstName => $composableBuilder(column: $table.firstName, builder: (column) => column);
 
-  GeneratedColumn<String> get lastName =>
-      $composableBuilder(column: $table.lastName, builder: (column) => column);
+  GeneratedColumn<String> get lastName => $composableBuilder(column: $table.lastName, builder: (column) => column);
 
-  GeneratedColumn<String> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+  GeneratedColumn<String> get updatedAt => $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get localUpdatedAt => $composableBuilder(
-    column: $table.localUpdatedAt,
-    builder: (column) => column,
-  );
+  GeneratedColumn<DateTime> get localUpdatedAt =>
+      $composableBuilder(column: $table.localUpdatedAt, builder: (column) => column);
 
-  GeneratedColumn<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => column);
+  GeneratedColumn<String> get syncState => $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get quarantineCode => $composableBuilder(
-    column: $table.quarantineCode,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get quarantineCode =>
+      $composableBuilder(column: $table.quarantineCode, builder: (column) => column);
 }
 
 class $$WorkoutCommentTableTableTableManager
@@ -8985,36 +7208,18 @@ class $$WorkoutCommentTableTableTableManager
           $$WorkoutCommentTableTableAnnotationComposer,
           $$WorkoutCommentTableTableCreateCompanionBuilder,
           $$WorkoutCommentTableTableUpdateCompanionBuilder,
-          (
-            WorkoutCommentRow,
-            BaseReferences<
-              _$AppDatabase,
-              $WorkoutCommentTableTable,
-              WorkoutCommentRow
-            >,
-          ),
+          (WorkoutCommentRow, BaseReferences<_$AppDatabase, $WorkoutCommentTableTable, WorkoutCommentRow>),
           WorkoutCommentRow,
           PrefetchHooks Function()
         > {
-  $$WorkoutCommentTableTableTableManager(
-    _$AppDatabase db,
-    $WorkoutCommentTableTable table,
-  ) : super(
+  $$WorkoutCommentTableTableTableManager(_$AppDatabase db, $WorkoutCommentTableTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () =>
-              $$WorkoutCommentTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$WorkoutCommentTableTableOrderingComposer(
-                $db: db,
-                $table: table,
-              ),
-          createComputedFieldComposer: () =>
-              $$WorkoutCommentTableTableAnnotationComposer(
-                $db: db,
-                $table: table,
-              ),
+          createFilteringComposer: () => $$WorkoutCommentTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$WorkoutCommentTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$WorkoutCommentTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -9074,14 +7279,8 @@ class $$WorkoutCommentTableTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$WorkoutCommentTableTable, WorkoutCommentRow>(
-                    table,
-                  ),
-                  BaseReferences<
-                    _$AppDatabase,
-                    $WorkoutCommentTableTable,
-                    WorkoutCommentRow
-                  >(db, table, e),
+                  e.readTable<$WorkoutCommentTableTable, WorkoutCommentRow>(table),
+                  BaseReferences<_$AppDatabase, $WorkoutCommentTableTable, WorkoutCommentRow>(db, table, e),
                 ),
               )
               .toList(),
@@ -9100,14 +7299,7 @@ typedef $$WorkoutCommentTableTableProcessedTableManager =
       $$WorkoutCommentTableTableAnnotationComposer,
       $$WorkoutCommentTableTableCreateCompanionBuilder,
       $$WorkoutCommentTableTableUpdateCompanionBuilder,
-      (
-        WorkoutCommentRow,
-        BaseReferences<
-          _$AppDatabase,
-          $WorkoutCommentTableTable,
-          WorkoutCommentRow
-        >,
-      ),
+      (WorkoutCommentRow, BaseReferences<_$AppDatabase, $WorkoutCommentTableTable, WorkoutCommentRow>),
       WorkoutCommentRow,
       PrefetchHooks Function()
     >;
@@ -9115,16 +7307,11 @@ typedef $$WorkoutCommentTableTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
-  $$HorseTableTableTableManager get horseTable =>
-      $$HorseTableTableTableManager(_db, _db.horseTable);
-  $$UserHorseTableTableTableManager get userHorseTable =>
-      $$UserHorseTableTableTableManager(_db, _db.userHorseTable);
-  $$OutboxTableTableTableManager get outboxTable =>
-      $$OutboxTableTableTableManager(_db, _db.outboxTable);
-  $$SyncStateTableTableTableManager get syncStateTable =>
-      $$SyncStateTableTableTableManager(_db, _db.syncStateTable);
-  $$WorkoutTableTableTableManager get workoutTable =>
-      $$WorkoutTableTableTableManager(_db, _db.workoutTable);
+  $$HorseTableTableTableManager get horseTable => $$HorseTableTableTableManager(_db, _db.horseTable);
+  $$UserHorseTableTableTableManager get userHorseTable => $$UserHorseTableTableTableManager(_db, _db.userHorseTable);
+  $$OutboxTableTableTableManager get outboxTable => $$OutboxTableTableTableManager(_db, _db.outboxTable);
+  $$SyncStateTableTableTableManager get syncStateTable => $$SyncStateTableTableTableManager(_db, _db.syncStateTable);
+  $$WorkoutTableTableTableManager get workoutTable => $$WorkoutTableTableTableManager(_db, _db.workoutTable);
   $$WorkoutMarkTableTableTableManager get workoutMarkTable =>
       $$WorkoutMarkTableTableTableManager(_db, _db.workoutMarkTable);
   $$WorkoutCommentTableTableTableManager get workoutCommentTable =>

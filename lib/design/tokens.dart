@@ -389,6 +389,11 @@ abstract final class AppRadius {
 }
 
 abstract final class AppSize {
+  // Una casilla de la galería y su ícono (maqueta 2.1, cuadro 2).
+  static const galleryTile = 104.0;
+  static const weatherTile = 32.0;
+  // El círculo del ícono en una fila de la galería.
+  static const galleryIconRadius = 18.0;
   // El ícono de una pantalla sin datos, sin red o con error (`AppStateMessage`), el de eAuction.
   static const emptyIcon = 40.0;
   // Objetivo táctil mínimo y alto del botón grande.

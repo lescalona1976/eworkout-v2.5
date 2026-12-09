@@ -5,7 +5,8 @@ import '../../l10n/app_localizations.dart';
 import '../tokens.dart';
 
 // `decimal`: el peso y la alzada del caballo (teclado de números con decimales).
-enum AppFieldKind { text, name, email, password, phone, decimal }
+// `multiline`: varias líneas, para los comentarios (como eAuction 2.0, la ficha del workout).
+enum AppFieldKind { text, name, email, password, phone, multiline, decimal }
 
 // El campo de texto único de eAuction (`AppTextField`): la etiqueta arriba, el campo y su error debajo. La clave trae el ojo.
 class AppTextField extends StatefulWidget {
@@ -45,6 +46,7 @@ class _AppTextFieldState extends State<AppTextField> {
     final colors = context.colors;
     final l10n = AppLocalizations.of(context);
     final isPassword = widget.kind == AppFieldKind.password;
+    final multiline = widget.kind == AppFieldKind.multiline;
 
     OutlineInputBorder border(Color color, double width) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppRadius.field),
@@ -61,6 +63,7 @@ class _AppTextFieldState extends State<AppTextField> {
       AppFieldKind.phone => (TextInputType.phone, [AutofillHints.telephoneNumber], TextCapitalization.none),
       AppFieldKind.name => (TextInputType.name, <String>[], TextCapitalization.words),
       AppFieldKind.text => (TextInputType.text, <String>[], TextCapitalization.sentences),
+      AppFieldKind.multiline => (TextInputType.multiline, <String>[], TextCapitalization.sentences),
       AppFieldKind.decimal => (
         const TextInputType.numberWithOptions(decimal: true),
         <String>[],
@@ -90,10 +93,12 @@ class _AppTextFieldState extends State<AppTextField> {
             keyboardType: keyboard,
             autofillHints: autofill,
             textCapitalization: capitalization,
-            textInputAction: widget.textInputAction,
+            minLines: multiline ? 3 : 1,
+            maxLines: multiline ? 6 : 1,
+            textInputAction: multiline ? TextInputAction.newline : widget.textInputAction,
             onFieldSubmitted: widget.onSubmitted,
             obscureText: isPassword && _obscured,
-            autocorrect: widget.kind == AppFieldKind.text,
+            autocorrect: widget.kind == AppFieldKind.text || multiline,
             enableSuggestions: !isPassword && widget.kind != AppFieldKind.email,
             inputFormatters: switch (widget.kind) {
               AppFieldKind.email => [FilteringTextInputFormatter.deny(RegExp(r'\s'))],

@@ -1434,4 +1434,463 @@ class AppLocalizationsEs extends AppLocalizations {
   String syncReasonOther(String code) {
     return 'El servidor no lo aceptó ($code).';
   }
+
+  @override
+  String get chronoTrackGateA => 'Gate A';
+
+  @override
+  String get chronoTrackGateB => 'Gate B';
+
+  @override
+  String get chronoStartLabel => 'Salida';
+
+  @override
+  String get chronoStartHint => 'Toca la pista para moverla';
+
+  @override
+  String get chronoStartAtWire => 'En la raya';
+
+  @override
+  String get chronoTrackWire => 'Raya';
+
+  @override
+  String chronoWeatherCondition(String code) {
+    String _temp0 = intl.Intl.selectLogic(code, {
+      'thunderstorm': 'tormenta eléctrica',
+      'drizzle': 'llovizna',
+      'lightRain': 'lluvia ligera',
+      'sleet': 'aguanieve',
+      'rain': 'lluvia',
+      'snow': 'nieve',
+      'mist': 'neblina',
+      'fog': 'niebla',
+      'windy': 'ventoso',
+      'clear': 'despejado',
+      'partlyCloudy': 'parcialmente nublado',
+      'cloudy': 'nublado',
+      'overcast': 'cubierto',
+      'other': 'sin dato',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String chronoWindDirection(String direction) {
+    String _temp0 = intl.Intl.selectLogic(direction, {
+      'N': 'N',
+      'NE': 'NE',
+      'E': 'E',
+      'SE': 'SE',
+      'S': 'S',
+      'SW': 'SO',
+      'W': 'O',
+      'NW': 'NO',
+      'other': '—',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get workoutsTitle => 'Trabajos';
+
+  @override
+  String get workoutsFilters => 'Filtros';
+
+  @override
+  String get workoutsHelp => 'Ayuda de Trabajos';
+
+  @override
+  String get workoutsEmpty => 'Todavía no hay trabajos';
+
+  @override
+  String get workoutsEmptyBody => 'Los trabajos que cronometres aparecen aquí, del más nuevo al más viejo.';
+
+  @override
+  String get workoutsEmptyFiltered => 'Ningún trabajo con estos filtros';
+
+  @override
+  String get workoutsClearFilters => 'Limpiar filtros';
+
+  @override
+  String get workoutTabWork => 'Trabajo';
+
+  @override
+  String workoutTabGallery(int count) {
+    return 'Galería · $count';
+  }
+
+  @override
+  String get workoutTabData => 'Datos';
+
+  @override
+  String workoutStartValue(String start) {
+    return 'Salida $start';
+  }
+
+  @override
+  String workoutLapsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lapsos', one: '1 lapso');
+    return '$_temp0';
+  }
+
+  @override
+  String get workoutNoLaps => 'Este trabajo no tiene lapsos.';
+
+  @override
+  String get lapsHeaderLap => 'Lapso';
+
+  @override
+  String get lapsHeaderPartial => 'Parcial';
+
+  @override
+  String get lapsHeaderTotal => 'Total';
+
+  @override
+  String get lapsHeaderMph => 'mph';
+
+  @override
+  String get pagerPrevious => 'Anterior';
+
+  @override
+  String get pagerNext => 'Siguiente';
+
+  @override
+  String pagerCount(int index, int total) {
+    return '$index de $total';
+  }
+
+  @override
+  String get workoutToday => 'Hoy';
+
+  @override
+  String get workoutYesterday => 'Ayer';
+
+  @override
+  String workoutDateTime(String date, String time) {
+    return '$date · $time';
+  }
+
+  @override
+  String get workoutShare => 'Compartir el trabajo';
+
+  @override
+  String get workoutAssign => 'Asignar';
+
+  @override
+  String get workoutFavorite => 'Favorito';
+
+  @override
+  String get workoutPendingBadge => 'Por subir';
+
+  @override
+  String workoutSession(int count) {
+    return 'Sesión · $count caballos';
+  }
+
+  @override
+  String workoutSessionTitle(int count) {
+    return 'Sesión compartida ($count)';
+  }
+
+  @override
+  String workoutSessionBody(String date) {
+    return 'Cronometrados juntos · $date';
+  }
+
+  @override
+  String workoutBlockedSince(String date) {
+    return 'Bloqueado desde el $date: ves los trabajos hasta esa fecha, sin cambios.';
+  }
+
+  @override
+  String get galleryAdd => 'Agregar';
+
+  @override
+  String get galleryAddSoon =>
+      'Agregar archivos llega cuando la nube tenga dónde guardarlos. Los que ya existen se ven aquí.';
+
+  @override
+  String get galleryGrid => 'Cuadrícula';
+
+  @override
+  String get galleryList => 'Lista';
+
+  @override
+  String galleryAll(int count) {
+    return 'Todo $count';
+  }
+
+  @override
+  String galleryPhotos(int count) {
+    return 'Fotos $count';
+  }
+
+  @override
+  String galleryVideos(int count) {
+    return 'Videos $count';
+  }
+
+  @override
+  String galleryAudios(int count) {
+    return 'Audios $count';
+  }
+
+  @override
+  String get galleryEmpty => 'Este trabajo no tiene archivos.';
+
+  @override
+  String get galleryAudioDuring => 'Durante el trabajo';
+
+  @override
+  String get galleryAudioAfter => 'Después del trabajo';
+
+  @override
+  String galleryVoiceNote(int index) {
+    return 'Nota $index';
+  }
+
+  @override
+  String get galleryOpen => 'Abrir el archivo';
+
+  @override
+  String get audiencePublic => 'Público';
+
+  @override
+  String get audienceTeam => 'Equipo';
+
+  @override
+  String get audiencePrivate => 'Privado';
+
+  @override
+  String get weatherTitle => 'Clima al tomarlo';
+
+  @override
+  String get weatherNone => 'Este trabajo no tiene datos del clima.';
+
+  @override
+  String get weatherTemperature => 'Temperatura';
+
+  @override
+  String get weatherHumidity => 'Humedad';
+
+  @override
+  String get weatherWind => 'Viento';
+
+  @override
+  String get weatherTime => 'Hora';
+
+  @override
+  String get workoutFieldStart => 'Salida';
+
+  @override
+  String get workoutFieldSurface => 'Superficie';
+
+  @override
+  String get workoutFieldCondition => 'Condición';
+
+  @override
+  String get workoutFieldType => 'Tipo';
+
+  @override
+  String get workoutFieldColor => 'Color del trazo';
+
+  @override
+  String get workoutFieldTrainer => 'Entrenador';
+
+  @override
+  String get workoutFieldJockey => 'Jinete';
+
+  @override
+  String get workoutFieldRacecourse => 'Hipódromo';
+
+  @override
+  String get workoutColorHint => 'El color de la ruta en la pista.';
+
+  @override
+  String get workoutSaved => 'Guardado';
+
+  @override
+  String get workoutSavedPending => 'Guardado en el teléfono; se sube al volver la señal';
+
+  @override
+  String get commentsTitle => 'Comentarios';
+
+  @override
+  String get commentYours => 'Tu comentario';
+
+  @override
+  String get commentOnlyMe => 'Solo yo';
+
+  @override
+  String get commentVisible => 'Visible';
+
+  @override
+  String get commentVisibleSwitch => 'Visible para todos';
+
+  @override
+  String get commentVisibleHint => 'Apagado: solo tú lo ves';
+
+  @override
+  String get commentAdd => 'Escribir un comentario';
+
+  @override
+  String get commentField => 'Comentario';
+
+  @override
+  String get commentSave => 'Guardar';
+
+  @override
+  String get commentDelete => 'Borrar mi comentario';
+
+  @override
+  String get commentSaved => 'Comentario guardado';
+
+  @override
+  String get commentDeleted => 'Comentario borrado';
+
+  @override
+  String get workoutDelete => 'Eliminar trabajo';
+
+  @override
+  String get workoutDeleteTitle => '¿Eliminar este trabajo?';
+
+  @override
+  String get workoutDeleteMessage => 'Se borra en tus equipos y en la nube, con sus lapsos y archivos.';
+
+  @override
+  String get workoutDeleteConfirm => 'Eliminar';
+
+  @override
+  String get workoutDeleted => 'Trabajo eliminado';
+
+  @override
+  String get shareBasic => 'Información básica';
+
+  @override
+  String get shareBasicHint => 'Caballo, tiempos, lapsos y pista';
+
+  @override
+  String get shareMore => 'Más información';
+
+  @override
+  String get shareMoreHint => 'Entrenador, jinete, tipo e hipódromo';
+
+  @override
+  String sharePhotos(int count) {
+    return 'Fotos públicas ($count)';
+  }
+
+  @override
+  String shareVideos(int count) {
+    return 'Videos públicos ($count)';
+  }
+
+  @override
+  String shareAudios(int count) {
+    return 'Notas de voz públicas ($count)';
+  }
+
+  @override
+  String get shareNote => 'Lo de equipo y lo privado nunca va por el enlace. El enlace se reutiliza.';
+
+  @override
+  String get shareCopy => 'Copiar';
+
+  @override
+  String get shareSend => 'Enviar';
+
+  @override
+  String get shareCopied => 'Enlace copiado';
+
+  @override
+  String get shareNeedsNetwork => 'Compartir necesita conexión.';
+
+  @override
+  String shareWorkoutText(String horse, String date, String time) {
+    return '$horse · $date · $time';
+  }
+
+  @override
+  String get filterTitle => 'Filtrar trabajos';
+
+  @override
+  String get filterHint => 'Se combinan entre sí';
+
+  @override
+  String get filterHorse => 'Caballo';
+
+  @override
+  String get filterAll => 'Todos';
+
+  @override
+  String get filterAllFem => 'Todas';
+
+  @override
+  String get filterPick => 'Elegir…';
+
+  @override
+  String get filterDistance => 'Distancia';
+
+  @override
+  String get filterShort => 'Corta 1-3F';
+
+  @override
+  String get filterMiddle => 'Media 4-6F';
+
+  @override
+  String get filterGates => 'Gate A/B';
+
+  @override
+  String get filterDate => 'Fecha';
+
+  @override
+  String get filterAlways => 'Siempre';
+
+  @override
+  String filterDays(int count) {
+    return '$count días';
+  }
+
+  @override
+  String get filterClear => 'Limpiar';
+
+  @override
+  String filterApply(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count trabajos',
+      one: 'Ver 1 trabajo',
+      zero: 'Ningún trabajo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get assignTitle => 'Asignar caballo';
+
+  @override
+  String get assignHint => 'Tus caballos donde puedes cronometrar';
+
+  @override
+  String get assignSearch => 'Buscar caballo';
+
+  @override
+  String get assignCreate => 'Crear caballo';
+
+  @override
+  String get assignNone => 'No tienes caballos donde cronometrar.';
+
+  @override
+  String get assignDone => 'Caballo asignado';
+
+  @override
+  String get helpWorkouts =>
+      'Aquí están tus trabajos, uno por página: el más nuevo primero. Desliza o usa Anterior y Siguiente. Trabajo muestra la pista y los lapsos; Galería, las fotos, los videos y las notas de voz; Datos, el clima, lo que se elige y los comentarios. Todo se guarda en tu teléfono y se sube solo.';
+
+  @override
+  String get workoutsOpen => 'Trabajos';
+
+  @override
+  String get horseSeeWorkouts => 'Ver sus trabajos';
 }

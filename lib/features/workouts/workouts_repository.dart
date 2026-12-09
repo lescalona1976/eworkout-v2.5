@@ -236,7 +236,7 @@ class WorkoutsRepository {
     return id;
   }
 
-  // Los lapsos desde los acumulados, con la velocidad de la 2.3.1 (1 furlong = 1/8 de milla; null bajo 5 s, que se muestra «—»).
+  // Los lapsos desde los acumulados, con la velocidad de la 2.3.1 y del API (200 m por lapso; null bajo 5 s, que se muestra «—»).
   static List<WorkoutLap> lapsFromTotals(List<int> totalsMs) => [
     for (var i = 0; i < totalsMs.length; i++)
       () {
@@ -245,7 +245,7 @@ class WorkoutsRepository {
           lap: i + 1,
           timeMs: timeMs,
           totalMs: totalsMs[i],
-          speedMph: timeMs < 5000 ? null : double.parse((0.125 / (timeMs / 3600000)).toStringAsFixed(2)),
+          speedMph: timeMs < 5000 ? null : double.parse(lapSpeedMph(timeMs).toStringAsFixed(2)),
         );
       }(),
   ];
