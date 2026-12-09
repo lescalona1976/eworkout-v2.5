@@ -156,6 +156,15 @@ Errores:
 - archivo que no se subió o no coincide → 400 `VALIDATION_FAILED`;
 - sin almacenamiento → 503 `STORAGE_UNAVAILABLE`.
 
+### 3.9 `PUT /v2/me/push-token` (8-Dic-2026, con Trabajos)
+
+**Entrada:** `{ "fcmToken": "…" }`, de 1 a 255 caracteres. Es la ruta de eAuction 2.0, con su `PushTokens.save`.
+- Guarda el token en `usertoken` con `tokenType = 'fcm'`. Es explícito porque la columna vale `'device'` por omisión, y el envío del
+  API 1, el panel y el aviso de Trabajos (04, 4.2) solo leen los de `fcm` (los 672 de hoy).
+- Deja el token anotado en la sesión del aparato. Si el token cambió, borra el anterior. Si el token pasa a otra cuenta, deja de
+  avisarle a la anterior.
+- **Responde** `{ "saved": true }`.
+
 ### 3.8 `DELETE /v2/me`
 
 **Entrada:** `currentPassword`. **Comprobaciones:**

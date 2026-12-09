@@ -3,7 +3,7 @@
 > **Estado:** documentado el 8-Dic-2026 (17:19). **La 003 y la 003b están aplicadas en `echronometer_test`** (17:49, con el sí
 > de Luis): verify 21 de 21, los 5 triggers creados por root, y Caballos (89/89) y Más (83/83) siguen pasando (sección 10).
 > **El módulo `workouts` está hecho y certificado** (18:45): 85 de 85 y la comparación de tiempos con el API 1 (sección 10).
-> Siguen compartir (4.7), la notificación al crear y Postman.
+> **Compartir (4.7) y el aviso al crear (4.2), hechos** (19:05): 128 de 128. Siguen Postman y la página `/w/` con su maqueta.
 >
 > **Sale de:**
 > - `sesiones/360_TRABAJOS_20261208.md` (§ 5, 6, 11, 12, 13 y 23);
@@ -234,8 +234,23 @@ Cambiarlo a otro caballo da 409 `HORSE_LOCKED`. Al asignar se crean las filas de
 el suyo va por 4.4.
 
 **El aviso:** el alta de un trabajo ejecutado o agendado avisa a los usuarios del caballo, como el API actual (`notifyWorkoutScheduled`
-y `notifyWorkoutExecuted`, líneas 867 y 879; `updateWorkout` también avisa al ejecutar un agendado, línea 1104). Así no se pierde esa función mientras convivan las dos apps. Se implementa leyendo ese
-servicio en el droplet.
+y `notifyWorkoutExecuted`, líneas 867 y 879; `updateWorkout` también avisa al ejecutar un agendado, línea 1104). Así no se pierde esa función mientras convivan las dos apps.
+**Implementado el 8-Dic** (`workouts.notices.ts` y `shared/push.ts`), leyendo `fcm.service.js` y `push-notification.service.js` de la
+copia del droplet:
+- **Igual que el API 1:**
+  - una fila en `notification` por destinatario;
+  - el mismo título («Workout Scheduled» o «Workout Completed») y el mismo cuerpo, con la fecha M/D/YYYY;
+  - el mismo `payload`: `typeElement`, `workoutId`, `idHorse` y `horseName`, que es lo que lee la 2.3.1 (`main.dart:431-562`);
+  - el mismo mensaje de FCM: sonido `first_call`, canal `equitime_chronometer_id`, un hilo por caballo y la imagen.
+- **Lo que corrige:**
+  - **destinatarios:** quien ve el trabajo según la sección 3, con la cuenta activa y sin quien lo hizo. El API 1 avisaba a todo el caballo, también al bloqueado y al Guest que no lo ve;
+  - **una sola vez:** al crearlo y al ejecutar un agendado. El API 1 avisaba en cada PUT con lapsos;
+  - **la imagen:** solo de los archivos públicos.
+- **Sin hacer esperar:** va después de responder, como el push del API 1. Un error solo queda en el registro.
+- **El push real se enciende solo en producción**, como el correo:
+  - `PUSH_ENABLED=true` y `FIREBASE_SERVICE_ACCOUNT_PATH`, la ruta de la cuenta de servicio que ya está en el droplet;
+  - fuera de producción el API se niega a arrancar con el push encendido.
+- **Los tokens:** la 2.5 registra el suyo con `PUT /v2/me/push-token` (02, 3.9, como eAuction).
 
 **Responde** el trabajo, sus lapsos y mis marcas, con la forma de 4.1.
 
@@ -353,6 +368,23 @@ pisada, el tipo forzado y el archivo que nunca se borraba de la lista.
 Lo que corrige:
 - los `ref` repetidos;
 - los archivos privados y de equipo que se veían por el enlace.
+
+**Implementado el 8-Dic:**
+- **`POST /v2/workouts/:id/share-links`** responde 201 con un enlace nuevo, o 200 con el mismo si ya existía.
+  - El código son 128 bits de un HMAC con la llave del JWT, como los archivos.
+  - La fila guarda `tokenHash`, `shareBasicI = 1`, `surfaceUrl` vacío e `idUserShared` vacío.
+  - La URL es `${PUBLIC_BASE_URL}/w/<código>`.
+- **`GET /v2/share-links/workout/:code`**, sin sesión, con `no-store` y `noindex`, devuelve:
+  - siempre: el trabajo (fecha, distancia y tiempo), los lapsos y el caballo (nombre, raza, sexo, color, nacimiento, padre y madre);
+  - quién lo compartió, sin el correo;
+  - con «Más información»: entrenador, jinete, tipo, hipódromo, pista y su estado (textos de la 2.3.1);
+  - los archivos públicos de los tipos elegidos;
+  - nunca los comentarios ni el clima.
+- **Como Caballos (`resolveLink`), el enlace deja de servir** si quien lo generó ya no puede compartirlo: perdió el nivel, lo bloquearon o desactivó su cuenta.
+- **Como el API 1, un agendado no se muestra** hasta ejecutarse. Borrar el trabajo borra sus enlaces.
+- **La página `/w/:código`** que verá quien lo recibe va aparte, con maqueta y el sí de Luis, como `/h/` en Caballos (sección 9).
+  - La página del API 1 no mostraba ningún archivo, aunque la 2.3.1 ofrecía fotos, videos y audios.
+  - Solo enseñaba la imagen de la pista (`surfaceUrl`, una captura que sube el teléfono), los lapsos, el entrenador, el jinete y el caballo.
 
 ### 4.8 Sin equivalente en el API 2.0
 
@@ -520,6 +552,10 @@ La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos co
 2. ~~Aplicar la 003b~~: **hecho el 8-Dic** con `scripts/droplet/m003b_triggers_test.sh --apply` (root, método de la 002b).
 3. **Las bajas dobles.** Como en Caballos (03, § 9.2), con los triggers una baja del API 2.0 queda anotada dos veces. Al teléfono no le
    afecta. Se corrige en el lanzamiento, con la 003b obligatoria.
+4. **La página `/w/:código`** de quien recibe el enlace: maqueta antes del código, como eAuction (`/s/`) y Caballos (`/h/`). Su
+   imagen de la pista (`surfaceUrl`) necesita el almacenamiento.
+5. **El push en producción:** apuntar `FIREBASE_SERVICE_ACCOUNT_PATH` a la cuenta de servicio que ya usa el API 1 en el droplet.
+   Es escritura en el droplet: va con el sí de Luis.
 
 ## 10. Pruebas y certificación
 
@@ -669,9 +705,37 @@ que toca. Lo de los demás no cambió, ni durante la prueba ni después de limpi
   - el API 2.0 no se puede llamar con la sesión del usuario real, así que se midió dentro del proceso;
   - los 11 trabajos de diferencia son los que la ventana del 04 ya no le muestra.
 
+### Compartir y el aviso: `certify-workouts.mjs` (8-Dic-2026, 19:05)
+
+**128 de 128.** El push va a un simulador que anota los tokens: no sale nada. Caballos sigue en 89/89 y Más en 83/83. Lo nuevo:
+- **El token de push:**
+  - los 6 usuarios lo registran con `PUT /me/push-token` y queda como `fcm`;
+  - antes no existía la ruta, y `PushTokens.save` lo habría guardado como `device`, que el envío no lee.
+- **Destinatarios del aviso:**
+  - el trabajo de hace 30 días llega a Owner, el otro Trainer y el bloqueado, que sí lo ve; no al Guest;
+  - el de ayer llega a los dos Trainers y al Guest; no al bloqueado;
+  - el push va a los tokens de esos mismos tres;
+  - uno sin caballo no avisa a nadie.
+- **Cuándo avisa:**
+  - el reintento del alta no avisa otra vez;
+  - agendar y ejecutar avisan una vez cada uno;
+  - editar después no avisa.
+- **Lo que lee la 2.3.1:** el título, el cuerpo y el `payload` son los del API 1.
+- **Crear el enlace:**
+  - quién puede, quién no y con qué código;
+  - el mismo enlace y una sola fila;
+  - la fila queda como la de la 2.3.1 y el código no está en la base.
+- **La vista pública:**
+  - sin sesión, sin caché y sin indexado;
+  - el audio privado no sale, ni los comentarios ni el correo;
+  - el enlace muere si quien lo generó baja a Guest y vuelve con su permiso;
+  - un trabajo borrado ya no se abre y se lleva sus enlaces;
+  - los enlaces de Caballos siguen pidiendo sesión.
+- **Otros usuarios:** la tabla `notification` (269 filas) quedó con la misma huella.
+
 ### Lo que falta
 
-1. Los enlaces para compartir (4.7) y la notificación FCM al crear (conservar lo del API 1: leer `fcm.service` en el droplet).
+1. La página `/w/:código`, con maqueta (sección 9.4), y el push en producción (sección 9.5).
 2. Los archivos (4.6), cuando exista el almacenamiento: hoy la subida responde 503.
 3. Las peticiones de Postman.
 4. Al lanzar: la 003 y la 003b en producción con script auditado y el sí de Luis, y quitar las bajas dobles (sección 9.3).
