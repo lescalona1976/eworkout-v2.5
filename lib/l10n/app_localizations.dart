@@ -2720,6 +2720,96 @@ abstract class AppLocalizations {
   /// **'Toca la pista para moverla'**
   String get chronoStartHint;
 
+  /// No description provided for @chronoGestureStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Comenzar'**
+  String get chronoGestureStart;
+
+  /// No description provided for @chronoGestureLap.
+  ///
+  /// In es, this message translates to:
+  /// **'Lapso'**
+  String get chronoGestureLap;
+
+  /// No description provided for @chronoGestureStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Detener'**
+  String get chronoGestureStop;
+
+  /// No description provided for @chronoGestureSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar'**
+  String get chronoGestureSave;
+
+  /// No description provided for @chronoGestureTap.
+  ///
+  /// In es, this message translates to:
+  /// **'toca la pantalla'**
+  String get chronoGestureTap;
+
+  /// No description provided for @chronoGestureSwipeUp.
+  ///
+  /// In es, this message translates to:
+  /// **'desliza arriba'**
+  String get chronoGestureSwipeUp;
+
+  /// No description provided for @chronoGestureSwipeDown.
+  ///
+  /// In es, this message translates to:
+  /// **'desliza abajo'**
+  String get chronoGestureSwipeDown;
+
+  /// No description provided for @chronoLapsToWire.
+  ///
+  /// In es, this message translates to:
+  /// **'{laps, plural, =0{en la raya} =1{1 lapso hasta la raya} other{{laps} lapsos hasta la raya}}'**
+  String chronoLapsToWire(int laps);
+
+  /// No description provided for @chronoLapsMax.
+  ///
+  /// In es, this message translates to:
+  /// **'hasta {laps} lapsos'**
+  String chronoLapsMax(int laps);
+
+  /// No description provided for @chronoLapOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Lapso {lap} de {max}'**
+  String chronoLapOf(int lap, int max);
+
+  /// No description provided for @chronoStoppedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'Detenido en {time}'**
+  String chronoStoppedAt(String time);
+
+  /// No description provided for @chronoFinishedIn.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminó en {time}'**
+  String chronoFinishedIn(String time);
+
+  /// No description provided for @chronoTraceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Trazado'**
+  String get chronoTraceLabel;
+
+  /// No description provided for @chronoPickColorTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El color del trazado'**
+  String get chronoPickColorTitle;
+
+  /// No description provided for @chronoPickSurfaceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'La superficie'**
+  String get chronoPickSurfaceTitle;
+
   /// No description provided for @chronoStartAtWire.
   ///
   /// In es, this message translates to:

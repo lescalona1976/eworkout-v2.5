@@ -95,6 +95,8 @@ flutter:
     - assets/chronometer/
     # Los íconos de Material Design Icons que la app usa (Apache 2.0, licencia en la carpeta), como eAuction 2.0.
     - assets/icons/mdi/
+    # Las tres manitos del cronómetro, de Hugeicons como la 2.3.1 (MIT, licencia en la carpeta; doc 01, 9-Dic).
+    - assets/icons/hugeicons/
 
   # Poppins, la letra de la 2.3.1 y de eAuction 2.0, dentro de la app para no depender de internet (OFL).
   fonts:

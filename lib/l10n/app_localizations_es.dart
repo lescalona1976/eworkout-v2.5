@@ -1472,6 +1472,68 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoStartHint => 'Toca la pista para moverla';
 
   @override
+  String get chronoGestureStart => 'Comenzar';
+
+  @override
+  String get chronoGestureLap => 'Lapso';
+
+  @override
+  String get chronoGestureStop => 'Detener';
+
+  @override
+  String get chronoGestureSave => 'Guardar';
+
+  @override
+  String get chronoGestureTap => 'toca la pantalla';
+
+  @override
+  String get chronoGestureSwipeUp => 'desliza arriba';
+
+  @override
+  String get chronoGestureSwipeDown => 'desliza abajo';
+
+  @override
+  String chronoLapsToWire(int laps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      laps,
+      locale: localeName,
+      other: '$laps lapsos hasta la raya',
+      one: '1 lapso hasta la raya',
+      zero: 'en la raya',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chronoLapsMax(int laps) {
+    return 'hasta $laps lapsos';
+  }
+
+  @override
+  String chronoLapOf(int lap, int max) {
+    return 'Lapso $lap de $max';
+  }
+
+  @override
+  String chronoStoppedAt(String time) {
+    return 'Detenido en $time';
+  }
+
+  @override
+  String chronoFinishedIn(String time) {
+    return 'Terminó en $time';
+  }
+
+  @override
+  String get chronoTraceLabel => 'Trazado';
+
+  @override
+  String get chronoPickColorTitle => 'El color del trazado';
+
+  @override
+  String get chronoPickSurfaceTitle => 'La superficie';
+
+  @override
   String get chronoStartAtWire => 'En la raya';
 
   @override

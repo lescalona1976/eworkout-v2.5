@@ -1478,6 +1478,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chronoStartHint => 'Tap the track to move it';
 
   @override
+  String get chronoGestureStart => 'Start';
+
+  @override
+  String get chronoGestureLap => 'Lap';
+
+  @override
+  String get chronoGestureStop => 'Stop';
+
+  @override
+  String get chronoGestureSave => 'Save';
+
+  @override
+  String get chronoGestureTap => 'tap the screen';
+
+  @override
+  String get chronoGestureSwipeUp => 'swipe up';
+
+  @override
+  String get chronoGestureSwipeDown => 'swipe down';
+
+  @override
+  String chronoLapsToWire(int laps) {
+    String _temp0 = intl.Intl.pluralLogic(
+      laps,
+      locale: localeName,
+      other: '$laps laps to the finish',
+      one: '1 lap to the finish',
+      zero: 'at the finish',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chronoLapsMax(int laps) {
+    return 'up to $laps laps';
+  }
+
+  @override
+  String chronoLapOf(int lap, int max) {
+    return 'Lap $lap of $max';
+  }
+
+  @override
+  String chronoStoppedAt(String time) {
+    return 'Stopped at $time';
+  }
+
+  @override
+  String chronoFinishedIn(String time) {
+    return 'Finished in $time';
+  }
+
+  @override
+  String get chronoTraceLabel => 'Line';
+
+  @override
+  String get chronoPickColorTitle => 'Line color';
+
+  @override
+  String get chronoPickSurfaceTitle => 'Surface';
+
+  @override
   String get chronoStartAtWire => 'At the finish';
 
   @override

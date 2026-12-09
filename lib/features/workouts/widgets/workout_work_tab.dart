@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../design/tokens.dart';
 import '../../../design/track_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../chronometer/chronometer_controller.dart';
 import '../../chronometer/track/horse_coat.dart';
 import '../../chronometer/track/track_view.dart';
+import '../../chronometer/widgets/laps_table.dart';
 import '../../horses/horse_models.dart';
 import '../../more/chronometer_preferences.dart';
 import '../workout_labels.dart';
@@ -62,74 +64,14 @@ class WorkoutWorkTab extends ConsumerWidget {
         if (laps.isEmpty)
           Text(l10n.workoutNoLaps, style: AppText.small.copyWith(color: colors.muted))
         else
-          WorkoutLapsTable(item: item, prefs: prefs),
-      ],
-    );
-  }
-}
-
-// La tabla de lapsos: Lapso, Parcial, Total y mph, del último al primero (Luis, 8-Dic). Bajo 5 s, la velocidad sale «—» (N8).
-// Las cifras toman los colores de la preferencia (la 2.3.1 los aplica en el carrusel); el negro por defecto sigue el tema.
-class WorkoutLapsTable extends StatelessWidget {
-  const WorkoutLapsTable({super.key, required this.item, required this.prefs});
-
-  final WorkoutItem item;
-  final ChronometerPreferences prefs;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    Color tone(int argb) =>
-        argb == ChronometerPreferences.defaultInk ? colors.ink : AppChronometerPalette.fromArgb(argb);
-    final laps = item.laps.reversed.toList();
-    final actual = item.workout.actualDistanceFurlongs;
-    String speed(WorkoutLap lap) {
-      if (lap.timeMs < 5000) return '—';
-      final mph = lapSpeedMph(lap.timeMs, actualFurlongs: actual, recordedLaps: item.laps.length);
-      return mph.toStringAsFixed(1);
-    }
-
-    TableRow row(List<(String, Color)> cells, {bool head = false}) => TableRow(
-      decoration: head
-          ? null
-          : BoxDecoration(
-              border: Border(top: BorderSide(color: colors.line)),
-            ),
-      children: [
-        for (final (text, color) in cells)
-          Padding(
-            // Filas bajas, con la misma letra: los 8 lapsos caben con la pista sin desplazar (Luis, 8-Dic).
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
-            child: Text(text, style: (head ? ChronoText.tableHead : ChronoText.tableCell).copyWith(color: color)),
+          // La tabla B, la misma del cronómetro (doc 01, 9-Dic). Las marcas de la raya, +⅛ y +¼ siguen la salida de la ruta
+          // que se dibuja: con la distancia confirmada, la del último furlong antes de la raya.
+          LapsTable(
+            rows: lapRowsOf(route.start, [for (final lap in laps) lap.totalMs]),
+            prefs: prefs,
+            actualFurlongs: item.workout.actualDistanceFurlongs,
           ),
       ],
-    );
-
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.field),
-        border: Border.all(color: colors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Table(
-        children: [
-          row(head: true, [
-            (l10n.lapsHeaderLap, colors.muted),
-            (l10n.lapsHeaderPartial, colors.muted),
-            (l10n.lapsHeaderTotal, colors.muted),
-            (l10n.lapsHeaderMph, colors.muted),
-          ]),
-          for (final lap in laps)
-            row([
-              ('${lap.lap}', tone(prefs.lapFontColor)),
-              (formatLapTime(lap.timeMs), tone(prefs.partialFontColor)),
-              (formatLapTime(lap.totalMs), tone(prefs.totalFontColor)),
-              (speed(lap), tone(prefs.speedFontColor)),
-            ]),
-        ],
-      ),
     );
   }
 }
