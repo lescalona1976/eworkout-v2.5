@@ -128,7 +128,7 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
 
 ```json
 { "kind": "workout", "id": "…", "at": "…", "workout": { … }, "laps": [ … ], "me": { "isFavorite": false, "isNew": true } }
-{ "kind": "comment", "id": "…", "at": "…", "comment": { "id", "idWorkout", "idUser", "comments", "isVisibleComments", "updatedAt" } }
+{ "kind": "comment", "id": "…", "at": "…", "comment": { "id", "idWorkout", "idUser", "comments", "isVisibleComments", "updatedAt", "firstName", "lastName" } }
 { "kind": "removed", "id": "…", "at": "…", "idWorkout": "…", "reason": "workout" }
 ```
 
@@ -142,6 +142,7 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
 
 - **`date`** sale como está: la hora del teléfono sin zona, como la guarda la 2.3.1.
 - **`comments`** viaja solo si es visible o si soy el creador. Si no, sale vacío.
+- **`createdByName`:** el nombre de quien lo hizo, sin correo, para su comentario y su galería en la app. Agregado el 8-Dic al construir las pantallas.
 - **`media`** sale filtrado: un archivo `private` solo me llega si lo subí o si soy Owner. Cada archivo lleva:
   - `audience`: si falta, `public`, que es como se comportan hoy (N3);
   - `moment`: `during` o `after`, sacado de `visibility` con la regla de la sección 6.4.
@@ -164,7 +165,7 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
 - **`removed` con `reason: "workout"`:** una baja de `sync_tombstone` que me nombra. Sale de:
   - el borrado, del API 2.0 o del trigger;
   - el cambio de caballo, si no tengo acceso al nuevo (trigger).
-- **`removed` con `reason: "comment"`:** un comentario ajeno que se borró. Trae `idComment`, el id del comentario. Se agregó el 8-Dic al construir la app, porque sin él el teléfono no sabría cuál quitar; certificado 129/129.
+- **`removed` con `reason: "comment"`:** un comentario ajeno que se borró. Trae `idComment`, el id del comentario. Se agregó el 8-Dic al construir la app, porque sin él el teléfono no sabría cuál quitar; certificado 131/131 junto con el nombre del autor del comentario (`firstName` y `lastName`, sin correo) y `createdByName`.
 
 **Cifras:** el que más trabajos ve tiene 991 y 5.400 lapsos (doc 06, § 4.1). Su descarga completa son 5 páginas de 200.
 
