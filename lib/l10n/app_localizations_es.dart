@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appName => 'EQUITIME CRONÓMETRO';
+  String get appName => 'EQUITIME CHRONOMETER';
 
   @override
   String get navChronometer => 'Cronómetro';
@@ -82,7 +82,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorGeneric => 'Algo salió mal. Vuelve a intentar.';
 
   @override
-  String get tagline => 'Bienvenido a Equitime Cronómetro';
+  String get tagline => 'Bienvenido a Equitime Chronometer';
 
   @override
   String get languageLabel => 'Idioma';
@@ -142,7 +142,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get helpLogin =>
-      'Escribe el correo y la clave de tu cuenta de Equitime Cronómetro y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.';
+      'Escribe el correo y la clave de tu cuenta de Equitime Chronometer y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.';
 
   @override
   String get helpForgot =>
@@ -375,7 +375,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get updateTitle => 'Actualización necesaria';
 
   @override
-  String get updateBody => 'Esta versión de Equitime Cronómetro ya no funciona. Actualízala para seguir.';
+  String get updateBody => 'Esta versión de Equitime Chronometer ya no funciona. Actualízala para seguir.';
 
   @override
   String get updateAction => 'Actualizar';
@@ -670,7 +670,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aboutWhat =>
-      'Equitime Cronómetro registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.';
+      'Equitime Chronometer registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.';
 
   @override
   String get permNotifications => 'Notificaciones';
@@ -1265,7 +1265,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String horseShareText(String name, String level, String url) {
-    return '$name en EQUITIME CRONÓMETRO ($level): $url';
+    return '$name en EQUITIME CHRONOMETER ($level): $url';
   }
 
   @override

@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "appName": "EQUITIME CRONÓMETRO",
+  "appName": "EQUITIME CHRONOMETER",
   "navChronometer": "Cronómetro",
   "navHorses": "Caballos",
   "navTrends": "Tendencias",
@@ -24,7 +24,7 @@
   "errorTimeout": "El servidor tardó demasiado. Vuelve a intentar.",
   "errorServer": "El servidor no responde ahora. Intenta en unos minutos.",
   "errorGeneric": "Algo salió mal. Vuelve a intentar.",
-  "tagline": "Bienvenido a Equitime Cronómetro",
+  "tagline": "Bienvenido a Equitime Chronometer",
   "languageLabel": "Idioma",
   "welcomeTitle": "BIENVENIDA",
   "showOnStartup": "Mostrar al iniciar",
@@ -53,7 +53,7 @@
   "or": "o",
   "createAccount": "Crear cuenta",
   "help": "Ayuda",
-  "helpLogin": "Escribe el correo y la clave de tu cuenta de Equitime Cronómetro y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.",
+  "helpLogin": "Escribe el correo y la clave de tu cuenta de Equitime Chronometer y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.",
   "helpForgot": "Escribe el correo de tu cuenta. Te mandamos una clave temporal que vale 24 horas; entra con ella y cámbiala cuando quieras.",
   "helpRegister": "Llena tus datos y acepta los términos. Te mandamos un código de 6 cifras para verificar tu correo antes de entrar.",
   "helpVerify": "Abre el correo que te mandamos y escribe aquí el código de 6 cifras. Si no llega, revisa el correo no deseado o pide otro código.",
@@ -184,7 +184,7 @@
   "errorValidation": "Revisa los datos y vuelve a probar.",
   "errorFirstSignInOffline": "Sin conexión. Para entrar la primera vez hace falta señal; lo que escribiste no se borra.",
   "updateTitle": "Actualización necesaria",
-  "updateBody": "Esta versión de Equitime Cronómetro ya no funciona. Actualízala para seguir.",
+  "updateBody": "Esta versión de Equitime Chronometer ya no funciona. Actualízala para seguir.",
   "updateAction": "Actualizar",
   "kickedTitle": "Sesión cerrada desde otro teléfono",
   "kickedBody": "Tu cuenta entró en otro teléfono y esta sesión se cerró. Lo guardado aquí no se pierde. Inicia sesión de nuevo para seguir.",
@@ -323,7 +323,7 @@
   "signOutPendingTitle": "Hay cambios sin subir",
   "signOutPendingBody": "Tienes cambios que aún no llegan a tu cuenta porque no hay conexión: preferencias del cronómetro o caballos. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, las preferencias serán las de esa cuenta, y tus caballos sin subir se guardan aparte, sin mezclarse.",
   "errorStorageUnavailable": "Todavía no se pueden subir fotos. Prueba más adelante.",
-  "aboutWhat": "Equitime Cronómetro registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.",
+  "aboutWhat": "Equitime Chronometer registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.",
   "permNotifications": "Notificaciones",
   "permNotificationsWhy": "Trabajos agendados y compartidos",
   "permCamera": "Cámara",
@@ -692,7 +692,7 @@
   "horseShareCopy": "Copiar",
   "horseShareSend": "Compartir",
   "horseShareCopied": "Enlace copiado",
-  "horseShareText": "{name} en EQUITIME CRONÓMETRO ({level}): {url}",
+  "horseShareText": "{name} en EQUITIME CHRONOMETER ({level}): {url}",
   "@horseShareText": {
     "placeholders": {
       "name": {

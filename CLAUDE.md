@@ -1,7 +1,7 @@
 # eWorkout 2.5
 
 Reescritura en Flutter de eWorkout, el cronómetro de trabajos de caballos de Gelfenstein Farm, marca **EQUITIME
-CRONÓMETRO**. Se avanza poco a poco, pantalla por pantalla, con las pantallas rediseñadas. Solo Android e iOS.
+CHRONOMETER** (solo en inglés, también en la app en español: Luis, 8-Dic). Se avanza poco a poco, pantalla por pantalla, con las pantallas rediseñadas. Solo Android e iOS.
 
 - **Versión:** `2.5.0+250`. ID de la app: `com.stelliscorp.eworkout`, el mismo de la 2.3.1.
 - **La 2.3.1** vive en `../../v2.0/eworkout` (build 152 en tiendas). Es la referencia funcional y se usa **solo para leer**.

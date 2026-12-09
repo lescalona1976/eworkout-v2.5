@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens.dart';
 
-// El logo grande de Equitime Cronómetro: el completo (cronómetro y nombre) de la 2.3.1, entero, nunca recortado (Luis, 7-Dic).
+// El logo grande de Equitime Chronometer: el completo (cronómetro y nombre) de la 2.3.1, entero, nunca recortado (Luis, 7-Dic).
 // En el login va sobre una placa blanca con sombra (maqueta 4); en el arranque, solo, sobre el blanco (maqueta 5).
 class AppLogo extends StatelessWidget {
   const AppLogo({super.key, required this.size, this.plate = false});
