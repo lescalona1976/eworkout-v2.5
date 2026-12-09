@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Fotos y archivos · entrega 1 · 9-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Tramo de archivos (360_ARCHIVOS_20261209, plan paso 2). La galería, «Agregar» y la hoja de notas de voz ya se aprobaron en
+   la maqueta de Trabajos del 8-Dic (cuadros 2 a 5); aquí va solo lo que faltaba: la foto del caballo, la grabación y los
+   estados de subida. Nombres inventados; las fotos son fondos de la 2.3.1. */
+.device{height:760px;position:relative;display:flex;flex-direction:column}
+.ph{width:340px}
+svg.s{width:20px;height:20px;display:block}
+.tagn{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+.tagk{background:var(--sHigh);color:var(--muted)}
+.tagr{background:var(--primary);color:var(--onPrimary)}
+.src{font-size:11px;color:var(--muted)} .src code{font-size:10.5px}
+
+/* Cabecera como la de la app: volver, título, logo */
+.hdr{display:flex;align-items:center;gap:10px;padding:6px 14px 8px}
+.b38{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
+.b38 svg{width:20px;height:20px}
+.hdr .t{flex:1} .hdr .t b{display:block;font-size:18px} .hdr .t small{display:block;font-size:12px;color:var(--muted)}
+.hlogo{width:38px;height:38px;border-radius:10px;background:#fff;border:1.5px solid #283583;display:grid;place-items:center}
+.hlogo img{width:32px;height:32px}
+.scr{flex:1;overflow:hidden;padding:4px 14px;display:grid;gap:12px;align-content:start}
+
+/* Formulario: la foto arriba, como la del perfil */
+.ava{position:relative;width:88px;height:88px;margin:6px auto 2px}
+.ava .c{width:88px;height:88px;border-radius:50%;background:#7B3F1D center/cover;display:grid;place-items:center;color:#fff;font-weight:700;font-size:28px;box-shadow:0 0 0 3px var(--card),0 2px 8px rgba(0,0,0,.18)}
+.ava .ed{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;box-shadow:0 0 0 3px var(--surface)}
+.ava .ed svg{width:18px;height:18px}
+.ava .up{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--primary);border-right-color:var(--primary)}
+.fld{display:grid;gap:4px} .fld label{font-size:12px;font-weight:600;color:var(--muted)}
+.fld .in{height:46px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Ficha: la portada aprobada el 9-Dic */
+.cover{position:relative;margin:2px 14px 0;border-radius:18px;overflow:hidden;height:206px;background:linear-gradient(160deg,#9b6a3e,#5a3a1f 70%,#3b2614);flex:none}
+.cover img.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .sil{position:absolute;right:-6px;top:18px;width:150px;opacity:.22;filter:brightness(3)}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.72))}
+.cover .tx{position:absolute;left:14px;right:60px;bottom:12px;color:#fff}
+.cover .tx b{display:block;font-size:25px;line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.cover .tx small{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.95;margin-top:3px}
+.cover .tx small i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1.5px solid #fff}
+.cover .topr{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.cover .topl{position:absolute;top:10px;left:10px}
+.cover .camb{position:absolute;right:10px;bottom:12px}
+.glass{width:38px;height:38px;border-radius:10px;background:rgba(0,0,0,.42);display:grid;place-items:center;color:#FFD15C}
+.glass svg{width:20px;height:20px}
+.glass.w{color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.addph{display:flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:10px;background:rgba(0,0,0,.42);border:1.5px solid rgba(255,255,255,.55);color:#fff;font-weight:700;font-size:13px}
+.addph svg{width:18px;height:18px}
+.acc{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.acc svg{width:14px;height:14px}
+.acc.ow{background:#FFDEA0;color:#261900} .acc.tr{background:#CCEBC3;color:#0B2007} .acc.gu{background:#E4E1EC;color:#1B1B23}
+.sex{font-weight:800} .sex.m{color:#8EC5FF} .sex.f{color:#FFB3D1}
+.upchip{position:absolute;left:10px;top:52px;display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:700;background:rgba(0,0,0,.55);color:#fff}
+.upchip svg{width:14px;height:14px}
+.upchip.off{background:var(--offline)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff}
+.sc{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;margin:10px 14px 0}
+.sc div{display:grid;justify-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.sc i{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--primary)}
+.sc i svg{width:20px;height:20px} .sc i img{width:26px;height:26px}
+.sc .p i{background:var(--primary);border-color:var(--primary)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 7px;text-align:center}
+.stats b{display:block;font-size:17px} .stats small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}
+
+/* Hojas modales */
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.5);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px 22px;display:grid;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+.sh{display:flex;gap:12px;align-items:center}
+.sh .ic{width:44px;height:44px;border-radius:12px;background:var(--primaryC);color:var(--onPrimaryC);display:grid;place-items:center;flex:none}
+.sh .ic.red{background:var(--errorC);color:var(--error)}
+.sh .ic svg{width:22px;height:22px}
+.sh b{display:block;font-size:17px} .sh small{display:block;font-size:12.5px;color:var(--muted)}
+.btn svg{width:20px;height:20px}
+.btn.do{border:1.5px solid var(--error);color:var(--error)}
+.btn.rec{background:#C62828;color:#fff}
+.msg{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;background:var(--sMid);border-radius:12px;padding:8px 10px}
+.msg svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--primary)}
+
+/* Grabación */
+.recw{display:grid;justify-items:center;gap:10px;padding:6px 0 2px}
+.pulse{width:92px;height:92px;border-radius:50%;background:#C62828;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 12px rgba(198,40,40,.18),0 0 0 24px rgba(198,40,40,.08)}
+.pulse svg{width:34px;height:34px}
+.clk{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.clk small{display:block;text-align:center;font-size:12px;font-weight:500;color:var(--muted);margin-top:4px}
+.lv{display:flex;gap:3px;align-items:center;height:36px}
+.lv i{width:5px;border-radius:3px;background:#C62828;display:block}
+
+/* Galería con los estados de subida */
+.whd{display:flex;align-items:center;gap:10px}
+.whd .c{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;flex:none}
+.whd .tx{flex:1} .whd b{display:block;font-size:15px} .whd small{display:block;font-size:12px;color:var(--muted)}
+.ctabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.ctabs span{flex:1;text-align:center;padding:8px 0;font-size:13.5px;font-weight:600;color:var(--muted)}
+.ctabs span.on{color:var(--primary);border-bottom:3px solid var(--primary)}
+.qbar{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 10px;font-size:12.5px;background:var(--primaryC);color:var(--onPrimaryC);font-weight:600}
+.qbar svg{width:18px;height:18px;flex:none}
+.qbar .sp{flex:1}
+.qbar.off{background:var(--errorC);color:var(--ink)}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gg>div{position:relative;height:118px;border-radius:12px;background:#5a3a1f center/cover;overflow:hidden}
+.gg .ov{position:absolute;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;align-content:center;gap:4px;color:#fff;font-size:12px;font-weight:700;text-align:center;padding:6px}
+.ring{width:42px;height:42px;border-radius:50%;background:conic-gradient(#fff var(--p),rgba(255,255,255,.28) 0);display:grid;place-items:center}
+.ring b{width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;font-size:11px}
+.gg .ov svg{width:26px;height:26px}
+.aud{position:absolute;left:6px;bottom:6px;display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;background:rgba(255,255,255,.92);color:#1F1B13}
+.aud svg{width:12px;height:12px}
+.pl{position:absolute;right:6px;top:6px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;color:#fff}
+.pl svg{width:14px;height:14px}
+.mini{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:9px;background:#fff;color:#1F1B13;font-size:12px;font-weight:700}
+.mini svg{width:16px;height:16px}
+
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cmp th{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+  <symbol id="photo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 16l5-5 4 4 3-3 5 5"/><circle cx="15.5" cy="9" r="1.5"/></g></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></g></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+  <symbol id="staro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 7l4.5 4L12 5l4.5 6L21 7l-2 11H5z"/></symbol>
+  <symbol id="whistle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5"/></g></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4.5-6 8-6s7 2 8 6"/></g></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></g></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/><path d="M4 4l16 16"/></g></symbol>
+  <symbol id="cloudup" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/><path d="M12 15v-5M9.5 12l2.5-2.5 2.5 2.5"/></g></symbol>
+  <symbol id="wifi" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9a14 14 0 0119 0M5.5 12.5a9.5 9.5 0 0113 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></g></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c.8-3.3 3.5-5 6.5-5s5.7 1.7 6.5 5M16 4.6a3.5 3.5 0 010 6.8M18 14c2 .6 3.2 2.3 3.5 5"/></g></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></g></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></g></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <h1>Fotos y archivos <span class="tag">entrega 1</span></h1>
+    <p class="lead">El API ya guarda y está certificado (55/55). Falta lo que se ve en la app. <b>La galería, la hoja «Agregar» y la de notas de voz ya las aprobaste</b> en la maqueta de Trabajos del 8-Dic (cuadros 2 a 5) y no cambian. Aquí va solo lo nuevo: la foto del caballo, la grabación de la nota de voz y qué ves mientras un archivo sube o espera la señal. Nombres inventados; las fotos son fondos de la 2.3.1.</p>
+  </header>
+  <div class="bar">
+    <b>Tema</b>
+    <div class="seg" id="theme"><button class="on" data-t="light">Claro</button><button data-t="dark">Oscuro</button></div>
+  </div>
+  <div class="phones">
+
+<!-- 1 -->
+<div class="ph"><div class="cap">1 · Formulario del caballo <span class="tagn">NUEVO</span><small>La foto arriba, con su botón de cámara, igual que tu perfil. Sirve al editar y también al crear un caballo nuevo. Sin foto, las iniciales sobre el color del pelaje, como hoy.</small><span class="src">2.5 <code>profile_screen.dart:139-151</code> (AppAvatar con onEdit) · 2.3.1 formulario del caballo</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="t"><b>Editar caballo</b><small>Sus datos y su foto</small></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+  <div class="scr">
+    <div class="ava"><div class="c" style="background-image:url(maqueta_assets/bg_24.jpg)"></div><div class="ed"><svg><use href="#cam"/></svg></div></div>
+    <div class="fld"><label>Nombre</label><div class="in"><span>Luna Tormenta</span></div></div>
+    <div class="two"><div class="fld"><label>Sexo</label><div class="in"><span>Potranca</span></div></div><div class="fld"><label>Pelaje</label><div class="in"><span>Castaño</span></div></div></div>
+    <div class="fld"><label>Fecha de nacimiento</label><div class="in"><span>14-mar-2023</span></div></div>
+    <div class="fld"><label>Registro</label><div class="in"><span>CR-2023-0412</span></div></div>
+    <div class="two"><div class="fld"><label>Padre</label><div class="in"><span>Viento Sur</span></div></div><div class="fld"><label>Madre</label><div class="in"><span>Aurora</span></div></div></div>
+  </div>
+  <div style="padding:10px 14px 18px"><div class="btn p"><svg><use href="#check"/></svg>Guardar</div></div>
+</div></div>
+
+<!-- 2 -->
+<div class="ph"><div class="cap">2 · Hoja «Foto del caballo» <span class="tagk tagn">COMO TU PERFIL</span><small>La misma hoja de la foto del perfil: tomar, elegir del teléfono o quitar. «Quitar» aparece solo si ya tiene foto, en rojo con contorno. Se ve al instante, sin esperar a la nube.</small><span class="src">2.5 <code>more_actions.dart:241-283</code> · eAuction, hoja del avatar</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="t"><b>Editar caballo</b><small>Sus datos y su foto</small></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+  <div class="scr"><div class="ava"><div class="c" style="background-image:url(maqueta_assets/bg_24.jpg)"></div><div class="ed"><svg><use href="#cam"/></svg></div></div>
+    <div class="fld"><label>Nombre</label><div class="in"><span>Luna Tormenta</span></div></div></div>
+  <div class="scrim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="sh"><span class="ic"><svg><use href="#cam"/></svg></span><div><b>Foto del caballo</b><small>Se ve en su ficha, en la lista y al compartirlo</small></div></div>
+    <div class="btn o"><svg><use href="#cam"/></svg>Tomar foto</div>
+    <div class="btn o"><svg><use href="#photo"/></svg>Elegir del teléfono</div>
+    <div class="btn do"><svg><use href="#trash"/></svg>Quitar foto</div>
+  </div>
+</div></div>
+
+<!-- 3 -->
+<div class="ph"><div class="cap">3 · Ficha, con foto <span class="tagn">NUEVO</span><small>En la portada aprobada, abajo a la derecha, un botón de cámara de 38 que abre la misma hoja. Solo lo ven el Owner y el Trainer que pueden editar; el Guest y el bloqueado, no.</small><span class="src">Portada: maqueta de la ficha, entrega 3 (9-Dic) · 360 archivos, abierto 4</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="t"></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+  <div class="cover"><img class="pic" src="maqueta_assets/bg_24.jpg" alt=""><div class="shade"></div>
+    <div class="topl"><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div>
+    <div class="topr"><div class="glass"><svg><use href="#star"/></svg></div></div>
+    <div class="tx"><b>Luna Tormenta</b><small><span class="sex f">♀</span> Potranca · 3 años · <i style="background:#7B3F1D"></i> Castaño</small></div>
+    <div class="camb"><div class="glass w"><svg><use href="#cam"/></svg></div></div>
+  </div>
+  <div class="sc" style="--n:4"><div class="p"><i><img src="maqueta_assets/cronometro_karelis.png" alt=""></i>Cronómetro</div><div><i><svg><use href="#pencil"/></svg></i>Editar</div><div><i><svg><use href="#user"/></svg></i>Usuarios</div><div><i><svg><use href="#share"/></svg></i>Compartir</div></div>
+  <div class="stats"><div><b>12</b><small>TRABAJOS</small></div><div><b>7-dic</b><small>ÚLTIMO TRABAJO</small></div><div><b>47.80</b><small>MEJOR 4 F</small></div></div>
+</div></div>
+
+<!-- 4 -->
+<div class="ph"><div class="cap">4 · Ficha, sin foto <span class="tagn">NUEVO</span><small>Sin foto, el botón va al centro de la portada vacía y dice lo que hace: «Agregar foto». Abre la hoja sin «Quitar». El Trainer de la maqueta no tiene Usuarios ni Compartir, como se aprobó.</small><span class="src">Portada sin foto: maqueta de la ficha, entrega 3, cuadro 2</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="t"></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+  <div class="cover"><img class="sil" src="maqueta_assets/caballo_karelis.png" alt=""><div class="shade"></div>
+    <div class="topl"><span class="acc tr"><svg><use href="#whistle"/></svg>Trainer</span></div>
+    <div class="topr"><div class="glass"><svg><use href="#staro"/></svg></div></div>
+    <div class="tx"><b>Rayo del Bajío</b><small><span class="sex m">♂</span> Potro · 2 años · <i style="background:#A55231"></i> Alazán oscuro</small></div>
+    <div style="position:absolute;left:0;right:0;top:74px;display:flex;justify-content:center"><div class="addph"><svg><use href="#cam"/></svg>Agregar foto</div></div>
+  </div>
+  <div class="sc" style="--n:2"><div class="p"><i><img src="maqueta_assets/cronometro_karelis.png" alt=""></i>Cronómetro</div><div><i><svg><use href="#pencil"/></svg></i>Editar</div></div>
+  <div class="stats"><div><b>3</b><small>TRABAJOS</small></div><div><b>hoy</b><small>ÚLTIMO TRABAJO</small></div><div><b>—</b><small>MEJOR 4 F</small></div></div>
+</div></div>
+
+<!-- 5 -->
+<div class="ph"><div class="cap">5 · La foto mientras sube <span class="tagn">NUEVO</span><small>Arriba, con señal: la foto ya se ve desde el teléfono y un aviso chico dice «Subiendo…». Abajo, sin señal: «Sin subir»; sube sola al volver la señal y el aviso se va. Nada se pierde.</small><span class="src">360 archivos, escenarios y abierto 2 (la cola, decisión del 9-Dic) · eAuction «Sin subir»</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="t"></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div>
+  <div class="cover"><img class="pic" src="maqueta_assets/bg_16.jpg" alt=""><div class="shade"></div>
+    <div class="topl"><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div>
+    <div class="upchip"><span class="spin"></span>Subiendo…</div>
+    <div class="topr"><div class="glass"><svg><use href="#staro"/></svg></div></div>
+    <div class="tx"><b>Sombra Negra</b><small>Castrado · 5 años · <i style="background:#272726"></i> Negro</small></div>
+    <div class="camb"><div class="glass w"><svg><use href="#cam"/></svg></div></div>
+  </div>
+  <div style="height:12px"></div>
+  <div class="cover"><img class="pic" src="maqueta_assets/bg_16.jpg" alt=""><div class="shade"></div>
+    <div class="topl"><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div>
+    <div class="upchip off"><svg><use href="#cloud"/></svg>Sin subir · sube sola con señal</div>
+    <div class="topr"><div class="glass"><svg><use href="#staro"/></svg></div></div>
+    <div class="tx"><b>Sombra Negra</b><small>Castrado · 5 años · <i style="background:#272726"></i> Negro</small></div>
+    <div class="camb"><div class="glass w"><svg><use href="#cam"/></svg></div></div>
+  </div>
+  <p class="note" style="margin:10px 16px">Lo mismo en el formulario y en tu perfil: el círculo lleva un anillo que gira mientras sube, y la nube tachada si quedó sin subir.</p>
+</div></div>
+
+<!-- 6 -->
+<div class="ph"><div class="cap">6 · Grabando una nota de voz <span class="tagk tagn">COMO EAUCTION</span><small>Al tocar «Grabar nota de voz», la misma hoja cambia: el botón rojo que late, el tiempo y el nivel del micrófono. «Listo» la guarda; «Descartar» la borra. Si entra una llamada, se guarda lo grabado hasta ahí. Tope: 10 minutos.</small><span class="src">eAuction <code>voice_notes_sheet.dart</code>, <code>voice_widgets.dart</code> (AppRecordPulse, AppLevelMeter), <code>voice_notes.dart:26</code> · maqueta Trabajos, cuadro 4</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="t"><b>Trabajos</b></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+  <div class="scr"><div class="whd"><div class="c" style="background:#A55231">LT</div><div class="tx"><b>Luna Tormenta</b><small>Hoy · 6:42 a. m.</small></div></div>
+    <div class="ctabs"><span>Trabajo</span><span class="on">Galería · 7</span><span>Datos</span></div></div>
+  <div class="scrim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="sh"><span class="ic red"><svg><use href="#mic"/></svg></span><div><b>Grabando</b><small>Luna Tormenta · hoy</small></div></div>
+    <div class="recw">
+      <div class="pulse"><svg><use href="#stop"/></svg></div>
+      <div class="clk">0:23<small>de 10:00</small></div>
+      <div class="lv"><i style="height:10px"></i><i style="height:18px"></i><i style="height:28px"></i><i style="height:22px"></i><i style="height:34px"></i><i style="height:26px"></i><i style="height:14px"></i><i style="height:20px"></i><i style="height:30px"></i><i style="height:24px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:26px"></i><i style="height:18px"></i><i style="height:10px"></i></div>
+    </div>
+    <div class="msg"><svg><use href="#info"/></svg>Toca el botón o «Listo» para terminar. Si entra una llamada, se guarda lo grabado hasta ahí.</div>
+    <div class="row"><div class="btn o"><svg><use href="#x"/></svg>Descartar</div><div class="btn p"><svg><use href="#check"/></svg>Listo</div></div>
+  </div>
+</div></div>
+
+<!-- 7 -->
+<div class="ph"><div class="cap">7 · Galería subiendo, y archivo grande <span class="tagn">NUEVO</span><small>Cada archivo que sube muestra su avance; el que espera la señal, «Sin subir». Arriba, una barra resume la cola. Un video de más de 25 MB con datos móviles espera el Wi-Fi, con «Subir ahora» por si lo necesitas ya.</small><span class="src">eAuction, regla de 25 MB (13-Nov) · 360 archivos P8 · maqueta Trabajos, cuadro 2</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="t"><b>Trabajos</b></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+  <div class="scr">
+    <div class="whd"><div class="c" style="background:#A55231">LT</div><div class="tx"><b>Luna Tormenta</b><small>Hoy · 6:42 a. m.</small></div></div>
+    <div class="ctabs"><span>Trabajo</span><span class="on">Galería · 7</span><span>Datos</span></div>
+    <div class="qbar"><svg><use href="#cloudup"/></svg><span class="sp">Subiendo 2 de 3 · 1 espera el Wi-Fi</span></div>
+    <div class="gg">
+      <div style="background-image:url(maqueta_assets/bg_24.jpg)"><span class="aud"><svg><use href="#users"/></svg>Equipo</span></div>
+      <div style="background-image:url(maqueta_assets/bg_30.jpg)"><div class="ov"><div class="ring" style="--p:62%"><b>62 %</b></div>Subiendo</div></div>
+      <div style="background-image:url(maqueta_assets/bg_43.jpg)"><span class="pl"><svg><use href="#play"/></svg></span><div class="ov"><svg><use href="#wifi"/></svg>Video de 180 MB<br>espera el Wi-Fi<span class="mini"><svg><use href="#cloudup"/></svg>Subir ahora</span></div></div>
+      <div style="background-image:url(maqueta_assets/bg_50.jpg)"><div class="ov"><svg><use href="#cloud"/></svg>Sin subir<br><span style="font-weight:500">sube sola con señal</span></div></div>
+      <div style="background-image:url(maqueta_assets/bg_11.jpg)"><span class="aud"><svg><use href="#globe"/></svg>Público</span></div>
+      <div style="background-image:url(maqueta_assets/bg_29.jpg)"><span class="pl"><svg><use href="#play"/></svg></span><span class="aud"><svg><use href="#users"/></svg>Equipo</span></div>
+    </div>
+  </div>
+</div></div>
+
+  </div>
+
+  <section class="q">
+    <h2>Resuelto por precedente</h2>
+    <ul>
+      <li><b>La foto del caballo, como la del perfil:</b> el mismo botón de cámara sobre el círculo y la misma hoja (tomar, elegir, quitar). Fuente: la 2.5 (<code>profile_screen.dart</code>, <code>more_actions.dart</code>) y eAuction.</li>
+      <li><b>Dónde va el botón:</b> en el formulario y en la portada, solo para quien edita (decisión del 9-Dic, 360 archivos, punto 4).</li>
+      <li><b>Todo pasa por la cola</b> (decisión del 9-Dic, punto 2): se ve al instante y sube sola. Tu foto de perfil también pasa a la cola; hoy sube en línea.</li>
+      <li><b>La grabación</b> es la de eAuction: el botón que late, el nivel del micrófono, el tope de 10 minutos, «Listo» y «Descartar», y la llamada que corta guarda lo grabado. AAC mono de 64 kbps.</li>
+      <li><b>Más de 25 MB con datos móviles espera el Wi-Fi</b>, con «Subir ahora» (eAuction, 13-Nov).</li>
+      <li><b>«Sin subir»</b> con la nube tachada, como en eAuction y en la maqueta de Trabajos.</li>
+      <li><b>Sin transcribir</b> las notas de voz: eAuction las transcribe, pero la 2.3.1 nunca lo hizo y no se pidió.</li>
+    </ul>
+  </section>
+
+  <section class="q">
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>El botón en la portada:</b> con foto, una cámara abajo a la derecha, junto al nombre (cuadro 3); sin foto, «Agregar foto» al centro (cuadro 4). <b>Recomiendo estos lugares:</b> arriba ya están el acceso y el favorito.</li>
+      <li><b>La foto al crear un caballo nuevo:</b> <b>recomiendo permitirla</b> desde el formulario. Se guarda en el teléfono y sube en cuanto el caballo esté en la nube.</li>
+      <li><b>¿Algo de los cuadros aprobados del 8-Dic que quieras cambiar</b> ahora que se van a programar (la galería, «Agregar» o las notas de voz)?</li>
+    </ol>
+  </section>
+
+  <section class="q">
+    <h2>Orden de programación, si apruebas</h2>
+    <ol>
+      <li>La cola de archivos en el teléfono (la tabla <code>file_upload</code>) y su motor.</li>
+      <li><b>La foto del caballo y la del perfil por la cola</b>: con esto ya puedes probar la del caballo.</li>
+      <li>«Agregar» en la galería: foto, video y archivo del teléfono, con sus estados.</li>
+      <li>La nota de voz: el paquete de grabación y los permisos del micrófono (iOS y Android).</li>
+    </ol>
+  </section>
+</div>
+<script>
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#theme button').forEach(x=>x.classList.toggle('on',x===b));
+  document.documentElement.dataset.theme=b.dataset.t==='dark'?'dark':''});
+</script>
+</body>
+</html>
