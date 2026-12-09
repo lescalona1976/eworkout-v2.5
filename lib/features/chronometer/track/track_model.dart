@@ -1,5 +1,5 @@
-// El modelo de la pista del cronómetro (fase 1, 13-Nov; doc 01, «Cronómetro en la app» y puntos 12 y 13). Es Dart puro:
-// sin dibujo ni Flutter, para probarlo con la misma tabla del API 2.0 (`shared/userTiming.ts`).
+// El modelo de la pista del cronómetro, copiado de eAuction 2.0 (su fase 1, 13-Nov), con el tope y la salida de la 2.3.1
+// (doc 01, 9-Dic). Es Dart puro, sin dibujo ni Flutter, para probarlo sin pantalla.
 //
 // La pista es una milla: 8 postes, uno por furlong, en sentido antihorario (como en EE. UU.). Los postes van numerados
 // como en la 1.0 (`clockpainter.dart`): P1 y P2 en la recta de arriba, P3 y P4 en la curva izquierda, P5 y P6 en la recta
@@ -13,8 +13,9 @@
 /// Los postes, en el orden en que los recorre el caballo.
 enum TrackPole { p1, p2, p3, p4, p5, p6, p7, p8 }
 
-/// Lapsos máximos después de la raya, sin pasar de [lapsMaximum] (Luis, 12-Nov).
-const lapsAfterWire = 4;
+/// Lapsos máximos después de la raya, sin pasar de [lapsMaximum]. Es la regla de la 2.3.1 (`canAddLap`,
+/// `chronometer_provider.dart:282-287`: `startIn + lapsos < 8`): desde 5F, 8; desde la raya, 3. eAuction usa 4.
+const lapsAfterWire = 3;
 
 /// Tope de lapsos de un trabajo: la milla completa.
 const lapsMaximum = 8;
@@ -40,8 +41,18 @@ enum TrackStart {
   /// Lapsos de la salida a la raya.
   final int wireLaps;
 
-  /// Tope de lapsos: hasta la raya y 4 más, sin pasar de 8. Es la misma regla de `lapsMax` del API.
+  /// Tope de lapsos: hasta la raya y 3 más, sin pasar de 8 (la 2.3.1). El API 2.0 no lo revisa.
   int get lapsMax => (wireLaps + lapsAfterWire).clamp(0, lapsMaximum);
+
+  /// La salida al abrir el cronómetro: 5F, como la 2.3.1 (`startIn = 0`).
+  static const initial = f5;
+
+  /// Los furlongs que pide la salida, para confirmar la distancia si se tomaron menos lapsos. Son los de la 2.3.1
+  /// (`getStartIn`, `app_utilities.dart:953-967`): desde la raya y desde los gates, 2.
+  int get expectedFurlongs => switch (this) {
+    wire || gateA || gateB => 2,
+    _ => wireLaps,
+  };
 
   bool get isGate => this == gateA || this == gateB;
 
