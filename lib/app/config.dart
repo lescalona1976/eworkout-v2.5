@@ -31,9 +31,11 @@ abstract final class AppConfig {
   // arma la dirección así (`mdl_media.dart`, `_buildMediaUrl`); la 2.5 lee las mismas fotos (02-MAS, decisión 1, Luis 8-Dic).
   static const mediaBaseUrl = 'https://eworkoutspace.sfo3.digitaloceanspaces.com';
 
-  // Los términos y la privacidad, los de la 2.3.1 (`signup_page.dart:119`, `settings_page.dart:276`): los sirve el API 1.
-  static const termsUrl = 'https://api.echronometer.gelfensteinfarm.com/termsandconditions';
-  static const privacyUrl = 'https://api.echronometer.gelfensteinfarm.com/privacypolicy';
+  // Los términos y la privacidad nuevos, los que sirve el API 2.0 (doc 01, 8-Dic; api_v2/05-PAGINAS.md): los del mismo API con
+  // el que habla la app. En producción, `…/v2/termsandconditions`; contra el API de la Mac, los de la Mac. Antes abría los de la
+  // 2.3.1 en el API 1, y Luis veía los viejos (9-Dic, en el iPhone).
+  static const termsUrl = '$apiBaseUrl/termsandconditions';
+  static const privacyUrl = '$apiBaseUrl/privacypolicy';
 
   // Las fichas de las tiendas, para la actualización obligatoria (las canónicas de la 2.3.1, confirmadas con Apple el 7-Dic).
   static const appStoreUrl = 'https://apps.apple.com/app/id6444242846';

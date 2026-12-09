@@ -60,7 +60,9 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
   String? _originalColor;
   bool _coatTouched = false;
   DateTime? _dob;
-  // La foto que ya tiene (la lista `media` de la base); solo se muestra.
+  // La foto que tenía al abrir (la lista `media` de la base); solo se muestra. La que vale es la del caballo en vivo
+  // (`_currentMedia`): al terminar de subir una foto nueva, la cola la suelta y el caballo ya trae la nueva. Con la copia
+  // de la apertura, la edición volvía a la foto vieja (Luis, 9-Dic, en el iPhone).
   String? _media;
   bool _moreData = false;
   bool _loaded = false;
@@ -144,7 +146,7 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
         title: l10n.horsePhoto,
         message: l10n.horsePhotoHint,
         shownHasPhoto: _shownPhoto().url.isNotEmpty,
-        serverHasPhoto: profilePhotoUrl(_media).isNotEmpty,
+        serverHasPhoto: profilePhotoUrl(_currentMedia(watch: false)).isNotEmpty,
       );
       return;
     }
@@ -172,8 +174,15 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
   }
 
   // La foto que se ve: la nueva sin guardar, o la del caballo (la que espera en el teléfono manda).
+  // La foto del caballo en vivo; mientras la base no contesta, la de la apertura.
+  String? _currentMedia({bool watch = true}) {
+    final provider = horseProvider(widget.id!);
+    final live = watch ? ref.watch(provider) : ref.read(provider);
+    return live.value?.horse.media ?? _media;
+  }
+
   PhotoView _shownPhoto() => _editing
-      ? watchPhoto(ref, purpose: FilePurpose.horse, target: widget.id!, serverUrl: profilePhotoUrl(_media))
+      ? watchPhoto(ref, purpose: FilePurpose.horse, target: widget.id!, serverUrl: profilePhotoUrl(_currentMedia()))
       : (url: _newPhotoPreview, status: AppPhotoStatus.none);
 
   Future<void> _save() async {

@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart' show Value;
+import 'package:eworkout/app/router.dart';
+import 'package:eworkout/core/db/app_database.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/core/sync/outbox.dart';
 import 'package:eworkout/design/tokens.dart';
@@ -273,6 +276,22 @@ void main() {
       expect(find.bySemanticsLabel(l10n.horsePhotoAdd), findsOneWidget);
     },
   );
+
+  testWidgets('editando, la foto que termina de subir se ve sin salir (Luis, 9-Dic, en el iPhone)', (tester) async {
+    final phone = await openHorses(tester, horses: [horseChange(id: 'h1', name: 'Luna Tormenta', accessType: 'Owner')]);
+    GoRouter.of(tester.element(find.byType(Scaffold).last)).push(AppRoutes.horseEdit('h1'));
+    await tester.pumpAndSettle();
+    String? shown() => tester.widgetList<AppInitialsCircle>(find.byType(AppInitialsCircle)).first.photoUrl;
+    expect(shown(), isEmpty);
+    // Lo que hace la cola al terminar de subir: el caballo trae la foto nueva.
+    await tester.runAsync(
+      () => (phone.database.update(phone.database.horseTable)..where((row) => row.id.equals('h1'))).write(
+        const HorseTableCompanion(media: Value('[{"type":"image","filename":"app/k/horse/nueva.jpg"}]')),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(shown(), contains('nueva.jpg'));
+  });
 
   group('el botón del cronómetro, como en la 2.3.1 (Luis, 8-Dic)', () {
     test('un toque: trabajos si tiene, entrenar si no; doble toque: siempre entrenar', () {

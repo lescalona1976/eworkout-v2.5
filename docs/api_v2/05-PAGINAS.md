@@ -106,5 +106,5 @@ Lo que sirve de la tabla es que las cuatro rutas responden igual, con 200.
    - quitar los permisos sin uso;
    - borrar la copia del teléfono al borrar la cuenta;
    - borrar los archivos al llegar el almacenamiento.
-5. **La app 2.5** abre hoy las páginas del API 1 (`lib/app/config.dart:29-30`). Pasa a `/v2/...` cuando el API 2.0 esté en el droplet; antes daría 404.
+5. **La app 2.5:** hecho el 9-Dic. Abre las páginas del mismo API con el que habla (`AppConfig.termsUrl` y `privacyUrl`, sobre `apiBaseUrl`): contra la Mac, las de la Mac; en producción, `/v2/...`, que dan 404 hasta el despliegue, igual que todo el API 2.0.
 6. **El API 1** sigue sirviendo sus páginas hasta que se retire.
