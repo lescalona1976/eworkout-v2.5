@@ -43,9 +43,18 @@ class WorkoutWorkTab extends ConsumerWidget {
               surface: trackSurface(item.workout.surface),
               raceColor: raceColor,
             ),
-            // El tiempo total al centro de la pista (maqueta 2.1).
+            // El tiempo total al centro de la pista (maqueta 2.1), sobre su placa oscura (opción A de Luis, 8-Dic).
             IgnorePointer(
-              child: Text(item.totalMs == 0 ? '—' : formatLapTime(item.totalMs), style: ChronoText.workoutTotal),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: TrackColors.clockPlate,
+                  borderRadius: BorderRadius.circular(AppRadius.field),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
+                  child: Text(item.totalMs == 0 ? '—' : formatLapTime(item.totalMs), style: ChronoText.workoutTotal),
+                ),
+              ),
             ),
           ],
         ),

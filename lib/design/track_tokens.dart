@@ -15,6 +15,8 @@ abstract final class TrackColors {
   static const edge = Color(0xFF272726);
   static const turfRing = Color(0xFF7B9C58);
   static const rail = Color(0xFFFFFFFF);
+  // La placa oscura bajo el tiempo total al centro de la pista, para leerlo sobre el lago y el pasto (opción A de Luis, 8-Dic).
+  static const clockPlate = Color(0xB3000000);
   static const poleGreen = Color(0xFF2E7D32);
   static const poleWire = Color(0xFFD92D20);
 
