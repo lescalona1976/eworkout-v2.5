@@ -19,18 +19,20 @@ enum AppSpinnerSize {
 }
 
 class AppSpinner extends StatelessWidget {
-  const AppSpinner({super.key, this.size = AppSpinnerSize.small, this.value, this.color});
+  const AppSpinner({super.key, this.size = AppSpinnerSize.small, this.value, this.color, this.dimension});
 
   final AppSpinnerSize size;
   final double? value;
   // Si no, el color principal; dentro de un botón relleno, el de su texto.
   final Color? color;
+  // Alrededor de otra pieza (el anillo de una foto que sube): ocupa su tamaño, con el trazo de [size].
+  final double? dimension;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return SizedBox.square(
-      dimension: size.dimension,
+      dimension: dimension ?? size.dimension,
       child: CircularProgressIndicator(
         strokeWidth: size.stroke,
         value: value,

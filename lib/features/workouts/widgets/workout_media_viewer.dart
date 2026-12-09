@@ -15,7 +15,7 @@ import '../../../design/widgets/app_toast.dart';
 import '../../../design/widgets/app_viewer_scaffold.dart';
 import '../../../design/widgets/video/app_video_player.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../more/files_api.dart';
+import '../../../core/files/files_api.dart';
 import '../workout_models.dart';
 
 // Los archivos del trabajo dentro de la app, como eAuction 2.0 (Luis, 8-Dic: «se deberían poder ver dentro de la aplicación»):

@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 9-Dic-2026, 09:47 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 9-Dic-2026, 11:38 (Costa Rica).
 
 ## Dónde estamos
 
@@ -45,6 +45,18 @@
 - **Bitácora del día:** [sesiones/TRABAJO_20261207.md](sesiones/TRABAJO_20261207.md).
 
 ## Siguiente paso
+
+**9-Dic, 11:38 (tramo de archivos):**
+- **El API de archivos** está hecho y certificado (55/55, el 9-Dic). La llave de Spaces va al droplet con el despliegue, y la pone Luis.
+- **La maqueta de fotos y archivos** está aprobada.
+- **En la app ya está la foto del caballo y la del perfil**, por la cola `file_upload` (drift, esquema 5): se ven al instante, suben solas y nunca se pierden. Análisis limpio y 163/163 pruebas.
+1. **Luis prueba** con una compilación completa, porque cambió `Info.plist`: la portada, el formulario, crear un caballo con foto y el modo avión.
+2. **Sigue la galería del trabajo:**
+   - «Agregar»: foto, video y archivo del teléfono;
+   - los estados de subida y «Subir ahora»;
+   - la lectura tolerante (P11).
+3. **Después, la nota de voz:** un paquete de grabación nuevo y el permiso del micrófono en iOS y Android.
+4. **Luego, el tramo del cronómetro.**
 
 **9-Dic, 09:47 (cierre de la mañana):** hechos la zona horaria (API `aab01e1` y teléfono `45ab57f`), la ficha nueva del caballo con su lista de trabajos, las pestañas segmentadas, la miniatura del video, «Último trabajo», la navegación v3 y el menú lateral (propuesta A, que Luis aprobó en el simulador). La app tiene analyze limpio y 148/148 pruebas. Detalle en [sesiones/TRABAJO_20261209.md](sesiones/TRABAJO_20261209.md).
 1. **Lo que sigue: el tramo del cronómetro** (propuesta de Claude, pendiente del sí de Luis). Es el corazón de la app y lo que destraba lo demás:

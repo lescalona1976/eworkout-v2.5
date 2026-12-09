@@ -47,17 +47,37 @@ class AppAvatar extends StatelessWidget {
         child: photoUrl.isEmpty ? initialsCircle : AppNetworkImage(photoUrl, error: (_) => initialsCircle),
       ),
     );
-    if (onEdit == null) return ExcludeSemantics(child: circle);
+    return AppPhotoEditBadge(
+      onEdit: onEdit,
+      label: editLabel,
+      child: ExcludeSemantics(child: circle),
+    );
+  }
+}
+
+// El botón de la cámara sobre una foto redonda, abajo a la derecha (la del perfil y la del caballo). Sin [onEdit], solo la foto.
+class AppPhotoEditBadge extends StatelessWidget {
+  const AppPhotoEditBadge({super.key, required this.child, this.onEdit, this.label});
+
+  final Widget child;
+  final VoidCallback? onEdit;
+  // El nombre del botón para el lector de pantalla.
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    if (onEdit == null) return child;
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        ExcludeSemantics(child: circle),
+        child,
         Positioned(
           right: 0,
           bottom: 0,
           child: Semantics(
             button: true,
-            label: editLabel,
+            label: label,
             excludeSemantics: true,
             child: GestureDetector(
               onTap: onEdit,

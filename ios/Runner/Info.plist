@@ -9,9 +9,9 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Equitime Chronometer uses Face ID so you can sign in without typing your password.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Equitime Chronometer uses the camera so you can take your profile photo.</string>
+	<string>Equitime Chronometer uses the camera so you can take photos for your profile and your horses.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Equitime Chronometer lets you choose your profile photo from your library.</string>
+	<string>Equitime Chronometer lets you choose photos for your profile and your horses from your library.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Equitime Chronometer</string>
 	<key>CFBundleExecutable</key>

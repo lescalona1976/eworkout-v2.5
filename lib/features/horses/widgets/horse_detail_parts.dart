@@ -4,12 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/router.dart';
-import '../../../core/session/profile_photo.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_nav_bar.dart';
 import '../../../design/widgets/app_network_image.dart';
+import '../../../design/widgets/app_photo_status.dart';
 import '../../../design/widgets/app_pill_chip.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../design/widgets/app_swatch.dart';
@@ -29,6 +29,8 @@ String _locale(BuildContext context) => Localizations.localeOf(context).toString
 
 // La portada: la foto a lo ancho o, sin foto, el color del pelaje con la silueta del caballo de Karelis. Encima, el nombre, el
 // sexo con su símbolo, la edad y el pelaje; el nivel arriba a la izquierda y la estrella de favorito arriba a la derecha.
+// Quien puede editar (Owner y Trainer) cambia la foto (maqueta de fotos y archivos, cuadros 3 a 5; Luis, 9-Dic): con foto, la
+// cámara abajo a la derecha; sin foto, «Agregar foto» al centro. Bajo el nivel, el aviso «Subiendo…» o «Sin subir».
 class HorseCover extends ConsumerWidget {
   const HorseCover({super.key, required this.item});
 
@@ -37,7 +39,9 @@ class HorseCover extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final photo = profilePhotoUrl(item.horse.media);
+    final view = watchHorsePhoto(ref, item);
+    final photo = view.url;
+    final canEdit = item.level.canEdit;
     final coat = coatColor(item.coat);
     final age = item.ageAt(DateTime.now());
     final line = [genderLabel(l10n, item.gender), if (age != null) l10n.horseAge(age), coatLabel(l10n, item.coat)];
@@ -114,9 +118,38 @@ class HorseCover extends ConsumerWidget {
                   ),
                 ),
               ),
+            if (view.status != AppPhotoStatus.none)
+              Positioned(
+                top: AppSpace.s + AppSize.control,
+                left: AppSpace.s,
+                right: AppSpace.s,
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: AppPhotoStatusChip(
+                    status: view.status,
+                    uploadingLabel: l10n.photoUploading,
+                    notUploadedLabel: l10n.photoNotUploaded,
+                  ),
+                ),
+              ),
+            if (canEdit && photo.isEmpty)
+              Align(
+                alignment: Alignment.center,
+                child: _CoverButton(
+                  label: l10n.horsePhotoAdd,
+                  showLabel: true,
+                  onTap: () => changeHorsePhoto(context, ref, item),
+                ),
+              ),
+            if (canEdit && photo.isNotEmpty)
+              Positioned(
+                right: AppSpace.s,
+                bottom: AppSpace.m,
+                child: _CoverButton(label: l10n.horsePhotoChange, onTap: () => changeHorsePhoto(context, ref, item)),
+              ),
             Positioned(
               left: AppSpace.m,
-              right: AppSpace.m,
+              right: canEdit && photo.isNotEmpty ? AppSpace.m + AppSize.control + AppSpace.s : AppSpace.m,
               bottom: AppSpace.m,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,6 +182,54 @@ class HorseCover extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// El botón sobre la foto: vidrio oscuro con borde claro y la cámara; sin foto, también con su texto («Agregar foto»).
+class _CoverButton extends StatelessWidget {
+  const _CoverButton({required this.label, required this.onTap, this.showLabel = false});
+
+  final String label;
+  final VoidCallback onTap;
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      side: const BorderSide(color: AppPalette.coverGlassLine, width: AppSize.borderWidth),
+    );
+    const icon = Icon(Icons.photo_camera_outlined, color: AppPalette.white, size: AppSize.iconSmall);
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: AppPalette.coverGlass,
+        shape: shape,
+        child: InkWell(
+          customBorder: shape,
+          onTap: onTap,
+          child: SizedBox(
+            height: AppSize.control,
+            width: showLabel ? null : AppSize.control,
+            child: showLabel
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.m),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        icon,
+                        const SizedBox(width: AppSpace.xs),
+                        Text(label, style: AppText.chip.copyWith(color: AppPalette.white)),
+                      ],
+                    ),
+                  )
+                : const Center(child: icon),
+          ),
         ),
       ),
     );

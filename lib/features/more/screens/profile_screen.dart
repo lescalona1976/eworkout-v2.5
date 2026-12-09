@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_failure.dart';
 import '../../../core/session/biometrics.dart';
-import '../../../core/session/profile_photo.dart';
+import '../../../core/files/file_uploads.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
@@ -11,13 +11,14 @@ import '../../../design/widgets/app_avatar.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_message.dart';
-import '../../../design/widgets/app_spinner.dart';
+import '../../../design/widgets/app_photo_status.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/auth_rules.dart';
 import '../../auth/screens/biometric_method.dart';
+import '../../photos/photo_actions.dart';
 import '../me_api.dart';
 import '../more_actions.dart';
 
@@ -39,7 +40,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late final TextEditingController _email;
   late final TextEditingController _phone;
   bool _busy = false;
-  bool _photoBusy = false;
   String? _error;
 
   @override
@@ -94,28 +94,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  // Tu foto por la cola de archivos (decisión del 9-Dic, punto 2): se ve al instante y sube sola, también sin señal.
   Future<void> _photo() async {
     final l10n = AppLocalizations.of(context);
     final user = ref.read(sessionProvider).user;
     if (user == null) return;
-    final choice = await showAvatarSheet(context, hasPhoto: user.hasPhoto);
-    if (choice == null || !mounted) return;
-    setState(() => _photoBusy = true);
-    try {
-      if (choice == AvatarChoice.remove) {
-        final updated = await ref.read(meApiProvider).updateProfile({'profileMedia': null});
-        await ref.read(sessionProvider.notifier).updateUser(updated);
-      } else {
-        final media = await pickAndUploadAvatar(ref, choice);
-        if (media != null) await ref.read(sessionProvider.notifier).updateUser(user.copyWith(profileMedia: media));
-      }
-    } on ApiFailure catch (failure) {
-      if (mounted) {
-        showAppToast(context, moreFailure(ref, l10n, failure), icon: Icons.error_outline_rounded, long: true);
-      }
-    } finally {
-      if (mounted) setState(() => _photoBusy = false);
-    }
+    await changePhoto(
+      context,
+      ref,
+      purpose: FilePurpose.avatar,
+      target: user.id,
+      title: l10n.profilePhoto,
+      message: l10n.profilePhotoHint,
+      shownHasPhoto: watchAvatar(ref, user).url.isNotEmpty,
+      serverHasPhoto: user.hasPhoto,
+    );
   }
 
   Future<void> _biometric(bool value) async {
@@ -137,18 +130,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       onBack: () => Navigator.of(context).maybePop(),
       children: [
         Center(
-          child: _photoBusy
-              ? const SizedBox.square(
-                  dimension: AppSize.avatarProfile,
-                  child: Center(child: AppSpinner(size: AppSpinnerSize.medium)),
-                )
-              : AppAvatar(
-                  photoUrl: profilePhotoUrl(user?.profileMedia),
+          child: Builder(
+            builder: (context) {
+              final photo = watchAvatar(ref, user);
+              return AppPhotoStatusFrame(
+                size: AppSize.avatarProfile,
+                status: photo.status,
+                label: photo.status == AppPhotoStatus.uploading ? l10n.photoUploading : l10n.photoNotUploaded,
+                child: AppAvatar(
+                  photoUrl: photo.url,
                   initials: initialsOf(user?.firstName, user?.lastName),
                   size: AppSize.avatarProfile,
                   onEdit: _photo,
                   editLabel: l10n.profilePhoto,
                 ),
+              );
+            },
+          ),
         ),
         const SizedBox(height: AppSpace.l),
         Form(

@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/session/profile_photo.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/session/session_models.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_avatar.dart';
 import '../../design/widgets/app_logo.dart';
 import '../../design/widgets/app_nav_bar.dart';
+import '../../features/photos/photo_actions.dart';
 import '../../l10n/app_localizations.dart';
 import '../config.dart';
 import '../router.dart';
@@ -63,7 +63,10 @@ class AppMenuDrawer extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Cover(user: ref.watch(sessionProvider).user),
+          _Cover(
+            user: ref.watch(sessionProvider).user,
+            photoUrl: watchAvatar(ref, ref.watch(sessionProvider).user).url,
+          ),
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(AppSpace.ms, AppSpace.s, AppSpace.ms, AppSpace.s),
@@ -101,9 +104,11 @@ class AppMenuDrawer extends ConsumerWidget {
 
 // La portada: el degradado crema, el logo con EQUITIME CHRONOMETER, Cerrar y tu perfil en su tarjeta.
 class _Cover extends StatelessWidget {
-  const _Cover({required this.user});
+  const _Cover({required this.user, required this.photoUrl});
 
   final AuthUser? user;
+  // La que espera en el teléfono, si hay (la cola de archivos).
+  final String photoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -181,7 +186,7 @@ class _Cover extends StatelessWidget {
                     child: Row(
                       children: [
                         AppAvatar(
-                          photoUrl: profilePhotoUrl(user?.profileMedia),
+                          photoUrl: photoUrl,
                           initials: initialsOf(user?.firstName, user?.lastName),
                           size: AppSize.avatarCard,
                         ),

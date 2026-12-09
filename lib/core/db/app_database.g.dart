@@ -4887,6 +4887,766 @@ class WorkoutCommentTableCompanion extends UpdateCompanion<WorkoutCommentRow> {
   }
 }
 
+class $FileUploadTableTable extends FileUploadTable with TableInfo<$FileUploadTableTable, FileUploadRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FileUploadTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _idUserMeta = const VerificationMeta('idUser');
+  @override
+  late final GeneratedColumn<String> idUser = GeneratedColumn<String>(
+    'idUser',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _purposeMeta = const VerificationMeta('purpose');
+  @override
+  late final GeneratedColumn<String> purpose = GeneratedColumn<String>(
+    'purpose',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<String> target = GeneratedColumn<String>(
+    'target',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _opMeta = const VerificationMeta('op');
+  @override
+  late final GeneratedColumn<String> op = GeneratedColumn<String>(
+    'op',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta('contentType');
+  @override
+  late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
+    'contentType',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sizeMeta = const VerificationMeta('size');
+  @override
+  late final GeneratedColumn<int> size = GeneratedColumn<int>(
+    'size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _audienceMeta = const VerificationMeta('audience');
+  @override
+  late final GeneratedColumn<String> audience = GeneratedColumn<String>(
+    'audience',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _momentMeta = const VerificationMeta('moment');
+  @override
+  late final GeneratedColumn<String> moment = GeneratedColumn<String>(
+    'moment',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ticketMeta = const VerificationMeta('ticket');
+  @override
+  late final GeneratedColumn<String> ticket = GeneratedColumn<String>(
+    'ticket',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _allowCellularMeta = const VerificationMeta('allowCellular');
+  @override
+  late final GeneratedColumn<bool> allowCellular = GeneratedColumn<bool>(
+    'allowCellular',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("allowCellular" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta('attempts');
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _nextAttemptAtMeta = const VerificationMeta('nextAttemptAt');
+  @override
+  late final GeneratedColumn<DateTime> nextAttemptAt = GeneratedColumn<DateTime>(
+    'nextAttemptAt',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastCodeMeta = const VerificationMeta('lastCode');
+  @override
+  late final GeneratedColumn<String> lastCode = GeneratedColumn<String>(
+    'lastCode',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'createdAt',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    idUser,
+    purpose,
+    target,
+    op,
+    path,
+    contentType,
+    size,
+    audience,
+    moment,
+    ticket,
+    allowCellular,
+    attempts,
+    nextAttemptAt,
+    lastCode,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'file_upload';
+  @override
+  VerificationContext validateIntegrity(Insertable<FileUploadRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('idUser')) {
+      context.handle(_idUserMeta, idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta));
+    } else if (isInserting) {
+      context.missing(_idUserMeta);
+    }
+    if (data.containsKey('purpose')) {
+      context.handle(_purposeMeta, purpose.isAcceptableOrUnknown(data['purpose']!, _purposeMeta));
+    } else if (isInserting) {
+      context.missing(_purposeMeta);
+    }
+    if (data.containsKey('target')) {
+      context.handle(_targetMeta, target.isAcceptableOrUnknown(data['target']!, _targetMeta));
+    } else if (isInserting) {
+      context.missing(_targetMeta);
+    }
+    if (data.containsKey('op')) {
+      context.handle(_opMeta, op.isAcceptableOrUnknown(data['op']!, _opMeta));
+    } else if (isInserting) {
+      context.missing(_opMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(_pathMeta, path.isAcceptableOrUnknown(data['path']!, _pathMeta));
+    }
+    if (data.containsKey('contentType')) {
+      context.handle(_contentTypeMeta, contentType.isAcceptableOrUnknown(data['contentType']!, _contentTypeMeta));
+    }
+    if (data.containsKey('size')) {
+      context.handle(_sizeMeta, size.isAcceptableOrUnknown(data['size']!, _sizeMeta));
+    }
+    if (data.containsKey('audience')) {
+      context.handle(_audienceMeta, audience.isAcceptableOrUnknown(data['audience']!, _audienceMeta));
+    }
+    if (data.containsKey('moment')) {
+      context.handle(_momentMeta, moment.isAcceptableOrUnknown(data['moment']!, _momentMeta));
+    }
+    if (data.containsKey('ticket')) {
+      context.handle(_ticketMeta, ticket.isAcceptableOrUnknown(data['ticket']!, _ticketMeta));
+    }
+    if (data.containsKey('allowCellular')) {
+      context.handle(
+        _allowCellularMeta,
+        allowCellular.isAcceptableOrUnknown(data['allowCellular']!, _allowCellularMeta),
+      );
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(_attemptsMeta, attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta));
+    }
+    if (data.containsKey('nextAttemptAt')) {
+      context.handle(
+        _nextAttemptAtMeta,
+        nextAttemptAt.isAcceptableOrUnknown(data['nextAttemptAt']!, _nextAttemptAtMeta),
+      );
+    }
+    if (data.containsKey('lastCode')) {
+      context.handle(_lastCodeMeta, lastCode.isAcceptableOrUnknown(data['lastCode']!, _lastCodeMeta));
+    }
+    if (data.containsKey('createdAt')) {
+      context.handle(_createdAtMeta, createdAt.isAcceptableOrUnknown(data['createdAt']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FileUploadRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FileUploadRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      idUser: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idUser'])!,
+      purpose: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}purpose'])!,
+      target: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}target'])!,
+      op: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}op'])!,
+      path: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}path']),
+      contentType: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}contentType']),
+      size: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}size'])!,
+      audience: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}audience']),
+      moment: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}moment']),
+      ticket: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ticket']),
+      allowCellular: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}allowCellular'])!,
+      attempts: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
+      nextAttemptAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}nextAttemptAt']),
+      lastCode: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}lastCode']),
+      createdAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}createdAt'])!,
+    );
+  }
+
+  @override
+  $FileUploadTableTable createAlias(String alias) {
+    return $FileUploadTableTable(attachedDatabase, alias);
+  }
+}
+
+class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
+  final String id;
+  final String idUser;
+  final String purpose;
+  final String target;
+  final String op;
+  final String? path;
+  final String? contentType;
+  final int size;
+  final String? audience;
+  final String? moment;
+  final String? ticket;
+  final bool allowCellular;
+  final int attempts;
+  final DateTime? nextAttemptAt;
+  final String? lastCode;
+  final DateTime createdAt;
+  const FileUploadRow({
+    required this.id,
+    required this.idUser,
+    required this.purpose,
+    required this.target,
+    required this.op,
+    this.path,
+    this.contentType,
+    required this.size,
+    this.audience,
+    this.moment,
+    this.ticket,
+    required this.allowCellular,
+    required this.attempts,
+    this.nextAttemptAt,
+    this.lastCode,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['idUser'] = Variable<String>(idUser);
+    map['purpose'] = Variable<String>(purpose);
+    map['target'] = Variable<String>(target);
+    map['op'] = Variable<String>(op);
+    if (!nullToAbsent || path != null) {
+      map['path'] = Variable<String>(path);
+    }
+    if (!nullToAbsent || contentType != null) {
+      map['contentType'] = Variable<String>(contentType);
+    }
+    map['size'] = Variable<int>(size);
+    if (!nullToAbsent || audience != null) {
+      map['audience'] = Variable<String>(audience);
+    }
+    if (!nullToAbsent || moment != null) {
+      map['moment'] = Variable<String>(moment);
+    }
+    if (!nullToAbsent || ticket != null) {
+      map['ticket'] = Variable<String>(ticket);
+    }
+    map['allowCellular'] = Variable<bool>(allowCellular);
+    map['attempts'] = Variable<int>(attempts);
+    if (!nullToAbsent || nextAttemptAt != null) {
+      map['nextAttemptAt'] = Variable<DateTime>(nextAttemptAt);
+    }
+    if (!nullToAbsent || lastCode != null) {
+      map['lastCode'] = Variable<String>(lastCode);
+    }
+    map['createdAt'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  FileUploadTableCompanion toCompanion(bool nullToAbsent) {
+    return FileUploadTableCompanion(
+      id: Value(id),
+      idUser: Value(idUser),
+      purpose: Value(purpose),
+      target: Value(target),
+      op: Value(op),
+      path: path == null && nullToAbsent ? const Value.absent() : Value(path),
+      contentType: contentType == null && nullToAbsent ? const Value.absent() : Value(contentType),
+      size: Value(size),
+      audience: audience == null && nullToAbsent ? const Value.absent() : Value(audience),
+      moment: moment == null && nullToAbsent ? const Value.absent() : Value(moment),
+      ticket: ticket == null && nullToAbsent ? const Value.absent() : Value(ticket),
+      allowCellular: Value(allowCellular),
+      attempts: Value(attempts),
+      nextAttemptAt: nextAttemptAt == null && nullToAbsent ? const Value.absent() : Value(nextAttemptAt),
+      lastCode: lastCode == null && nullToAbsent ? const Value.absent() : Value(lastCode),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory FileUploadRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FileUploadRow(
+      id: serializer.fromJson<String>(json['id']),
+      idUser: serializer.fromJson<String>(json['idUser']),
+      purpose: serializer.fromJson<String>(json['purpose']),
+      target: serializer.fromJson<String>(json['target']),
+      op: serializer.fromJson<String>(json['op']),
+      path: serializer.fromJson<String?>(json['path']),
+      contentType: serializer.fromJson<String?>(json['contentType']),
+      size: serializer.fromJson<int>(json['size']),
+      audience: serializer.fromJson<String?>(json['audience']),
+      moment: serializer.fromJson<String?>(json['moment']),
+      ticket: serializer.fromJson<String?>(json['ticket']),
+      allowCellular: serializer.fromJson<bool>(json['allowCellular']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+      nextAttemptAt: serializer.fromJson<DateTime?>(json['nextAttemptAt']),
+      lastCode: serializer.fromJson<String?>(json['lastCode']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'idUser': serializer.toJson<String>(idUser),
+      'purpose': serializer.toJson<String>(purpose),
+      'target': serializer.toJson<String>(target),
+      'op': serializer.toJson<String>(op),
+      'path': serializer.toJson<String?>(path),
+      'contentType': serializer.toJson<String?>(contentType),
+      'size': serializer.toJson<int>(size),
+      'audience': serializer.toJson<String?>(audience),
+      'moment': serializer.toJson<String?>(moment),
+      'ticket': serializer.toJson<String?>(ticket),
+      'allowCellular': serializer.toJson<bool>(allowCellular),
+      'attempts': serializer.toJson<int>(attempts),
+      'nextAttemptAt': serializer.toJson<DateTime?>(nextAttemptAt),
+      'lastCode': serializer.toJson<String?>(lastCode),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  FileUploadRow copyWith({
+    String? id,
+    String? idUser,
+    String? purpose,
+    String? target,
+    String? op,
+    Value<String?> path = const Value.absent(),
+    Value<String?> contentType = const Value.absent(),
+    int? size,
+    Value<String?> audience = const Value.absent(),
+    Value<String?> moment = const Value.absent(),
+    Value<String?> ticket = const Value.absent(),
+    bool? allowCellular,
+    int? attempts,
+    Value<DateTime?> nextAttemptAt = const Value.absent(),
+    Value<String?> lastCode = const Value.absent(),
+    DateTime? createdAt,
+  }) => FileUploadRow(
+    id: id ?? this.id,
+    idUser: idUser ?? this.idUser,
+    purpose: purpose ?? this.purpose,
+    target: target ?? this.target,
+    op: op ?? this.op,
+    path: path.present ? path.value : this.path,
+    contentType: contentType.present ? contentType.value : this.contentType,
+    size: size ?? this.size,
+    audience: audience.present ? audience.value : this.audience,
+    moment: moment.present ? moment.value : this.moment,
+    ticket: ticket.present ? ticket.value : this.ticket,
+    allowCellular: allowCellular ?? this.allowCellular,
+    attempts: attempts ?? this.attempts,
+    nextAttemptAt: nextAttemptAt.present ? nextAttemptAt.value : this.nextAttemptAt,
+    lastCode: lastCode.present ? lastCode.value : this.lastCode,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  FileUploadRow copyWithCompanion(FileUploadTableCompanion data) {
+    return FileUploadRow(
+      id: data.id.present ? data.id.value : this.id,
+      idUser: data.idUser.present ? data.idUser.value : this.idUser,
+      purpose: data.purpose.present ? data.purpose.value : this.purpose,
+      target: data.target.present ? data.target.value : this.target,
+      op: data.op.present ? data.op.value : this.op,
+      path: data.path.present ? data.path.value : this.path,
+      contentType: data.contentType.present ? data.contentType.value : this.contentType,
+      size: data.size.present ? data.size.value : this.size,
+      audience: data.audience.present ? data.audience.value : this.audience,
+      moment: data.moment.present ? data.moment.value : this.moment,
+      ticket: data.ticket.present ? data.ticket.value : this.ticket,
+      allowCellular: data.allowCellular.present ? data.allowCellular.value : this.allowCellular,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+      nextAttemptAt: data.nextAttemptAt.present ? data.nextAttemptAt.value : this.nextAttemptAt,
+      lastCode: data.lastCode.present ? data.lastCode.value : this.lastCode,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FileUploadRow(')
+          ..write('id: $id, ')
+          ..write('idUser: $idUser, ')
+          ..write('purpose: $purpose, ')
+          ..write('target: $target, ')
+          ..write('op: $op, ')
+          ..write('path: $path, ')
+          ..write('contentType: $contentType, ')
+          ..write('size: $size, ')
+          ..write('audience: $audience, ')
+          ..write('moment: $moment, ')
+          ..write('ticket: $ticket, ')
+          ..write('allowCellular: $allowCellular, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextAttemptAt: $nextAttemptAt, ')
+          ..write('lastCode: $lastCode, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    idUser,
+    purpose,
+    target,
+    op,
+    path,
+    contentType,
+    size,
+    audience,
+    moment,
+    ticket,
+    allowCellular,
+    attempts,
+    nextAttemptAt,
+    lastCode,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FileUploadRow &&
+          other.id == this.id &&
+          other.idUser == this.idUser &&
+          other.purpose == this.purpose &&
+          other.target == this.target &&
+          other.op == this.op &&
+          other.path == this.path &&
+          other.contentType == this.contentType &&
+          other.size == this.size &&
+          other.audience == this.audience &&
+          other.moment == this.moment &&
+          other.ticket == this.ticket &&
+          other.allowCellular == this.allowCellular &&
+          other.attempts == this.attempts &&
+          other.nextAttemptAt == this.nextAttemptAt &&
+          other.lastCode == this.lastCode &&
+          other.createdAt == this.createdAt);
+}
+
+class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
+  final Value<String> id;
+  final Value<String> idUser;
+  final Value<String> purpose;
+  final Value<String> target;
+  final Value<String> op;
+  final Value<String?> path;
+  final Value<String?> contentType;
+  final Value<int> size;
+  final Value<String?> audience;
+  final Value<String?> moment;
+  final Value<String?> ticket;
+  final Value<bool> allowCellular;
+  final Value<int> attempts;
+  final Value<DateTime?> nextAttemptAt;
+  final Value<String?> lastCode;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const FileUploadTableCompanion({
+    this.id = const Value.absent(),
+    this.idUser = const Value.absent(),
+    this.purpose = const Value.absent(),
+    this.target = const Value.absent(),
+    this.op = const Value.absent(),
+    this.path = const Value.absent(),
+    this.contentType = const Value.absent(),
+    this.size = const Value.absent(),
+    this.audience = const Value.absent(),
+    this.moment = const Value.absent(),
+    this.ticket = const Value.absent(),
+    this.allowCellular = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.nextAttemptAt = const Value.absent(),
+    this.lastCode = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FileUploadTableCompanion.insert({
+    required String id,
+    required String idUser,
+    required String purpose,
+    required String target,
+    required String op,
+    this.path = const Value.absent(),
+    this.contentType = const Value.absent(),
+    this.size = const Value.absent(),
+    this.audience = const Value.absent(),
+    this.moment = const Value.absent(),
+    this.ticket = const Value.absent(),
+    this.allowCellular = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.nextAttemptAt = const Value.absent(),
+    this.lastCode = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       idUser = Value(idUser),
+       purpose = Value(purpose),
+       target = Value(target),
+       op = Value(op),
+       createdAt = Value(createdAt);
+  static Insertable<FileUploadRow> custom({
+    Expression<String>? id,
+    Expression<String>? idUser,
+    Expression<String>? purpose,
+    Expression<String>? target,
+    Expression<String>? op,
+    Expression<String>? path,
+    Expression<String>? contentType,
+    Expression<int>? size,
+    Expression<String>? audience,
+    Expression<String>? moment,
+    Expression<String>? ticket,
+    Expression<bool>? allowCellular,
+    Expression<int>? attempts,
+    Expression<DateTime>? nextAttemptAt,
+    Expression<String>? lastCode,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (idUser != null) 'idUser': idUser,
+      if (purpose != null) 'purpose': purpose,
+      if (target != null) 'target': target,
+      if (op != null) 'op': op,
+      if (path != null) 'path': path,
+      if (contentType != null) 'contentType': contentType,
+      if (size != null) 'size': size,
+      if (audience != null) 'audience': audience,
+      if (moment != null) 'moment': moment,
+      if (ticket != null) 'ticket': ticket,
+      if (allowCellular != null) 'allowCellular': allowCellular,
+      if (attempts != null) 'attempts': attempts,
+      if (nextAttemptAt != null) 'nextAttemptAt': nextAttemptAt,
+      if (lastCode != null) 'lastCode': lastCode,
+      if (createdAt != null) 'createdAt': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FileUploadTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? idUser,
+    Value<String>? purpose,
+    Value<String>? target,
+    Value<String>? op,
+    Value<String?>? path,
+    Value<String?>? contentType,
+    Value<int>? size,
+    Value<String?>? audience,
+    Value<String?>? moment,
+    Value<String?>? ticket,
+    Value<bool>? allowCellular,
+    Value<int>? attempts,
+    Value<DateTime?>? nextAttemptAt,
+    Value<String?>? lastCode,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return FileUploadTableCompanion(
+      id: id ?? this.id,
+      idUser: idUser ?? this.idUser,
+      purpose: purpose ?? this.purpose,
+      target: target ?? this.target,
+      op: op ?? this.op,
+      path: path ?? this.path,
+      contentType: contentType ?? this.contentType,
+      size: size ?? this.size,
+      audience: audience ?? this.audience,
+      moment: moment ?? this.moment,
+      ticket: ticket ?? this.ticket,
+      allowCellular: allowCellular ?? this.allowCellular,
+      attempts: attempts ?? this.attempts,
+      nextAttemptAt: nextAttemptAt ?? this.nextAttemptAt,
+      lastCode: lastCode ?? this.lastCode,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (idUser.present) {
+      map['idUser'] = Variable<String>(idUser.value);
+    }
+    if (purpose.present) {
+      map['purpose'] = Variable<String>(purpose.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<String>(target.value);
+    }
+    if (op.present) {
+      map['op'] = Variable<String>(op.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    if (contentType.present) {
+      map['contentType'] = Variable<String>(contentType.value);
+    }
+    if (size.present) {
+      map['size'] = Variable<int>(size.value);
+    }
+    if (audience.present) {
+      map['audience'] = Variable<String>(audience.value);
+    }
+    if (moment.present) {
+      map['moment'] = Variable<String>(moment.value);
+    }
+    if (ticket.present) {
+      map['ticket'] = Variable<String>(ticket.value);
+    }
+    if (allowCellular.present) {
+      map['allowCellular'] = Variable<bool>(allowCellular.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (nextAttemptAt.present) {
+      map['nextAttemptAt'] = Variable<DateTime>(nextAttemptAt.value);
+    }
+    if (lastCode.present) {
+      map['lastCode'] = Variable<String>(lastCode.value);
+    }
+    if (createdAt.present) {
+      map['createdAt'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FileUploadTableCompanion(')
+          ..write('id: $id, ')
+          ..write('idUser: $idUser, ')
+          ..write('purpose: $purpose, ')
+          ..write('target: $target, ')
+          ..write('op: $op, ')
+          ..write('path: $path, ')
+          ..write('contentType: $contentType, ')
+          ..write('size: $size, ')
+          ..write('audience: $audience, ')
+          ..write('moment: $moment, ')
+          ..write('ticket: $ticket, ')
+          ..write('allowCellular: $allowCellular, ')
+          ..write('attempts: $attempts, ')
+          ..write('nextAttemptAt: $nextAttemptAt, ')
+          ..write('lastCode: $lastCode, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4897,6 +5657,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WorkoutTableTable workoutTable = $WorkoutTableTable(this);
   late final $WorkoutMarkTableTable workoutMarkTable = $WorkoutMarkTableTable(this);
   late final $WorkoutCommentTableTable workoutCommentTable = $WorkoutCommentTableTable(this);
+  late final $FileUploadTableTable fileUploadTable = $FileUploadTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -4908,6 +5669,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     workoutTable,
     workoutMarkTable,
     workoutCommentTable,
+    fileUploadTable,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7356,6 +8118,323 @@ typedef $$WorkoutCommentTableTableProcessedTableManager =
       WorkoutCommentRow,
       PrefetchHooks Function()
     >;
+typedef $$FileUploadTableTableCreateCompanionBuilder = FileUploadTableCompanion Function({
+  required String id,
+  required String idUser,
+  required String purpose,
+  required String target,
+  required String op,
+  Value<String?> path,
+  Value<String?> contentType,
+  Value<int> size,
+  Value<String?> audience,
+  Value<String?> moment,
+  Value<String?> ticket,
+  Value<bool> allowCellular,
+  Value<int> attempts,
+  Value<DateTime?> nextAttemptAt,
+  Value<String?> lastCode,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$FileUploadTableTableUpdateCompanionBuilder = FileUploadTableCompanion Function({
+  Value<String> id,
+  Value<String> idUser,
+  Value<String> purpose,
+  Value<String> target,
+  Value<String> op,
+  Value<String?> path,
+  Value<String?> contentType,
+  Value<int> size,
+  Value<String?> audience,
+  Value<String?> moment,
+  Value<String?> ticket,
+  Value<bool> allowCellular,
+  Value<int> attempts,
+  Value<DateTime?> nextAttemptAt,
+  Value<String?> lastCode,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$FileUploadTableTableFilterComposer extends Composer<_$AppDatabase, $FileUploadTableTable> {
+  $$FileUploadTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get purpose =>
+      $composableBuilder(column: $table.purpose, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get op => $composableBuilder(column: $table.op, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get path => $composableBuilder(column: $table.path, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contentType =>
+      $composableBuilder(column: $table.contentType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get size => $composableBuilder(column: $table.size, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get audience =>
+      $composableBuilder(column: $table.audience, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get moment =>
+      $composableBuilder(column: $table.moment, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ticket =>
+      $composableBuilder(column: $table.ticket, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get allowCellular =>
+      $composableBuilder(column: $table.allowCellular, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get nextAttemptAt =>
+      $composableBuilder(column: $table.nextAttemptAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastCode =>
+      $composableBuilder(column: $table.lastCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$FileUploadTableTableOrderingComposer extends Composer<_$AppDatabase, $FileUploadTableTable> {
+  $$FileUploadTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get purpose =>
+      $composableBuilder(column: $table.purpose, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get op => $composableBuilder(column: $table.op, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contentType =>
+      $composableBuilder(column: $table.contentType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get size =>
+      $composableBuilder(column: $table.size, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get audience =>
+      $composableBuilder(column: $table.audience, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get moment =>
+      $composableBuilder(column: $table.moment, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ticket =>
+      $composableBuilder(column: $table.ticket, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get allowCellular =>
+      $composableBuilder(column: $table.allowCellular, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get nextAttemptAt =>
+      $composableBuilder(column: $table.nextAttemptAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastCode =>
+      $composableBuilder(column: $table.lastCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$FileUploadTableTableAnnotationComposer extends Composer<_$AppDatabase, $FileUploadTableTable> {
+  $$FileUploadTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get idUser => $composableBuilder(column: $table.idUser, builder: (column) => column);
+
+  GeneratedColumn<String> get purpose => $composableBuilder(column: $table.purpose, builder: (column) => column);
+
+  GeneratedColumn<String> get target => $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<String> get op => $composableBuilder(column: $table.op, builder: (column) => column);
+
+  GeneratedColumn<String> get path => $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get contentType =>
+      $composableBuilder(column: $table.contentType, builder: (column) => column);
+
+  GeneratedColumn<int> get size => $composableBuilder(column: $table.size, builder: (column) => column);
+
+  GeneratedColumn<String> get audience => $composableBuilder(column: $table.audience, builder: (column) => column);
+
+  GeneratedColumn<String> get moment => $composableBuilder(column: $table.moment, builder: (column) => column);
+
+  GeneratedColumn<String> get ticket => $composableBuilder(column: $table.ticket, builder: (column) => column);
+
+  GeneratedColumn<bool> get allowCellular =>
+      $composableBuilder(column: $table.allowCellular, builder: (column) => column);
+
+  GeneratedColumn<int> get attempts => $composableBuilder(column: $table.attempts, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get nextAttemptAt =>
+      $composableBuilder(column: $table.nextAttemptAt, builder: (column) => column);
+
+  GeneratedColumn<String> get lastCode => $composableBuilder(column: $table.lastCode, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt => $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$FileUploadTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FileUploadTableTable,
+          FileUploadRow,
+          $$FileUploadTableTableFilterComposer,
+          $$FileUploadTableTableOrderingComposer,
+          $$FileUploadTableTableAnnotationComposer,
+          $$FileUploadTableTableCreateCompanionBuilder,
+          $$FileUploadTableTableUpdateCompanionBuilder,
+          (FileUploadRow, BaseReferences<_$AppDatabase, $FileUploadTableTable, FileUploadRow>),
+          FileUploadRow,
+          PrefetchHooks Function()
+        > {
+  $$FileUploadTableTableTableManager(_$AppDatabase db, $FileUploadTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$FileUploadTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$FileUploadTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$FileUploadTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> idUser = const Value.absent(),
+                Value<String> purpose = const Value.absent(),
+                Value<String> target = const Value.absent(),
+                Value<String> op = const Value.absent(),
+                Value<String?> path = const Value.absent(),
+                Value<String?> contentType = const Value.absent(),
+                Value<int> size = const Value.absent(),
+                Value<String?> audience = const Value.absent(),
+                Value<String?> moment = const Value.absent(),
+                Value<String?> ticket = const Value.absent(),
+                Value<bool> allowCellular = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime?> nextAttemptAt = const Value.absent(),
+                Value<String?> lastCode = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FileUploadTableCompanion(
+                id: id,
+                idUser: idUser,
+                purpose: purpose,
+                target: target,
+                op: op,
+                path: path,
+                contentType: contentType,
+                size: size,
+                audience: audience,
+                moment: moment,
+                ticket: ticket,
+                allowCellular: allowCellular,
+                attempts: attempts,
+                nextAttemptAt: nextAttemptAt,
+                lastCode: lastCode,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String idUser,
+                required String purpose,
+                required String target,
+                required String op,
+                Value<String?> path = const Value.absent(),
+                Value<String?> contentType = const Value.absent(),
+                Value<int> size = const Value.absent(),
+                Value<String?> audience = const Value.absent(),
+                Value<String?> moment = const Value.absent(),
+                Value<String?> ticket = const Value.absent(),
+                Value<bool> allowCellular = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<DateTime?> nextAttemptAt = const Value.absent(),
+                Value<String?> lastCode = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => FileUploadTableCompanion.insert(
+                id: id,
+                idUser: idUser,
+                purpose: purpose,
+                target: target,
+                op: op,
+                path: path,
+                contentType: contentType,
+                size: size,
+                audience: audience,
+                moment: moment,
+                ticket: ticket,
+                allowCellular: allowCellular,
+                attempts: attempts,
+                nextAttemptAt: nextAttemptAt,
+                lastCode: lastCode,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FileUploadTableTable, FileUploadRow>(table),
+                  BaseReferences<_$AppDatabase, $FileUploadTableTable, FileUploadRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$FileUploadTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FileUploadTableTable,
+      FileUploadRow,
+      $$FileUploadTableTableFilterComposer,
+      $$FileUploadTableTableOrderingComposer,
+      $$FileUploadTableTableAnnotationComposer,
+      $$FileUploadTableTableCreateCompanionBuilder,
+      $$FileUploadTableTableUpdateCompanionBuilder,
+      (FileUploadRow, BaseReferences<_$AppDatabase, $FileUploadTableTable, FileUploadRow>),
+      FileUploadRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -7369,4 +8448,6 @@ class $AppDatabaseManager {
       $$WorkoutMarkTableTableTableManager(_db, _db.workoutMarkTable);
   $$WorkoutCommentTableTableTableManager get workoutCommentTable =>
       $$WorkoutCommentTableTableTableManager(_db, _db.workoutCommentTable);
+  $$FileUploadTableTableTableManager get fileUploadTable =>
+      $$FileUploadTableTableTableManager(_db, _db.fileUploadTable);
 }

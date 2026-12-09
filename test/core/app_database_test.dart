@@ -2,12 +2,13 @@ import 'package:drift/native.dart';
 import 'package:eworkout/core/db/app_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// La base local abre, declara su versión de esquema y migra. El esquema 2 trae Caballos (360, § 5.1); el 3, Trabajos.
+// La base local abre, declara su versión de esquema y migra. El esquema 2 trae Caballos (360, § 5.1); el 3, Trabajos;
+// el 5, la cola de archivos.
 void main() {
-  test('la base local abre en memoria con el esquema 4', () async {
+  test('la base local abre en memoria con el esquema 5', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
-    expect(database.schemaVersion, 4);
+    expect(database.schemaVersion, 5);
     final row = await database.customSelect('SELECT 1 AS one').getSingle();
     expect(row.read<int>('one'), 1);
   });
@@ -84,5 +85,25 @@ void main() {
     expect(row.read<int?>('utcOffset'), isNull);
     final cursor = await database.customSelect('SELECT cursor FROM sync_state').getSingle();
     expect(cursor.read<String>('cursor'), '');
+  });
+
+  test('de la 4 a la 5: crea file_upload y no vuelve a bajar nada', () async {
+    // Un teléfono con el esquema 4 al día: su cursor apunta al final.
+    final database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute('CREATE TABLE sync_state ("idUser" TEXT NOT NULL PRIMARY KEY, cursor TEXT NOT NULL DEFAULT \'\')')
+          ..execute("INSERT INTO sync_state VALUES ('u1', 'cursor-al-dia')")
+          ..execute('PRAGMA user_version = 4'),
+      ),
+    );
+    addTearDown(database.close);
+    final columns = await database
+        .customSelect('PRAGMA table_info(file_upload)')
+        .map((row) => row.read<String>('name'))
+        .get();
+    expect(columns, containsAll(['idUser', 'purpose', 'target', 'op', 'path', 'ticket', 'allowCellular', 'attempts']));
+    final cursor = await database.customSelect('SELECT cursor FROM sync_state').getSingle();
+    expect(cursor.read<String>('cursor'), 'cursor-al-dia');
   });
 }

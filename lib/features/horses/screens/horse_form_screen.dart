@@ -1,5 +1,11 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../../../core/files/file_uploads.dart';
 
 import '../../../core/session/profile_photo.dart';
 import '../../../design/tokens.dart';
@@ -10,6 +16,7 @@ import '../../../design/widgets/app_help_button.dart';
 import '../../../design/widgets/app_initials_circle.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_message.dart';
+import '../../../design/widgets/app_photo_status.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_swatch.dart';
 import '../../../design/widgets/app_text_field.dart';
@@ -17,6 +24,7 @@ import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_sheet.dart';
 import '../../more/chronometer_preferences.dart';
+import '../../photos/photo_actions.dart';
 import '../horse_labels.dart';
 import '../horse_models.dart';
 import '../horses_providers.dart';
@@ -26,7 +34,8 @@ import '../widgets/horse_widgets.dart';
 // Agregar o editar un caballo (360, 4.4; maqueta, entrega 1, cuadros 5 y 6), con `AppFormPage`. El sexo y el pelaje en hoja,
 // nunca en combo; peso y alzada en «Más datos», cerrado; sin «Mi tipo de acceso» (el creador es Owner). Todo va a drift y a
 // la cola: funciona igual sin red. La foto que ya tiene se ve arriba, como en el perfil; cambiarla espera al almacenamiento de
-// archivos (Luis, 8-Dic).
+// archivos (Luis, 8-Dic). Desde el 9-Dic la foto se cambia aquí (maqueta de fotos y archivos, cuadro 1): al editar, entra a la
+// cola al momento, como la del perfil; en un caballo nuevo, se guarda con él al tocar Guardar.
 class HorseFormScreen extends ConsumerStatefulWidget {
   const HorseFormScreen({super.key, this.id});
 
@@ -57,6 +66,9 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
   bool _loaded = false;
   bool _busy = false;
   bool _nameTaken = false;
+  // La foto elegida para un caballo nuevo, y su copia temporal para verla, hasta Guardar.
+  Uint8List? _newPhoto;
+  String _newPhotoPreview = '';
 
   bool get _editing => widget.id != null;
 
@@ -121,6 +133,49 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
     if (mounted && taken != _nameTaken) setState(() => _nameTaken = taken);
   }
 
+  Future<void> _photo() async {
+    final l10n = AppLocalizations.of(context);
+    if (_editing) {
+      await changePhoto(
+        context,
+        ref,
+        purpose: FilePurpose.horse,
+        target: widget.id!,
+        title: l10n.horsePhoto,
+        message: l10n.horsePhotoHint,
+        shownHasPhoto: _shownPhoto().url.isNotEmpty,
+        serverHasPhoto: profilePhotoUrl(_media).isNotEmpty,
+      );
+      return;
+    }
+    final picked = await choosePhoto(
+      context,
+      title: l10n.horsePhoto,
+      message: l10n.horsePhotoHint,
+      hasPhoto: _newPhoto != null,
+    );
+    if (picked == null || !mounted) return;
+    final bytes = picked.bytes;
+    var preview = '';
+    if (bytes != null) {
+      final file = File(
+        '${(await getTemporaryDirectory()).path}/horse_new_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      );
+      await file.writeAsBytes(bytes, flush: true);
+      preview = Uri.file(file.path).toString();
+    }
+    if (!mounted) return;
+    setState(() {
+      _newPhoto = bytes;
+      _newPhotoPreview = preview;
+    });
+  }
+
+  // La foto que se ve: la nueva sin guardar, o la del caballo (la que espera en el teléfono manda).
+  PhotoView _shownPhoto() => _editing
+      ? watchPhoto(ref, purpose: FilePurpose.horse, target: widget.id!, serverUrl: profilePhotoUrl(_media))
+      : (url: _newPhotoPreview, status: AppPhotoStatus.none);
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final l10n = AppLocalizations.of(context);
@@ -146,6 +201,11 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
       Navigator.of(context).maybePop();
     } else {
       final id = await actions.create(draft);
+      // La foto espera en la cola a que el caballo exista en la nube, y sube sola.
+      final photo = _newPhoto;
+      if (photo != null) {
+        await queuePhoto(ref, purpose: FilePurpose.horse, target: id, bytes: photo, serverHasPhoto: false);
+      }
       if (!mounted) return;
       showAppToast(context, l10n.horseCreated(draft.name));
       // El alta devuelve el id del caballo nuevo: Asignar (Trabajos) lo asigna de una vez (Luis, 8-Dic). Caballos lo ignora.
@@ -269,12 +329,22 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
                 Center(
                   child: ListenableBuilder(
                     listenable: _name,
-                    builder: (context, _) => AppInitialsCircle(
-                      initials: horseInitials(_name.text),
-                      color: coatColor(_coat),
-                      size: AppSize.avatarProfile,
-                      photoUrl: profilePhotoUrl(_media),
-                    ),
+                    builder: (context, _) {
+                      final photo = _shownPhoto();
+                      return AppPhotoStatusFrame(
+                        size: AppSize.avatarProfile,
+                        status: photo.status,
+                        label: photo.status == AppPhotoStatus.uploading ? l10n.photoUploading : l10n.photoNotUploaded,
+                        child: AppInitialsCircle(
+                          initials: horseInitials(_name.text),
+                          color: coatColor(_coat),
+                          size: AppSize.avatarProfile,
+                          photoUrl: photo.url,
+                          onEdit: _photo,
+                          editLabel: l10n.horsePhoto,
+                        ),
+                      );
+                    },
                   ),
                 ),
                 const SizedBox(height: AppSpace.l),

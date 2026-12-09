@@ -318,6 +318,22 @@ class HorsesRepository {
     }
   }
 
+  // La respuesta de subir o quitar la foto (`{horse, access}`, 04 §4.6). Si el caballo no tiene cambios sin subir, entra
+  // completo, con su versión nueva. Si los tiene, solo cambia la foto: la versión queda, y la subida de esos cambios recibe un
+  // 409 que fusiona por campos y trae la versión del servidor. Nunca pisa lo que el usuario escribió.
+  Future<void> applyPhoto(String idUser, Map<String, dynamic> response) async {
+    final horse = response['horse'];
+    if (horse is! Map || horse['id'] == null) return;
+    final server = Map<String, dynamic>.from(horse);
+    final access = response['access'] is Map ? Map<String, dynamic>.from(response['access'] as Map) : null;
+    final local = await horseRow('${server['id']}');
+    if (local == null) return;
+    if (local.syncState == RowSync.synced) return applyServer(idUser, server, access);
+    await (db.update(
+      db.horseTable,
+    )..where((row) => row.id.equals(local.id))).write(HorseTableCompanion(media: Value(_mediaText(server['media']))));
+  }
+
   static String? _text(Object? value) => value == null ? null : '$value';
 
   static double? _number(Object? value) => switch (value) {

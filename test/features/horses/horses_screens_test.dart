@@ -2,8 +2,9 @@ import 'dart:convert';
 
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/core/sync/outbox.dart';
-import 'package:eworkout/design/widgets/app_menu_button.dart';
 import 'package:eworkout/design/tokens.dart';
+import 'package:eworkout/design/widgets/app_bar_back_button.dart';
+import 'package:eworkout/design/widgets/app_menu_button.dart';
 import 'package:eworkout/design/widgets/app_initials_circle.dart';
 import 'package:eworkout/design/widgets/app_mdi_icon.dart';
 import 'package:eworkout/design/widgets/app_text_field.dart';
@@ -217,6 +218,61 @@ void main() {
     expect(find.textContaining('Ves los trabajos desde el'), findsOneWidget);
     expect(bodyOf(phone, 'PUT /horses/h3/me'), {'isNew': false});
   });
+
+  // La foto del caballo (maqueta de fotos y archivos, cuadros 2 a 4; Luis, 9-Dic): solo quien edita la cambia.
+  testWidgets('la portada: sin foto, el Owner ve «Agregar foto» y abre la hoja sin «Quitar»; el Guest no ve el botón', (
+    tester,
+  ) async {
+    await openHorses(tester);
+    await reveal(tester, 'Luna Tormenta');
+    await tester.tap(find.text('Luna Tormenta'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(l10n.horsePhotoChange), findsNothing);
+    await tester.tap(find.bySemanticsLabel(l10n.horsePhotoAdd));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.horsePhoto), findsOneWidget);
+    expect(find.text(l10n.profilePhotoCamera), findsOneWidget);
+    expect(find.text(l10n.profilePhotoGallery), findsOneWidget);
+    expect(find.text(l10n.profilePhotoRemove), findsNothing);
+    await tester.tapAt(const Offset(AppSpace.l, AppSpace.l));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(AppBarBackButton));
+    await tester.pumpAndSettle();
+
+    await reveal(tester, 'Sombra Negra');
+    await tester.tap(find.text('Sombra Negra'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(l10n.horsePhotoAdd), findsNothing);
+    expect(find.bySemanticsLabel(l10n.horsePhotoChange), findsNothing);
+  });
+
+  testWidgets(
+    'con foto, la cámara la cambia o la quita: quitarla va a la cola y sube sola (DELETE /horses/:id/photo)',
+    (tester) async {
+      final withPhoto = horseChange(id: 'h1', name: 'Luna Tormenta', accessType: 'Owner');
+      (withPhoto['horse']! as Map<String, Object?>)['media'] = [
+        {'type': 'image', 'filename': 'app/k/horse/luna.jpg'},
+      ];
+      final phone = await openHorses(
+        tester,
+        horses: [withPhoto],
+        prepare: (phone) => phone.api.on('DELETE /horses/h1/photo', [
+          FakeReply(200, {'horse': horseJson(version: 4), 'access': accessJson(id: 'a-h1')}),
+        ]),
+      );
+      await tester.tap(find.text('Luna Tormenta'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel(l10n.horsePhotoAdd), findsNothing);
+      await tester.tap(find.bySemanticsLabel(l10n.horsePhotoChange));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.profilePhotoRemove));
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.photoRemoved), findsOneWidget);
+      expect(phone.api.calls('DELETE /horses/h1/photo'), hasLength(1));
+      // Ya sin foto: «Agregar foto» al centro.
+      expect(find.bySemanticsLabel(l10n.horsePhotoAdd), findsOneWidget);
+    },
+  );
 
   group('el botón del cronómetro, como en la 2.3.1 (Luis, 8-Dic)', () {
     test('un toque: trabajos si tiene, entrenar si no; doble toque: siempre entrenar', () {

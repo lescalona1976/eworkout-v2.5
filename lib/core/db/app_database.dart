@@ -11,6 +11,7 @@ part 'app_database.g.dart';
 //
 // Esquema 2 (tramo 3, Caballos; 360 § 5.1): `horse`, `userhorse`, `outbox` y `sync_state`. Solo se agregan tablas.
 // Esquema 3 (tramo 4, Trabajos; 04-TRABAJOS § 4.1): `workout`, `userhorseworkout` y `workoutcomment`.
+// Esquema 5 (tramo de archivos, 9-Dic): `file_upload`, la cola de las fotos y los archivos.
 @DriftDatabase(
   tables: [
     HorseTable,
@@ -20,6 +21,7 @@ part 'app_database.g.dart';
     WorkoutTable,
     WorkoutMarkTable,
     WorkoutCommentTable,
+    FileUploadTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -35,7 +37,7 @@ class AppDatabase extends _$AppDatabase {
   static QueryExecutor _openDefault() => driftDatabase(name: fileName);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -61,6 +63,8 @@ class AppDatabase extends _$AppDatabase {
       // Desde antes de la 3, la tabla ya nace con la columna.
       if (from == 3) await m.addColumn(workoutTable, workoutTable.utcOffset);
       if (from < 4) await customStatement('UPDATE sync_state SET cursor = \'\'');
+      // De la 4 a la 5 (9-Dic): la cola de archivos. Solo se agrega una tabla; los datos no cambian.
+      if (from < 5) await m.createTable(fileUploadTable);
     },
     // Las llaves foráneas activas (§ 5.1): borrar un caballo borra sus accesos.
     beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),

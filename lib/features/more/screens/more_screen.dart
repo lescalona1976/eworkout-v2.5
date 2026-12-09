@@ -6,7 +6,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../app/config.dart';
 import '../../../app/router.dart';
 import '../../../core/db/app_database.dart';
-import '../../../core/session/profile_photo.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/storage/preferences.dart';
 import '../../../core/sync/outbox.dart';
@@ -25,6 +24,7 @@ import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_sheet.dart';
 import '../chronometer_preferences.dart';
+import '../../photos/photo_actions.dart';
 import '../more_actions.dart';
 import 'about_screen.dart';
 
@@ -186,7 +186,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                   name: '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim(),
                   email: user?.email ?? '',
                   initials: initialsOf(user?.firstName, user?.lastName),
-                  photoUrl: profilePhotoUrl(user?.profileMedia),
+                  photoUrl: watchAvatar(ref, user).url,
                   onTap: () => context.push(AppRoutes.moreProfile),
                 ),
                 const SizedBox(height: AppSpace.l),

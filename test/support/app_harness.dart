@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:eworkout/app/app.dart';
 import 'package:eworkout/app/router.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:eworkout/core/api/api_client.dart';
 import 'package:eworkout/core/db/app_database.dart';
+import 'package:eworkout/core/files/file_uploads.dart';
 import 'package:eworkout/core/network/connectivity_controller.dart';
 import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
@@ -42,6 +45,7 @@ class TestPhone {
   final FakeBiometrics biometrics;
   final FakeApi api = FakeApi();
   final FakeNetworkProbe network = FakeNetworkProbe();
+  final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
   late AppPreferences preferences;
 
   Future<List<Override>> overrides({
@@ -58,6 +62,8 @@ class TestPhone {
       dioProvider.overrideWithValue(api.dio()),
       networkProbeProvider.overrideWithValue(network),
       appDatabaseProvider.overrideWithValue(database),
+      // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
+      documentsDirectoryProvider.overrideWithValue(() async => documents),
       routerProvider.overrideWith((ref) {
         final router = buildRouter(initialLocation: initialLocation, ref: ref);
         ref.onDispose(router.dispose);

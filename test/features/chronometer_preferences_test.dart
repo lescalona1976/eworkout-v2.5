@@ -9,7 +9,7 @@ import 'package:eworkout/core/session/session_models.dart';
 import 'package:eworkout/core/storage/legacy_v231.dart';
 import 'package:eworkout/core/storage/preferences.dart';
 import 'package:eworkout/features/more/chronometer_preferences.dart';
-import 'package:eworkout/features/more/files_api.dart';
+import 'package:eworkout/core/files/files_api.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -246,7 +246,11 @@ void main() {
     phone.api.on('POST /files/uploads', [FakeReply.error(503, 'STORAGE_UNAVAILABLE')]);
     final failure = await container
         .read(filesApiProvider)
-        .uploadAvatar(bytes: Uint8List.fromList([1, 2, 3]), contentType: 'image/jpeg')
+        .upload(
+          body: {'purpose': 'avatar', 'contentType': 'image/jpeg', 'size': 3},
+          size: 3,
+          open: () => Stream.value(Uint8List.fromList([1, 2, 3])),
+        )
         .then<ApiFailure?>((_) => null, onError: (Object error) => error as ApiFailure);
     expect(failure?.code, 'STORAGE_UNAVAILABLE');
     expect(phone.api.calls('POST /files/uploads').single.data, {

@@ -247,6 +247,14 @@
   "profilePhotoCamera": "Tomar foto",
   "profilePhotoGallery": "Elegir de tus fotos",
   "profilePhotoRemove": "Quitar la foto",
+  "horsePhoto": "Foto del caballo",
+  "horsePhotoHint": "Se ve en su ficha, en la lista y al compartirlo.",
+  "horsePhotoAdd": "Agregar foto",
+  "horsePhotoChange": "Cambiar la foto",
+  "photoSaved": "Foto guardada. Sube sola.",
+  "photoRemoved": "Foto quitada.",
+  "photoUploading": "Subiendo…",
+  "photoNotUploaded": "Sin subir · sube sola con señal",
   "profileBiometric": "Entrar con {method}",
   "@profileBiometric": {
     "placeholders": {

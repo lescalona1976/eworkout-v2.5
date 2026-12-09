@@ -209,3 +209,42 @@ class WorkoutCommentTable extends Table {
     {idWorkout, idUser},
   ];
 }
+
+// ------------------------------------------------------------------------------------------------------------------ Archivos
+// Tramo de archivos (360_ARCHIVOS_20261209, P9; decisión del 9-Dic, punto 2): lo que el usuario fotografió o grabó espera aquí
+// hasta subir, con su archivo copiado en `Documents/pendientes/`. Se ve al instante desde el teléfono y sube sola. Una fila por
+// archivo; la foto del perfil y la del caballo tienen a lo sumo una por cuenta y destino (la última manda).
+
+@DataClassName('FileUploadRow')
+class FileUploadTable extends Table {
+  @override
+  String get tableName => 'file_upload';
+
+  TextColumn get id => text()();
+  // La cuenta dueña: lo de una cuenta nunca sube con la sesión de otra, como la cola de salida.
+  TextColumn get idUser => text()();
+  // `avatar`, `horse` o `workout` (los destinos del API).
+  TextColumn get purpose => text()();
+  // A qué va: la cuenta (avatar), el caballo o el trabajo.
+  TextColumn get target => text()();
+  // `upload` o `remove` (quitar la foto, que también espera la red).
+  TextColumn get op => text()();
+  // Relativa a Documents: iOS cambia la carpeta de la app al actualizarla. Null al quitar.
+  TextColumn get path => text().nullable()();
+  TextColumn get contentType => text().nullable()();
+  IntColumn get size => integer().withDefault(const Constant(0))();
+  // Los del trabajo: quién lo ve y, en los audios, el momento (04 §4.6). Llegan con la galería.
+  TextColumn get audience => text().nullable()();
+  TextColumn get moment => text().nullable()();
+  // El pedido de un intento anterior (el boleto y la dirección firmada, en JSON): reintentar reusa la misma clave (eAuction).
+  TextColumn get ticket => text().nullable()();
+  // Subir aunque pase de 25 MB y no haya Wi-Fi: el usuario dijo «Subir ahora».
+  BoolColumn get allowCellular => boolean().withDefault(const Constant(false))();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  DateTimeColumn get nextAttemptAt => dateTime().nullable()();
+  TextColumn get lastCode => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

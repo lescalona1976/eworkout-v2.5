@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/api/api_failure.dart';
@@ -10,7 +9,6 @@ import '../../core/api/failure_messages.dart';
 import '../../core/network/connectivity_controller.dart';
 import '../../core/session/session_controller.dart';
 import '../../design/tokens.dart';
-import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_message.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_text_field.dart';
@@ -18,7 +16,6 @@ import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_rules.dart';
 import 'chronometer_preferences.dart';
-import 'files_api.dart';
 import 'me_api.dart';
 
 // Las acciones de Más, las de eAuction 2.0 (`more_actions.dart`): cambiar la clave, borrar la cuenta, la foto del perfil y
@@ -238,62 +235,6 @@ Future<bool> confirmSignOutWithPending(BuildContext context) {
 }
 
 // Qué hacer con la foto del perfil.
-enum AvatarChoice { camera, gallery, remove }
-
-Future<AvatarChoice?> showAvatarSheet(BuildContext context, {required bool hasPhoto}) => showAppSheet<AvatarChoice>(
-  context: context,
-  builder: (sheetContext) {
-    final l10n = AppLocalizations.of(sheetContext);
-    return AppSheetBody(
-      title: l10n.profilePhoto,
-      leading: const AppSheetIcon(Icons.photo_camera_outlined),
-      message: l10n.profilePhotoHint,
-      children: [
-        AppButton(
-          label: l10n.profilePhotoCamera,
-          icon: Icons.photo_camera_outlined,
-          variant: AppButtonVariant.outline,
-          onPressed: () => Navigator.of(sheetContext).pop(AvatarChoice.camera),
-        ),
-        const SizedBox(height: AppSpace.s),
-        AppButton(
-          label: l10n.profilePhotoGallery,
-          icon: Icons.photo_library_outlined,
-          variant: AppButtonVariant.outline,
-          onPressed: () => Navigator.of(sheetContext).pop(AvatarChoice.gallery),
-        ),
-        if (hasPhoto) ...[
-          const SizedBox(height: AppSpace.s),
-          AppButton(
-            label: l10n.profilePhotoRemove,
-            icon: Icons.delete_outline_rounded,
-            variant: AppButtonVariant.dangerOutline,
-            onPressed: () => Navigator.of(sheetContext).pop(AvatarChoice.remove),
-          ),
-        ],
-      ],
-    );
-  },
-);
-
-// La foto del perfil: de sobra para un círculo, y liviana para subir (eAuction).
-abstract final class _Avatar {
-  static const maxPixels = 1024.0;
-  static const jpegQuality = 85;
-}
-
-// Toma o elige la foto y la sube (`/files`, destino `avatar`). Devuelve el `profileMedia` nuevo, o null si no se eligió nada.
-Future<Object?> pickAndUploadAvatar(WidgetRef ref, AvatarChoice choice) async {
-  final picked = await ImagePicker().pickImage(
-    source: choice == AvatarChoice.camera ? ImageSource.camera : ImageSource.gallery,
-    maxWidth: _Avatar.maxPixels,
-    imageQuality: _Avatar.jpegQuality,
-  );
-  if (picked == null) return null;
-  final bytes = await picked.readAsBytes();
-  return ref.read(filesApiProvider).uploadAvatar(bytes: bytes, contentType: 'image/jpeg');
-}
-
 const _bytesPerKilobyte = 1024;
 
 // La caché: la carpeta temporal (las fotos elegidas, lo compartido) y las imágenes en memoria, como eAuction. Lo guardado en el

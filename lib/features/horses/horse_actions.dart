@@ -6,7 +6,9 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../app/router.dart';
 import '../../core/api/api_failure.dart';
+import '../../core/files/file_uploads.dart';
 import '../../core/network/connectivity_controller.dart';
+import '../../core/session/profile_photo.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_menu.dart';
@@ -15,6 +17,7 @@ import '../../design/widgets/app_segmented.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
+import '../photos/photo_actions.dart';
 import 'horse_labels.dart';
 import 'horse_models.dart';
 import 'horses_api.dart';
@@ -51,6 +54,26 @@ void openTraining(BuildContext context, WidgetRef ref, HorseItem item, {bool dou
 
 // Las pestañas de la ficha.
 enum HorseTab { data, workouts, trends }
+
+// La foto del caballo como se ve (maqueta de fotos y archivos, Luis 9-Dic): la que espera en el teléfono manda.
+PhotoView watchHorsePhoto(WidgetRef ref, HorseItem item) =>
+    watchPhoto(ref, purpose: FilePurpose.horse, target: item.id, serverUrl: profilePhotoUrl(item.horse.media));
+
+// Cambiar o quitar la foto del caballo, desde la portada de la ficha o el formulario: solo quien puede editarlo (Owner y
+// Trainer; decisión del 9-Dic, punto 4). La misma hoja y la misma cola de la foto del perfil.
+Future<void> changeHorsePhoto(BuildContext context, WidgetRef ref, HorseItem item) {
+  final l10n = AppLocalizations.of(context);
+  return changePhoto(
+    context,
+    ref,
+    purpose: FilePurpose.horse,
+    target: item.id,
+    title: l10n.horsePhoto,
+    message: l10n.horsePhotoHint,
+    shownHasPhoto: watchHorsePhoto(ref, item).url.isNotEmpty,
+    serverHasPhoto: profilePhotoUrl(item.horse.media).isNotEmpty,
+  );
+}
 
 void runShortcut(BuildContext context, WidgetRef ref, HorseItem item, HorseShortcut shortcut) {
   switch (shortcut) {

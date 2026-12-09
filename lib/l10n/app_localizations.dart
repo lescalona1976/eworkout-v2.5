@@ -1004,6 +1004,54 @@ abstract class AppLocalizations {
   /// **'Quitar la foto'**
   String get profilePhotoRemove;
 
+  /// No description provided for @horsePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto del caballo'**
+  String get horsePhoto;
+
+  /// No description provided for @horsePhotoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se ve en su ficha, en la lista y al compartirlo.'**
+  String get horsePhotoHint;
+
+  /// No description provided for @horsePhotoAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar foto'**
+  String get horsePhotoAdd;
+
+  /// No description provided for @horsePhotoChange.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar la foto'**
+  String get horsePhotoChange;
+
+  /// No description provided for @photoSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto guardada. Sube sola.'**
+  String get photoSaved;
+
+  /// No description provided for @photoRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto quitada.'**
+  String get photoRemoved;
+
+  /// No description provided for @photoUploading.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo…'**
+  String get photoUploading;
+
+  /// No description provided for @photoNotUploaded.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin subir · sube sola con señal'**
+  String get photoNotUploaded;
+
   /// No description provided for @profileBiometric.
   ///
   /// In es, this message translates to:

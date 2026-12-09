@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../core/files/file_uploads.dart';
 import '../core/session/app_notices.dart';
 import '../core/storage/preferences.dart';
 import '../design/theme.dart';
@@ -26,6 +27,8 @@ class EworkoutApp extends ConsumerWidget {
     ref.listen(chronometerPreferencesProvider, (_, _) {});
     // La sincronía de Caballos (y después de Trabajos) también vive con la app: sube y baja sola (360 de Caballos, § 5.3).
     ref.listen(syncControllerProvider, (_, _) {});
+    // La cola de las fotos y los archivos, igual: sube sola (360_ARCHIVOS_20261209).
+    ref.listen(fileUploadControllerProvider, (_, _) {});
     return MaterialApp.router(
       title: 'Equitime Chronometer',
       debugShowCheckedModeBanner: false,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/session/profile_photo.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_initials_circle.dart';
@@ -17,18 +16,19 @@ import '../horse_models.dart';
 
 // La primera imagen del caballo (la regla del bucket, la misma de la foto del perfil), o sus iniciales sobre el color del pelaje
 // (360, 4.2). El dibujo de las iniciales elige tinta clara u oscura según el pelaje.
-class HorseAvatar extends StatelessWidget {
+// La que espera en el teléfono (la cola de archivos) manda sobre la del servidor.
+class HorseAvatar extends ConsumerWidget {
   const HorseAvatar({super.key, required this.item, this.size = AppSize.horseAvatar});
 
   final HorseItem item;
   final double size;
 
   @override
-  Widget build(BuildContext context) => AppInitialsCircle(
+  Widget build(BuildContext context, WidgetRef ref) => AppInitialsCircle(
     initials: item.initials,
     color: coatColor(item.coat),
     size: size,
-    photoUrl: profilePhotoUrl(item.horse.media),
+    photoUrl: watchHorsePhoto(ref, item).url,
   );
 }
 

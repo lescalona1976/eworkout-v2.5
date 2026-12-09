@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -10,7 +12,8 @@ import 'app_spinner.dart';
 // - al llegar, aparece con un fundido;
 // - si falla, un ícono que lo dice (o lo que pida quien la usa).
 // Se guardan en el teléfono (`cached_network_image`): la segunda vez no se bajan, también sin señal.
-// Una sola forma de cargar imágenes en toda la app.
+// Una sola forma de cargar imágenes en toda la app. También la foto que espera en el teléfono para subir (`file://`, la cola de
+// archivos): se ve al instante, sin red.
 class AppNetworkImage extends StatelessWidget {
   const AppNetworkImage(
     this.url, {
@@ -50,6 +53,19 @@ class AppNetworkImage extends StatelessWidget {
     Widget failed(BuildContext context) =>
         error?.call(context) ??
         box(Icon(Icons.image_not_supported_outlined, color: colors.muted, size: AppSize.iconXl));
+
+    if (url.startsWith('file://')) {
+      return Image.file(
+        File.fromUri(Uri.parse(url)),
+        fit: fit,
+        cacheWidth: cacheWidth,
+        semanticLabel: semanticLabel,
+        errorBuilder: (context, cause, _) {
+          debugPrint('AppNetworkImage.file => $cause');
+          return failed(context);
+        },
+      );
+    }
 
     if (diskCache) {
       return CachedNetworkImage(

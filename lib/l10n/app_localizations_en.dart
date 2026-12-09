@@ -507,6 +507,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePhotoRemove => 'Remove the photo';
 
   @override
+  String get horsePhoto => 'Horse photo';
+
+  @override
+  String get horsePhotoHint => 'Shown on its profile, in the list and when you share it.';
+
+  @override
+  String get horsePhotoAdd => 'Add photo';
+
+  @override
+  String get horsePhotoChange => 'Change photo';
+
+  @override
+  String get photoSaved => 'Photo saved. It uploads on its own.';
+
+  @override
+  String get photoRemoved => 'Photo removed.';
+
+  @override
+  String get photoUploading => 'Uploading…';
+
+  @override
+  String get photoNotUploaded => 'Not uploaded · uploads when online';
+
+  @override
   String profileBiometric(String method) {
     return 'Sign in with $method';
   }

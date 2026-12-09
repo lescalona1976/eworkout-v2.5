@@ -13,6 +13,8 @@ abstract final class AppPalette {
   // La portada de la ficha del caballo (maqueta entrega 3): la sombra de abajo, donde va el nombre, y el fondo de la estrella.
   static const coverShade = Color(0xB8000000);
   static const coverGlass = Color(0x61000000);
+  // El borde claro de los botones sobre la foto (la cámara de la portada).
+  static const coverGlassLine = Color(0x8CFFFFFF);
   // La silueta del caballo de Karelis sobre la portada sin foto.
   static const coverSilhouette = Color(0x38FFFFFF);
   static const black = Color(0xFF000000);
