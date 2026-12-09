@@ -93,11 +93,14 @@ class HorsesRepository {
     return rows.isEmpty ? null : _item(rows.first);
   }
 
-  // «Por subir»: lo de la cuenta, primero lo más viejo.
+  // «Por subir»: lo de la cuenta, primero lo más viejo. Trabajos usa la misma cola: se une a su trabajo y al caballo de este.
   Stream<List<PendingChange>> watchPending(String idUser) {
+    final workoutHorse = db.alias(db.horseTable, 'workout_horse');
     final query =
         db.select(db.outboxTable).join([
             leftOuterJoin(db.horseTable, db.horseTable.id.equalsExp(db.outboxTable.entityId)),
+            leftOuterJoin(db.workoutTable, db.workoutTable.id.equalsExp(db.outboxTable.entityId)),
+            leftOuterJoin(workoutHorse, workoutHorse.id.equalsExp(db.workoutTable.idHorse)),
           ])
           ..where(db.outboxTable.idUser.equals(idUser))
           ..orderBy([OrderingTerm.asc(db.outboxTable.createdAt)]);
@@ -106,8 +109,9 @@ class HorsesRepository {
         for (final row in rows)
           PendingChange(
             row: row.readTable(db.outboxTable),
-            horseName: row.readTableOrNull(db.horseTable)?.name ?? '',
+            horseName: row.readTableOrNull(db.horseTable)?.name ?? row.readTableOrNull(workoutHorse)?.name ?? '',
             horseVersion: row.readTableOrNull(db.horseTable)?.version ?? 0,
+            workout: row.readTableOrNull(db.workoutTable),
           ),
       ],
     );

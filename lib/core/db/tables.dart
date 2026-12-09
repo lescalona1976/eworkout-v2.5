@@ -117,3 +117,92 @@ class SyncStateTable extends Table {
   @override
   Set<Column<Object>> get primaryKey => {idUser};
 }
+
+// ----------------------------------------------------------------------------------------------------------------- Trabajos
+// Tramo 4 (04-TRABAJOS, § 4.1). El trabajo como lo manda `/sync/changes`, con sus lapsos en una columna JSON: se escriben una
+// sola vez (el API no admite cambiarlos) y siempre se leen juntos, así que no hace falta otra tabla en el teléfono.
+
+@DataClassName('WorkoutRow')
+class WorkoutTable extends Table with SyncColumns {
+  @override
+  String get tableName => 'workout';
+
+  TextColumn get id => text()();
+  // Null: sin caballo (el 59 % de los trabajos de la 2.3.1).
+  TextColumn get idHorse => text().nullable()();
+  // La hora del teléfono sin zona, como la guarda la 2.3.1: «2026-12-08T06:42:10».
+  TextColumn get date => text()();
+  TextColumn get trainer => text().withDefault(const Constant(''))();
+  TextColumn get jockey => text().withDefault(const Constant(''))();
+  TextColumn get racecourse => text().withDefault(const Constant(''))();
+  TextColumn get surface => text().withDefault(const Constant(''))();
+  TextColumn get distance => text().withDefault(const Constant(''))();
+  TextColumn get workoutType => text().withDefault(const Constant(''))();
+  TextColumn get workoutTime => text().withDefault(const Constant(''))();
+  TextColumn get trackCondition => text().withDefault(const Constant(''))();
+  // JSON, como viene.
+  TextColumn get weatherData => text().nullable()();
+  TextColumn get media => text().nullable()();
+  TextColumn get customColor => text().withDefault(const Constant(''))();
+  BoolColumn get isCalendar => boolean().withDefault(const Constant(false))();
+  // El comentario del creador (el de otros va en `workoutcomment`).
+  TextColumn get comments => text().withDefault(const Constant(''))();
+  BoolColumn get isVisibleComments => boolean().withDefault(const Constant(false))();
+  TextColumn get sessionId => text().nullable()();
+  IntColumn get actualDistanceFurlongs => integer().nullable()();
+  // JSON: `[{lap, timeMs, totalMs, speedMph}]`, de la vuelta 1 en adelante. La pantalla los muestra al revés (Luis, 8-Dic).
+  TextColumn get laps => text().withDefault(const Constant('[]'))();
+  TextColumn get registerDate => text().nullable()();
+  TextColumn get createdBy => text().nullable()();
+  TextColumn get createdByName => text().withDefault(const Constant(''))();
+  TextColumn get updatedBy => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+// Mis marcas en un trabajo (`userhorseworkout`): favorito y «Nuevo». Una fila por cuenta y trabajo.
+@DataClassName('WorkoutMarkRow')
+class WorkoutMarkTable extends Table {
+  @override
+  String get tableName => 'userhorseworkout';
+
+  TextColumn get idUser => text()();
+  TextColumn get idWorkout => text().references(WorkoutTable, #id, onDelete: KeyAction.cascade)();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  BoolColumn get isNew => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get localUpdatedAt => dateTime().nullable()();
+  TextColumn get dirtyFields => text().withDefault(const Constant('[]'))();
+  TextColumn get syncState => text().withDefault(const Constant('synced'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {idUser, idWorkout};
+}
+
+// Un comentario por persona y trabajo (N2), visible o privado. El del creador va en el trabajo.
+@DataClassName('WorkoutCommentRow')
+class WorkoutCommentTable extends Table {
+  @override
+  String get tableName => 'workoutcomment';
+
+  TextColumn get id => text()();
+  // Sin llave foránea: un comentario puede bajar antes que su trabajo (otra página de `/sync/changes`). Se borra a mano con él.
+  TextColumn get idWorkout => text()();
+  TextColumn get idUser => text()();
+  TextColumn get comments => text().withDefault(const Constant(''))();
+  BoolColumn get isVisibleComments => boolean().withDefault(const Constant(false))();
+  TextColumn get firstName => text().withDefault(const Constant(''))();
+  TextColumn get lastName => text().withDefault(const Constant(''))();
+  TextColumn get updatedAt => text().nullable()();
+  DateTimeColumn get localUpdatedAt => dateTime().nullable()();
+  TextColumn get syncState => text().withDefault(const Constant('synced'))();
+  TextColumn get quarantineCode => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {idWorkout, idUser},
+  ];
+}

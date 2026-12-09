@@ -1,0 +1,686 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../core/db/app_database.dart';
+import '../../core/sync/outbox.dart';
+import '../horses/horse_models.dart';
+import 'workout_models.dart';
+
+// Los trabajos en el teléfono (04-TRABAJOS; el mismo modelo de Caballos, 360 § 5): se leen siempre de drift, al instante y sin
+// red; cada cambio se guarda con su anotación en la cola en una sola transacción, y la sincronía lo sube sola. Lo que llega del
+// servidor entra por `applyServer` y `applyComment`, que nunca pisan una fila con cambios sin subir.
+
+abstract final class WorkoutEntity {
+  static const workout = 'workout';
+  // Mis marcas y mi comentario van por el id del trabajo (los endpoints son `/workouts/:id/me` y `/comments/me`).
+  static const mark = 'workoutMark';
+  static const comment = 'workoutComment';
+
+  static const all = [workout, mark, comment];
+}
+
+// Los motivos de cuarentena propios de Trabajos (los del servidor llegan tal cual).
+abstract final class WorkoutCodes {
+  // La baja llegó de `/sync/changes` con cambios sin subir.
+  static const workoutDeleted = 'WORKOUT_DELETED';
+  static const workoutNotFound = 'WORKOUT_NOT_FOUND';
+}
+
+class WorkoutsRepository {
+  WorkoutsRepository(this.db, {DateTime Function()? clock, String Function()? newId})
+    : _clock = clock ?? DateTime.now,
+      _newId = newId ?? const Uuid().v4;
+
+  final AppDatabase db;
+  final DateTime Function() _clock;
+  final String Function() _newId;
+
+  // Los campos que el teléfono escribe (04-TRABAJOS, 4.2; `WORKOUT_FIELDS` del API). `idHorse` va aparte: solo se asigna.
+  static const editableFields = [
+    'date',
+    'trainer',
+    'jockey',
+    'racecourse',
+    'surface',
+    'distance',
+    'workoutType',
+    'trackCondition',
+    'weatherData',
+    'customColor',
+    'isCalendar',
+    'comments',
+    'isVisibleComments',
+    'sessionId',
+    'actualDistanceFurlongs',
+  ];
+
+  // ---------------------------------------------------------------------------------------------------------------- Lectura
+
+  JoinedSelectStatement<HasResultSet, dynamic> _joined(String idUser) {
+    final outbox = db.outboxTable;
+    return db.select(db.workoutTable).join([
+      leftOuterJoin(db.horseTable, db.horseTable.id.equalsExp(db.workoutTable.idHorse)),
+      leftOuterJoin(
+        db.userHorseTable,
+        db.userHorseTable.idHorse.equalsExp(db.workoutTable.idHorse) & db.userHorseTable.idUser.equals(idUser),
+      ),
+      leftOuterJoin(
+        db.workoutMarkTable,
+        db.workoutMarkTable.idWorkout.equalsExp(db.workoutTable.id) & db.workoutMarkTable.idUser.equals(idUser),
+      ),
+      // El borrado que espera la red: el trabajo ya no se ve.
+      leftOuterJoin(
+        outbox,
+        outbox.entity.equals(WorkoutEntity.workout) &
+            outbox.entityId.equalsExp(db.workoutTable.id) &
+            outbox.idUser.equals(idUser) &
+            outbox.op.equals(OutboxOp.delete),
+      ),
+    ]);
+  }
+
+  WorkoutItem? _item(TypedResult row, String idUser) {
+    final workout = row.readTable(db.workoutTable);
+    final access = row.readTableOrNull(db.userHorseTable);
+    final removal = row.readTableOrNull(db.outboxTable);
+    // Mientras espera, se esconde; si el servidor lo rechazó (cuarentena), vuelve.
+    if (removal != null && removal.state == OutboxState.pending) return null;
+    // Lo borraron para todos con cambios míos sin subir: solo se ve en «Por subir», como el caballo quitado.
+    if (workout.quarantineCode == WorkoutCodes.workoutDeleted) return null;
+    if (!isVisible(workout, access, idUser)) return null;
+    return WorkoutItem(
+      workout: workout,
+      horse: row.readTableOrNull(db.horseTable),
+      access: access,
+      mark: row.readTableOrNull(db.workoutMarkTable),
+      idUser: idUser,
+      removing: removal != null,
+    );
+  }
+
+  // Quién ve (04 § 3), la misma regla de `/sync/changes`: el teléfono la repite al leer, porque un acceso que cambia (el
+  // Guest que entra, el bloqueado) no reenvía los trabajos que ya están aquí.
+  static bool isVisible(WorkoutRow workout, UserHorseRow? access, String idUser) {
+    if (workout.idHorse == null) return workout.createdBy == idUser;
+    if (access == null) return false;
+    final date = dbDateTime(workout.date);
+    return switch (AccessLevel.parse(access.accessType)) {
+      AccessLevel.owner || AccessLevel.trainer => true,
+      AccessLevel.blocked => date.compareTo(dbDateTime(access.accessChangedAt ?? access.registerDate)) < 0,
+      AccessLevel.guest => date.compareTo(dbDateTime(access.firstAccessAt ?? access.registerDate)) >= 0,
+    };
+  }
+
+  // La fecha como la compara la base: «2026-12-08 06:42:10», sin zona ni fracción.
+  static String dbDateTime(String? value) {
+    if (value == null) return '';
+    final text = value.replaceFirst('T', ' ');
+    return text.length > 19 ? text.substring(0, 19) : text;
+  }
+
+  // El carrusel (maqueta 2.1): solo los ejecutados (un agendado sin lapsos es del calendario), el más nuevo primero.
+  static bool executed(WorkoutRow workout) => !workout.isCalendar || workout.laps != '[]';
+
+  static int newestFirst(WorkoutItem a, WorkoutItem b) {
+    final byDate = dbDateTime(b.workout.date).compareTo(dbDateTime(a.workout.date));
+    if (byDate != 0) return byDate;
+    return (b.workout.registerDate ?? '').compareTo(a.workout.registerDate ?? '');
+  }
+
+  Stream<List<WorkoutItem>> watchWorkouts(String idUser) => _joined(idUser).watch().map(
+    (rows) =>
+        rows.map((row) => _item(row, idUser)).whereType<WorkoutItem>().where((item) => executed(item.workout)).toList()
+          ..sort(newestFirst),
+  );
+
+  Stream<WorkoutItem?> watchWorkout(String idUser, String id) {
+    final query = _joined(idUser)..where(db.workoutTable.id.equals(id));
+    return query.watch().map((rows) => rows.isEmpty ? null : _item(rows.first, idUser));
+  }
+
+  // Los comentarios que veo (N2): el del creador, que va en el trabajo, y uno por persona. Los privados ajenos no llegan.
+  // Vigila las dos tablas: un cambio en cualquiera vuelve a leer.
+  Stream<List<WorkoutComment>> watchComments(String idUser, String idWorkout) => db
+      .customSelect('SELECT 1', readsFrom: {db.workoutTable, db.workoutCommentTable})
+      .watch()
+      .asyncMap((_) => comments(idUser, idWorkout));
+
+  Future<List<WorkoutComment>> comments(String idUser, String idWorkout) async {
+    final workout = await workoutRow(idWorkout);
+    if (workout == null) return const [];
+    final others =
+        await (db.select(db.workoutCommentTable)
+              ..where((row) => row.idWorkout.equals(idWorkout))
+              ..orderBy([(row) => OrderingTerm.asc(row.updatedAt)]))
+            .get();
+    return [
+      if (workout.comments.trim().isNotEmpty)
+        WorkoutComment(
+          idUser: workout.createdBy ?? '',
+          name: workout.createdByName,
+          text: workout.comments,
+          visible: workout.isVisibleComments,
+          mine: workout.createdBy == idUser,
+          byCreator: true,
+        ),
+      for (final comment in others)
+        if (comment.comments.trim().isNotEmpty)
+          WorkoutComment(
+            idUser: comment.idUser,
+            name: '${comment.firstName} ${comment.lastName}'.trim(),
+            text: comment.comments,
+            visible: comment.isVisibleComments,
+            mine: comment.idUser == idUser,
+            byCreator: false,
+          ),
+    ];
+  }
+
+  Future<WorkoutRow?> workoutRow(String id) =>
+      (db.select(db.workoutTable)..where((row) => row.id.equals(id))).getSingleOrNull();
+
+  Future<WorkoutMarkRow?> markRow(String idUser, String idWorkout) => (db.select(
+    db.workoutMarkTable,
+  )..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout))).getSingleOrNull();
+
+  Future<WorkoutCommentRow?> commentRow(String idUser, String idWorkout) => (db.select(
+    db.workoutCommentTable,
+  )..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout))).getSingleOrNull();
+
+  Future<HorseRow?> horseRow(String id) =>
+      (db.select(db.horseTable)..where((row) => row.id.equals(id))).getSingleOrNull();
+
+  // -------------------------------------------------------------------------------------------------------------- Escritura
+
+  DateTime get _now => _clock();
+
+  String _iso(DateTime at) => at.toUtc().toIso8601String();
+
+  // Un trabajo nuevo (lo crea el cronómetro): el id nace aquí, con sus lapsos (los acumulados, en milisegundos).
+  Future<String> create(
+    String idUser, {
+    required String date,
+    required List<int> lapTotalsMs,
+    String? idHorse,
+    String createdByName = '',
+    Map<String, Object?> fields = const {},
+  }) async {
+    final id = _newId();
+    final now = _now;
+    await db.transaction(() async {
+      await db
+          .into(db.workoutTable)
+          .insert(
+            _apply(
+              WorkoutTableCompanion.insert(
+                id: id,
+                idHorse: Value(idHorse),
+                date: date,
+                laps: Value(jsonEncode([for (final lap in lapsFromTotals(lapTotalsMs)) lap.toJson()])),
+                registerDate: Value(_iso(now)),
+                createdBy: Value(idUser),
+                createdByName: Value(createdByName),
+                updatedBy: Value(idUser),
+                localUpdatedAt: Value(now),
+                dirtyFields: Value(encodeDirty(['date', ...fields.keys])),
+                syncState: const Value(RowSync.pending),
+              ),
+              fields,
+            ),
+          );
+      await db.enqueue(entity: WorkoutEntity.workout, entityId: id, op: OutboxOp.upsert, idUser: idUser, now: now);
+    });
+    return id;
+  }
+
+  // Los lapsos desde los acumulados, con la velocidad de la 2.3.1 (1 furlong = 1/8 de milla; null bajo 5 s, que se muestra «—»).
+  static List<WorkoutLap> lapsFromTotals(List<int> totalsMs) => [
+    for (var i = 0; i < totalsMs.length; i++)
+      () {
+        final timeMs = totalsMs[i] - (i == 0 ? 0 : totalsMs[i - 1]);
+        return WorkoutLap(
+          lap: i + 1,
+          timeMs: timeMs,
+          totalMs: totalsMs[i],
+          speedMph: timeMs < 5000 ? null : double.parse((0.125 / (timeMs / 3600000)).toStringAsFixed(2)),
+        );
+      }(),
+  ];
+
+  // Editar los datos (pestaña Datos): solo se anotan los campos que cambiaron, para la fusión por campos de un 409.
+  Future<bool> updateFields(String idUser, String id, Map<String, Object?> changes) async {
+    final current = await workoutRow(id);
+    if (current == null) return false;
+    final before = fieldsOf(current);
+    final changed = [
+      for (final entry in changes.entries)
+        if (editableFields.contains(entry.key) && !_same(before[entry.key], entry.value)) entry.key,
+    ];
+    if (changed.isEmpty) return false;
+    final now = _now;
+    await db.transaction(() async {
+      await (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(
+        _apply(
+          WorkoutTableCompanion(
+            updatedBy: Value(idUser),
+            localUpdatedAt: Value(now),
+            dirtyFields: Value(encodeDirty({...decodeDirty(current.dirtyFields), ...changed})),
+            syncState: const Value(RowSync.pending),
+            quarantineCode: const Value(null),
+          ),
+          {for (final field in changed) field: changes[field]},
+        ),
+      );
+      await db.enqueue(entity: WorkoutEntity.workout, entityId: id, op: OutboxOp.upsert, idUser: idUser, now: now);
+    });
+    return true;
+  }
+
+  // Asignar caballo a uno que no tiene (cuadro de asignar): una sola vez; después el API responde `HORSE_LOCKED`.
+  Future<bool> assignHorse(String idUser, String id, String idHorse) async {
+    final current = await workoutRow(id);
+    if (current == null || current.idHorse != null) return false;
+    final now = _now;
+    await db.transaction(() async {
+      await (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(
+        WorkoutTableCompanion(
+          idHorse: Value(idHorse),
+          updatedBy: Value(idUser),
+          localUpdatedAt: Value(now),
+          dirtyFields: Value(encodeDirty({...decodeDirty(current.dirtyFields), 'idHorse'})),
+          syncState: const Value(RowSync.pending),
+          quarantineCode: const Value(null),
+        ),
+      );
+      await db.enqueue(entity: WorkoutEntity.workout, entityId: id, op: OutboxOp.upsert, idUser: idUser, now: now);
+    });
+    return true;
+  }
+
+  // La estrella y «Nuevo» (`PUT /workouts/:id/me`).
+  Future<void> setFavorite(String idUser, String idWorkout, bool value) => _mark(idUser, idWorkout, isFavorite: value);
+
+  // «Nuevo» se limpia al verlo en el carrusel.
+  Future<void> markSeen(String idUser, String idWorkout) => _mark(idUser, idWorkout, isNew: false);
+
+  Future<void> _mark(String idUser, String idWorkout, {bool? isFavorite, bool? isNew}) async {
+    if (await workoutRow(idWorkout) == null) return;
+    final current = await markRow(idUser, idWorkout);
+    final favorite = current?.isFavorite ?? false;
+    final fresh = current?.isNew ?? false;
+    if ((isFavorite == null || isFavorite == favorite) && (isNew == null || isNew == fresh)) return;
+    final now = _now;
+    await db.transaction(() async {
+      await db
+          .into(db.workoutMarkTable)
+          .insertOnConflictUpdate(
+            WorkoutMarkTableCompanion.insert(
+              idUser: idUser,
+              idWorkout: idWorkout,
+              isFavorite: Value(isFavorite ?? favorite),
+              isNew: Value(isNew ?? fresh),
+              localUpdatedAt: Value(now),
+              dirtyFields: Value(
+                encodeDirty({
+                  ...decodeDirty(current?.dirtyFields ?? '[]'),
+                  if (isFavorite != null) 'isFavorite',
+                  if (isNew != null) 'isNew',
+                }),
+              ),
+              syncState: const Value(RowSync.pending),
+            ),
+          );
+      await db.enqueue(entity: WorkoutEntity.mark, entityId: idWorkout, op: OutboxOp.upsert, idUser: idUser, now: now);
+    });
+  }
+
+  // Mi comentario (N2): el creador lo escribe en el trabajo (4.2); los demás, en el suyo (4.4). Uno por persona.
+  Future<void> saveComment(
+    String idUser,
+    String idWorkout, {
+    required String text,
+    required bool visible,
+    String firstName = '',
+    String lastName = '',
+  }) async {
+    final workout = await workoutRow(idWorkout);
+    if (workout == null) return;
+    if (workout.createdBy == idUser) {
+      await updateFields(idUser, idWorkout, {'comments': text.trim(), 'isVisibleComments': visible});
+      return;
+    }
+    final current = await commentRow(idUser, idWorkout);
+    if (current != null && current.comments == text.trim() && current.isVisibleComments == visible) return;
+    final now = _now;
+    await db.transaction(() async {
+      await db
+          .into(db.workoutCommentTable)
+          .insertOnConflictUpdate(
+            WorkoutCommentTableCompanion.insert(
+              id: current?.id ?? _newId(),
+              idWorkout: idWorkout,
+              idUser: idUser,
+              comments: Value(text.trim()),
+              isVisibleComments: Value(visible),
+              firstName: Value(current?.firstName ?? firstName),
+              lastName: Value(current?.lastName ?? lastName),
+              updatedAt: Value(current?.updatedAt ?? _iso(now)),
+              localUpdatedAt: Value(now),
+              syncState: const Value(RowSync.pending),
+            ),
+          );
+      await db.enqueue(
+        entity: WorkoutEntity.comment,
+        entityId: idWorkout,
+        op: OutboxOp.upsert,
+        idUser: idUser,
+        now: now,
+      );
+    });
+  }
+
+  Future<void> deleteComment(String idUser, String idWorkout) async {
+    final workout = await workoutRow(idWorkout);
+    if (workout == null) return;
+    if (workout.createdBy == idUser) {
+      await updateFields(idUser, idWorkout, {'comments': ''});
+      return;
+    }
+    final current = await commentRow(idUser, idWorkout);
+    if (current == null) return;
+    final now = _now;
+    await db.transaction(() async {
+      // Se vacía ya (y se esconde); la fila se va cuando el servidor lo confirma.
+      await (db.update(db.workoutCommentTable)..where((row) => row.id.equals(current.id))).write(
+        WorkoutCommentTableCompanion(
+          comments: const Value(''),
+          localUpdatedAt: Value(now),
+          syncState: const Value(RowSync.pending),
+          quarantineCode: const Value(null),
+        ),
+      );
+      await db.enqueue(
+        entity: WorkoutEntity.comment,
+        entityId: idWorkout,
+        op: OutboxOp.delete,
+        idUser: idUser,
+        now: now,
+      );
+    });
+  }
+
+  // Borrar para todos (4.5): se esconde ya y se borra al subir. Si nunca subió, se va del teléfono sin pasar por la red.
+  Future<void> delete(String idUser, String id) async {
+    final current = await workoutRow(id);
+    if (current == null) return;
+    if (current.version == 0) {
+      await forget(id);
+      return;
+    }
+    final now = _now;
+    await db.transaction(() async {
+      await (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(
+        WorkoutTableCompanion(
+          localUpdatedAt: Value(now),
+          syncState: const Value(RowSync.pending),
+          quarantineCode: const Value(null),
+        ),
+      );
+      await db.enqueue(entity: WorkoutEntity.workout, entityId: id, op: OutboxOp.delete, idUser: idUser, now: now);
+    });
+  }
+
+  // El trabajo se fue del teléfono: se lleva sus marcas, sus comentarios (en cascada) y sus anotaciones en la cola.
+  Future<void> forget(String id) => db.transaction(() async {
+    await (db.delete(
+      db.outboxTable,
+    )..where((row) => row.entityId.equals(id) & row.entity.isIn(WorkoutEntity.all))).go();
+    await (db.delete(db.workoutCommentTable)..where((row) => row.idWorkout.equals(id))).go();
+    await (db.delete(db.workoutTable)..where((row) => row.id.equals(id))).go();
+  });
+
+  // ------------------------------------------------------------------------------------------------------- Lo del servidor
+
+  // La vista del trabajo (4.1): `{workout, laps, me}`. Con `force`, aunque la fila tenga cambios sin subir: solo lo usa la
+  // subida cuando el dato no cambió mientras viajaba.
+  Future<void> applyServer(
+    String idUser,
+    Map<String, dynamic>? view, {
+    bool forceWorkout = false,
+    bool forceMark = false,
+  }) async {
+    final workout = _map(view?['workout']);
+    if (workout == null || workout['id'] == null) return;
+    final id = '${workout['id']}';
+    final local = await workoutRow(id);
+    if (local == null || forceWorkout || local.syncState == RowSync.synced) {
+      await db.into(db.workoutTable).insertOnConflictUpdate(_workoutCompanion(workout, view?['laps']));
+    }
+    final me = _map(view?['me']);
+    if (me != null) {
+      final mark = await markRow(idUser, id);
+      if (mark == null || forceMark || mark.syncState == RowSync.synced) {
+        await db
+            .into(db.workoutMarkTable)
+            .insertOnConflictUpdate(
+              WorkoutMarkTableCompanion.insert(
+                idUser: idUser,
+                idWorkout: id,
+                isFavorite: Value(_flag(me['isFavorite'])),
+                isNew: Value(_flag(me['isNew'])),
+                dirtyFields: const Value('[]'),
+                syncState: const Value(RowSync.synced),
+              ),
+            );
+      }
+    }
+  }
+
+  // Un comentario ajeno o el mío (4.4). Vacío y ajeno: se volvió privado, se quita. Se guarda aunque su trabajo todavía no
+  // esté: puede llegar en la página siguiente.
+  Future<void> applyComment(String idUser, Map<String, dynamic>? json, {bool force = false}) async {
+    if (json == null || json['id'] == null) return;
+    final idWorkout = '${json['idWorkout'] ?? ''}';
+    final author = '${json['idUser'] ?? ''}';
+    if (idWorkout.isEmpty) return;
+    final local = await commentRow(author, idWorkout);
+    if (local != null && !force && local.syncState != RowSync.synced) return;
+    final text = '${json['comments'] ?? ''}';
+    // Un comentario rehecho con otro id reemplaza al anterior (uno por persona).
+    if (local != null && local.id != '${json['id']}') {
+      await (db.delete(db.workoutCommentTable)..where((row) => row.id.equals(local.id))).go();
+    }
+    if (text.trim().isEmpty && author != idUser) {
+      await (db.delete(db.workoutCommentTable)..where((row) => row.id.equals('${json['id']}'))).go();
+      return;
+    }
+    await db
+        .into(db.workoutCommentTable)
+        .insertOnConflictUpdate(
+          WorkoutCommentTableCompanion.insert(
+            id: '${json['id']}',
+            idWorkout: idWorkout,
+            idUser: author,
+            comments: Value(text),
+            isVisibleComments: Value(_flag(json['isVisibleComments'])),
+            firstName: Value('${json['firstName'] ?? ''}'),
+            lastName: Value('${json['lastName'] ?? ''}'),
+            updatedAt: Value(_text(json['updatedAt'])),
+            syncState: const Value(RowSync.synced),
+            quarantineCode: const Value(null),
+          ),
+        );
+  }
+
+  // La baja de un comentario (`removed`, `reason: comment`). El mío con cambios sin subir se queda.
+  Future<void> removeComment(String idComment) async {
+    final row = await (db.select(db.workoutCommentTable)..where((r) => r.id.equals(idComment))).getSingleOrNull();
+    if (row == null || row.syncState != RowSync.synced) return;
+    await (db.delete(db.workoutCommentTable)..where((r) => r.id.equals(idComment))).go();
+  }
+
+  Future<void> forgetComment(String idUser, String idWorkout) => (db.delete(
+    db.workoutCommentTable,
+  )..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout))).go();
+
+  static Map<String, dynamic>? _map(Object? value) => value is Map ? Map<String, dynamic>.from(value) : null;
+
+  static String? _text(Object? value) => value == null ? null : '$value';
+
+  static bool _flag(Object? value) => value == true || value == 1 || value == '1';
+
+  static String? _json(Object? value) => switch (value) {
+    null => null,
+    final String text => text.isEmpty ? null : text,
+    _ => jsonEncode(value),
+  };
+
+  WorkoutTableCompanion _workoutCompanion(Map<String, dynamic> json, Object? laps) => WorkoutTableCompanion(
+    id: Value('${json['id']}'),
+    idHorse: Value(_text(json['idHorse'])),
+    date: Value('${json['date'] ?? ''}'),
+    trainer: Value('${json['trainer'] ?? ''}'),
+    jockey: Value('${json['jockey'] ?? ''}'),
+    racecourse: Value('${json['racecourse'] ?? ''}'),
+    surface: Value('${json['surface'] ?? ''}'),
+    distance: Value('${json['distance'] ?? ''}'),
+    workoutType: Value('${json['workoutType'] ?? ''}'),
+    workoutTime: Value('${json['workoutTime'] ?? ''}'),
+    trackCondition: Value('${json['trackCondition'] ?? ''}'),
+    weatherData: Value(_json(json['weatherData'])),
+    media: Value(_json(json['media'])),
+    customColor: Value('${json['customColor'] ?? ''}'),
+    isCalendar: Value(_flag(json['isCalendar'])),
+    comments: Value('${json['comments'] ?? ''}'),
+    isVisibleComments: Value(_flag(json['isVisibleComments'])),
+    sessionId: Value(_text(json['sessionId'])),
+    actualDistanceFurlongs: Value((json['actualDistanceFurlongs'] as num?)?.toInt()),
+    laps: Value(laps is List ? jsonEncode(laps) : '[]'),
+    registerDate: Value(_text(json['registerDate'])),
+    createdBy: Value(_text(json['createdBy'])),
+    createdByName: Value('${json['createdByName'] ?? ''}'),
+    updatedBy: Value(_text(json['updatedBy'])),
+    version: Value((json['version'] as num?)?.toInt() ?? 1),
+    serverUpdatedAt: Value(_text(json['updatedAt'])),
+    dirtyFields: const Value('[]'),
+    syncState: const Value(RowSync.synced),
+    quarantineCode: const Value(null),
+  );
+
+  // Escribe en la fila los campos dados, con el tipo de cada columna.
+  static WorkoutTableCompanion _apply(WorkoutTableCompanion companion, Map<String, Object?> fields) {
+    String str(String key) => '${fields[key] ?? ''}';
+    return companion.copyWith(
+      date: fields.containsKey('date') ? Value(str('date')) : companion.date,
+      trainer: fields.containsKey('trainer') ? Value(str('trainer')) : companion.trainer,
+      jockey: fields.containsKey('jockey') ? Value(str('jockey')) : companion.jockey,
+      racecourse: fields.containsKey('racecourse') ? Value(str('racecourse')) : companion.racecourse,
+      surface: fields.containsKey('surface') ? Value(str('surface')) : companion.surface,
+      distance: fields.containsKey('distance') ? Value(str('distance')) : companion.distance,
+      workoutType: fields.containsKey('workoutType') ? Value(str('workoutType')) : companion.workoutType,
+      trackCondition: fields.containsKey('trackCondition') ? Value(str('trackCondition')) : companion.trackCondition,
+      weatherData: fields.containsKey('weatherData') ? Value(_json(fields['weatherData'])) : companion.weatherData,
+      customColor: fields.containsKey('customColor') ? Value(str('customColor')) : companion.customColor,
+      isCalendar: fields.containsKey('isCalendar') ? Value(_flag(fields['isCalendar'])) : companion.isCalendar,
+      comments: fields.containsKey('comments') ? Value(str('comments')) : companion.comments,
+      isVisibleComments: fields.containsKey('isVisibleComments')
+          ? Value(_flag(fields['isVisibleComments']))
+          : companion.isVisibleComments,
+      sessionId: fields.containsKey('sessionId') ? Value(_text(fields['sessionId'])) : companion.sessionId,
+      actualDistanceFurlongs: fields.containsKey('actualDistanceFurlongs')
+          ? Value((fields['actualDistanceFurlongs'] as num?)?.toInt())
+          : companion.actualDistanceFurlongs,
+    );
+  }
+
+  // El 409: los campos que no toqué toman la copia del servidor; los míos se quedan, y la versión pasa a la del servidor.
+  Future<void> mergeWorkout(String id, Map<String, dynamic>? view) async {
+    final server = _map(view?['workout']);
+    final local = await workoutRow(id);
+    if (server == null || local == null) return;
+    final dirty = decodeDirty(local.dirtyFields);
+    final mine = fieldsOf(local);
+    final merged = _apply(_workoutCompanion(server, view?['laps']), {
+      for (final field in dirty)
+        if (editableFields.contains(field)) field: mine[field],
+    });
+    await (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(
+      merged.copyWith(
+        idHorse: dirty.contains('idHorse') ? Value(local.idHorse) : merged.idHorse,
+        dirtyFields: Value(local.dirtyFields),
+        syncState: const Value(RowSync.pending),
+        localUpdatedAt: Value(local.localUpdatedAt),
+      ),
+    );
+  }
+
+  static Map<String, Object?> fieldsOf(WorkoutRow row) => {
+    'date': row.date,
+    'trainer': row.trainer,
+    'jockey': row.jockey,
+    'racecourse': row.racecourse,
+    'surface': row.surface,
+    'distance': row.distance,
+    'workoutType': row.workoutType,
+    'trackCondition': row.trackCondition,
+    'weatherData': row.weatherData,
+    'customColor': row.customColor,
+    'isCalendar': row.isCalendar,
+    'comments': row.comments,
+    'isVisibleComments': row.isVisibleComments,
+    'sessionId': row.sessionId,
+    'actualDistanceFurlongs': row.actualDistanceFurlongs,
+  };
+
+  // El valor de un campo como lo pide el API (4.2): banderas 0/1, el clima como objeto y la fecha con «T».
+  static Object? apiValue(String field, Object? value) => switch (field) {
+    'isCalendar' || 'isVisibleComments' => _flag(value) ? 1 : 0,
+    'weatherData' => value is String && value.isNotEmpty ? jsonDecode(value) : null,
+    'date' => dbDateTime('${value ?? ''}').replaceFirst(' ', 'T'),
+    _ => value,
+  };
+
+  static bool _same(Object? a, Object? b) {
+    if (a is bool || b is bool) return _flag(a) == _flag(b);
+    String norm(Object? value) => value == null ? '' : '$value'.trim();
+    return norm(a) == norm(b);
+  }
+
+  // Marca el trabajo, mi marca o mi comentario (o los saca de la cuarentena).
+  Future<void> setWorkoutState(String id, String state, {String? code}) =>
+      (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(
+        WorkoutTableCompanion(syncState: Value(state), quarantineCode: Value(code)),
+      );
+
+  Future<void> setMarkState(String idUser, String idWorkout, String state) =>
+      (db.update(db.workoutMarkTable)..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout)))
+          .write(WorkoutMarkTableCompanion(syncState: Value(state)));
+
+  Future<void> setCommentState(String idUser, String idWorkout, String state, {String? code}) =>
+      (db.update(db.workoutCommentTable)..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout)))
+          .write(WorkoutCommentTableCompanion(syncState: Value(state), quarantineCode: Value(code)));
+
+  // Entró otra cuenta (§ 5.6): se borran los trabajos que esta cuenta no ve y no esperan subir; lo pendiente se queda, escondido.
+  // Las marcas de las demás cuentas, también, salvo las pendientes. Los comentarios se van en cascada con su trabajo.
+  Future<void> forgetOtherAccounts(String idUser) async {
+    await db.customStatement('DELETE FROM userhorseworkout WHERE "idUser" <> ? AND "syncState" = \'synced\'', [idUser]);
+    await db.customStatement(
+      'DELETE FROM workout WHERE NOT EXISTS (SELECT 1 FROM outbox o WHERE o."entityId" = workout.id) '
+      'AND NOT (workout."idHorse" IS NULL AND workout."createdBy" = ?) '
+      'AND NOT EXISTS (SELECT 1 FROM userhorse u WHERE u."idHorse" = workout."idHorse" AND u."idUser" = ?)',
+      [idUser, idUser],
+    );
+    await db.customStatement(
+      'DELETE FROM workoutcomment WHERE "syncState" = \'synced\' '
+      'AND NOT EXISTS (SELECT 1 FROM workout w WHERE w.id = workoutcomment."idWorkout")',
+    );
+    db.markTablesUpdated([db.workoutMarkTable, db.workoutTable, db.workoutCommentTable]);
+  }
+}
+
+final workoutsRepositoryProvider = Provider<WorkoutsRepository>(
+  (ref) => WorkoutsRepository(ref.watch(appDatabaseProvider)),
+);

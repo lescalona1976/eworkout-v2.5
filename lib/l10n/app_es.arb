@@ -797,6 +797,11 @@
   "pendingEdit": "Edición",
   "pendingMark": "Favorito o nuevo",
   "pendingRemove": "Quitar de mi lista",
+  "pendingNewWorkout": "Nuevo trabajo",
+  "pendingWorkoutEdit": "Edición del trabajo",
+  "pendingWorkoutDelete": "Borrar el trabajo",
+  "pendingComment": "Comentario",
+  "workoutNoHorse": "Sin caballo",
   "pendingWaiting": "Esperando red",
   "syncReasonForbidden": "El dueño te quitó el permiso para editarlo.",
   "syncReasonBlocked": "Te bloquearon en este caballo.",
@@ -805,6 +810,10 @@
   "syncReasonAccessRemoved": "Te quitaron este caballo; el cambio no se subió.",
   "syncReasonHorseDeleted": "Lo borraron para todos; el cambio no se subió.",
   "syncReasonInvalid": "El servidor no aceptó los datos. Revísalos.",
+  "syncReasonWorkoutDeleted": "Lo borraron para todos; el cambio no se subió.",
+  "syncReasonWorkoutNotFound": "El trabajo ya no existe o ya no lo ves.",
+  "syncReasonHorseLocked": "El trabajo ya tiene caballo.",
+  "syncReasonLapsLocked": "Los lapsos ya no se pueden cambiar.",
   "syncReasonOther": "El servidor no lo aceptó ({code}).",
   "@syncReasonOther": {
     "placeholders": {

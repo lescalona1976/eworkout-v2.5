@@ -8,6 +8,7 @@ import '../../core/sync/outbox.dart';
 import '../../l10n/app_localizations.dart';
 import '../more/chronometer_preferences.dart';
 import '../more/screens/chronometer_preferences_screen.dart';
+import '../workouts/workouts_repository.dart';
 import 'horse_models.dart';
 
 // Los textos de Caballos: la base guarda en inglés y la app traduce (360, 4.2: sexo, edad y pelaje traducidos).
@@ -86,6 +87,10 @@ String syncReason(AppLocalizations l10n, String? code) => switch (code) {
   SyncCodes.accessRemoved => l10n.syncReasonAccessRemoved,
   SyncCodes.horseDeleted => l10n.syncReasonHorseDeleted,
   'VALIDATION_FAILED' => l10n.syncReasonInvalid,
+  WorkoutCodes.workoutDeleted => l10n.syncReasonWorkoutDeleted,
+  WorkoutCodes.workoutNotFound || 'PARENT_NOT_FOUND' => l10n.syncReasonWorkoutNotFound,
+  'HORSE_LOCKED' => l10n.syncReasonHorseLocked,
+  'LAPS_LOCKED' => l10n.syncReasonLapsLocked,
   _ => l10n.syncReasonOther(code ?? '?'),
 };
 

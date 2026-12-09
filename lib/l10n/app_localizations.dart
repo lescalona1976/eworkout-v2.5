@@ -95,7 +95,7 @@ abstract class AppLocalizations {
   /// No description provided for @appName.
   ///
   /// In es, this message translates to:
-  /// **'EQUITIME CRONÓMETRO'**
+  /// **'EQUITIME CHRONOMETER'**
   String get appName;
 
   /// No description provided for @navChronometer.
@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagline.
   ///
   /// In es, this message translates to:
-  /// **'Bienvenido a Equitime Cronómetro'**
+  /// **'Bienvenido a Equitime Chronometer'**
   String get tagline;
 
   /// No description provided for @languageLabel.
@@ -353,7 +353,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpLogin.
   ///
   /// In es, this message translates to:
-  /// **'Escribe el correo y la clave de tu cuenta de Equitime Cronómetro y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.'**
+  /// **'Escribe el correo y la clave de tu cuenta de Equitime Chronometer y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.'**
   String get helpLogin;
 
   /// No description provided for @helpForgot.
@@ -761,7 +761,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateBody.
   ///
   /// In es, this message translates to:
-  /// **'Esta versión de Equitime Cronómetro ya no funciona. Actualízala para seguir.'**
+  /// **'Esta versión de Equitime Chronometer ya no funciona. Actualízala para seguir.'**
   String get updateBody;
 
   /// No description provided for @updateAction.
@@ -1295,7 +1295,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutWhat.
   ///
   /// In es, this message translates to:
-  /// **'Equitime Cronómetro registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.'**
+  /// **'Equitime Chronometer registra los trabajos de tus caballos: tiempos por lapso, velocidad, recorrido, clima, notas, fotos y videos, y los comparte con tu equipo.'**
   String get aboutWhat;
 
   /// No description provided for @permNotifications.
@@ -2363,7 +2363,7 @@ abstract class AppLocalizations {
   /// No description provided for @horseShareText.
   ///
   /// In es, this message translates to:
-  /// **'{name} en EQUITIME CRONÓMETRO ({level}): {url}'**
+  /// **'{name} en EQUITIME CHRONOMETER ({level}): {url}'**
   String horseShareText(String name, String level, String url);
 
   /// No description provided for @shareReceiveTitle.
@@ -2540,6 +2540,36 @@ abstract class AppLocalizations {
   /// **'Quitar de mi lista'**
   String get pendingRemove;
 
+  /// No description provided for @pendingNewWorkout.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo trabajo'**
+  String get pendingNewWorkout;
+
+  /// No description provided for @pendingWorkoutEdit.
+  ///
+  /// In es, this message translates to:
+  /// **'Edición del trabajo'**
+  String get pendingWorkoutEdit;
+
+  /// No description provided for @pendingWorkoutDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Borrar el trabajo'**
+  String get pendingWorkoutDelete;
+
+  /// No description provided for @pendingComment.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario'**
+  String get pendingComment;
+
+  /// No description provided for @workoutNoHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin caballo'**
+  String get workoutNoHorse;
+
   /// No description provided for @pendingWaiting.
   ///
   /// In es, this message translates to:
@@ -2587,6 +2617,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El servidor no aceptó los datos. Revísalos.'**
   String get syncReasonInvalid;
+
+  /// No description provided for @syncReasonWorkoutDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo borraron para todos; el cambio no se subió.'**
+  String get syncReasonWorkoutDeleted;
+
+  /// No description provided for @syncReasonWorkoutNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'El trabajo ya no existe o ya no lo ves.'**
+  String get syncReasonWorkoutNotFound;
+
+  /// No description provided for @syncReasonHorseLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'El trabajo ya tiene caballo.'**
+  String get syncReasonHorseLocked;
+
+  /// No description provided for @syncReasonLapsLocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Los lapsos ya no se pueden cambiar.'**
+  String get syncReasonLapsLocked;
 
   /// No description provided for @syncReasonOther.
   ///

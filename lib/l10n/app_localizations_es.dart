@@ -1380,6 +1380,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pendingRemove => 'Quitar de mi lista';
 
   @override
+  String get pendingNewWorkout => 'Nuevo trabajo';
+
+  @override
+  String get pendingWorkoutEdit => 'Edición del trabajo';
+
+  @override
+  String get pendingWorkoutDelete => 'Borrar el trabajo';
+
+  @override
+  String get pendingComment => 'Comentario';
+
+  @override
+  String get workoutNoHorse => 'Sin caballo';
+
+  @override
   String get pendingWaiting => 'Esperando red';
 
   @override
@@ -1402,6 +1417,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get syncReasonInvalid => 'El servidor no aceptó los datos. Revísalos.';
+
+  @override
+  String get syncReasonWorkoutDeleted => 'Lo borraron para todos; el cambio no se subió.';
+
+  @override
+  String get syncReasonWorkoutNotFound => 'El trabajo ya no existe o ya no lo ves.';
+
+  @override
+  String get syncReasonHorseLocked => 'El trabajo ya tiene caballo.';
+
+  @override
+  String get syncReasonLapsLocked => 'Los lapsos ya no se pueden cambiar.';
 
   @override
   String syncReasonOther(String code) {

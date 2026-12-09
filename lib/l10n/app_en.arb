@@ -416,6 +416,11 @@
   "pendingEdit": "Edit",
   "pendingMark": "Favourite or new",
   "pendingRemove": "Remove from my list",
+  "pendingNewWorkout": "New workout",
+  "pendingWorkoutEdit": "Workout edit",
+  "pendingWorkoutDelete": "Delete the workout",
+  "pendingComment": "Comment",
+  "workoutNoHorse": "No horse",
   "pendingWaiting": "Waiting for network",
   "syncReasonForbidden": "The owner removed your permission to edit it.",
   "syncReasonBlocked": "You were blocked on this horse.",
@@ -424,5 +429,9 @@
   "syncReasonAccessRemoved": "This horse was removed from you; the change wasn't uploaded.",
   "syncReasonHorseDeleted": "It was deleted for everyone; the change wasn't uploaded.",
   "syncReasonInvalid": "The server didn't accept the details. Check them.",
+  "syncReasonWorkoutDeleted": "It was deleted for everyone; your change was not uploaded.",
+  "syncReasonWorkoutNotFound": "The workout no longer exists or you can no longer see it.",
+  "syncReasonHorseLocked": "The workout already has a horse.",
+  "syncReasonLapsLocked": "The laps can no longer be changed.",
   "syncReasonOther": "The server didn't accept it ({code})."
 }

@@ -10,7 +10,10 @@ part 'app_database.g.dart';
 // sincronía lo sube sola. Cada tramo trae sus tablas, y cada cambio de esquema sube `schemaVersion` con su migración probada.
 //
 // Esquema 2 (tramo 3, Caballos; 360 § 5.1): `horse`, `userhorse`, `outbox` y `sync_state`. Solo se agregan tablas.
-@DriftDatabase(tables: [HorseTable, UserHorseTable, OutboxTable, SyncStateTable])
+// Esquema 3 (tramo 4, Trabajos; 04-TRABAJOS § 4.1): `workout`, `userhorseworkout` y `workoutcomment`.
+@DriftDatabase(
+  tables: [HorseTable, UserHorseTable, OutboxTable, SyncStateTable, WorkoutTable, WorkoutMarkTable, WorkoutCommentTable],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openDefault());
 
@@ -24,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   static QueryExecutor _openDefault() => driftDatabase(name: fileName);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -36,6 +39,14 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(userHorseTable);
         await m.createTable(outboxTable);
         await m.createTable(syncStateTable);
+      }
+      // De la 2 a la 3: las tres de Trabajos. Los trabajos ya bajados no existen todavía: la próxima sincronía los trae, porque
+      // el cursor se reinicia (la bajada de Caballos ya pasó sin ellos).
+      if (from < 3) {
+        await m.createTable(workoutTable);
+        await m.createTable(workoutMarkTable);
+        await m.createTable(workoutCommentTable);
+        await customStatement('UPDATE sync_state SET cursor = \'\'');
       }
     },
     // Las llaves foráneas activas (§ 5.1): borrar un caballo borra sus accesos.

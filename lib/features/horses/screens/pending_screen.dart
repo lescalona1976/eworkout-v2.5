@@ -15,6 +15,7 @@ import '../horse_labels.dart';
 import '../horse_models.dart';
 import '../horses_providers.dart';
 import '../horses_repository.dart';
+import '../../workouts/workouts_repository.dart';
 
 // «Por subir» (NUEVO; 360, 5.5; maqueta, entrega 1, cuadro 12): lo que espera la red y lo que el servidor rechazó, con su motivo
 // traducido por `code`. Nada se borra solo: «Reintentar ahora» lo manda de nuevo y «Descartar» (solo en la cuarentena) renuncia
@@ -26,8 +27,21 @@ class PendingScreen extends ConsumerWidget {
     (OutboxEntity.horse, _) when change.horseVersion == 0 => l10n.pendingNewHorse,
     (OutboxEntity.horse, _) => l10n.pendingEdit,
     (OutboxEntity.access, OutboxOp.delete) => l10n.pendingRemove,
+    (WorkoutEntity.workout, OutboxOp.delete) => l10n.pendingWorkoutDelete,
+    (WorkoutEntity.workout, _) when (change.workout?.version ?? 0) == 0 => l10n.pendingNewWorkout,
+    (WorkoutEntity.workout, _) => l10n.pendingWorkoutEdit,
+    (WorkoutEntity.comment, _) => l10n.pendingComment,
     _ => l10n.pendingMark,
   };
+
+  // El nombre de la fila: el caballo; en un trabajo, su caballo (o «Sin caballo») y su fecha.
+  static String titleOf(BuildContext context, AppLocalizations l10n, PendingChange change) {
+    final workout = change.workout;
+    if (!WorkoutEntity.all.contains(change.row.entity) || workout == null) return horseName(l10n, change.horseName);
+    final name = workout.idHorse == null ? l10n.workoutNoHorse : horseName(l10n, change.horseName);
+    final date = DateTime.tryParse(workout.date);
+    return date == null ? name : '$name · ${dateTime(context, date)}';
+  }
 
   Future<void> _discard(BuildContext context, WidgetRef ref, PendingChange change) async {
     final l10n = AppLocalizations.of(context);
@@ -69,6 +83,7 @@ class PendingScreen extends ConsumerWidget {
             _PendingTile(
               change: change,
               kind: kindOf(l10n, change),
+              title: titleOf(context, l10n, change),
               onDiscard: change.quarantined ? () => _discard(context, ref, change) : null,
             ),
             const SizedBox(height: AppSpace.s),
@@ -92,10 +107,11 @@ class PendingScreen extends ConsumerWidget {
 }
 
 class _PendingTile extends StatelessWidget {
-  const _PendingTile({required this.change, required this.kind, this.onDiscard});
+  const _PendingTile({required this.change, required this.kind, required this.title, this.onDiscard});
 
   final PendingChange change;
   final String kind;
+  final String title;
   final VoidCallback? onDiscard;
 
   @override
@@ -122,7 +138,7 @@ class _PendingTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(horseName(l10n, change.horseName), style: AppText.link.copyWith(color: colors.ink)),
+                Text(title, style: AppText.link.copyWith(color: colors.ink)),
                 Text(
                   '$kind · ${dateTime(context, change.row.createdAt)}',
                   style: AppText.small.copyWith(color: colors.muted),

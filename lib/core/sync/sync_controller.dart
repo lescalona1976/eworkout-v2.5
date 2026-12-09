@@ -6,6 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/horses/horses_api.dart';
 import '../../features/horses/horses_repository.dart';
 import '../../features/horses/horses_sync.dart';
+import '../../features/workouts/workouts_api.dart';
+import '../../features/workouts/workouts_repository.dart';
+import '../../features/workouts/workouts_sync.dart';
 import '../api/api_client.dart';
 import '../api/api_failure.dart';
 import '../db/app_database.dart';
@@ -22,12 +25,20 @@ import 'sync_engine.dart';
 final syncEngineProvider = Provider<SyncEngine>((ref) {
   final repository = ref.watch(horsesRepositoryProvider);
   final api = ref.watch(horsesApiProvider);
+  final workouts = ref.watch(workoutsRepositoryProvider);
+  final workoutsApi = ref.watch(workoutsApiProvider);
   return SyncEngine(
     db: ref.watch(appDatabaseProvider),
     api: ref.watch(apiClientProvider),
-    // Trabajos, el calendario y los avisos agregan aquí los suyos.
-    handlers: [HorseSyncHandler(repository, api), AccessSyncHandler(repository, api)],
-    appliers: [HorsesChangeApplier(repository)],
+    // El calendario y los avisos agregan aquí los suyos.
+    handlers: [
+      HorseSyncHandler(repository, api),
+      AccessSyncHandler(repository, api),
+      WorkoutSyncHandler(workouts, workoutsApi),
+      WorkoutMarkSyncHandler(workouts, workoutsApi),
+      WorkoutCommentSyncHandler(workouts, workoutsApi),
+    ],
+    appliers: [HorsesChangeApplier(repository), WorkoutsChangeApplier(workouts)],
   );
 });
 

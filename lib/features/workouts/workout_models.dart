@@ -1,0 +1,300 @@
+import 'dart:convert';
+
+import '../../core/db/app_database.dart';
+import '../../core/sync/outbox.dart';
+import '../horses/horse_models.dart';
+
+// Los trabajos de la 2.5 (04-TRABAJOS; maqueta de Trabajos 2.1). Los valores son los de la base, en inglés; la app los traduce.
+
+// Los valores que acepta el API (04-TRABAJOS, 4.2).
+abstract final class WorkoutValues {
+  static const surfaces = ['Dirt', 'Turf', 'Artificial'];
+  // Los cuatro de la 2.3.1 (Luis, 8-Dic).
+  static const types = ['Gallop', 'Handily', 'Breezing', 'Work'];
+  static const trackConditions = ['fast', 'good', 'yielding', 'soft', 'heavy', 'frozen'];
+  static const distances = [
+    '01 Furlongs',
+    '02 Furlongs',
+    '03 Furlongs',
+    '04 Furlongs',
+    '05 Furlongs',
+    '06 Furlongs',
+    '07 Furlongs',
+    '08 Furlongs',
+    '09 Furlongs',
+    '10 Furlongs',
+    'Gate A',
+    'Gate B',
+  ];
+}
+
+// La salida corta de la pantalla: «5F», «Gate A».
+String distanceShort(String distance) {
+  final match = RegExp(r'^0?(\d+) Furlongs').firstMatch(distance);
+  return match == null ? distance : '${match.group(1)}F';
+}
+
+// Los furlongs de la salida, para el filtro: null en las puertas y lo desconocido.
+int? distanceFurlongs(String distance) =>
+    int.tryParse(RegExp(r'^0?(\d+) Furlongs').firstMatch(distance)?.group(1) ?? '');
+
+// Un lapso como lo manda el API: el número, el parcial, el acumulado y la velocidad (null bajo 5 s, que se muestra «—»).
+class WorkoutLap {
+  const WorkoutLap({required this.lap, required this.timeMs, required this.totalMs, required this.speedMph});
+
+  factory WorkoutLap.fromJson(Map<String, dynamic> json) => WorkoutLap(
+    lap: (json['lap'] as num?)?.toInt() ?? 0,
+    timeMs: (json['timeMs'] as num?)?.toInt() ?? 0,
+    totalMs: (json['totalMs'] as num?)?.toInt() ?? 0,
+    speedMph: (json['speedMph'] as num?)?.toDouble(),
+  );
+
+  final int lap;
+  final int timeMs;
+  final int totalMs;
+  final double? speedMph;
+
+  Map<String, Object?> toJson() => {'lap': lap, 'timeMs': timeMs, 'totalMs': totalMs, 'speedMph': speedMph};
+}
+
+List<WorkoutLap> decodeLaps(String raw) {
+  try {
+    return [for (final item in jsonDecode(raw) as List) WorkoutLap.fromJson(Map<String, dynamic>.from(item as Map))];
+  } catch (_) {
+    return const [];
+  }
+}
+
+// El tiempo como lo muestra la 2.3.1: «12.30» bajo el minuto y «1:01.20» desde el minuto. Nunca el «00:» del frente.
+String formatLapTime(int ms) {
+  final hundredths = (ms / 10).round();
+  final minutes = hundredths ~/ 6000;
+  final seconds = (hundredths % 6000) ~/ 100;
+  final cents = hundredths % 100;
+  final tail = '${seconds.toString().padLeft(minutes > 0 ? 2 : 1, '0')}.${cents.toString().padLeft(2, '0')}';
+  return minutes > 0 ? '$minutes:$tail' : tail;
+}
+
+// Quién ve un archivo (N3): público también va por el enlace; equipo, quienes tienen acceso al caballo; privado, quien lo subió y
+// el dueño.
+enum MediaAudience {
+  public,
+  team,
+  private;
+
+  static MediaAudience parse(Object? value) =>
+      values.firstWhere((audience) => audience.name == '$value', orElse: () => MediaAudience.public);
+}
+
+enum MediaKind { photo, video, audio, other }
+
+// Un archivo del trabajo, como lo manda el API (4.1): la dirección, el tipo, quién lo ve y cuándo se grabó.
+class WorkoutMedia {
+  const WorkoutMedia({
+    required this.url,
+    required this.type,
+    required this.audience,
+    required this.during,
+    required this.uploadedBy,
+    required this.uploadedAt,
+  });
+
+  factory WorkoutMedia.fromJson(Map<String, dynamic> json) => WorkoutMedia(
+    url: '${json['filename'] ?? json['url'] ?? ''}',
+    type: '${json['type'] ?? ''}',
+    audience: MediaAudience.parse(json['audience']),
+    during: json['moment'] == 'during',
+    uploadedBy: '${json['uploadedBy'] ?? ''}',
+    uploadedAt: DateTime.tryParse('${json['uploadedAt'] ?? ''}'),
+  );
+
+  final String url;
+  final String type;
+  final MediaAudience audience;
+  // Los audios: grabados durante el trabajo o después (Luis, 8-Dic).
+  final bool during;
+  final String uploadedBy;
+  final DateTime? uploadedAt;
+
+  MediaKind get kind {
+    final value = type.toLowerCase();
+    if (value.startsWith('image')) return MediaKind.photo;
+    if (value.startsWith('video')) return MediaKind.video;
+    if (value.startsWith('audio')) return MediaKind.audio;
+    return MediaKind.other;
+  }
+}
+
+List<WorkoutMedia> decodeMedia(String? raw) {
+  if (raw == null || raw.isEmpty) return const [];
+  try {
+    final list = jsonDecode(raw);
+    if (list is! List) return const [];
+    return [
+      for (final item in list)
+        if (item is Map) WorkoutMedia.fromJson(Map<String, dynamic>.from(item)),
+    ].where((media) => media.url.isNotEmpty).toList();
+  } catch (_) {
+    return const [];
+  }
+}
+
+// El clima al tomarlo, con las claves de la 2.3.1. Solo lectura.
+class WorkoutWeather {
+  const WorkoutWeather({this.temperature, this.humidity, this.windSpeed, this.windDirection, this.condition});
+
+  final double? temperature;
+  final double? humidity;
+  final double? windSpeed;
+  final String? windDirection;
+  final String? condition;
+
+  static WorkoutWeather? parse(String? raw) {
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final json = jsonDecode(raw);
+      if (json is! Map) return null;
+      double? number(Object? value) => value is num ? value.toDouble() : double.tryParse('${value ?? ''}');
+      final weather = WorkoutWeather(
+        temperature: number(json['temperature']),
+        humidity: number(json['humidity']),
+        windSpeed: number(json['windSpeed']),
+        windDirection: json['windDirection'] as String?,
+        condition: json['condition'] as String?,
+      );
+      return weather.temperature == null && weather.humidity == null && weather.windSpeed == null ? null : weather;
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+// Un trabajo del carrusel: el trabajo, su caballo y mi acceso (si tiene), mis marcas y los comentarios que veo.
+class WorkoutItem {
+  const WorkoutItem({
+    required this.workout,
+    required this.horse,
+    required this.access,
+    required this.mark,
+    required this.idUser,
+    this.removing = false,
+  });
+
+  final WorkoutRow workout;
+  final HorseRow? horse;
+  final UserHorseRow? access;
+  final WorkoutMarkRow? mark;
+  final String idUser;
+  // Borrado, esperando la red.
+  final bool removing;
+
+  String get id => workout.id;
+  bool get horseless => workout.idHorse == null || horse == null;
+  String get horseName => horse?.name ?? '';
+  DateTime? get date => DateTime.tryParse(workout.date);
+  List<WorkoutLap> get laps => decodeLaps(workout.laps);
+  List<WorkoutMedia> get media => decodeMedia(workout.media);
+  WorkoutWeather? get weather => WorkoutWeather.parse(workout.weatherData);
+  int get totalMs => laps.isEmpty ? 0 : laps.last.totalMs;
+  bool get mine => workout.createdBy == idUser;
+  bool get isFavorite => mark?.isFavorite ?? false;
+  bool get isNew => mark?.isNew ?? false;
+  bool get pending => workout.syncState != RowSync.synced || removing;
+  bool get quarantined => workout.syncState == RowSync.quarantine;
+
+  AccessLevel? get level => access == null ? null : AccessLevel.parse(access!.accessType);
+  bool get blocked => level == AccessLevel.blocked;
+  DateTime? get blockedSince =>
+      DateTime.tryParse(access?.accessChangedAt ?? '') ?? DateTime.tryParse(access?.registerDate ?? '');
+
+  // Los permisos de Luis (8-Dic; 04-TRABAJOS § 3). El servidor manda: el teléfono solo esconde botones.
+  // Editar, compartir y borrar: el Owner, cualquiera; el Trainer, los suyos; sin caballo, quien lo hizo.
+  bool get canEdit => horseless ? mine : (level == AccessLevel.owner || (level == AccessLevel.trainer && mine));
+  bool get canShare => canEdit;
+  bool get canDelete => canEdit;
+  // Comentar: quien lo ve, menos el bloqueado. El creador escribe el suyo en el trabajo.
+  bool get canComment => !blocked;
+  // Asignar caballo: solo si no tiene, y quien lo puede editar.
+  bool get canAssign => horseless && mine;
+}
+
+// El filtro del carrusel (cuadro 11): se combinan entre sí.
+enum DistanceBand { short, middle, gates }
+
+enum DateWindow { always, days7, days30, days90 }
+
+class WorkoutFilter {
+  const WorkoutFilter({this.idHorse, this.horseless = false, this.surface, this.band, this.window = DateWindow.always});
+
+  // Un caballo, o «Sin caballo», o todos.
+  final String? idHorse;
+  final bool horseless;
+  final String? surface;
+  final DistanceBand? band;
+  final DateWindow window;
+
+  static const none = WorkoutFilter();
+
+  bool get isEmpty => idHorse == null && !horseless && surface == null && band == null && window == DateWindow.always;
+
+  WorkoutFilter copyWith({
+    Object? idHorse = _keep,
+    bool? horseless,
+    Object? surface = _keep,
+    Object? band = _keep,
+    DateWindow? window,
+  }) => WorkoutFilter(
+    idHorse: idHorse == _keep ? this.idHorse : idHorse as String?,
+    horseless: horseless ?? this.horseless,
+    surface: surface == _keep ? this.surface : surface as String?,
+    band: band == _keep ? this.band : band as DistanceBand?,
+    window: window ?? this.window,
+  );
+
+  bool matches(WorkoutItem item, DateTime now) {
+    if (idHorse != null && item.workout.idHorse != idHorse) return false;
+    if (horseless && !item.horseless) return false;
+    if (surface != null && item.workout.surface != surface) return false;
+    if (band != null) {
+      final furlongs = distanceFurlongs(item.workout.distance);
+      final inBand = switch (band!) {
+        DistanceBand.short => furlongs != null && furlongs <= 3,
+        DistanceBand.middle => furlongs != null && furlongs >= 4 && furlongs <= 6,
+        DistanceBand.gates => item.workout.distance.startsWith('Gate'),
+      };
+      if (!inBand) return false;
+    }
+    final days = switch (window) {
+      DateWindow.always => null,
+      DateWindow.days7 => 7,
+      DateWindow.days30 => 30,
+      DateWindow.days90 => 90,
+    };
+    if (days != null) {
+      final date = item.date;
+      if (date == null || date.isBefore(now.subtract(Duration(days: days)))) return false;
+    }
+    return true;
+  }
+}
+
+const _keep = Object();
+
+// Un comentario que veo: el mío o uno visible de otro. El del creador sale del trabajo.
+class WorkoutComment {
+  const WorkoutComment({
+    required this.idUser,
+    required this.name,
+    required this.text,
+    required this.visible,
+    required this.mine,
+    required this.byCreator,
+  });
+
+  final String idUser;
+  final String name;
+  final String text;
+  final bool visible;
+  final bool mine;
+  final bool byCreator;
+}

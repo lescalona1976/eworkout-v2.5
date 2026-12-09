@@ -1,0 +1,356 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' hide isNull, isNotNull;
+import 'package:drift/native.dart';
+import 'package:eworkout/core/api/api_client.dart';
+import 'package:eworkout/core/db/app_database.dart';
+import 'package:eworkout/core/sync/outbox.dart';
+import 'package:eworkout/core/sync/sync_engine.dart';
+import 'package:eworkout/features/horses/horse_models.dart';
+import 'package:eworkout/features/horses/horses_api.dart';
+import 'package:eworkout/features/horses/horses_repository.dart';
+import 'package:eworkout/features/horses/horses_sync.dart';
+import 'package:eworkout/features/workouts/workout_models.dart';
+import 'package:eworkout/features/workouts/workouts_api.dart';
+import 'package:eworkout/features/workouts/workouts_repository.dart';
+import 'package:eworkout/features/workouts/workouts_sync.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fakes.dart';
+import '../../support/horses_fixtures.dart';
+import '../../support/workouts_fixtures.dart';
+
+// Trabajos en el motor de la sincronía, contra el API simulado (04-TRABAJOS; 360 de Caballos, § 5): la bajada, la ventana de
+// quién ve, subir lo editado, el 409, el borrado, las marcas, los comentarios y el cambio de cuenta. Nada se pierde nunca.
+class _Hooks implements ApiSessionHooks {
+  @override
+  Future<String?> accessToken() async => 'token';
+
+  @override
+  Future<bool> refreshAccess() async => false;
+
+  @override
+  void onSessionKicked() {}
+
+  @override
+  void onUpdateRequired() {}
+
+  @override
+  Future<String> userAgent() async => 'test';
+}
+
+void main() {
+  late AppDatabase db;
+  late FakeApi api;
+  late WorkoutsRepository workouts;
+  late HorsesRepository horses;
+  late SyncEngine engine;
+  var now = DateTime.utc(2026, 12, 8, 15);
+  var ids = 0;
+
+  setUp(() {
+    db = AppDatabase.forTesting(DatabaseConnection(NativeDatabase.memory(), closeStreamsSynchronously: true));
+    api = FakeApi();
+    now = DateTime.utc(2026, 12, 8, 15);
+    ids = 0;
+    horses = HorsesRepository(db, clock: () => now, newId: () => 'id-${++ids}');
+    workouts = WorkoutsRepository(db, clock: () => now, newId: () => 'id-${++ids}');
+    final client = ApiClient(dio: api.dio(), hooks: _Hooks());
+    final horsesApi = HorsesApi(client);
+    final workoutsApi = WorkoutsApi(client);
+    engine = SyncEngine(
+      db: db,
+      api: client,
+      handlers: [
+        HorseSyncHandler(horses, horsesApi),
+        AccessSyncHandler(horses, horsesApi),
+        WorkoutSyncHandler(workouts, workoutsApi),
+        WorkoutMarkSyncHandler(workouts, workoutsApi),
+        WorkoutCommentSyncHandler(workouts, workoutsApi),
+      ],
+      appliers: [HorsesChangeApplier(horses), WorkoutsChangeApplier(workouts)],
+      clock: () => now,
+    );
+  });
+
+  tearDown(() => db.close());
+
+  Map<String, dynamic> body(String route, [int index = -1]) {
+    final calls = api.calls(route);
+    final call = index < 0 ? calls.last : calls[index];
+    return jsonDecode(jsonEncode(call.data)) as Map<String, dynamic>;
+  }
+
+  Future<List<OutboxRow>> outbox() => db.select(db.outboxTable).get();
+
+  Future<List<WorkoutItem>> visible([String idUser = 'u1']) => workouts.watchWorkouts(idUser).first;
+
+  // Un caballo y sus trabajos, como los baja `/sync/changes`.
+  Future<void> seed(List<Map<String, Object?>> changes, {String access = 'Owner', String user = 'u1'}) async {
+    api.on('GET /sync/changes', [
+      FakeReply(200, changesPage([horseChange(accessType: access), ...changes])),
+    ]);
+    await engine.pull(user);
+  }
+
+  test('baja el trabajo con sus lapsos y mis marcas; el carrusel va del más nuevo al más viejo', () async {
+    await seed([
+      workoutChange(id: 'w1', date: '2026-12-01T06:00:00', isNew: true),
+      workoutChange(id: 'w2', date: '2026-12-07T06:00:00'),
+      // Agendado sin lapsos: es del calendario, no del carrusel.
+      workoutChange(id: 'w3', date: '2026-12-09T06:00:00', isCalendar: 1, laps: const []),
+    ]);
+    final list = await visible();
+    expect(list.map((item) => item.id), ['w2', 'w1']);
+    final first = list.last;
+    expect(first.isNew, isTrue);
+    expect(first.horseName, 'Luna Tormenta');
+    expect(first.laps.map((lap) => lap.totalMs), [12300, 24400]);
+    expect(first.totalMs, 24400);
+    expect(first.weather!.temperature, 22.5);
+    expect(first.canEdit, isTrue);
+  });
+
+  test('ventana de quién ve: el Guest desde que entró; el bloqueado, hasta que lo bloquearon', () async {
+    // El acceso de prueba: entró el 3-Dic y cambió el 12-Oct.
+    await seed([
+      workoutChange(id: 'antes', date: '2026-10-01T06:00:00'),
+      workoutChange(id: 'medio', date: '2026-11-01T06:00:00'),
+      workoutChange(id: 'despues', date: '2026-12-05T06:00:00'),
+    ], access: 'Guest');
+    expect((await visible()).map((item) => item.id), ['despues']);
+    expect((await visible()).single.canEdit, isFalse);
+    expect((await visible()).single.canComment, isTrue);
+
+    await seed(const [], access: 'Blocked');
+    final blocked = await visible();
+    expect(blocked.map((item) => item.id), ['antes']);
+    expect(blocked.single.blocked, isTrue);
+    expect(blocked.single.canComment, isFalse);
+  });
+
+  test('sin caballo: solo lo ve quien lo hizo, y solo él lo edita y le asigna caballo', () async {
+    await seed([workoutChange(id: 'mio', idHorse: null), workoutChange(id: 'ajeno', idHorse: null, createdBy: 'u9')]);
+    final list = await visible();
+    expect(list.map((item) => item.id), ['mio']);
+    expect(list.single.horseless, isTrue);
+    expect(list.single.canEdit, isTrue);
+    expect(list.single.canAssign, isTrue);
+  });
+
+  test('el Trainer edita los suyos y no los ajenos', () async {
+    await seed([
+      workoutChange(id: 'suyo', createdBy: 'u1', date: '2026-12-02T06:00:00'),
+      workoutChange(id: 'ajeno', createdBy: 'u9'),
+    ], access: 'Trainer');
+    final byId = {for (final item in await visible()) item.id: item};
+    expect(byId['suyo']!.canEdit, isTrue);
+    expect(byId['ajeno']!.canEdit, isFalse);
+    expect(byId['ajeno']!.canDelete, isFalse);
+  });
+
+  test('editar sube solo lo cambiado con baseVersion y toma la versión de la respuesta', () async {
+    await seed([workoutChange()]);
+    await workouts.updateFields('u1', 'w1', {'trainer': 'Carlos Vega', 'surface': 'Dirt'});
+    expect(decodeDirty((await workouts.workoutRow('w1'))!.dirtyFields), {'trainer'});
+    expect((await visible()).single.pending, isTrue);
+
+    api.on('PUT /workouts/w1', [FakeReply(200, workoutView(trainer: 'Carlos Vega', version: 4))]);
+    final report = await engine.push('u1');
+    expect(report.sent, 1);
+    expect(body('PUT /workouts/w1'), {'baseVersion': 3, 'trainer': 'Carlos Vega'});
+    final row = (await workouts.workoutRow('w1'))!;
+    expect(row.version, 4);
+    expect(row.syncState, RowSync.synced);
+    expect(await outbox(), isEmpty);
+  });
+
+  test('409: fusiona por campos (lo mío se queda, lo demás del servidor) y reintenta con la versión nueva', () async {
+    await seed([workoutChange()]);
+    await workouts.updateFields('u1', 'w1', {'trainer': 'Carlos Vega'});
+    api.on('PUT /workouts/w1', [
+      FakeReply.error(409, 'VERSION_CONFLICT', details: workoutView(surface: 'Turf', version: 6)),
+      FakeReply(200, workoutView(trainer: 'Carlos Vega', surface: 'Turf', version: 7)),
+    ]);
+    await engine.push('u1');
+    expect(api.calls('PUT /workouts/w1'), hasLength(2));
+    expect(body('PUT /workouts/w1'), {'baseVersion': 6, 'trainer': 'Carlos Vega'});
+    final row = (await workouts.workoutRow('w1'))!;
+    expect(row.surface, 'Turf');
+    expect(row.trainer, 'Carlos Vega');
+    expect(row.version, 7);
+  });
+
+  test('el alta del cronómetro sube completa, con los acumulados en segundos', () async {
+    final id = await workouts.create(
+      'u1',
+      date: '2026-12-08T06:42:10',
+      idHorse: null,
+      lapTotalsMs: const [12300, 24400],
+      fields: const {'surface': 'Dirt', 'distance': '02 Furlongs'},
+    );
+    final laps = decodeLaps((await workouts.workoutRow(id))!.laps);
+    expect(laps.map((lap) => lap.timeMs), [12300, 12100]);
+    expect(laps.first.speedMph, 36.59);
+
+    api.on('PUT /workouts/$id', [FakeReply(201, workoutView(id: id, idHorse: null, version: 2))]);
+    await engine.push('u1');
+    final sent = body('PUT /workouts/$id');
+    expect(sent['baseVersion'], 0);
+    expect(sent['laps'], [12.3, 24.4]);
+    expect(sent['date'], '2026-12-08T06:42:10');
+    expect(sent['surface'], 'Dirt');
+    expect(sent.containsKey('idHorse'), isFalse);
+    expect(sent.containsKey('trainer'), isFalse);
+    expect((await workouts.workoutRow(id))!.version, 2);
+  });
+
+  test('un trabajo de un caballo que no ha subido espera a su caballo', () async {
+    final idHorse = await horses.create('u1', const HorseDraft(name: 'Canela', gender: 'filly', color: 'Chestnut'));
+    final id = await workouts.create('u1', date: '2026-12-08T06:42:10', idHorse: idHorse, lapTotalsMs: const [12300]);
+    // Sin red para el caballo: el trabajo espera y no cuenta intento.
+    await engine.push('u1');
+    expect(api.calls('PUT /workouts/$id'), isEmpty);
+    final row = (await outbox()).firstWhere((row) => row.entity == WorkoutEntity.workout);
+    expect(row.attempts, 0);
+  });
+
+  test('borrar se esconde ya y se borra al subir; si nunca subió, se va sin red', () async {
+    await seed([workoutChange()]);
+    await workouts.delete('u1', 'w1');
+    expect(await visible(), isEmpty);
+    api.on('DELETE /workouts/w1', [
+      FakeReply(200, {'removed': true}),
+    ]);
+    await engine.push('u1');
+    expect(api.calls('DELETE /workouts/w1'), hasLength(1));
+    expect(await workouts.workoutRow('w1'), isNull);
+
+    final id = await workouts.create('u1', date: '2026-12-08T06:42:10', lapTotalsMs: const [12300]);
+    await workouts.delete('u1', id);
+    expect(await workouts.workoutRow(id), isNull);
+    expect(await outbox(), isEmpty);
+  });
+
+  test('la baja que llega: sin cambios míos se va; con cambios sin subir queda en cuarentena', () async {
+    await seed([workoutChange(id: 'w1'), workoutChange(id: 'w2', date: '2026-12-06T06:00:00')]);
+    await workouts.updateFields('u1', 'w2', {'trainer': 'Carlos Vega'});
+    api.on('GET /sync/changes', [
+      FakeReply(200, changesPage([workoutRemoved('w1'), workoutRemoved('w2')])),
+    ]);
+    await engine.pull('u1');
+    expect(await workouts.workoutRow('w1'), isNull);
+    final kept = (await workouts.workoutRow('w2'))!;
+    expect(kept.syncState, RowSync.quarantine);
+    expect(kept.quarantineCode, WorkoutCodes.workoutDeleted);
+    expect((await outbox()).single.state, OutboxState.quarantine);
+    expect(await visible(), isEmpty);
+  });
+
+  test('favorito sube por /me y espera mientras el trabajo no haya subido', () async {
+    await seed([workoutChange(isNew: true)]);
+    await workouts.markSeen('u1', 'w1');
+    await workouts.setFavorite('u1', 'w1', true);
+    expect((await visible()).single.isFavorite, isTrue);
+    api.on('PUT /workouts/w1/me', [FakeReply(200, workoutView(isFavorite: true))]);
+    await engine.push('u1');
+    expect(body('PUT /workouts/w1/me'), {'isFavorite': true, 'isNew': false});
+    expect((await workouts.markRow('u1', 'w1'))!.syncState, RowSync.synced);
+  });
+
+  test('comentarios: el creador escribe en el trabajo; los demás, el suyo por /comments/me', () async {
+    await seed([workoutChange(createdBy: 'u9'), commentChange(id: 'c-otro', idUser: 'u3')]);
+    now = now.add(const Duration(hours: 1));
+    await workouts.saveComment('u1', 'w1', text: 'Muy bien', visible: true, firstName: 'Ana', lastName: 'Rojas');
+    var list = await workouts.comments('u1', 'w1');
+    expect(list.map((comment) => comment.text), ['Salió muy suelta.', 'Muy bien']);
+    expect(list.last.mine, isTrue);
+
+    api.on('PUT /workouts/w1/comments/me', [
+      FakeReply(200, commentJson(id: 'id-1', idUser: 'u1', comments: 'Muy bien')),
+    ]);
+    await engine.push('u1');
+    expect(body('PUT /workouts/w1/comments/me'), {'id': 'id-1', 'comments': 'Muy bien', 'isVisibleComments': 1});
+
+    await workouts.deleteComment('u1', 'w1');
+    list = await workouts.comments('u1', 'w1');
+    expect(list.map((comment) => comment.text), ['Salió muy suelta.']);
+    api.on('DELETE /workouts/w1/comments/me', [
+      FakeReply(200, {'removed': true}),
+    ]);
+    await engine.push('u1');
+    expect(await workouts.commentRow('u1', 'w1'), isNull);
+
+    // El de otro que se volvió privado llega vacío y se quita; su baja también.
+    api.on('GET /sync/changes', [
+      FakeReply(200, changesPage([workoutRemoved('w1', reason: 'comment', idComment: 'c-otro')])),
+    ]);
+    await engine.pull('u1');
+    expect(await workouts.comments('u1', 'w1'), isEmpty);
+  });
+
+  test('el comentario del creador va en el PUT del trabajo', () async {
+    await seed([workoutChange()]);
+    // Privado ya lo era: solo sube el texto.
+    await workouts.saveComment('u1', 'w1', text: 'Buen trabajo', visible: false);
+    api.on('PUT /workouts/w1', [FakeReply(200, workoutView(comments: 'Buen trabajo', version: 4))]);
+    await engine.push('u1');
+    expect(body('PUT /workouts/w1'), {'baseVersion': 3, 'comments': 'Buen trabajo'});
+    final list = await workouts.comments('u1', 'w1');
+    expect(list.single.byCreator, isTrue);
+  });
+
+  test('un comentario que baja antes que su trabajo no se pierde', () async {
+    api.on('GET /sync/changes', [
+      FakeReply(200, changesPage([horseChange(), commentChange(), workoutChange(createdBy: 'u9')])),
+    ]);
+    await engine.pull('u1');
+    expect((await workouts.comments('u1', 'w1')).map((comment) => comment.name), ['Pedro Mora']);
+  });
+
+  test('la baja de un caballo trae idHorse y no toca los trabajos; la de un trabajo no toca los caballos', () async {
+    await seed([workoutChange()]);
+    api.on('GET /sync/changes', [
+      FakeReply(200, changesPage([workoutRemoved('w1')])),
+    ]);
+    await engine.pull('u1');
+    expect(await horses.horseRow('h1'), isNotNull);
+    expect(await workouts.workoutRow('w1'), isNull);
+  });
+
+  test('cambio de cuenta: se van los trabajos que la nueva no ve; lo pendiente se queda', () async {
+    await seed([workoutChange(id: 'w1'), workoutChange(id: 'w2', idHorse: null, date: '2026-12-02T06:00:00')]);
+    await workouts.updateFields('u1', 'w2', {'trainer': 'Carlos Vega'});
+    await engine.prepareAccount('u2');
+    expect(await workouts.workoutRow('w1'), isNull);
+    expect(await workouts.workoutRow('w2'), isNotNull);
+    expect(await visible('u2'), isEmpty);
+  });
+
+  test('«Por subir» nombra el trabajo por su caballo y su fecha', () async {
+    await seed([workoutChange()]);
+    await workouts.updateFields('u1', 'w1', {'trainer': 'Carlos Vega'});
+    final pending = await horses.watchPending('u1').first;
+    expect(pending.single.row.entity, WorkoutEntity.workout);
+    expect(pending.single.horseName, 'Luna Tormenta');
+    expect(pending.single.workout!.date, '2026-12-07T06:42:10');
+  });
+
+  test('los valores del modelo: tiempos, salidas y filtro', () async {
+    expect(formatLapTime(12300), '12.30');
+    expect(formatLapTime(61200), '1:01.20');
+    expect(distanceShort('05 Furlongs'), '5F');
+    expect(distanceShort('Gate A'), 'Gate A');
+    await seed([
+      workoutChange(id: 'w1', date: '2026-12-07T06:00:00'),
+      workoutChange(id: 'w2', idHorse: null, date: '2026-09-01T06:00:00'),
+    ]);
+    final list = await visible();
+    final at = DateTime(2026, 12, 8);
+    expect(list.where((item) => const WorkoutFilter(horseless: true).matches(item, at)).map((i) => i.id), ['w2']);
+    expect(list.where((item) => const WorkoutFilter(window: DateWindow.days30).matches(item, at)).map((i) => i.id), [
+      'w1',
+    ]);
+    expect(list.where((item) => const WorkoutFilter(band: DistanceBand.middle).matches(item, at)), hasLength(2));
+  });
+}

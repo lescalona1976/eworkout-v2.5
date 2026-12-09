@@ -42,8 +42,10 @@ class HorseGenderIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (gender) {
-    HorseGender.stallion || HorseGender.colt => AppMdiIcon('gender-male', size: size, color: AppChronometerPalette.sexMale),
-    HorseGender.mare || HorseGender.filly => AppMdiIcon('gender-female', size: size, color: AppChronometerPalette.sexFemale),
+    HorseGender.stallion ||
+    HorseGender.colt => AppMdiIcon('gender-male', size: size, color: AppChronometerPalette.sexMale),
+    HorseGender.mare ||
+    HorseGender.filly => AppMdiIcon('gender-female', size: size, color: AppChronometerPalette.sexFemale),
     HorseGender.gelding => AppMdiIcon('gender-male-female', size: size, color: AppChronometerPalette.sexGelding),
     HorseGender.unassigned => Icon(Icons.help_outline_rounded, size: size, color: context.colors.muted),
   };

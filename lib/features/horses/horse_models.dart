@@ -145,12 +145,15 @@ class HorseDraft {
 
 // Una fila de «Por subir».
 class PendingChange {
-  const PendingChange({required this.row, required this.horseName, required this.horseVersion});
+  const PendingChange({required this.row, required this.horseName, required this.horseVersion, this.workout});
 
   final OutboxRow row;
+  // El del caballo, o el del caballo del trabajo.
   final String horseName;
   // 0: el alta todavía no subió.
   final int horseVersion;
+  // Un cambio de Trabajos: el trabajo, para su fecha y si ya subió.
+  final WorkoutRow? workout;
 
   bool get quarantined => row.state == OutboxState.quarantine;
 }

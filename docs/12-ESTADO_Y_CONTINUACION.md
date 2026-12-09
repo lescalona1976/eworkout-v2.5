@@ -84,6 +84,15 @@
      - **la página `/w/:código`:** maqueta entrega 2 aprobada (19:25), con las 5 propuestas de «recibir un trabajo»; falta implementarla en el API, sobre el marco `page.ts` de las páginas públicas;
      - **abierto para Luis:** apuntar el push de producción a la cuenta de servicio del droplet (04 § 9.5);
      - **sigue (Luis, 8-Dic, 20:00):** Postman de Trabajos y, enseguida, **las pantallas de Trabajos en Flutter** con la maqueta 2.1 y la navegación v3 ya aprobadas. Las maquetas de Trabajos no se rehacen.
+     - **Postman de Trabajos: 68/68 (20:04).**
+     - **La capa de datos de Trabajos en el teléfono está hecha (8-Dic, 20:33).** Está en `lib/features/workouts/`:
+       - drift con esquema 3: `workout` (con los lapsos en JSON), `userhorseworkout` y `workoutcomment`. Al migrar, el cursor vuelve a cero para bajar todo;
+       - la regla de quién ve, igual que en el servidor;
+       - la cola: el trabajo (orden 2, espera a su caballo), las marcas y el comentario (orden 3);
+       - la bajada: `workout`, `comment` y `removed`;
+       - «Por subir» ya nombra los trabajos;
+       - 18 pruebas en `test/features/workouts/`; el total pasa a 141, con el análisis limpio.
+     - **Sigue:** el carrusel con sus pestañas Trabajo, Galería y Datos, y sus hojas. Después, la navegación v3 y la tarjeta del caballo con su último trabajo.
    - **Al construir:** `ChronometerScreen` ya no es provisional a pantalla completa con barra. La pestaña 0 abre el cronómetro sin barra. La palabra «Entrenar» (`horseTrain`) pasa a «Cronómetro».
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):
