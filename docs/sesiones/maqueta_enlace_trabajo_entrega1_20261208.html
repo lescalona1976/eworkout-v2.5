@@ -1,0 +1,226 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enlace de un trabajo (/w/), entrega 1 · 8-Dic-2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+/* El marco de la maqueta (no es parte de la página). */
+body{margin:0;background:#E7E1D7;color:#1F1B13;font-family:"Libre Franklin",system-ui,sans-serif;font-size:14px;line-height:1.5;padding:22px 14px 60px}
+.wrap{max-width:1320px;margin:0 auto}
+.wrap>h1{font-size:22px;margin:0 0 4px}.wrap>h2{font-size:17px;margin:30px 0 6px}
+.lead{color:#4D4639;max-width:100ch;margin:0 0 8px}
+table.w{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px;margin:6px 0}
+table.w th,table.w td{padding:7px 11px;border-bottom:1px solid #D0C5B4;text-align:left;vertical-align:top}
+table.w th{background:#F7ECDF}
+.frames{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:12px}
+.frame{width:390px}
+.cap{font-weight:700;margin-bottom:8px;min-height:58px}.cap small{display:block;font-weight:400;color:#4D4639;font-size:12.5px}
+.phone{border-radius:30px;overflow:hidden;border:1px solid #CFC5B5;box-shadow:0 10px 28px rgba(0,0,0,.14);height:820px;overflow-y:auto;position:relative}
+.urlbar{position:sticky;top:0;z-index:3;background:#F2F2F2;border-bottom:1px solid #ddd;font:12px system-ui;color:#555;padding:8px 12px;display:flex;gap:6px;align-items:center}
+.urlbar b{color:#111;font-weight:600}
+.q{background:#FFF3D6;border-left:4px solid #DAA520;padding:8px 12px;border-radius:8px;margin:8px 0;max-width:100ch}
+
+/* ===== La página, como la serviría el API 2.0 (molde: sharePage.ts de eAuction 2.0) ===== */
+.pg{--ground:#F6F1E8;--card:#fff;--ink:#1F1B13;--muted:#5E5446;--line:#E3D9C9;--soft:#FBF5EA;--mode:#78590C;--accent:#DAA520;--on-mode:#fff;--plate:#fff;--off:#8A8174;--focus:#0065ce;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Libre Franklin","Helvetica Neue",Arial,sans-serif;
+  background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;padding:18px 16px 30px;display:grid;gap:16px}
+.pg.dark{--ground:#15120C;--card:#211D15;--ink:#EDE6DA;--muted:#B5AA98;--line:#383126;--soft:#2A251B;--mode:#E9C46A;--accent:#DAA520;--on-mode:#241A00;--plate:#fff}
+.pg .brand{display:flex;align-items:center;gap:12px}
+.pg .brand img{width:64px;height:64px;border-radius:16px;background:var(--plate);padding:4px;box-shadow:0 1px 2px rgba(40,30,10,.12);flex:none}
+.pg .brand div{display:grid;line-height:1.15}.pg .brand b{font-family:var(--display);font-size:22px;letter-spacing:.04em}.pg .brand span{font-size:12.5px;color:var(--muted)}
+.pg .sheet{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px;box-shadow:0 1px 2px rgba(40,30,10,.08)}
+.pg h1{font-family:var(--display);font-weight:700;font-size:27px;line-height:1.1;margin:0}
+.pg .sheet p{margin:0;color:var(--muted)}
+.pg .head{display:flex;gap:14px;align-items:center}
+.pg .tag{flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--plate);border:5px solid var(--accent);color:#111}
+.pg .tag img{width:46px;height:46px}
+.pg .tag.off{border-color:var(--off);filter:grayscale(1)}
+.pg .when{font-size:13.5px;color:var(--muted)}
+.pg .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pg .stat{background:var(--soft);border-radius:12px;padding:8px 10px;display:grid}
+.pg .stat b{font-family:var(--display);font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.pg .stat span{font-size:12px;color:var(--muted)}
+.pg .card{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;gap:10px;border:1px solid var(--line)}
+.pg h2{font-family:var(--display);font-size:21px;margin:0;display:flex;align-items:center;gap:8px}
+.pg h2 img{width:26px;height:26px}
+.pg table.laps{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14.5px}
+.pg table.laps th{font:600 12px var(--body);color:var(--muted);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+.pg table.laps th:first-child,.pg table.laps td:first-child{text-align:left}
+.pg table.laps td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+.pg table.laps tr.best td{color:var(--mode);font-weight:600}
+.pg table.laps tfoot td{font-weight:600;border-bottom:0}
+.pg .track{border-radius:12px;background:var(--soft);padding:8px;display:grid;place-items:center}
+.pg dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14px}
+.pg dt{color:var(--muted)}.pg dd{margin:0}
+.pg .ped{font-size:14px}.pg .ped b{font-weight:600}.pg .ped .x{color:var(--muted)}
+.pg .bar{display:flex;align-items:center;justify-content:space-between}
+.pg .nav{display:flex;gap:8px;align-items:center}.pg .nav span{font-size:13px;color:var(--muted);min-width:7ch;text-align:center}
+.pg .nav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.pg .rail{display:grid;grid-auto-flow:column;grid-auto-columns:88%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.pg .shot{scroll-snap-align:start;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#000;position:relative}
+.pg .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.pg .shot .play{position:absolute;inset:0;display:grid;place-items:center}
+.pg .shot .play i{width:62px;height:62px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff;font-style:normal;font-size:26px}
+.pg .shot .lbl{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:8px}
+.pg .audio{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 10px}
+.pg .audio .pb{width:38px;height:38px;border-radius:50%;background:var(--mode);color:var(--on-mode);display:grid;place-items:center;flex:none}
+.pg .audio .wave{flex:1;height:22px;background:repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 5px);opacity:.45;border-radius:3px}
+.pg .audio small{color:var(--muted);font-variant-numeric:tabular-nums}
+.pg .install{display:grid;gap:8px}.pg .install span{font-size:13.5px;color:var(--muted)}
+.pg .stores{display:flex;gap:10px;flex-wrap:wrap}
+.pg .store{height:44px;border-radius:9px;background:#000;color:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;font:600 13px system-ui}
+.pg .store small{display:block;font-size:9.5px;font-weight:400}
+.pg .note{margin:0;font-size:12.5px;color:var(--muted)}
+.pg .btn{display:block;text-align:center;font:600 16px var(--body);padding:13px 16px;border-radius:12px;background:var(--mode);color:var(--on-mode)}
+
+/* WhatsApp */
+.wa{background:#E5DDD5;border-radius:22px;padding:16px;height:420px;font-family:system-ui}
+.bubble{background:#DCF8C6;border-radius:10px;padding:5px;max-width:300px;margin-left:auto;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.og{background:#F0F0F0;border-radius:7px;overflow:hidden}
+.og img{width:100%;height:150px;object-fit:cover;display:block}
+.og div{padding:7px 9px;font-size:13px}.og b{display:block}.og span{color:#555;font-size:12px}.og em{color:#888;font-size:11px;font-style:normal}
+.bubble p{margin:6px 6px 2px;font-size:14px;color:#027eb5;word-break:break-all}
+</style></head><body><div class="wrap">
+
+<h1>Enlace de un trabajo: la página <code>/w/&lt;código&gt;</code> · entrega 1</h1>
+<p class="lead">Es lo que ve quien recibe el enlace de un trabajo, sin cuenta y desde el navegador. Sale de <code>GET /v2/share-links/workout/:code</code>, que ya está certificado (04 § 4.7). Datos inventados.
+Molde: la página de compartir de eAuction 2.0 (<code>sharePage.ts</code>, aprobada el 9-Nov), con la marca y el dorado de eWorkout.</p>
+
+<h2>Resuelto por precedente</h2>
+<table class="w">
+<tr><th>Qué</th><th>Cómo</th><th>Fuente</th></tr>
+<tr><td>Estructura</td><td>Marca arriba (logo de 64 px sobre placa blanca), ficha de quién comparte, bloques, insignias de las tiendas y nota al pie</td><td>eAuction, <code>sharePage.ts</code></td></tr>
+<tr><td>Idioma</td><td>Español si el teléfono lo prefiere; si no, inglés</td><td>eAuction, <code>pageLang</code></td></tr>
+<tr><td>Modo oscuro</td><td>Sigue al teléfono (cuadro 4)</td><td>eAuction</td></tr>
+<tr><td>Privacidad</td><td><code>noindex</code>, sin caché, sin referer; política de contenido estricta; fotos y videos solo de nuestro bucket</td><td>eAuction, <code>sendPage</code> y <code>pageSecurityPolicy</code></td></tr>
+<tr><td>Qué se muestra</td><td>«Información básica» siempre: caballo, fecha, distancia, tiempo y parciales. «Más información» si se pidió: entrenador, jinete, tipo, hipódromo, pista y estado. Fotos, videos y audios si se eligieron, y solo los públicos</td><td>Textos de la 2.3.1 (<code>basicInformationDetail</code>, <code>moreInformationDetail</code>); 04 § 4.7</td></tr>
+<tr><td>Nunca</td><td>Comentarios, clima, archivos privados o de equipo, correo de quien comparte</td><td>04 § 4.7; la página del API 1 tampoco los mostraba</td></tr>
+<tr><td>Parciales</td><td>Columnas de la página del API 1: parcial, acumulado y mph, con «00:» quitado al frente</td><td><code>workout_share.ejs</code> del droplet</td></tr>
+<tr><td>Enlace que ya no sirve</td><td>Una sola página «No encontramos este trabajo», sin decir por qué (cuadro 3)</td><td>eAuction, <code>closedPage('missing')</code></td></tr>
+</table>
+
+<div class="frames">
+
+<!-- 1. Todo -->
+<div class="frame"><div class="cap">1 · Con todo: básico, «Más información», fotos, video y audio<small>Lo que el API 1 prometía en la 2.3.1 y su página nunca mostró.</small></div>
+<div class="phone"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/w/gIKU…</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CRONÓMETRO</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag"><img src="maqueta_assets/caballo_karelis.png" alt=""></div>
+      <h1>Ana Rojas te compartió un trabajo de Luna Dorada</h1></div>
+    <div class="when">Lunes 7 de diciembre de 2026 · 6:42 a. m.</div>
+    <div class="stats">
+      <div class="stat"><b>1:01.60</b><span>Tiempo</span></div>
+      <div class="stat"><b>5 F</b><span>Distancia</span></div>
+      <div class="stat"><b>36,98</b><span>mph máx.</span></div>
+    </div>
+  </main>
+
+  <section class="card"><h2><img src="maqueta_assets/cronometro_karelis.png" alt="">Parciales</h2>
+    <table class="laps"><thead><tr><th>Parcial</th><th>Tiempo</th><th>Acumulado</th><th>mph</th></tr></thead><tbody>
+    <tr><td>1</td><td>12.60</td><td>12.60</td><td>35,51</td></tr>
+    <tr><td>2</td><td>12.40</td><td>25.00</td><td>36,09</td></tr>
+    <tr><td>3</td><td>12.20</td><td>37.20</td><td>36,67</td></tr>
+    <tr class="best"><td>4</td><td>12.10</td><td>49.30</td><td>36,98</td></tr>
+    <tr><td>5</td><td>12.30</td><td>1:01.60</td><td>36,37</td></tr>
+    </tbody><tfoot><tr><td>Total</td><td></td><td>1:01.60</td><td></td></tr></tfoot></table>
+    <div class="track"><svg width="300" height="150" viewBox="0 0 300 150" aria-label="Diagrama de la pista">
+      <rect x="20" y="20" width="260" height="110" rx="55" fill="none" stroke="#CDBF9F" stroke-width="16"/>
+      <path d="M 225 130 L 75 130 A 55 55 0 0 1 75 20 L 150 20" fill="none" stroke="#DAA520" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="225" cy="130" r="7" fill="#78590C"/><circle cx="150" cy="20" r="7" fill="#1F1B13"/>
+      <text x="225" y="112" font-size="11" text-anchor="middle" fill="#5E5446">Salida</text><text x="150" y="44" font-size="11" text-anchor="middle" fill="#5E5446">Meta</text>
+    </svg></div>
+  </section>
+
+  <section class="card"><h2>El trabajo</h2>
+    <dl><dt>Entrenador</dt><dd>Carlos Méndez</dd><dt>Jinete</dt><dd>J. Pérez</dd><dt>Tipo</dt><dd>Breezing</dd>
+    <dt>Hipódromo</dt><dd>Gulfstream Park</dd><dt>Pista</dt><dd>Arena (Dirt) · rápida</dd></dl></section>
+
+  <section class="card"><h2>El caballo</h2>
+    <div><b style="font-family:var(--display);font-size:22px">Luna Dorada</b><div class="when">Potra · castaña · nacida el 3 mar 2024</div></div>
+    <div class="ped"><b>Gun Runner</b> <span class="x">× <b>Golden Dawn</b></span></div></section>
+
+  <section class="card"><div class="bar"><h2>Fotos y video</h2><div class="nav"><button>‹</button><span>1 de 3</span><button>›</button></div></div>
+    <div class="rail">
+      <div class="shot"><img src="maqueta_assets/bg_16.jpg" alt=""><span class="lbl">Foto</span></div>
+      <div class="shot"><img src="maqueta_assets/bg_24.jpg" alt=""><div class="play"><i>▶</i></div><span class="lbl">Video · 0:48</span></div>
+      <div class="shot"><img src="maqueta_assets/bg_29.jpg" alt=""><span class="lbl">Foto</span></div>
+    </div></section>
+
+  <section class="card"><h2>Notas de voz</h2>
+    <div class="audio"><span class="pb">▶</span><span class="wave"></span><small>0:21</small></div>
+    <div class="audio"><span class="pb">▶</span><span class="wave"></span><small>0:09</small></div></section>
+
+  <div class="install"><span>¿Cronometras tus caballos? Descarga EquiTime Cronómetro.</span>
+    <div class="stores"><span class="store"> <span><small>Descárgalo en el</small>App Store</span></span><span class="store">▶ <span><small>Disponible en</small>Google Play</span></span></div></div>
+  <p class="note">Aquí ves lo que Ana Rojas eligió compartir. Las notas y los comentarios se quedan en la app.</p>
+</div></div></div>
+
+<!-- 2. Básico -->
+<div class="frame"><div class="cap">2 · Solo lo básico<small>Sin «Más información» ni archivos: lo mínimo que siempre va. Sin caballo asignado, el título dice «un trabajo» y no hay bloque del caballo.</small></div>
+<div class="phone"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/w/Qm9w…</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CRONÓMETRO</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag"><img src="maqueta_assets/caballo_karelis.png" alt=""></div>
+      <h1>Ana Rojas te compartió un trabajo de Luna Dorada</h1></div>
+    <div class="when">Lunes 7 de diciembre de 2026 · 6:42 a. m.</div>
+    <div class="stats"><div class="stat"><b>1:01.60</b><span>Tiempo</span></div><div class="stat"><b>5 F</b><span>Distancia</span></div><div class="stat"><b>36,98</b><span>mph máx.</span></div></div>
+  </main>
+  <section class="card"><h2><img src="maqueta_assets/cronometro_karelis.png" alt="">Parciales</h2>
+    <table class="laps"><thead><tr><th>Parcial</th><th>Tiempo</th><th>Acumulado</th><th>mph</th></tr></thead><tbody>
+    <tr><td>1</td><td>12.60</td><td>12.60</td><td>35,51</td></tr><tr><td>2</td><td>12.40</td><td>25.00</td><td>36,09</td></tr>
+    <tr><td>3</td><td>12.20</td><td>37.20</td><td>36,67</td></tr><tr class="best"><td>4</td><td>12.10</td><td>49.30</td><td>36,98</td></tr>
+    <tr><td>5</td><td>12.30</td><td>1:01.60</td><td>36,37</td></tr></tbody></table></section>
+  <section class="card"><h2>El caballo</h2>
+    <div><b style="font-family:var(--display);font-size:22px">Luna Dorada</b><div class="when">Potra · castaña · nacida el 3 mar 2024</div></div>
+    <div class="ped"><b>Gun Runner</b> <span class="x">× <b>Golden Dawn</b></span></div></section>
+  <div class="install"><span>¿Cronometras tus caballos? Descarga EquiTime Cronómetro.</span>
+    <div class="stores"><span class="store"> <span><small>Descárgalo en el</small>App Store</span></span><span class="store">▶ <span><small>Disponible en</small>Google Play</span></span></div></div>
+  <p class="note">Aquí ves lo que Ana Rojas eligió compartir. Las notas y los comentarios se quedan en la app.</p>
+</div></div></div>
+
+<!-- 3. Cerrado -->
+<div class="frame"><div class="cap">3 · El enlace ya no sirve<small>Código mal copiado, trabajo borrado, agendado que aún no se corre, o quien lo compartió ya no puede. Responde 404 y no dice cuál.</small></div>
+<div class="phone" style="height:520px"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/w/xxxx…</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CRONÓMETRO</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag off"><img src="maqueta_assets/cronometro_karelis.png" alt=""></div><h1>No encontramos este trabajo</h1></div>
+    <p>Puede que lo hayan borrado o que el enlace esté incompleto. Si lo copiaste de un mensaje, ábrelo desde el mensaje original, o pide que te lo compartan otra vez.</p>
+  </main>
+  <div class="install"><span>¿Cronometras tus caballos? Descarga EquiTime Cronómetro.</span>
+    <div class="stores"><span class="store"> <span><small>Descárgalo en el</small>App Store</span></span><span class="store">▶ <span><small>Disponible en</small>Google Play</span></span></div></div>
+</div></div></div>
+
+<!-- 4. Oscuro, inglés -->
+<div class="frame"><div class="cap">4 · Teléfono en inglés y en modo oscuro<small>Los mismos bloques; los textos de la 2.3.1 en inglés.</small></div>
+<div class="phone" style="height:620px"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/w/gIKU…</div>
+<div class="pg dark">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Horse workout stopwatch</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag"><img src="maqueta_assets/caballo_karelis.png" alt=""></div><h1>Ana Rojas shared a workout of Luna Dorada with you</h1></div>
+    <div class="when">Monday, December 7, 2026 · 6:42 AM</div>
+    <div class="stats"><div class="stat"><b>1:01.60</b><span>Time</span></div><div class="stat"><b>5 F</b><span>Distance</span></div><div class="stat"><b>36.98</b><span>top mph</span></div></div>
+  </main>
+  <section class="card"><h2><img src="maqueta_assets/cronometro_karelis.png" alt="">Laps</h2>
+    <table class="laps"><thead><tr><th>Lap</th><th>Time</th><th>Total</th><th>mph</th></tr></thead><tbody>
+    <tr><td>1</td><td>12.60</td><td>12.60</td><td>35.51</td></tr><tr><td>2</td><td>12.40</td><td>25.00</td><td>36.09</td></tr>
+    <tr><td>3</td><td>12.20</td><td>37.20</td><td>36.67</td></tr></tbody></table></section>
+</div></div></div>
+
+<!-- 5. WhatsApp -->
+<div class="frame"><div class="cap">5 · Cómo se ve al mandarlo por WhatsApp<small>Vista previa con etiquetas Open Graph, como el enlace del dossier en eAuction: la primera foto pública, o el logo si no hay.</small></div>
+<div class="wa"><div class="bubble"><div class="og"><img src="maqueta_assets/bg_16.jpg" alt=""><div><b>Trabajo de Luna Dorada · 7 dic 2026</b><span>5 F en 1:01.60 · compartido por Ana Rojas</span><br><em>api.echronometer.gelfensteinfarm.com</em></div></div>
+<p>https://api.echronometer.gelfensteinfarm.com/v2/w/gIKUTw8oQZAF11IGsuo9jQ</p></div></div></div>
+
+</div>
+
+<h2>Preguntas para Luis</h2>
+<div class="q"><b>1. El diagrama de la pista.</b> La 2.3.1 sube una captura de la pista con el trazo (<code>surfaceUrl</code>), y eso necesita el almacenamiento, que todavía no existe.
+<b>Propuesta:</b> que el servidor lo dibuje solo con la distancia y la pista (el óvalo del cuadro 1), sin subir nada. ¿Te parece, o prefieres esperar a la captura como en la 2.3.1?</div>
+<div class="q"><b>2. El orden de los parciales.</b> La página del API 1 los ponía del último al primero; aquí van del 1 al último, con el más rápido resaltado. ¿Te parece?</div>
+<div class="q"><b>3. «Abrir en la app».</b> En eAuction, quien recibe el enlace puede abrirlo en la app y agregarlo a su cuenta. Aquí el enlace es para alguien sin cuenta y la 2.5 no importa trabajos ajenos, así que propongo dejar solo las insignias de las tiendas, sin ese botón. ¿Te parece?</div>
+<div class="q"><b>4. El título de la marca.</b> Puse «EQUITIME CRONÓMETRO» en español y «EQUITIME CHRONOMETER» en inglés, con el ícono de la app. ¿Va así?</div>
+
+</div></body></html>
