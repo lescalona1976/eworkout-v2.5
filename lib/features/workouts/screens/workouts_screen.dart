@@ -88,7 +88,9 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
 
     return Scaffold(
       backgroundColor: colors.screen,
+      // Abajo sin reserva: la barra de Anterior y Siguiente la maneja, con su color hasta el borde (Luis, 8-Dic).
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             Padding(
@@ -349,7 +351,7 @@ class _PagerBar extends StatelessWidget {
       ],
     );
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, AppSpace.xs),
+      padding: EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, AppSpace.xs + AppInsets.bottomBar(context)),
       decoration: BoxDecoration(
         color: colors.card,
         border: Border(top: BorderSide(color: colors.line)),

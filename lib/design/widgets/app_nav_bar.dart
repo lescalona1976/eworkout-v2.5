@@ -41,8 +41,8 @@ class AppNavBar extends StatelessWidget {
         ),
         boxShadow: const [BoxShadow(color: AppPalette.barShadow, blurRadius: 14, offset: Offset(0, -4))],
       ),
-      child: SafeArea(
-        top: false,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: AppInsets.bottomBar(context)),
         child: SizedBox(
           height: AppSize.navBar,
           child: Row(

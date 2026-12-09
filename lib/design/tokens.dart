@@ -478,6 +478,19 @@ abstract final class AppSize {
   static const datePickerHeight = 340.0;
 }
 
+// Lo de abajo de la pantalla (Luis, 8-Dic): las barras de abajo llevan su color hasta el borde, y sus botones solo dejan libre
+// la parte de la reserva del sistema que toca la raya de inicio del iPhone (34 en los que no tienen botón). Guardar la reserva
+// entera, como eAuction, dejaba una franja vacía debajo de la barra.
+abstract final class AppInsets {
+  // Lo que se le quita a la reserva de abajo: queda 34 − 16 = 18, por encima de la raya de inicio.
+  static const bottomTrim = 16.0;
+
+  static double bottomBar(BuildContext context) {
+    final reserve = MediaQuery.viewPaddingOf(context).bottom;
+    return reserve <= bottomTrim ? reserve : reserve - bottomTrim;
+  }
+}
+
 abstract final class AppDuration {
   static const quick = Duration(milliseconds: 180);
   static const nav = Duration(milliseconds: 200);
