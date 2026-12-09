@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · La ayuda «?» · entrega 1 · 9-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* La ayuda «?» (360_AYUDA_20261209, api_v2/06-AYUDA). El visor sigue AppViewerScaffold (cabecera con volver, logo, título y
+   compartir) y el reproductor de la app (AppVideoPlayer, de eAuction). Los cuadros del video son de los videos reales. */
+.device{height:760px;position:relative;display:flex;flex-direction:column}
+.ph{width:340px}
+svg.s{width:20px;height:20px;display:block}
+.tagn{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+.tagk{background:var(--sHigh);color:var(--muted)}
+.src{font-size:11px;color:var(--muted)} .src code{font-size:10.5px}
+.hdr{display:flex;align-items:center;gap:10px;padding:6px 14px 8px}
+.b38{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
+.b38 svg{width:20px;height:20px}
+.b38.hl{box-shadow:0 0 0 3px var(--primary)}
+.hdr .t{flex:1;min-width:0} .hdr .t b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .hdr .t small{display:block;font-size:12px;color:var(--muted)}
+.hlogo{width:38px;height:38px;border-radius:10px;background:#fff;border:1.5px solid #283583;display:grid;place-items:center;flex:none}
+.hlogo img{width:32px;height:32px}
+/* El video vertical, como se grabaron (1080 × 1920) */
+.vid{position:relative;margin:0 14px;border-radius:16px;overflow:hidden;background:#000;flex:1;display:grid;place-items:center}
+.vid img{height:100%;width:auto;display:block}
+.vid .dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.vid .bigplay{position:absolute;width:64px;height:64px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff}
+.vid .bigplay svg{width:34px;height:34px}
+.ctl{position:absolute;left:0;right:0;bottom:0;padding:8px 10px 10px;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.75));color:#fff;display:grid;gap:6px}
+.ctl .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.3);position:relative}
+.ctl .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--primary)}
+.ctl .row{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600}
+.ctl .row svg{width:20px;height:20px}
+.ctl .sp{flex:1}
+.end{position:absolute;left:14px;right:14px;bottom:18px;display:grid;gap:8px}
+.end .nx{background:var(--card);color:var(--ink);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.end .nx img{width:44px;height:78px;object-fit:cover;border-radius:8px}
+.end .nx small{display:block;font-size:11.5px;color:var(--muted)} .end .nx b{display:block;font-size:15px}
+.nav{display:flex;gap:10px;padding:10px 14px 16px}
+.nav .btn{flex:1;display:flex !important;flex-direction:row !important;gap:6px;font-size:13.5px;padding:0 6px}
+.nav .btn svg{flex:none}
+.count{text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);padding-top:8px}
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.5);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px 22px;display:grid;gap:8px;box-shadow:0 -6px 24px rgba(0,0,0,.25);max-height:640px;overflow:hidden}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+.sh{display:flex;gap:12px;align-items:center}
+.sh .ic{width:44px;height:44px;border-radius:12px;background:var(--primaryC);color:var(--onPrimaryC);display:grid;place-items:center;flex:none}
+.sh .ic svg{width:22px;height:22px}
+.sh b{display:block;font-size:17px} .sh small{display:block;font-size:12.5px;color:var(--muted)}
+.lst{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.lst div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px}
+.lst div:last-child{border-bottom:0}
+.lst div svg{width:18px;height:18px;color:var(--primary);flex:none}
+.lst div.on{background:var(--primaryC);font-weight:700}
+.lst div em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--muted)}
+.btn svg{width:20px;height:20px}
+.msg{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;background:var(--sMid);border-radius:12px;padding:8px 10px}
+.msg svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--primary)}
+.empty{margin:0 14px;flex:1;border-radius:16px;background:var(--sMid);display:grid;place-items:center;align-content:center;gap:12px;padding:20px;text-align:center}
+.empty .ic{width:56px;height:56px;border-radius:16px;background:var(--card);display:grid;place-items:center;color:var(--primary)}
+.empty .ic svg{width:28px;height:28px}
+.empty b{font-size:16px} .empty small{font-size:13px;color:var(--muted)}
+.spinner{width:36px;height:36px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--primary)}
+.mini{display:flex;gap:10px;align-items:center;padding:8px 14px 0;font-size:13px;color:var(--muted)}
+.chrono{margin:0 14px;border-radius:16px;background:var(--sMid);flex:1;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cmp th{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-.9.6-1.5 1.1-1.5 2.2"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7"/></g></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z"/></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7"/></g></symbol>
+  <symbol id="full" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="prev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="18" r="1" fill="currentColor"/></g></symbol>
+  <symbol id="replay" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 108-8H8"/><path d="M10 1.5L7.5 4 10 6.5"/></g></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/><path d="M4 4l16 16"/></g></symbol>
+  <symbol id="film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 16h16M9 3v5M15 3v5M9 16v5M15 16v5"/></g></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.6"/><path d="M20 4v5h-5"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <h1>La ayuda «?» <span class="tag">entrega 1</span></h1>
+    <p class="lead">Cada «?» abre los videos de la 2.3.1 en el de su pantalla. Las ayudas salen de <code>GET /v2/help</code> (certificado 12/12) y la app guarda la lista para abrirla sin red; los videos sí necesitan internet. Los cuadros del video son de los videos reales: muestran la 2.3.1 y se cambiarán cuando grabes los nuevos.</p>
+  </header>
+  <div class="bar">
+    <b>Tema</b>
+    <div class="seg" id="theme"><button class="on" data-t="light">Claro</button><button data-t="dark">Oscuro</button></div>
+  </div>
+  <div class="phones">
+
+<!-- 1 -->
+<div class="ph"><div class="cap">1 · El «?» de siempre <span class="tagk tagn">YA EXISTE</span><small>El mismo botón de 38 de cada pantalla. Hoy abre una hoja con un texto corto; ahora abre el visor en el video de esa pantalla. En el cronómetro, mientras corre, sigue apagado.</small><span class="src">doc 01, 7-Dic (la ayuda en todas las pantallas) · 2.5 <code>AppMenuBar</code></span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#menu"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><div class="t"><b>Cronómetro</b></div><div class="b38 hl"><svg><use href="#help"/></svg></div></div>
+  <div class="chrono">La pantalla del cronómetro, sin cambios</div>
+  <div class="nav"></div>
+</div></div>
+
+<!-- 2 -->
+<div class="ph"><div class="cap">2 · El visor, en el video de la pantalla <span class="tagn">NUEVO</span><small>Cabecera de visor: volver, logo, el título del video y «Ayuda · 4 de 15». <b>Arranca solo</b>, como en la 2.3.1. Abajo, «Anterior», «Todas» y «Siguiente», con texto e ícono. También se desliza de lado.</small><span class="src">2.5 <code>AppViewerScaffold</code>, <code>AppVideoPlayer</code> · 2.3.1 <code>help_page.dart</code> (título, contador, anterior y siguiente)</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><div class="t"><b>Menús del cronómetro</b><small>Ayuda · 4 de 15</small></div><div class="b38"><svg><use href="#share"/></svg></div></div>
+  <div class="vid"><img src="maqueta_assets/ayuda_3_cuadro.jpg" alt="">
+    <div class="ctl"><div class="bar"><i style="width:22%"></i></div><div class="row"><svg><use href="#pause"/></svg><span>0:12 / 0:53</span><span class="sp"></span><svg><use href="#vol"/></svg><svg><use href="#full"/></svg></div></div>
+  </div>
+  <div class="nav"><div class="btn o"><svg><use href="#prev"/></svg>Anterior</div><div class="btn o"><svg><use href="#list"/></svg>Todas</div><div class="btn o"><svg><use href="#next"/></svg>Siguiente</div></div>
+</div></div>
+
+<!-- 3 -->
+<div class="ph"><div class="cap">3 · Al terminar el video <span class="tagn">CAMBIA</span><small>La 2.3.1 saltaba sola al siguiente. Aquí se detiene y ofrece el siguiente con su título y su cuadro, más «Ver otra vez». Así nadie se pierde en un video que no buscó.</small><span class="src">2.3.1 <code>help_page.dart:153-163</code> (pasaba solo) · Para decidir 1</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><div class="t"><b>Menús del cronómetro</b><small>Ayuda · 4 de 15</small></div><div class="b38"><svg><use href="#share"/></svg></div></div>
+  <div class="vid"><img src="maqueta_assets/ayuda_3_cuadro.jpg" alt=""><div class="dim"></div>
+    <div class="end">
+      <div class="nx"><img src="maqueta_assets/ayuda_4_cuadro.jpg" alt=""><div><small>Siguiente</small><b>Funciones del cronómetro</b></div></div>
+      <div style="display:flex;gap:8px"><div class="btn o" style="flex:1;background:var(--card)"><svg><use href="#replay"/></svg>Ver otra vez</div><div class="btn p" style="flex:1"><svg><use href="#play"/></svg>Siguiente</div></div>
+    </div>
+  </div>
+  <div class="nav"><div class="btn o"><svg><use href="#prev"/></svg>Anterior</div><div class="btn o"><svg><use href="#list"/></svg>Todas</div><div class="btn o"><svg><use href="#next"/></svg>Siguiente</div></div>
+</div></div>
+
+<!-- 4 -->
+<div class="ph"><div class="cap">4 · «Todas»: el índice <span class="tagn">NUEVO</span><small>Una hoja con las 15 ayudas en su orden; la que estás viendo, marcada. Tocar una la abre. La 2.3.1 solo tenía anterior y siguiente: con 15 videos había que pasar uno por uno.</small><span class="src">Regla: toda selección va en hoja · 06-AYUDA §4 (orden por posición)</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><div class="t"><b>Menús del cronómetro</b><small>Ayuda · 4 de 15</small></div><div class="b38"><svg><use href="#share"/></svg></div></div>
+  <div class="vid"><img src="maqueta_assets/ayuda_3_cuadro.jpg" alt=""></div>
+  <div class="nav"></div>
+  <div class="scrim"></div>
+  <div class="sheet"><div class="grab"></div>
+    <div class="sh"><span class="ic"><svg><use href="#list"/></svg></span><div><b>Todas las ayudas</b><small>Toca una para verla</small></div></div>
+    <div class="lst">
+      <div><svg><use href="#film"/></svg>Regístrate / Crea una cuenta</div>
+      <div><svg><use href="#film"/></svg>Inicia sesión</div>
+      <div><svg><use href="#film"/></svg>Recuperar la contraseña</div>
+      <div class="on"><svg><use href="#play"/></svg>Menús del cronómetro<em>viendo</em></div>
+      <div><svg><use href="#film"/></svg>Funciones del cronómetro</div>
+      <div><svg><use href="#film"/></svg>Transmisión en vivo</div>
+      <div><svg><use href="#film"/></svg>Menús del carrusel de trabajo</div>
+      <div><svg><use href="#film"/></svg>Funciones del carrusel de trabajo</div>
+      <div><svg><use href="#film"/></svg>Compartir trabajos del carrusel</div>
+      <div><svg><use href="#film"/></svg>Administrador de caballos</div>
+      <div><svg><use href="#film"/></svg>Funciones para caballos</div>
+      <div><svg><use href="#film"/></svg>Calendario</div>
+    </div>
+  </div>
+</div></div>
+
+<!-- 5 -->
+<div class="ph"><div class="cap">5 · Sin señal, o el video no está <span class="tagn">NUEVO</span><small>La lista se abre igual (está guardada); el video necesita internet. Mensaje claro, «Reintentar» y «Todas» para elegir otro. Lo mismo si un video falta en el servidor, como el 6 hoy.</small><span class="src">2.3.1 <code>help_page.dart:402-474</code> (reintentar y saltar) · eAuction, mensajes de conectividad</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>Sin señal</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><div class="t"><b>Menús del cronómetro</b><small>Ayuda · 4 de 15</small></div><div class="b38"><svg><use href="#share"/></svg></div></div>
+  <div class="empty"><span class="ic"><svg><use href="#cloud"/></svg></span><b>El video necesita internet</b><small>Cuando vuelva la señal, toca «Reintentar». La lista de ayudas sí está en el teléfono.</small><div class="btn p" style="width:180px"><svg><use href="#retry"/></svg>Reintentar</div></div>
+  <div class="nav"><div class="btn o"><svg><use href="#prev"/></svg>Anterior</div><div class="btn o"><svg><use href="#list"/></svg>Todas</div><div class="btn o"><svg><use href="#next"/></svg>Siguiente</div></div>
+</div></div>
+
+<!-- 6 -->
+<div class="ph"><div class="cap">6 · La primera vez, sin señal <span class="tagn">NUEVO</span><small>Si nunca se bajó la lista y no hay señal: se espera con el AppSpinner y, si no llega, el mismo mensaje con «Reintentar». En cuanto hay señal, la lista queda guardada para siempre.</small><span class="src">Regla: esperas con AppSpinner, nunca shimmer (la 2.3.1 usaba shimmer)</span></div>
+<div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="hdr"><div class="b38"><svg><use href="#back"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div><div class="t"><b>Ayuda</b><small>Cargando…</small></div><div class="b38"><svg><use href="#share"/></svg></div></div>
+  <div class="empty"><div class="spinner"></div><small>Buscando las ayudas…</small></div>
+  <div class="nav"></div>
+</div></div>
+
+  </div>
+
+  <section class="q">
+    <h2>Qué abre cada pantalla (aprobado el 9-Dic)</h2>
+    <table class="cmp">
+      <tr><th>Pantalla</th><th>Video (id)</th></tr>
+      <tr><td>Login</td><td>Inicia sesión (0)</td></tr>
+      <tr><td>Crear cuenta y Verificar correo</td><td>Regístrate (2)</td></tr>
+      <tr><td>Olvidé la clave</td><td>Recuperar la contraseña (1)</td></tr>
+      <tr><td>Cronómetro</td><td>Menús del cronómetro (3)</td></tr>
+      <tr><td>Lista de trabajos y Carrusel</td><td>Menús del carrusel (7); el 6 no existe</td></tr>
+      <tr><td>Caballos</td><td>Administrador de caballos (10)</td></tr>
+      <tr><td>Ficha y formulario del caballo</td><td>Funciones para caballos (11)</td></tr>
+      <tr><td>Calendario</td><td>Calendario (13), cuando llegue</td></tr>
+      <tr><td>Más: Perfil</td><td>Perfil (14)</td></tr>
+      <tr><td>Más y Ajustes del cronómetro</td><td>Ajustes (15)</td></tr>
+      <tr><td>Tendencias</td><td>sin video: el «?» abre el índice (cuadro 4)</td></tr>
+    </table>
+  </section>
+
+  <section class="q">
+    <h2>Resuelto por precedente</h2>
+    <ul>
+      <li><b>Visor:</b> <code>AppViewerScaffold</code>, con compartir (regla de los visores). Compartir manda el enlace del video.</li>
+      <li><b>Reproductor:</b> <code>AppVideoPlayer</code>, el de la galería (eAuction 2.0), con sus controles, silencio, pantalla completa y reintento.</li>
+      <li><b>Título, contador, anterior y siguiente:</b> como la 2.3.1, con botones de texto e ícono.</li>
+      <li><b>Idioma:</b> el video y el título en el idioma de la app (la 2.3.1 igual).</li>
+      <li><b>Sin red:</b> la lista guardada en el teléfono; el video pide internet, con mensaje y «Reintentar».</li>
+      <li><b>Por <code>id</code>, nunca por posición:</b> así no se repite el corrimiento de la 2.3.1.</li>
+    </ul>
+  </section>
+
+  <section class="q">
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>Al terminar un video:</b> la 2.3.1 saltaba solo al siguiente. <b>Recomiendo detenerse y ofrecer el siguiente</b> (cuadro 3): un usuario mayor no termina en un video que no buscó.</li>
+      <li><b>El índice «Todas»</b> (cuadro 4) es nuevo. <b>Recomiendo agregarlo:</b> con 15 videos, pasar uno por uno es engorroso.</li>
+      <li><b>Arranque:</b> el video del «?» arranca solo, como en la 2.3.1. La galería no arranca sola; aquí sí, porque abrir la ayuda ya es pedir el video. <b>Recomiendo que arranque solo.</b></li>
+      <li><b>«Transmisión en vivo»</b> (video 5) explica una función que en la 2.5 se rehace desde cero. <b>Recomiendo dejarlo en la lista</b> hasta que grabes el nuevo.</li>
+    </ol>
+  </section>
+
+  <section class="q">
+    <h2>Orden de programación, si apruebas</h2>
+    <ol>
+      <li>La lista en el teléfono: bajarla de <code>/help</code> y guardarla para abrirla sin red.</li>
+      <li>El visor (cuadros 2 a 6) y su prueba por pantalla: que cada «?» abra su <code>id</code>.</li>
+      <li>El «?» que falta en la ficha del caballo y en el carrusel de trabajos.</li>
+    </ol>
+  </section>
+</div>
+<script>
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#theme button').forEach(x=>x.classList.toggle('on',x===b));
+  document.documentElement.dataset.theme=b.dataset.t==='dark'?'dark':''});
+</script>
+</body>
+</html>
