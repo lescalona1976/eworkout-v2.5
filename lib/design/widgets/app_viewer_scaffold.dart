@@ -23,8 +23,9 @@ class AppViewerScaffold extends StatelessWidget {
 
   final String title;
   final String? subtitle;
-  // Compartir recibe dónde está el botón: el iPad ancla ahí su ventana de compartir.
-  final void Function(Rect origin) onShare;
+  // Compartir recibe dónde está el botón: el iPad ancla ahí su ventana de compartir. Sin nada que compartir todavía (la
+  // ayuda mientras carga), null: el botón se ve apagado.
+  final void Function(Rect origin)? onShare;
   final String shareTooltip;
   // Mientras se prepara lo que se comparte (se descarga el archivo).
   final bool sharing;
@@ -81,10 +82,12 @@ class AppViewerScaffold extends StatelessWidget {
                         : AppIconButton(
                             icon: Icons.share_outlined,
                             semanticLabel: shareTooltip,
-                            onPressed: () {
-                              final box = buttonContext.findRenderObject()! as RenderBox;
-                              onShare(box.localToGlobal(Offset.zero) & box.size);
-                            },
+                            onPressed: onShare == null
+                                ? null
+                                : () {
+                                    final box = buttonContext.findRenderObject()! as RenderBox;
+                                    onShare!(box.localToGlobal(Offset.zero) & box.size);
+                                  },
                           ),
                   ),
                 ],

@@ -141,23 +141,40 @@ class AppLocalizationsEs extends AppLocalizations {
   String get help => 'Ayuda';
 
   @override
-  String get helpLogin =>
-      'Escribe el correo y la clave de tu cuenta de Equitime Chronometer y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.';
+  String helpCount(int index, int total) {
+    return 'Ayuda · $index de $total';
+  }
 
   @override
-  String get helpForgot =>
-      'Escribe el correo de tu cuenta. Te mandamos una clave temporal que vale 24 horas; entra con ella y cámbiala cuando quieras.';
+  String get helpLoading => 'Buscando las ayudas…';
 
   @override
-  String get helpRegister =>
-      'Llena tus datos y acepta los términos. Te mandamos un código de 6 cifras para verificar tu correo antes de entrar.';
+  String get helpPrevious => 'Anterior';
 
   @override
-  String get helpVerify =>
-      'Abre el correo que te mandamos y escribe aquí el código de 6 cifras. Si no llega, revisa el correo no deseado o pide otro código.';
+  String get helpNext => 'Siguiente';
 
   @override
-  String get helpVideosSoon => 'Pronto: el video de ayuda de cada pantalla.';
+  String get helpAll => 'Todas';
+
+  @override
+  String get helpIndexTitle => 'Todas las ayudas';
+
+  @override
+  String get helpIndexHint => 'Toca una para verla';
+
+  @override
+  String get helpWatching => 'viendo';
+
+  @override
+  String get helpReplay => 'Ver otra vez';
+
+  @override
+  String get helpNeedsInternet =>
+      'El video necesita internet. Cuando vuelva la señal, toca «Reintentar». La lista de ayudas sí está en el teléfono.';
+
+  @override
+  String get helpListFailed => 'No se pudieron traer las ayudas. Revisa la señal y toca «Reintentar».';
 
   @override
   String get biometricFace => 'Face ID';
@@ -671,10 +688,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get moreSupport => 'Soporte y sugerencias';
 
   @override
-  String get helpMore =>
-      'Aquí están tu perfil, tu clave, tus aparatos, las preferencias del cronómetro, la apariencia, el idioma y la información de la app. Abajo, cerrar sesión y borrar la cuenta.';
-
-  @override
   String get profileEmailReadOnly =>
       'El correo es con lo que entras y no se cambia aquí. Si lo necesitas, escríbenos desde «Soporte y sugerencias».';
 
@@ -840,10 +853,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get prefVolumeButtonsHint => 'Arriba: inicia o marca lapso. Abajo: detiene o guarda.';
-
-  @override
-  String get helpHorses =>
-      'Aquí están tus caballos: primero el del trabajo más reciente; los que no tienen trabajos, al final. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.';
 
   @override
   String get horsesSearchHint => 'Nombre, registro, padre, madre';
@@ -2207,10 +2216,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get helpWorkouts =>
-      'Aquí están tus trabajos, uno por página: el más nuevo primero. Desliza o usa Anterior y Siguiente. Trabajo muestra la pista y los lapsos; Galería, las fotos, los videos y las notas de voz; Datos, el clima, lo que se elige y los comentarios. Todo se guarda en tu teléfono y se sube solo.';
-
-  @override
   String get workoutsOpen => 'Trabajos';
 
   @override
@@ -2458,10 +2463,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get menuViewProfile => 'Ver mi perfil';
-
-  @override
-  String get helpChronometer =>
-      'Aquí cronometras el trabajo de tu caballo. Con ☰, arriba a la izquierda, vas a Caballos, Tendencias, Calendario y Más. Abajo, «Trabajos» abre el más reciente; luego vienen la cámara, la nota de voz, el comentario y los ajustes del cronómetro.';
 
   @override
   String get chronometerToolCamera => 'Cámara';

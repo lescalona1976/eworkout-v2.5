@@ -27,6 +27,9 @@ class AppVideoPlayer extends StatefulWidget {
     this.title,
     this.onOpenElsewhere,
     this.onPlay,
+    this.autoplay = false,
+    this.onEnded,
+    this.failedMessage,
   });
 
   // La URL del video, o la ruta en el teléfono si `isFile` (lo tuyo que todavía no se subió).
@@ -38,6 +41,11 @@ class AppVideoPlayer extends StatefulWidget {
   final VoidCallback? onOpenElsewhere;
   // Cada vez que arranca (le diste play): «lo que ya viste» (27-Nov). Desmarcado, vuelve a marcar en el próximo play.
   final VoidCallback? onPlay;
+  // La ayuda (maqueta de la ayuda, 9-Dic): arranca sola al abrir y avisa al terminar, para ofrecer el siguiente video.
+  final bool autoplay;
+  final VoidCallback? onEnded;
+  // El aviso cuando no carga; si no, el general.
+  final String? failedMessage;
 
   // Los formatos que el iPhone no reproduce (3 videos WEBM en `eauction_test`).
   static bool canPlay(String source) => !(Platform.isIOS && source.toLowerCase().split('?').first.endsWith('.webm'));
@@ -50,6 +58,8 @@ class AppVideoPlayerState extends State<AppVideoPlayer> {
   VideoPlayerController? _controller;
   bool _failed = false;
   bool _wasPlaying = false;
+  bool _playWhenReady = false;
+  bool _ended = false;
   final _frame = GlobalKey();
 
   @override
@@ -70,9 +80,18 @@ class AppVideoPlayerState extends State<AppVideoPlayer> {
         ? VideoPlayerController.file(File(widget.source))
         : VideoPlayerController.networkUrl(Uri.parse(widget.source));
     controller.addListener(() {
-      final playing = controller.value.isPlaying;
+      final value = controller.value;
+      final playing = value.isPlaying;
       if (playing && !_wasPlaying) widget.onPlay?.call();
       _wasPlaying = playing;
+      // Terminó: una sola vez, hasta que vuelva a correr.
+      final atEnd = value.isInitialized && value.duration > Duration.zero && value.position >= value.duration;
+      if (atEnd && !playing && !_ended) {
+        _ended = true;
+        widget.onEnded?.call();
+      } else if (!atEnd) {
+        _ended = false;
+      }
     });
     setState(() {
       _controller = controller;
@@ -80,6 +99,7 @@ class AppVideoPlayerState extends State<AppVideoPlayer> {
     });
     try {
       await controller.initialize();
+      if (widget.autoplay || _playWhenReady) await controller.play();
       if (mounted) setState(() {});
     } catch (error) {
       debugPrint('AppVideoPlayer._open => $error');
@@ -95,7 +115,28 @@ class AppVideoPlayerState extends State<AppVideoPlayer> {
   }
 
   // Para quien lo contiene: detenerlo (al pasar a otro video) y tomar el cuadro actual (el lápiz).
-  Future<void> pause() async => _controller?.pause();
+  Future<void> pause() async {
+    _playWhenReady = false;
+    await _controller?.pause();
+  }
+
+  // Reproducir desde quien lo contiene (la ayuda, al pasar a este video); si aún carga, arranca al estar listo.
+  Future<void> play() async {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) {
+      _playWhenReady = true;
+      return;
+    }
+    await controller.play();
+  }
+
+  // Ver otra vez, desde el principio.
+  Future<void> replay() async {
+    final controller = _controller;
+    if (controller == null || !controller.value.isInitialized) return;
+    await controller.seekTo(Duration.zero);
+    await controller.play();
+  }
 
   Future<ui.Image?> captureFrame() async {
     final controller = _controller;
@@ -116,7 +157,11 @@ class AppVideoPlayerState extends State<AppVideoPlayer> {
       return _Problem(message: l10n.videoUnsupported, onOpenElsewhere: widget.onOpenElsewhere);
     }
     if (_failed || (controller?.value.hasError ?? false)) {
-      return _Problem(message: l10n.videoLoadFailed, onRetry: _retry, onOpenElsewhere: widget.onOpenElsewhere);
+      return _Problem(
+        message: widget.failedMessage ?? l10n.videoLoadFailed,
+        onRetry: _retry,
+        onOpenElsewhere: widget.onOpenElsewhere,
+      );
     }
     if (controller == null || !controller.value.isInitialized) {
       return const AspectRatio(

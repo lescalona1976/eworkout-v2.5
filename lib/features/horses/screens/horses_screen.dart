@@ -17,7 +17,8 @@ import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../design/widgets/app_swipe_delete.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../help/help_sheet.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
 import '../horse_actions.dart';
 import '../../workouts/workouts_providers.dart';
 import '../horse_models.dart';
@@ -156,7 +157,7 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
           ],
         ),
         actions: [
-          AppHelpButton(semanticLabel: l10n.help, onPressed: () => showHelpSheet(context, l10n.helpHorses)),
+          AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.horses)),
           const SizedBox(width: AppSpace.s),
           AppButton(
             label: l10n.horsesAdd,

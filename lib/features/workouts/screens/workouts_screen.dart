@@ -16,7 +16,8 @@ import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_pill_chip.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../help/help_sheet.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
 import '../../horses/horse_labels.dart';
 import '../../horses/widgets/horse_widgets.dart';
 import '../workout_labels.dart';
@@ -97,7 +98,7 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
         title: l10n.workoutsTitle,
         menuLabel: l10n.menuOpen,
         helpLabel: l10n.workoutsHelp,
-        onHelp: () => showHelpSheet(context, l10n.helpWorkouts),
+        onHelp: () => openHelp(context, HelpTopic.workouts),
       ),
       // Abajo sin reserva: la barra de Anterior y Siguiente la maneja, con su color hasta el borde (Luis, 8-Dic).
       body: SafeArea(

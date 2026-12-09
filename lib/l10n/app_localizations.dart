@@ -350,35 +350,71 @@ abstract class AppLocalizations {
   /// **'Ayuda'**
   String get help;
 
-  /// No description provided for @helpLogin.
+  /// No description provided for @helpCount.
   ///
   /// In es, this message translates to:
-  /// **'Escribe el correo y la clave de tu cuenta de Equitime Chronometer y toca «Entrar». Si es tu primera vez, toca «Crear cuenta». Si no recuerdas la clave, toca «¿Olvidaste tu clave?» y te mandamos una temporal.'**
-  String get helpLogin;
+  /// **'Ayuda · {index} de {total}'**
+  String helpCount(int index, int total);
 
-  /// No description provided for @helpForgot.
+  /// No description provided for @helpLoading.
   ///
   /// In es, this message translates to:
-  /// **'Escribe el correo de tu cuenta. Te mandamos una clave temporal que vale 24 horas; entra con ella y cámbiala cuando quieras.'**
-  String get helpForgot;
+  /// **'Buscando las ayudas…'**
+  String get helpLoading;
 
-  /// No description provided for @helpRegister.
+  /// No description provided for @helpPrevious.
   ///
   /// In es, this message translates to:
-  /// **'Llena tus datos y acepta los términos. Te mandamos un código de 6 cifras para verificar tu correo antes de entrar.'**
-  String get helpRegister;
+  /// **'Anterior'**
+  String get helpPrevious;
 
-  /// No description provided for @helpVerify.
+  /// No description provided for @helpNext.
   ///
   /// In es, this message translates to:
-  /// **'Abre el correo que te mandamos y escribe aquí el código de 6 cifras. Si no llega, revisa el correo no deseado o pide otro código.'**
-  String get helpVerify;
+  /// **'Siguiente'**
+  String get helpNext;
 
-  /// No description provided for @helpVideosSoon.
+  /// No description provided for @helpAll.
   ///
   /// In es, this message translates to:
-  /// **'Pronto: el video de ayuda de cada pantalla.'**
-  String get helpVideosSoon;
+  /// **'Todas'**
+  String get helpAll;
+
+  /// No description provided for @helpIndexTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas las ayudas'**
+  String get helpIndexTitle;
+
+  /// No description provided for @helpIndexHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca una para verla'**
+  String get helpIndexHint;
+
+  /// No description provided for @helpWatching.
+  ///
+  /// In es, this message translates to:
+  /// **'viendo'**
+  String get helpWatching;
+
+  /// No description provided for @helpReplay.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver otra vez'**
+  String get helpReplay;
+
+  /// No description provided for @helpNeedsInternet.
+  ///
+  /// In es, this message translates to:
+  /// **'El video necesita internet. Cuando vuelva la señal, toca «Reintentar». La lista de ayudas sí está en el teléfono.'**
+  String get helpNeedsInternet;
+
+  /// No description provided for @helpListFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron traer las ayudas. Revisa la señal y toca «Reintentar».'**
+  String get helpListFailed;
 
   /// No description provided for @biometricFace.
   ///
@@ -1304,12 +1340,6 @@ abstract class AppLocalizations {
   /// **'Soporte y sugerencias'**
   String get moreSupport;
 
-  /// No description provided for @helpMore.
-  ///
-  /// In es, this message translates to:
-  /// **'Aquí están tu perfil, tu clave, tus aparatos, las preferencias del cronómetro, la apariencia, el idioma y la información de la app. Abajo, cerrar sesión y borrar la cuenta.'**
-  String get helpMore;
-
   /// No description provided for @profileEmailReadOnly.
   ///
   /// In es, this message translates to:
@@ -1627,12 +1657,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Arriba: inicia o marca lapso. Abajo: detiene o guarda.'**
   String get prefVolumeButtonsHint;
-
-  /// No description provided for @helpHorses.
-  ///
-  /// In es, this message translates to:
-  /// **'Aquí están tus caballos: primero el del trabajo más reciente; los que no tienen trabajos, al final. Con el botón de ordenar, junto al buscador, puedes verlos por nombre, por fecha de registro o por fecha de nacimiento. Toca uno para ver su ficha. Todo se guarda en tu teléfono y se sube solo; desliza a la izquierda para quitarlo de tu lista.'**
-  String get helpHorses;
 
   /// No description provided for @horsesSearchHint.
   ///
@@ -3830,12 +3854,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 más} other{{count} más}}'**
   String namesMore(int count);
 
-  /// No description provided for @helpWorkouts.
-  ///
-  /// In es, this message translates to:
-  /// **'Aquí están tus trabajos, uno por página: el más nuevo primero. Desliza o usa Anterior y Siguiente. Trabajo muestra la pista y los lapsos; Galería, las fotos, los videos y las notas de voz; Datos, el clima, lo que se elige y los comentarios. Todo se guarda en tu teléfono y se sube solo.'**
-  String get helpWorkouts;
-
   /// No description provided for @workoutsOpen.
   ///
   /// In es, this message translates to:
@@ -4285,12 +4303,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver mi perfil'**
   String get menuViewProfile;
-
-  /// No description provided for @helpChronometer.
-  ///
-  /// In es, this message translates to:
-  /// **'Aquí cronometras el trabajo de tu caballo. Con ☰, arriba a la izquierda, vas a Caballos, Tendencias, Calendario y Más. Abajo, «Trabajos» abre el más reciente; luego vienen la cámara, la nota de voz, el comentario y los ajustes del cronómetro.'**
-  String get helpChronometer;
 
   /// No description provided for @chronometerToolCamera.
   ///

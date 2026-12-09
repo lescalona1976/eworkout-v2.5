@@ -17,7 +17,8 @@ import '../../design/widgets/app_pick_chip.dart';
 import '../../design/widgets/app_swatch.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
-import '../help/help_sheet.dart';
+import '../help/help_models.dart';
+import '../help/help_viewer.dart';
 import '../horses/horse_labels.dart';
 import '../horses/horse_models.dart';
 import '../horses/horses_providers.dart';
@@ -171,22 +172,27 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         for (final horse in ref.read(horsesProvider).value ?? const <HorseItem>[])
           if (horse.level.canTrain) horse.id,
       };
-      final horses = [for (final id in _horses) if (allowed.contains(id)) id];
-      final ids = await ref.read(workoutsActionsProvider).createTimed(
-        startedAt: startedAt,
-        lapTotalsMs: chrono.totals,
-        horses: horses,
-        fields: {
-          'surface': _surface.code,
-          'distance': start.distance,
-          'workoutType': 'Breezing',
-          'trackCondition': 'good',
-          'customColor': '$_raceColor',
-          'isCalendar': 0,
-          if (horses.length > 1) 'sessionId': const Uuid().v4(),
-          'actualDistanceFurlongs': ?actual,
-        },
-      );
+      final horses = [
+        for (final id in _horses)
+          if (allowed.contains(id)) id,
+      ];
+      final ids = await ref
+          .read(workoutsActionsProvider)
+          .createTimed(
+            startedAt: startedAt,
+            lapTotalsMs: chrono.totals,
+            horses: horses,
+            fields: {
+              'surface': _surface.code,
+              'distance': start.distance,
+              'workoutType': 'Breezing',
+              'trackCondition': 'good',
+              'customColor': '$_raceColor',
+              'isCalendar': 0,
+              if (horses.length > 1) 'sessionId': const Uuid().v4(),
+              'actualDistanceFurlongs': ?actual,
+            },
+          );
       if (!mounted) return;
       setState(() {
         _chrono.removeListener(_changed);
@@ -213,9 +219,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     final chrono = _chrono;
     final running = chrono.isRunning;
     final allHorses = ref.watch(horsesProvider).value ?? const <HorseItem>[];
-    final picked = [
-      for (final id in _horses) ?allHorses.where((horse) => horse.id == id).firstOrNull,
-    ];
+    final picked = [for (final id in _horses) ?allHorses.where((horse) => horse.id == id).firstOrNull];
     final first = picked.firstOrNull;
     void soon() => showAppToast(context, l10n.chronometerToolSoon, icon: Icons.info_outline_rounded);
     final tools = <(AppNavItem, VoidCallback)>[
@@ -248,7 +252,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         title: l10n.navChronometer,
         menuLabel: l10n.menuOpen,
         helpLabel: l10n.help,
-        onHelp: () => showHelpSheet(context, l10n.helpChronometer),
+        onHelp: () => openHelp(context, HelpTopic.chronometer),
         menuEnabled: !running,
       ),
       body: GestureDetector(
@@ -276,10 +280,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                               : HorseAvatar(item: first, size: AppSize.iconM),
                           label: first == null
                               ? l10n.workoutNoHorse
-                              : [
-                                  horseName(l10n, first.name),
-                                  if (picked.length > 1) '+${picked.length - 1}',
-                                ].join(' '),
+                              : [horseName(l10n, first.name), if (picked.length > 1) '+${picked.length - 1}'].join(' '),
                           onTap: _canPick ? _pickHorses : null,
                         ),
                         AppPickChip(

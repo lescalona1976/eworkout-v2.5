@@ -141,23 +141,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get help => 'Help';
 
   @override
-  String get helpLogin =>
-      'Type the email and password of your Equitime Chronometer account and tap “Sign in”. If this is your first time, tap “Create account”. If you don\'t remember your password, tap “Forgot your password?” and we will send you a temporary one.';
+  String helpCount(int index, int total) {
+    return 'Help · $index of $total';
+  }
 
   @override
-  String get helpForgot =>
-      'Type your account email. We will send you a temporary password valid for 24 hours; sign in with it and change it whenever you want.';
+  String get helpLoading => 'Looking for the help videos…';
 
   @override
-  String get helpRegister =>
-      'Fill in your details and accept the terms. We will send you a 6-digit code to verify your email before you sign in.';
+  String get helpPrevious => 'Previous';
 
   @override
-  String get helpVerify =>
-      'Open the email we sent you and type the 6-digit code here. If it doesn\'t arrive, check your spam folder or ask for another code.';
+  String get helpNext => 'Next';
 
   @override
-  String get helpVideosSoon => 'Coming soon: a help video for each screen.';
+  String get helpAll => 'All';
+
+  @override
+  String get helpIndexTitle => 'All help videos';
+
+  @override
+  String get helpIndexHint => 'Tap one to watch it';
+
+  @override
+  String get helpWatching => 'watching';
+
+  @override
+  String get helpReplay => 'Watch again';
+
+  @override
+  String get helpNeedsInternet =>
+      'The video needs an internet connection. When you\'re back online, tap “Retry”. The list of help videos is saved on your phone.';
+
+  @override
+  String get helpListFailed => 'We couldn\'t get the help videos. Check your connection and tap “Retry”.';
 
   @override
   String get biometricFace => 'Face ID';
@@ -672,10 +689,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreSupport => 'Support and suggestions';
 
   @override
-  String get helpMore =>
-      'Here are your profile, your password, your devices, the chronometer preferences, the appearance, the language and the app information. At the bottom, sign out and delete the account.';
-
-  @override
   String get profileEmailReadOnly =>
       'Your email is how you sign in and is not changed here. If you need to, write to us from \"Support and suggestions\".';
 
@@ -841,10 +854,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prefVolumeButtonsHint => 'Up: start or mark a lap. Down: stop or save.';
-
-  @override
-  String get helpHorses =>
-      'Your horses are here: the one with the most recent workout first; those without workouts, last. With the sort button, next to the search, you can list them by name, date added or date of birth. Tap one to see its profile. Everything is saved on your phone and uploads by itself; swipe left to remove it from your list.';
 
   @override
   String get horsesSearchHint => 'Name, registration, sire, dam';
@@ -2214,10 +2223,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get helpWorkouts =>
-      'Here are your workouts, one per page, newest first. Swipe or use Previous and Next. Workout shows the track and the laps; Gallery, the photos, videos and voice notes; Details, the weather, the choices and the comments. Everything is saved on your phone and uploads by itself.';
-
-  @override
   String get workoutsOpen => 'Workouts';
 
   @override
@@ -2465,10 +2470,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuViewProfile => 'See my profile';
-
-  @override
-  String get helpChronometer =>
-      'Here you time your horse\'s workout. With ☰, top left, you go to Horses, Trends, Calendar and More. At the bottom, «Workouts» opens the most recent one; then come the camera, the voice note, the comment and the chronometer settings.';
 
   @override
   String get chronometerToolCamera => 'Camera';

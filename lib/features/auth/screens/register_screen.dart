@@ -20,7 +20,8 @@ import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../help/help_sheet.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
 import '../auth_providers.dart';
 import '../auth_rules.dart';
 import 'biometric_method.dart';
@@ -112,7 +113,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       subtitle: l10n.registerSubtitle,
       backLabel: l10n.back,
       onBack: _back,
-      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => showHelpSheet(context, l10n.helpRegister)),
+      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.register)),
       children: [
         Form(
           key: _form,

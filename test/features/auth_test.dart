@@ -11,6 +11,7 @@ import 'package:eworkout/features/auth/auth_rules.dart';
 import 'package:eworkout/features/auth/screens/login_screen.dart';
 import 'package:eworkout/features/auth/screens/verify_email_screen.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
+import 'package:eworkout/features/help/help_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -95,8 +96,8 @@ void main() {
       expect(find.byKey(const ValueKey('language-en')), findsOneWidget);
       await tester.tap(find.byIcon(Icons.help_outline_rounded));
       await tester.pumpAndSettle();
-      expect(find.text(l10n.helpLogin), findsOneWidget);
-      expect(find.text(l10n.helpVideosSoon), findsOneWidget);
+      // El «?» abre el visor de la ayuda (help_test.dart prueba sus videos).
+      expect(find.byType(HelpViewer), findsOneWidget);
     });
 
     testWidgets('vacío no envía y marca los campos', (tester) async {

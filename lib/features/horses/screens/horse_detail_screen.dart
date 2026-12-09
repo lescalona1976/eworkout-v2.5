@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/connectivity_controller.dart';
+import '../../../design/widgets/app_help_button.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_async_view.dart';
 import '../../../design/widgets/app_bar_back_button.dart';
@@ -12,6 +13,8 @@ import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_nav_bar.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
 import '../horse_actions.dart';
 import '../horse_labels.dart';
 import '../horse_models.dart';
@@ -74,6 +77,9 @@ class _HorseDetailScreenState extends ConsumerState<HorseDetailScreen> {
                     ),
                     const SizedBox(width: AppSpace.m),
                   ],
+                  // La ayuda, antes del logo (doc 01, 7-Dic): «Funciones para caballos» (maqueta de la ayuda, 9-Dic).
+                  AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.horse)),
+                  const SizedBox(width: AppSpace.m),
                   const AppHeaderLogo(),
                 ],
               ),

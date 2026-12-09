@@ -22,7 +22,8 @@ import '../../../design/widgets/app_swatch.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../help/help_sheet.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
 import '../../more/chronometer_preferences.dart';
 import '../../photos/photo_actions.dart';
 import '../horse_labels.dart';
@@ -322,7 +323,7 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
       subtitle: l10n.horseFormSubtitle,
       backLabel: l10n.back,
       onBack: () => Navigator.of(context).maybePop(),
-      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => showHelpSheet(context, l10n.helpHorses)),
+      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.horse)),
       children: [
         if (!_loaded)
           const SizedBox.shrink()

@@ -26,6 +26,8 @@ class AppPreferences {
   static const _chronometerUpdatedAtKey = 'ew2_chronometerUpdatedAt';
   static const _chronometerPendingKey = 'ew2_chronometerPending';
   static const _chronometerOwnerKey = 'ew2_chronometerOwner';
+  // La lista de la ayuda «?» (06-AYUDA): la última que bajó de `/help`, para abrir la ayuda sin red.
+  static const _helpKey = 'ew2_help';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
   bool get onboardingEnabled => _prefs.getBool(_onboardingKey) ?? true;
@@ -47,6 +49,9 @@ class AppPreferences {
 
   String? get horseSort => _prefs.getString(_horseSortKey);
   Future<void> setHorseSort(String value) => _prefs.setString(_horseSortKey, value);
+
+  String? get helpJson => _prefs.getString(_helpKey);
+  Future<void> setHelpJson(String value) => _prefs.setString(_helpKey, value);
 
   String? get chronometerJson => _prefs.getString(_chronometerKey);
   DateTime? get chronometerUpdatedAt => DateTime.tryParse(_prefs.getString(_chronometerUpdatedAtKey) ?? '');

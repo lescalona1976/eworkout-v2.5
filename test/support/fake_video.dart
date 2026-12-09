@@ -14,6 +14,8 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
   double volume = 1;
   // Para probar la falla: estos videos no cargan.
   final Set<String> failing = {};
+  // Qué reproductor tiene cada video, para terminarlo desde la prueba.
+  final Map<String, int> _ids = {};
 
   @override
   Future<void> init() async {}
@@ -27,6 +29,7 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
     final id = _next++;
     final uri = options.dataSource.uri ?? '';
     calls.add('create $uri');
+    _ids[uri] = id;
     final events = StreamController<VideoEvent>();
     _events[id] = events;
     _positions[id] = Duration.zero;
@@ -44,6 +47,13 @@ class FakeVideoPlatform extends VideoPlayerPlatform {
       }
     });
     return id;
+  }
+
+  // El video llega al final, como lo avisa el teléfono.
+  void complete(String uri) {
+    final id = _ids[uri]!;
+    _positions[id] = const Duration(seconds: 45);
+    _events[id]?.add(VideoEvent(eventType: VideoEventType.completed));
   }
 
   @override

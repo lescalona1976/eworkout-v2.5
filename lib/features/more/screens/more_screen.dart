@@ -22,7 +22,8 @@ import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../help/help_sheet.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
 import '../chronometer_preferences.dart';
 import '../../photos/photo_actions.dart';
 import '../more_actions.dart';
@@ -171,7 +172,7 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
           ],
         ),
         actions: [
-          AppHelpButton(semanticLabel: l10n.help, onPressed: () => showHelpSheet(context, l10n.helpMore)),
+          AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.settings)),
           const SizedBox(width: AppSpace.l),
         ],
       ),

@@ -14,7 +14,8 @@ import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../help/help_sheet.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
 import '../auth_providers.dart';
 import '../auth_rules.dart';
 
@@ -74,7 +75,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       subtitle: l10n.forgotBody,
       backLabel: l10n.back,
       onBack: _back,
-      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => showHelpSheet(context, l10n.helpForgot)),
+      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.forgot)),
       children: [
         Form(
           key: _form,
