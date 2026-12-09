@@ -6,6 +6,7 @@ import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_network_image.dart';
 import '../../../design/widgets/app_segmented.dart';
+import '../../../design/widgets/video/app_video_thumb.dart';
 import '../../../l10n/app_localizations.dart';
 import '../workout_labels.dart';
 import '../workout_models.dart';
@@ -148,6 +149,23 @@ class _Tile extends StatelessWidget {
             children: [
               if (file.kind == MediaKind.photo)
                 AppNetworkImage(file.url, cacheWidth: 400)
+              else if (file.kind == MediaKind.video)
+                // El cuadro del video, como la galería de eAuction 2.0 (Luis, 9-Dic), con el triángulo encima.
+                Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AppVideoThumb(source: file.url),
+                    Center(
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(color: AppPalette.scrim, shape: BoxShape.circle),
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpace.xs),
+                          child: Icon(Icons.play_arrow_rounded, size: AppSize.iconXl, color: AppPalette.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                )
               else
                 ColoredBox(
                   color: colors.surfaceHigh,

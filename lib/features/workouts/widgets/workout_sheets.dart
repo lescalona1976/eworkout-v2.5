@@ -203,30 +203,33 @@ class _ShareSheet extends ConsumerStatefulWidget {
   ConsumerState<_ShareSheet> createState() => _ShareSheetState();
 }
 
+enum _ShareAction { copy, send }
+
 class _ShareSheetState extends ConsumerState<_ShareSheet> {
   var _options = const WorkoutShareOptions(photos: true, videos: true, details: true);
-  bool _busy = false;
+  // El botón que espera: solo ese muestra la ruedita; el otro se apaga mientras tanto (Luis, 9-Dic).
+  _ShareAction? _busy;
   String? _error;
 
   int _public(MediaKind kind) =>
       widget.item.media.where((file) => file.kind == kind && file.audience == MediaAudience.public).length;
 
-  Future<void> _run(Future<void> Function(String url) then) async {
+  Future<void> _run(_ShareAction action, Future<void> Function(String url) then) async {
     final l10n = AppLocalizations.of(context);
     setState(() {
-      _busy = true;
+      _busy = action;
       _error = null;
     });
     try {
       final url = await ref.read(workoutsActionsProvider).shareLink(widget.item.id, _options);
       if (!mounted) return;
-      setState(() => _busy = false);
+      setState(() => _busy = null);
       await then(url);
     } on ApiFailure catch (failure) {
       debugPrint('WorkoutShare => $failure');
       if (!mounted) return;
       setState(() {
-        _busy = false;
+        _busy = null;
         _error = failureMessage(l10n, failure, network: ref.read(connectivityProvider)) ?? l10n.shareNeedsNetwork;
       });
     }
@@ -284,11 +287,13 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                 label: l10n.shareCopy,
                 icon: Icons.copy_rounded,
                 variant: AppButtonVariant.outline,
-                loading: _busy,
-                onPressed: () => _run((url) async {
-                  await Clipboard.setData(ClipboardData(text: url));
-                  if (context.mounted) showAppToast(context, l10n.shareCopied);
-                }),
+                loading: _busy == _ShareAction.copy,
+                onPressed: _busy != null
+                    ? null
+                    : () => _run(_ShareAction.copy, (url) async {
+                        await Clipboard.setData(ClipboardData(text: url));
+                        if (context.mounted) showAppToast(context, l10n.shareCopied);
+                      }),
               ),
             ),
             const SizedBox(width: AppSpace.m),
@@ -296,15 +301,18 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
               child: AppButton(
                 label: l10n.shareSend,
                 icon: Icons.send_rounded,
-                loading: _busy,
-                onPressed: () => _run(
-                  (url) => SharePlus.instance.share(
-                    ShareParams(
-                      text:
-                          '${l10n.shareWorkoutText(name, workoutWhen(context, item.date), formatLapTime(item.totalMs))}\n$url',
-                    ),
-                  ),
-                ),
+                loading: _busy == _ShareAction.send,
+                onPressed: _busy != null
+                    ? null
+                    : () => _run(
+                        _ShareAction.send,
+                        (url) => SharePlus.instance.share(
+                          ShareParams(
+                            text:
+                                '${l10n.shareWorkoutText(name, workoutWhen(context, item.date), formatLapTime(item.totalMs))}\n$url',
+                          ),
+                        ),
+                      ),
               ),
             ),
           ],

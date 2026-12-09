@@ -507,4 +507,6 @@ abstract final class AppDuration {
   static const imageFade = Duration(milliseconds: 250);
   // «Más datos» del formulario del caballo se abre y se cierra plegándose (`AppCollapse`, el de eAuction).
   static const collapse = Duration(milliseconds: 200);
+  // La miniatura de un video espera a lo sumo esto por el reproductor; después, el ícono (`AppVideoThumb`, eAuction).
+  static const videoThumbTimeout = Duration(seconds: 12);
 }

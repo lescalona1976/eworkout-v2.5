@@ -135,12 +135,13 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
 **El trabajo:**
 
 ```json
-"workout": { "id", "idHorse", "date", "trainer", "jockey", "racecourse", "surface", "distance", "workoutType", "workoutTime",
+"workout": { "id", "idHorse", "date", "utcOffset", "trainer", "jockey", "racecourse", "surface", "distance", "workoutType", "workoutTime",
              "trackCondition", "weatherData", "media", "customColor", "isCalendar", "comments", "isVisibleComments",
              "sessionId", "actualDistanceFurlongs", "registerDate", "createdBy", "updatedBy", "version", "updatedAt" }
 ```
 
 - **`date`** sale como está: la hora del teléfono sin zona, como la guarda la 2.3.1.
+- **`utcOffset`:** el desfase con UTC de `date`, en minutos, o `null` en los trabajos viejos (§ 7.5). Agregado el 9-Dic.
 - **`comments`** viaja solo si es visible o si soy el creador. Si no, sale vacío.
 - **`createdByName`:** el nombre de quien lo hizo, sin correo, para su comentario y su galería en la app. Agregado el 8-Dic al construir las pantallas.
 - **`media`** sale filtrado: un archivo `private` solo me llega si lo subí o si soy Owner. Cada archivo lleva:
@@ -182,7 +183,7 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
 **Entrada:**
 
 ```json
-{ "baseVersion": 0, "idHorse": "…", "date": "2026-12-08T06:42:10", "laps": [6.53, 7.73, 8.27],
+{ "baseVersion": 0, "idHorse": "…", "date": "2026-12-08T06:42:10", "utcOffset": -360, "laps": [6.53, 7.73, 8.27],
   "trainer": "…", "jockey": "…", "racecourse": "…", "surface": "Dirt", "distance": "05 Furlongs", "workoutType": "Breezing",
   "trackCondition": "good", "weatherData": { … }, "customColor": "4292927712", "isCalendar": 0,
   "comments": "…", "isVisibleComments": 1, "sessionId": null, "actualDistanceFurlongs": null }
@@ -200,6 +201,7 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
   - `workoutType`: `Gallop`, `Handily`, `Breezing` o `Work` (Luis, 8-Dic: los de la 2.3.1);
   - `trackCondition`: `fast`, `good`, `yielding`, `soft`, `heavy` o `frozen`;
   - `date`: fecha y hora local sin zona;
+  - `utcOffset`: entero de −720 a 840, o `null` (§ 7.5);
   - `laps`: de 1 a 30. El máximo de la base es 18;
   - `comments`: hasta 999;
   - `actualDistanceFurlongs`: de 1 a 10 o `null`;
@@ -543,6 +545,11 @@ La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos co
   1. `scripts/check-004.mjs dry-run`;
   2. `scripts/test-db.mjs migrate migrations/004_workout_utc_offset.sql`;
   3. `scripts/check-004.mjs verify`, con la misma huella de `workout`.
+- **En el API 2.0** (9-Dic):
+  - **4.2** la acepta como un campo más. El teléfono la manda al cronometrar, junto con `date`;
+  - **4.1** la devuelve;
+  - **la ventana** (`VISIBLE`, en `workouts.repository.ts`): con desfase compara los segundos UTC del trabajo (`date − utcOffset`) contra `UNIX_TIMESTAMP` de `firstAccessAt` o `accessChangedAt`, que la base guarda en su zona (EST, −300). Sin desfase, la regla de siempre. Vale igual para el aviso, que usa la misma ventana;
+  - **la baja** guarda `utcOffset` en su copia del trabajo.
 
 ## 8. Resuelto por precedente
 
@@ -756,6 +763,19 @@ que toca. Lo de los demás no cambió, ni durante la prueba ni después de limpi
   - un trabajo borrado ya no se abre y se lleva sus enlaces;
   - los enlaces de Caballos siguen pidiendo sesión.
 - **Otros usuarios:** la tabla `notification` (269 filas) quedó con la misma huella.
+
+### Zona horaria: `certify-workouts.mjs` (9-Dic-2026, 07:58)
+
+**152/152**, con la sección «7.5 zona horaria» nueva (16 casos). La base corre en −300 (EST). Cada caso cae de un lado u otro de la ventana según traiga o no desfase:
+- uno 30 min después del primer acceso del Guest, en −240, es 30 min **antes** en hora exacta: el Guest no lo ve; sin desfase, sí;
+- uno 30 min antes, en −360 (Costa Rica), es 30 min **después**: el Guest lo ve;
+- el bloqueado no ve el de Costa Rica que en hora exacta es posterior a su bloqueo;
+- en −300, igual que siempre;
+- 841 y −360,5 dan 400;
+- `/sync/changes` trae el desfase, o `null`;
+- las huellas de los demás no cambian (`workout` 3597).
+
+Pruebas del API: 169/169.
 
 ### Lo que falta
 

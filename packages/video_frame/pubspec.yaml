@@ -1,0 +1,29 @@
+name: video_frame
+description: Un cuadro de un video (el segundo 3) como imagen, para el dossier de eAuction 2.0, en iOS y Android.
+version: 1.0.0
+publish_to: none
+
+# Plugin propio (Luis, 16-Nov-2026; decisión 43, fase 3), el segundo después de volume_keys. El reproductor de video dibuja en
+# una capa nativa que no entra en las capturas, y las celdas de video del PDF salían en blanco. Se le pide el cuadro al
+# teléfono, sin reproducir el video: iOS con AVAssetImageGenerator y Android con MediaMetadataRetriever.
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.stelliscorp.video_frame
+        pluginClass: VideoFramePlugin
+      ios:
+        pluginClass: VideoFramePlugin

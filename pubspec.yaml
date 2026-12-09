@@ -49,6 +49,10 @@ dependencies:
   uuid: ^4.6.0
   # Los 7 videos de la bienvenida (maqueta 5).
   video_player: ^2.14.1
+  # La miniatura de un video en la galería: el cuadro del segundo 3, sin reproducirlo (plugin propio de eAuction 2.0,
+  # copiado tal cual el 9-Dic, Luis: «búscalo como se solventó en eAuction»).
+  video_frame:
+    path: packages/video_frame
 
 dev_dependencies:
   flutter_test:

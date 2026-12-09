@@ -1,0 +1,2 @@
+<!-- Plugin propio de eAuction 2.0: no pide permisos; la app ya tiene el de internet. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />

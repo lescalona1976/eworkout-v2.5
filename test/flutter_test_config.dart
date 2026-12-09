@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_network_image.dart';
+import 'package:eworkout/design/widgets/video/app_video_thumb.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   // El caché de imágenes del teléfono es nativo y en las pruebas no existe: las imágenes se piden directo (eAuction).
   AppNetworkImage.diskCache = false;
+  // Sin reproductor nativo en las pruebas: la miniatura de video queda en su ícono (eAuction).
+  AppVideoThumb.enabled = false;
   TestWidgetsFlutterBinding.ensureInitialized();
   final poppins = FontLoader(AppFonts.body);
   for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
