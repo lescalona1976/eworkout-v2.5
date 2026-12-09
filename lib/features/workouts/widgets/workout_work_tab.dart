@@ -99,7 +99,8 @@ class WorkoutLapsTable extends StatelessWidget {
       children: [
         for (final (text, color) in cells)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+            // Filas bajas, con la misma letra: los 8 lapsos caben con la pista sin desplazar (Luis, 8-Dic).
+            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
             child: Text(text, style: (head ? ChronoText.tableHead : ChronoText.tableCell).copyWith(color: color)),
           ),
       ],

@@ -194,8 +194,9 @@ class _FilterBar extends ConsumerWidget {
           filter.copyWith(window: DateWindow.always),
         ),
     ];
+    // De 38, la altura del botón: con 48 el botón se estiraba y quitaba espacio a los lapsos (Luis, 8-Dic).
     return SizedBox(
-      height: AppSize.touch,
+      height: AppSize.control,
       child: ListView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
@@ -343,24 +344,26 @@ class _PagerBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    Widget side(IconData icon, String label, VoidCallback? onTap, CrossAxisAlignment align) => Column(
+    // En una sola fila, el texto al lado del botón: la barra baja de unos 72 a 46 y los lapsos caben (Luis, 8-Dic).
+    Widget label(String text, VoidCallback? onTap) =>
+        Text(text, style: AppText.label.copyWith(color: onTap == null ? colors.muted : colors.ink));
+    Widget side(IconData icon, String text, VoidCallback? onTap, {required bool leading}) => Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: align,
       children: [
-        AppIconButton(icon: icon, semanticLabel: label, onPressed: onTap),
-        const SizedBox(height: AppSpace.xxs),
-        Text(label, style: AppText.label.copyWith(color: onTap == null ? colors.muted : colors.ink)),
+        if (!leading) ...[label(text, onTap), const SizedBox(width: AppSpace.xs)],
+        AppIconButton(icon: icon, semanticLabel: text, onPressed: onTap),
+        if (leading) ...[const SizedBox(width: AppSpace.xs), label(text, onTap)],
       ],
     );
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.s),
+      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, AppSpace.xs),
       decoration: BoxDecoration(
         color: colors.card,
         border: Border(top: BorderSide(color: colors.line)),
       ),
       child: Row(
         children: [
-          side(Icons.chevron_left_rounded, l10n.pagerPrevious, onPrevious, CrossAxisAlignment.start),
+          side(Icons.chevron_left_rounded, l10n.pagerPrevious, onPrevious, leading: true),
           Expanded(
             child: Text(
               l10n.pagerCount(number, total),
@@ -368,7 +371,7 @@ class _PagerBar extends StatelessWidget {
               style: AppText.link.copyWith(color: colors.primary),
             ),
           ),
-          side(Icons.chevron_right_rounded, l10n.pagerNext, onNext, CrossAxisAlignment.end),
+          side(Icons.chevron_right_rounded, l10n.pagerNext, onNext, leading: false),
         ],
       ),
     );
