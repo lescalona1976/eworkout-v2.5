@@ -347,6 +347,27 @@ abstract final class AppText {
   );
   // Cada cifra del código de verificación (maqueta 4, pantalla 6: 24).
   static const codeDigit = TextStyle(fontFamily: AppFonts.body, fontWeight: FontWeight.w700, fontSize: 24);
+  // La marca en la portada del menú lateral, en dos líneas: EQUITIME y CHRONOMETER (maqueta del menú, propuesta A).
+  static const brandWord = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w800,
+    fontSize: 19 * AppFonts.displayScale,
+    letterSpacing: 0.6,
+    height: 1.1,
+  );
+  static const brandLine = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w700,
+    fontSize: 11 * AppFonts.bodyScale,
+    letterSpacing: 2.4,
+  );
+  // El título de un grupo del menú lateral («CRONOMETRAR»).
+  static const overline = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w700,
+    fontSize: 11 * AppFonts.bodyScale,
+    letterSpacing: 1,
+  );
   // La etiqueta de cada botón de la barra de abajo.
   static const navLabel = TextStyle(
     fontFamily: AppFonts.body,
@@ -395,8 +416,9 @@ abstract final class AppRadius {
   static const cover = 18.0;
   // Las esquinas de abajo de la barra de arriba de una pestaña (eAuction, la 1.0: 12,5; maqueta de Más).
   static const bar = 12.5;
-  // El borde derecho del menú lateral (maqueta de navegación v3: 22).
-  static const drawer = 22.0;
+  // El borde derecho del menú lateral y la pastilla del destino actual (maqueta del menú, propuesta A: 24 y 16).
+  static const drawer = 24.0;
+  static const drawerRow = 16.0;
 }
 
 abstract final class AppSize {
@@ -495,10 +517,13 @@ abstract final class AppSize {
   static const horseCover = 206.0;
   static const horseCoverSilhouette = 150.0;
   static const factIcon = 32.0;
-  // El menú lateral (maqueta de navegación v3): su ancho, el recuadro del ícono de cada destino y el ícono de Karelis adentro.
-  static const drawerWidth = 268.0;
-  static const drawerRowIcon = 32.0;
-  static const drawerKarelis = 24.0;
+  // El menú lateral (maqueta del menú, propuesta A, 9-Dic): su ancho, el logo de la portada, el alto de cada destino y su ícono
+  // de Karelis, sin cajita.
+  static const drawerWidth = 292.0;
+  static const drawerLogo = 54.0;
+  static const drawerLogoGlyph = 46.0;
+  static const drawerRow = 54.0;
+  static const drawerKarelis = 30.0;
   static const pedigreeMark = 44.0;
   // La fila compacta de un trabajo: el día a la izquierda y el punto de «nuevo».
   static const dayBadgeWidth = 44.0;

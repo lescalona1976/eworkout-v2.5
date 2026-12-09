@@ -1244,13 +1244,21 @@
     }
   },
   "menuOpen": "Abrir el menú",
-  "menuBrand": "Equitime",
+  "menuBrand": "EQUITIME",
   "menuViewProfile": "Ver mi perfil",
-  "menuHere": "AQUÍ",
   "helpChronometer": "Aquí cronometras el trabajo de tu caballo. Con ☰, arriba a la izquierda, vas a Caballos, Tendencias, Calendario y Más. Abajo, «Trabajos» abre el más reciente; luego vienen la cámara, la nota de voz, el comentario y los ajustes del cronómetro.",
   "chronometerToolCamera": "Cámara",
   "chronometerToolNote": "Nota",
   "chronometerToolComment": "Comentario",
   "chronometerToolSettings": "Ajustes",
-  "chronometerToolSoon": "Llega con el cronómetro"
+  "chronometerToolSoon": "Llega con el cronómetro",
+  "menuBrandLine": "CHRONOMETER",
+  "menuSectionTiming": "Cronometrar",
+  "menuSectionStable": "Tu cuadra",
+  "menuHintChronometer": "Tomar un trabajo",
+  "menuHintWorkouts": "Lo cronometrado, del más reciente",
+  "menuHintHorses": "Fichas y accesos",
+  "menuHintTrends": "Cómo van tus caballos",
+  "menuHintCalendar": "Lo programado",
+  "menuHintMore": "Perfil, aparatos y ajustes"
 }

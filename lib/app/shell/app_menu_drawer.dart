@@ -4,31 +4,26 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/session/profile_photo.dart';
 import '../../core/session/session_controller.dart';
+import '../../core/session/session_models.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_avatar.dart';
 import '../../design/widgets/app_logo.dart';
 import '../../design/widgets/app_nav_bar.dart';
 import '../../l10n/app_localizations.dart';
+import '../config.dart';
 import '../router.dart';
 
 // Los destinos del menú lateral, en el orden de la maqueta de navegación v3 (cuadro 4).
 enum AppMenuDestination { chronometer, workouts, horses, trends, calendar, more }
 
-// El menú lateral del cronómetro y de Trabajos (navegación v3, Luis 8-Dic): el logo y la pantalla actual, tu perfil y los
-// destinos, con el actual marcado «Aquí». «Notificaciones» y el número de avisos llegan con su tramo.
+// El menú lateral del cronómetro y de Trabajos (navegación v3, Luis 8-Dic), con el dibujo de la propuesta A de la maqueta del
+// menú (Luis, 9-Dic): una portada dorada con la marca completa y tu perfil; los destinos en dos grupos, cada uno con una línea que
+// dice para qué sirve, y el actual en la pastilla crema; la versión al pie. «Notificaciones» y el número de avisos llegan con su
+// tramo.
 class AppMenuDrawer extends ConsumerWidget {
   const AppMenuDrawer({super.key, required this.current});
 
   final AppMenuDestination current;
-
-  static String _label(AppLocalizations l10n, AppMenuDestination destination) => switch (destination) {
-    AppMenuDestination.chronometer => l10n.navChronometer,
-    AppMenuDestination.workouts => l10n.workoutsTitle,
-    AppMenuDestination.horses => l10n.navHorses,
-    AppMenuDestination.trends => l10n.navTrends,
-    AppMenuDestination.calendar => l10n.navCalendar,
-    AppMenuDestination.more => l10n.navMore,
-  };
 
   // Trabajos va encima de lo que haya (es la pantalla del carrusel, fuera de las pestañas); los demás son pestañas.
   static void _open(BuildContext context, AppMenuDestination destination) {
@@ -54,192 +49,263 @@ class AppMenuDrawer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final user = ref.watch(sessionProvider).user;
+    Widget row(AppMenuDestination destination) => _DestinationRow(
+      destination: destination,
+      selected: destination == current,
+      onTap: destination == current ? () => Navigator.of(context).pop() : () => _open(context, destination),
+    );
     return Drawer(
       width: AppSize.drawerWidth,
       backgroundColor: colors.screen,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(right: Radius.circular(AppRadius.drawer)),
       ),
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppSpace.m),
-          children: [
-            Row(
-              children: [
-                const AppHeaderLogo(),
-                const SizedBox(width: AppSpace.s),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(l10n.menuBrand, style: AppText.title.copyWith(color: colors.ink)),
-                      Text(_label(l10n, current), style: AppText.small.copyWith(color: colors.muted)),
-                    ],
-                  ),
-                ),
-                SizedBox.square(
-                  dimension: AppSize.control,
-                  child: IconButton.outlined(
-                    tooltip: l10n.close,
-                    padding: EdgeInsets.zero,
-                    style: IconButton.styleFrom(
-                      backgroundColor: colors.card,
-                      foregroundColor: colors.ink,
-                      side: BorderSide(color: colors.line, width: AppSize.borderWidth),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.buttonCompact)),
-                    ),
-                    icon: const Icon(Icons.close_rounded, size: AppSize.iconXl),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpace.m),
-            _Group(
-              children: [
-                _Row(
-                  leading: AppAvatar(
-                    photoUrl: profilePhotoUrl(user?.profileMedia),
-                    initials: initialsOf(user?.firstName, user?.lastName),
-                    size: AppSize.control,
-                  ),
-                  title: '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim(),
-                  subtitle: l10n.menuViewProfile,
-                  trailing: Icon(Icons.chevron_right_rounded, color: colors.muted, size: AppSize.iconXl),
-                  onTap: () {
-                    final router = GoRouter.of(context);
-                    Navigator.of(context).pop();
-                    router.go(AppRoutes.moreProfile);
-                  },
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpace.s),
-            _Group(
-              children: [
-                for (final destination in AppMenuDestination.values)
-                  _Row(
-                    selected: destination == current,
-                    leading: _DestinationIcon(destination),
-                    title: _label(l10n, destination),
-                    trailing: destination == current
-                        ? Text(l10n.menuHere, style: AppText.navLabel.copyWith(color: colors.primary))
-                        : null,
-                    onTap: destination == current
-                        ? () => Navigator.of(context).pop()
-                        : () => _open(context, destination),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// El ícono de un destino en su recuadro: los de Karelis para las pestañas; Trabajos, el reloj con flecha de la maqueta.
-class _DestinationIcon extends StatelessWidget {
-  const _DestinationIcon(this.destination);
-
-  final AppMenuDestination destination;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final image = switch (destination) {
-      AppMenuDestination.chronometer => AppNavIcons.chronometer,
-      AppMenuDestination.horses => AppNavIcons.horse,
-      AppMenuDestination.trends => AppNavIcons.trends,
-      AppMenuDestination.calendar => AppNavIcons.calendar,
-      AppMenuDestination.more => AppNavIcons.more,
-      AppMenuDestination.workouts => null,
-    };
-    return Container(
-      width: AppSize.drawerRowIcon,
-      height: AppSize.drawerRowIcon,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: colors.surfaceMid, borderRadius: BorderRadius.circular(AppRadius.sm)),
-      child: image == null
-          ? Icon(Icons.history_rounded, color: colors.primary, size: AppSize.iconSmall)
-          : AppKarelisIcon(image, size: AppSize.drawerKarelis),
-    );
-  }
-}
-
-class _Group extends StatelessWidget {
-  const _Group({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Material(
-      color: colors.card,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.tile),
-        side: BorderSide(color: colors.line),
-      ),
-      clipBehavior: Clip.antiAlias,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final (index, child) in children.indexed) ...[
-            if (index > 0) Divider(height: AppSpace.hair, thickness: AppSpace.hair, color: colors.surfaceMid),
-            child,
-          ],
+          _Cover(user: ref.watch(sessionProvider).user),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(AppSpace.ms, AppSpace.s, AppSpace.ms, AppSpace.s),
+              children: [
+                _SectionTitle(l10n.menuSectionTiming),
+                row(AppMenuDestination.chronometer),
+                row(AppMenuDestination.workouts),
+                _SectionTitle(l10n.menuSectionStable),
+                row(AppMenuDestination.horses),
+                row(AppMenuDestination.trends),
+                row(AppMenuDestination.calendar),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.sm),
+                  child: Divider(height: AppSpace.hair, thickness: AppSpace.hair, color: colors.line),
+                ),
+                row(AppMenuDestination.more),
+              ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.l),
+              child: Text(
+                l10n.aboutVersion(AppConfig.versionLabel),
+                style: AppText.label.copyWith(color: colors.muted, fontWeight: FontWeight.w400),
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.leading,
-    required this.title,
-    required this.onTap,
-    this.subtitle,
-    this.trailing,
-    this.selected = false,
-  });
+// La portada: el degradado crema, el logo con EQUITIME CHRONOMETER, Cerrar y tu perfil en su tarjeta.
+class _Cover extends StatelessWidget {
+  const _Cover({required this.user});
 
-  final Widget leading;
-  final String title;
-  final String? subtitle;
-  final Widget? trailing;
+  final AuthUser? user;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final name = '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim();
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [colors.primaryContainer, colors.surfaceLow],
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const AppHeaderLogo(
+                    size: AppSize.drawerLogo,
+                    glyph: AppSize.drawerLogoGlyph,
+                    radius: AppRadius.field,
+                  ),
+                  const SizedBox(width: AppSpace.ms),
+                  Expanded(
+                    child: Semantics(
+                      label: 'Equitime Chronometer',
+                      excludeSemantics: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.menuBrand, style: AppText.brandWord.copyWith(color: colors.ink)),
+                          Text(l10n.menuBrandLine, style: AppText.brandLine.copyWith(color: colors.primary)),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SizedBox.square(
+                    dimension: AppSize.control,
+                    child: IconButton.outlined(
+                      tooltip: l10n.close,
+                      padding: EdgeInsets.zero,
+                      style: IconButton.styleFrom(
+                        backgroundColor: colors.card,
+                        foregroundColor: colors.ink,
+                        side: BorderSide(color: colors.line, width: AppSize.borderWidth),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.buttonCompact)),
+                      ),
+                      icon: const Icon(Icons.close_rounded, size: AppSize.iconXl),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpace.ml),
+              Material(
+                color: colors.card,
+                elevation: 1,
+                shadowColor: AppPalette.shadow,
+                borderRadius: BorderRadius.circular(AppRadius.tile),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () {
+                    final router = GoRouter.of(context);
+                    Navigator.of(context).pop();
+                    router.go(AppRoutes.moreProfile);
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.ms),
+                    child: Row(
+                      children: [
+                        AppAvatar(
+                          photoUrl: profilePhotoUrl(user?.profileMedia),
+                          initials: initialsOf(user?.firstName, user?.lastName),
+                          size: AppSize.avatarCard,
+                        ),
+                        const SizedBox(width: AppSpace.m),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.button.copyWith(color: colors.ink),
+                              ),
+                              Row(
+                                children: [
+                                  Text(l10n.menuViewProfile, style: AppText.link.copyWith(color: colors.primary)),
+                                  Icon(Icons.chevron_right_rounded, size: AppSize.iconL, color: colors.primary),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.ms, AppSpace.m, AppSpace.xs),
+    child: Semantics(
+      header: true,
+      child: Text(text.toUpperCase(), style: AppText.overline.copyWith(color: context.colors.muted)),
+    ),
+  );
+}
+
+// Un destino: su ícono de Karelis sin cajita (Trabajos, el reloj con flecha de la maqueta), el nombre y para qué sirve. El actual
+// va en la pastilla crema con un punto.
+class _DestinationRow extends StatelessWidget {
+  const _DestinationRow({required this.destination, required this.selected, required this.onTap});
+
+  final AppMenuDestination destination;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final subtitle = this.subtitle;
-    final trailing = this.trailing;
+    final (image, label, hint) = switch (destination) {
+      AppMenuDestination.chronometer => (AppNavIcons.chronometer, l10n.navChronometer, l10n.menuHintChronometer),
+      AppMenuDestination.workouts => (null, l10n.workoutsTitle, l10n.menuHintWorkouts),
+      AppMenuDestination.horses => (AppNavIcons.horse, l10n.navHorses, l10n.menuHintHorses),
+      AppMenuDestination.trends => (AppNavIcons.trends, l10n.navTrends, l10n.menuHintTrends),
+      AppMenuDestination.calendar => (AppNavIcons.calendar, l10n.navCalendar, l10n.menuHintCalendar),
+      AppMenuDestination.more => (AppNavIcons.more, l10n.navMore, l10n.menuHintMore),
+    };
+    final ink = selected ? colors.onPrimaryContainer : colors.ink;
     return Semantics(
       selected: selected,
+      button: true,
       child: Material(
-        color: selected ? colors.primaryContainer : colors.card,
+        color: selected ? colors.primaryContainer : colors.screen,
+        borderRadius: BorderRadius.circular(AppRadius.drawerRow),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.ms, vertical: AppSpace.s),
-            child: Row(
-              children: [
-                leading,
-                const SizedBox(width: AppSpace.ms),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: AppText.label.copyWith(color: colors.ink)),
-                      if (subtitle != null) Text(subtitle, style: AppText.small.copyWith(color: colors.muted)),
-                    ],
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: AppSize.drawerRow),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.sm),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: AppSize.drawerKarelis,
+                    child: image == null
+                        ? Icon(Icons.history_rounded, color: colors.primary, size: AppSize.iconXl)
+                        : AppKarelisIcon(image, size: AppSize.drawerKarelis),
                   ),
-                ),
-                ?trailing,
-              ],
+                  const SizedBox(width: AppSpace.ml),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: AppText.button.copyWith(
+                            color: ink,
+                            fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          hint,
+                          style: AppText.label.copyWith(
+                            color: selected ? colors.onPrimaryContainer : colors.muted,
+                            fontWeight: FontWeight.w400,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (selected)
+                    Container(
+                      width: AppSize.newDot,
+                      height: AppSize.newDot,
+                      decoration: BoxDecoration(color: colors.primary, shape: BoxShape.circle),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Menú lateral · entrega 1 · 9-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Menú lateral de la navegación v3 (aprobada el 8-Dic). Luis, 9-Dic: «la navegación está excelente; el diseño del menú lateral
+   aún no me convence». Tres propuestas sobre el mismo cronómetro de fondo, con la marca y los íconos de Karelis. */
+.device{height:760px}
+svg.s{width:20px;height:20px;display:block}
+.ph{width:350px}
+.mejora{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;background:var(--tertiaryC);color:var(--tertiary);margin-left:4px}
+.rec{background:var(--primary);color:var(--onPrimary)}
+/* El cronómetro de fondo, atenuado */
+.bgscr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--sLow)}
+.bgscr .hd{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:30px 12px 10px;background:var(--card);border-radius:0 0 12.5px 12.5px}
+.bgscr .hd .m{width:38px;height:38px;border-radius:10px;background:var(--primaryC)}
+.bgscr .hd .t{justify-self:center;font-weight:700;font-size:18px}
+.bgscr .hd .h{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);justify-self:end}
+.bgscr .bd{flex:1}
+.bgscr .tl{height:82px;background:var(--card);border-radius:20px 20px 0 0}
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.5);z-index:3}
+.dr{position:absolute;left:0;top:0;bottom:0;width:292px;z-index:4;background:var(--surface);border-radius:0 24px 24px 0;box-shadow:6px 0 24px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden}
+.x38{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink);flex:none}
+.x38 svg{width:20px;height:20px}
+.lgp{width:54px;height:54px;border-radius:12px;background:#fff;border:1.5px solid #283583;display:grid;place-items:center;flex:none}
+.lgp img{width:46px;height:46px}
+.word b{display:block;font-size:19px;font-weight:800;letter-spacing:.6px;color:var(--ink);line-height:1.1}
+.word small{display:block;font-size:11px;font-weight:700;letter-spacing:2.4px;color:var(--primary)}
+.avt{width:52px;height:52px;border-radius:50%;background:url(maqueta_assets/bg_24.jpg) center/cover;flex:none;border:2.5px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.kar{width:30px;height:30px;flex:none;display:grid;place-items:center}
+.kar img{width:30px;height:30px}
+[data-theme="dark"] .kar img,[data-theme="dark"] .tile img{background:#F4EFE6;border-radius:8px;padding:2px}
+.kar svg{width:26px;height:26px;color:var(--primary)}
+.foot{margin-top:auto;padding:12px 18px 18px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* A · Portada */
+.a-band{padding:34px 16px 16px;background:linear-gradient(165deg,var(--primaryC) 0%,var(--sLow) 100%);display:grid;gap:14px}
+.a-top{display:flex;align-items:center;gap:11px}
+.a-top .word{flex:1}
+.a-prof{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.a-prof .t{flex:1;min-width:0} .a-prof b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-prof small{display:flex;align-items:center;gap:2px;color:var(--primary);font-weight:600;font-size:13px}
+.a-prof small svg{width:16px;height:16px}
+.a-list{padding:8px 10px 0;display:grid;gap:2px}
+.a-sec{font-size:11px;font-weight:700;letter-spacing:1px;color:var(--muted);padding:10px 12px 4px}
+.a-row{display:flex;align-items:center;gap:14px;min-height:54px;padding:6px 12px;border-radius:16px}
+.a-row .t{flex:1} .a-row b{display:block;font-size:15px;font-weight:600}
+.a-row small{display:block;font-size:12px;color:var(--muted);margin-top:-1px}
+.a-row.on{background:var(--primaryC)} .a-row.on b{color:var(--onPrimaryC);font-weight:700}
+.a-row.on small{color:var(--onPrimaryC);opacity:.75}
+.a-row .dot{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.a-hr{height:1px;background:var(--line);margin:6px 12px}
+
+/* B · Mosaico */
+.b-top{padding:34px 14px 12px;display:flex;align-items:center;gap:10px}
+.b-top .lgp{width:44px;height:44px;border-radius:10px} .b-top .lgp img{width:38px;height:38px}
+.b-top .word{flex:1} .b-top .word b{font-size:16px}
+.b-prof{margin:0 14px;display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.b-prof .avt{width:44px;height:44px}
+.b-prof .t{flex:1} .b-prof b{display:block;font-size:14.5px} .b-prof small{color:var(--primary);font-weight:600;font-size:12.5px}
+.b-prof svg{width:18px;height:18px;color:var(--outline)}
+.b-grid{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;height:104px;display:grid;place-items:center;align-content:center;gap:8px;font-weight:600;font-size:14px;position:relative}
+.tile img{width:40px;height:40px}
+.tile svg{width:36px;height:36px;color:var(--primary)}
+.tile.wide{grid-column:1/-1;height:86px;grid-auto-flow:column;gap:14px;justify-content:center;font-size:16px}
+.tile.on{border:2px solid var(--primary);background:var(--primaryC);color:var(--onPrimaryC);font-weight:700}
+.tile.on::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--primary)}
+
+/* C · Lista clara (la de hoy, afinada) */
+.c-top{padding:34px 16px 14px;display:flex;align-items:flex-start;gap:12px;border-bottom:1px solid var(--line);background:var(--card)}
+.c-top .t{flex:1}
+.c-top .avt{width:58px;height:58px;margin-bottom:8px}
+.c-top b{display:block;font-size:16px} .c-top small{display:block;color:var(--primary);font-weight:600;font-size:13px}
+.c-list{padding:10px 10px 0;display:grid;gap:2px;background:var(--surface)}
+.c-row{display:flex;align-items:center;gap:16px;height:52px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:600}
+.c-row .n{margin-left:auto;font-size:12.5px;color:var(--muted);font-weight:600}
+.c-row.on{background:var(--primaryC);color:var(--onPrimaryC);font-weight:700}
+.c-row.on .n{color:var(--onPrimaryC)}
+.c-brand{display:flex;align-items:center;gap:10px;padding:14px 18px 6px}
+.c-brand img{width:30px;height:30px}
+.c-brand span{font-size:10.5px;font-weight:800;letter-spacing:1px;white-space:nowrap;color:var(--muted)}
+
+.cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cmp th{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="hist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 102.5-6"/><path d="M3 4v4.5h4.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <h1>Menú lateral <span class="tag">entrega 1</span></h1>
+    <p class="lead">Luis (9-Dic): «la navegación está excelente; el diseño del menú lateral aún no me convence». Se conserva lo aprobado en la navegación v3: el logo, tu perfil, los seis destinos con los íconos de Karelis y el actual marcado. Cambia solo el dibujo. Tres propuestas; nombres inventados, la foto es un fondo de la 2.3.1.</p>
+    <p class="lead"><b>Lo que hoy no convence</b> (captura del simulador): la marca dice solo «Equitime» y queda chica; los destinos parecen una tabla de ajustes, cada ícono en su cajita; el amarillo de «Chronometer» corta de borde a borde y además repite «HERE»; y la mitad de abajo queda vacía.</p>
+  </header>
+  <div class="bar">
+    <b>Tema</b>
+    <div class="seg" id="theme"><button class="on" data-t="light">Claro</button><button data-t="dark">Oscuro</button></div>
+  </div>
+  <div class="phones">
+
+<!-- A -->
+<div class="ph"><div class="cap">A · Portada <span class="mejora rec">PROPUESTA</span><small>Arriba, una banda dorada con la marca completa, EQUITIME CHRONOMETER, y tu perfil en su tarjeta. Los destinos van en dos grupos, cada uno con una línea que dice para qué sirve. El actual lleva una pastilla redondeada, sin «AQUÍ».</small></div>
+<div class="device"><div class="bgscr"><div class="hd"><div class="m"></div><div class="t">Cronómetro</div><div class="h"></div></div><div class="bd"></div><div class="tl"></div></div><div class="scrim"></div>
+<div class="dr">
+  <div class="status" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><span></span></div>
+  <div class="a-band">
+    <div class="a-top"><div class="lgp"><img src="maqueta_assets/logo_blue.png" alt=""></div><div class="word"><b>EQUITIME</b><small>CHRONOMETER</small></div><div class="x38"><svg><use href="#x"/></svg></div></div>
+    <div class="a-prof"><div class="avt"></div><div class="t"><b>Juan Mora</b><small>Ver mi perfil<svg><use href="#chev"/></svg></small></div></div>
+  </div>
+  <div class="a-list">
+    <div class="a-sec">CRONOMETRAR</div>
+    <div class="a-row on"><span class="kar"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span><div class="t"><b>Cronómetro</b><small>Tomar un trabajo</small></div><span class="dot"></span></div>
+    <div class="a-row"><span class="kar"><svg><use href="#hist"/></svg></span><div class="t"><b>Trabajos</b><small>Lo cronometrado, del más reciente</small></div></div>
+    <div class="a-sec">TU CUADRA</div>
+    <div class="a-row"><span class="kar"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div class="t"><b>Caballos</b><small>Fichas y accesos</small></div></div>
+    <div class="a-row"><span class="kar"><img src="maqueta_assets/tendencia_karelis.png" alt=""></span><div class="t"><b>Tendencias</b><small>Cómo van tus caballos</small></div></div>
+    <div class="a-row"><span class="kar"><img src="maqueta_assets/calendario_karelis.png" alt=""></span><div class="t"><b>Calendario</b><small>Lo programado</small></div></div>
+    <div class="a-hr"></div>
+    <div class="a-row"><span class="kar"><img src="maqueta_assets/more_karelis.png" alt=""></span><div class="t"><b>Más</b><small>Perfil, aparatos y ajustes</small></div></div>
+  </div>
+  <div class="foot"><span>Versión 2.5.0 (250)</span></div>
+</div></div></div>
+
+<!-- B -->
+<div class="ph"><div class="cap">B · Mosaico <small>Los destinos son baldosas grandes, como en la pantalla de inicio de un teléfono, fáciles de tocar. El Cronómetro va arriba, a todo lo ancho, porque es la acción principal. El actual lleva el borde dorado y un punto.</small></div>
+<div class="device"><div class="bgscr"><div class="hd"><div class="m"></div><div class="t">Cronómetro</div><div class="h"></div></div><div class="bd"></div><div class="tl"></div></div><div class="scrim"></div>
+<div class="dr">
+  <div class="status" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><span></span></div>
+  <div class="b-top"><div class="lgp"><img src="maqueta_assets/logo_blue.png" alt=""></div><div class="word"><b>EQUITIME</b><small>CHRONOMETER</small></div><div class="x38"><svg><use href="#x"/></svg></div></div>
+  <div class="b-prof"><div class="avt"></div><div class="t"><b>Juan Mora</b><small>Ver mi perfil</small></div><svg><use href="#chev"/></svg></div>
+  <div class="b-grid">
+    <div class="tile wide on"><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</div>
+    <div class="tile"><svg><use href="#hist"/></svg>Trabajos</div>
+    <div class="tile"><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</div>
+    <div class="tile"><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</div>
+    <div class="tile"><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</div>
+    <div class="tile wide" style="height:64px"><img src="maqueta_assets/more_karelis.png" alt="" style="width:30px;height:30px">Más</div>
+  </div>
+  <div class="foot"><span>Versión 2.5.0 (250)</span></div>
+</div></div></div>
+
+<!-- C -->
+<div class="ph"><div class="cap">C · Lista clara <small>Es la de hoy, afinada. Arriba va tu perfil con la foto grande; debajo, la lista con íconos sin cajita, más grandes, y la pastilla redondeada de Material 3 en el actual. A la derecha, cuántos hay de cada cosa. La marca baja al pie.</small></div>
+<div class="device"><div class="bgscr"><div class="hd"><div class="m"></div><div class="t">Cronómetro</div><div class="h"></div></div><div class="bd"></div><div class="tl"></div></div><div class="scrim"></div>
+<div class="dr">
+  <div class="status" style="position:absolute;top:0;left:0;right:0"><span>9:41</span><span></span></div>
+  <div class="c-top"><div class="t"><div class="avt"></div><b>Juan Mora</b><small>Ver mi perfil ›</small></div><div class="x38"><svg><use href="#x"/></svg></div></div>
+  <div class="c-list">
+    <div class="c-row on"><span class="kar"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span>Cronómetro</div>
+    <div class="c-row"><span class="kar"><svg><use href="#hist"/></svg></span>Trabajos<span class="n">128</span></div>
+    <div class="c-row"><span class="kar"><img src="maqueta_assets/caballo_karelis.png" alt=""></span>Caballos<span class="n">12</span></div>
+    <div class="c-row"><span class="kar"><img src="maqueta_assets/tendencia_karelis.png" alt=""></span>Tendencias</div>
+    <div class="c-row"><span class="kar"><img src="maqueta_assets/calendario_karelis.png" alt=""></span>Calendario<span class="n">2 hoy</span></div>
+    <div class="c-row"><span class="kar"><img src="maqueta_assets/more_karelis.png" alt=""></span>Más</div>
+  </div>
+  <div class="c-brand" style="margin-top:auto"><img src="maqueta_assets/logo_blue.png" alt=""><span>EQUITIME CHRONOMETER · 2.5.0 (250)</span></div>
+  <div style="height:14px"></div>
+</div></div></div>
+
+  </div>
+
+  <section class="q">
+    <h2>Comparación</h2>
+    <table class="cmp">
+      <tr><th></th><th>A · Portada</th><th>B · Mosaico</th><th>C · Lista clara</th></tr>
+      <tr><td>Marca</td><td>Completa y grande, arriba</td><td>Completa, arriba</td><td>Chica, al pie</td></tr>
+      <tr><td>Para mayores</td><td>Cada destino dice para qué sirve</td><td>Los blancos más grandes</td><td>Lo más simple</td></tr>
+      <tr><td>Espacio</td><td>Llena la altura</td><td>Llena la altura</td><td>Queda aire abajo</td></tr>
+      <tr><td>Datos nuevos</td><td>Ninguno: las líneas son fijas</td><td>Ninguno</td><td>Los conteos (caballos, trabajos, hoy en el calendario)</td></tr>
+      <tr><td>Cuando llegue «Notificaciones»</td><td>Una fila más en CRONOMETRAR o arriba, con su número</td><td>Una baldosa más</td><td>Una fila más, con su número</td></tr>
+    </table>
+  </section>
+
+  <section class="q">
+    <h2>Resuelto por precedente</h2>
+    <ul>
+      <li>Lo que lleva el menú: el logo, tu perfil, los destinos y el actual marcado (doc 01, 8-Dic, navegación v3).</li>
+      <li>Los íconos de Karelis (doc 01, 7-Dic) y la marca EQUITIME CHRONOMETER en inglés (CLAUDE.md, 8-Dic).</li>
+      <li>✕ de 38 con borde y la pastilla crema del actual: las mismas piezas que la barra de abajo.</li>
+      <li>En oscuro, cada ícono de Karelis va sobre su placa clara, como en la barra.</li>
+    </ul>
+  </section>
+
+  <section class="q">
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>¿A, B o C?</b> Recomiendo la <b>A</b>: la marca completa le da presencia, las líneas de cada destino ayudan a quien no es técnico y no hace falta ningún dato nuevo.</li>
+      <li><b>La versión al pie</b> (A y B). Es un dato útil cuando alguien llama por soporte. Si prefieres, queda solo en «Acerca de».</li>
+      <li><b>Las líneas de cada destino</b> (A). Los textos son una propuesta; corrígelos a tu gusto.</li>
+    </ol>
+  </section>
+</div>
+<script>
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#theme button').forEach(x=>x.classList.toggle('on',x===b));
+  document.documentElement.dataset.theme=b.dataset.t==='dark'?'dark':''});
+</script>
+</body>
+</html>

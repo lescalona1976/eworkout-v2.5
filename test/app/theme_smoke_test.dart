@@ -1,4 +1,5 @@
 import 'package:eworkout/design/tokens.dart';
+import 'package:eworkout/app/config.dart';
 import 'package:eworkout/app/shell/app_menu_drawer.dart';
 import 'package:eworkout/design/widgets/app_bar_back_button.dart';
 import 'package:eworkout/design/widgets/app_bottom_bar.dart';
@@ -30,6 +31,12 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  // El destino marcado del menú lateral.
+  Finder selectedRow() => find.descendant(
+    of: find.byType(AppMenuDrawer),
+    matching: find.byWidgetPredicate((widget) => widget is Semantics && widget.properties.selected == true),
+  );
 
   for (final brightness in Brightness.values) {
     testWidgets('arranca en ${brightness.name} con la paleta de la maqueta y la barra de 5 pestañas', (tester) async {
@@ -90,15 +97,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Comes with the chronometer'), findsNothing);
 
-    // El ☰ abre el menú con los seis destinos; el cronómetro, marcado.
+    // El ☰ abre el menú (propuesta A, 9-Dic): la marca, tu perfil, los dos grupos y los seis destinos con su línea, el
+    // cronómetro marcado y la versión al pie.
     await tester.tap(find.byType(AppMenuButton));
     await tester.pumpAndSettle();
     final drawer = find.byType(AppMenuDrawer);
-    for (final label in ['Workouts', 'Horses', 'Trends', 'Calendar', 'More', 'See my profile', 'HERE']) {
-      expect(find.descendant(of: drawer, matching: find.text(label)), findsOneWidget);
+    for (final label in [
+      'EQUITIME',
+      'CHRONOMETER',
+      'See my profile',
+      'TIMING',
+      'YOUR STABLE',
+      'Chronometer',
+      'Time a workout',
+      'Workouts',
+      'Horses',
+      'Trends',
+      'Calendar',
+      'More',
+      'Version ${AppConfig.versionLabel}',
+    ]) {
+      expect(
+        find.descendant(of: drawer, matching: find.text(label)),
+        findsOneWidget,
+        reason: label,
+      );
     }
-    // Arriba, la pantalla actual; abajo, el destino.
-    expect(find.descendant(of: drawer, matching: find.text('Chronometer')), findsNWidgets(2));
+    expect(find.descendant(of: selectedRow(), matching: find.text('Chronometer')), findsOneWidget);
     // Caballos: el menú se cierra y vuelve la barra de pestañas.
     await tester.tap(find.descendant(of: drawer, matching: find.text('Horses')));
     await tester.pumpAndSettle();
@@ -114,8 +139,7 @@ void main() {
     expect(find.byType(AppBarBackButton), findsNothing);
     await tester.tap(find.byType(AppMenuButton));
     await tester.pumpAndSettle();
-    final row = find.ancestor(of: find.text('HERE'), matching: find.byType(InkWell)).first;
-    expect(find.descendant(of: row, matching: find.text('Workouts')), findsOneWidget);
+    expect(find.descendant(of: selectedRow(), matching: find.text('Workouts')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

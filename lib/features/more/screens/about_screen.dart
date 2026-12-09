@@ -13,11 +13,7 @@ import '../../../l10n/app_localizations.dart';
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  // «2.5.0+250» se lee «2.5.0 (250)».
-  static String get version {
-    final parts = AppConfig.appVersion.split('+');
-    return parts.length == 2 ? '${parts[0]} (${parts[1]})' : AppConfig.appVersion;
-  }
+  static String get version => AppConfig.versionLabel;
 
   @override
   Widget build(BuildContext context) {

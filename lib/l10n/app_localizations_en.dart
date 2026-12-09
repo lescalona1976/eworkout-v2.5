@@ -2098,13 +2098,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuOpen => 'Open the menu';
 
   @override
-  String get menuBrand => 'Equitime';
+  String get menuBrand => 'EQUITIME';
 
   @override
   String get menuViewProfile => 'See my profile';
-
-  @override
-  String get menuHere => 'HERE';
 
   @override
   String get helpChronometer =>
@@ -2124,4 +2121,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chronometerToolSoon => 'Comes with the chronometer';
+
+  @override
+  String get menuBrandLine => 'CHRONOMETER';
+
+  @override
+  String get menuSectionTiming => 'Timing';
+
+  @override
+  String get menuSectionStable => 'Your stable';
+
+  @override
+  String get menuHintChronometer => 'Time a workout';
+
+  @override
+  String get menuHintWorkouts => 'What you timed, newest first';
+
+  @override
+  String get menuHintHorses => 'Profiles and access';
+
+  @override
+  String get menuHintTrends => 'How your horses are doing';
+
+  @override
+  String get menuHintCalendar => 'What\'s scheduled';
+
+  @override
+  String get menuHintMore => 'Profile, devices and settings';
 }

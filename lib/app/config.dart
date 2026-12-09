@@ -12,6 +12,12 @@ abstract final class AppConfig {
   // `test/app/app_version_test.dart` vigila que sean iguales. El build 250 es mayor que el 152 de la 2.3.1 (doc 01).
   static const appVersion = '2.5.0+250';
 
+  // «2.5.0+250» se lee «2.5.0 (250)»: en Acerca de y al pie del menú lateral.
+  static String get versionLabel {
+    final parts = appVersion.split('+');
+    return parts.length == 2 ? '${parts[0]} (${parts[1]})' : appVersion;
+  }
+
   // Los 7 videos de la bienvenida, los de la 2.3.1, en español e inglés (maqueta 5, Luis 7-Dic). Hoy los sirve el API 1; al
   // apagarlo hay que mudarlos, y antes de publicar se cambian por videos de la 2.5. Son verticales de 1080 × 1920 (ffprobe, 7-Dic).
   static const onboardingVideoBase = 'https://api.echronometer.gelfensteinfarm.com/assets/onboarding/videos';

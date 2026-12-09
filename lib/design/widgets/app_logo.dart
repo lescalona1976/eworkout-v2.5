@@ -37,9 +37,19 @@ class AppLogo extends StatelessWidget {
 }
 
 // El logo de cabecera (eAuction, `AppHeaderLogo`): el cronómetro azul de la 2.3.1 en una placa blanca con un marco azul fino, de
-// 38 como todo control de la barra. Va a la derecha de toda pantalla interna y en la bienvenida.
+// 38 como todo control de la barra. Va a la derecha de toda pantalla interna y en la bienvenida. Más grande, en la portada del
+// menú lateral.
 class AppHeaderLogo extends StatelessWidget {
-  const AppHeaderLogo({super.key});
+  const AppHeaderLogo({
+    super.key,
+    this.size = AppSize.headerLogo,
+    this.glyph = AppSize.headerLogoGlyph,
+    this.radius = AppRadius.headerLogo,
+  });
+
+  final double size;
+  final double glyph;
+  final double radius;
 
   static const asset = 'assets/brand/logo_blue.png';
 
@@ -47,15 +57,15 @@ class AppHeaderLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: Container(
-        width: AppSize.headerLogo,
-        height: AppSize.headerLogo,
+        width: size,
+        height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: AppPalette.white,
-          borderRadius: BorderRadius.circular(AppRadius.headerLogo),
+          borderRadius: BorderRadius.circular(radius),
           border: Border.all(color: AppPalette.logoBlue, width: AppSize.borderWidth),
         ),
-        child: Image.asset(asset, width: AppSize.headerLogoGlyph, height: AppSize.headerLogoGlyph),
+        child: Image.asset(asset, width: glyph, height: glyph),
       ),
     );
   }

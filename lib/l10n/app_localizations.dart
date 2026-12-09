@@ -3761,7 +3761,7 @@ abstract class AppLocalizations {
   /// No description provided for @menuBrand.
   ///
   /// In es, this message translates to:
-  /// **'Equitime'**
+  /// **'EQUITIME'**
   String get menuBrand;
 
   /// No description provided for @menuViewProfile.
@@ -3769,12 +3769,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver mi perfil'**
   String get menuViewProfile;
-
-  /// No description provided for @menuHere.
-  ///
-  /// In es, this message translates to:
-  /// **'AQUÍ'**
-  String get menuHere;
 
   /// No description provided for @helpChronometer.
   ///
@@ -3811,6 +3805,60 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Llega con el cronómetro'**
   String get chronometerToolSoon;
+
+  /// No description provided for @menuBrandLine.
+  ///
+  /// In es, this message translates to:
+  /// **'CHRONOMETER'**
+  String get menuBrandLine;
+
+  /// No description provided for @menuSectionTiming.
+  ///
+  /// In es, this message translates to:
+  /// **'Cronometrar'**
+  String get menuSectionTiming;
+
+  /// No description provided for @menuSectionStable.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuadra'**
+  String get menuSectionStable;
+
+  /// No description provided for @menuHintChronometer.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar un trabajo'**
+  String get menuHintChronometer;
+
+  /// No description provided for @menuHintWorkouts.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo cronometrado, del más reciente'**
+  String get menuHintWorkouts;
+
+  /// No description provided for @menuHintHorses.
+  ///
+  /// In es, this message translates to:
+  /// **'Fichas y accesos'**
+  String get menuHintHorses;
+
+  /// No description provided for @menuHintTrends.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo van tus caballos'**
+  String get menuHintTrends;
+
+  /// No description provided for @menuHintCalendar.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo programado'**
+  String get menuHintCalendar;
+
+  /// No description provided for @menuHintMore.
+  ///
+  /// In es, this message translates to:
+  /// **'Perfil, aparatos y ajustes'**
+  String get menuHintMore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
