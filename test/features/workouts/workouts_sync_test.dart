@@ -249,6 +249,21 @@ void main() {
     expect(await visible(), isEmpty);
   });
 
+  test(
+    'ver un trabajo no le borra los lapsos: la respuesta de mis marcas los trae, y sin ellos se quedan (Luis, 8-Dic)',
+    () async {
+      await seed([workoutChange(isNew: true)]);
+      await workouts.markSeen('u1', 'w1');
+      api.on('PUT /workouts/w1/me', [FakeReply(200, workoutView())]);
+      await engine.push('u1');
+      expect((await visible()).single.laps.map((lap) => lap.totalMs), [12300, 24400]);
+
+      // Una respuesta del servidor sin lapsos (la vista sin `laps`) tampoco los borra.
+      await workouts.applyServer('u1', {'workout': workoutView()['workout']});
+      expect((await visible()).single.laps.map((lap) => lap.totalMs), [12300, 24400]);
+    },
+  );
+
   test('favorito sube por /me y espera mientras el trabajo no haya subido', () async {
     await seed([workoutChange(isNew: true)]);
     await workouts.markSeen('u1', 'w1');
@@ -336,6 +351,19 @@ void main() {
     expect(pending.single.row.entity, WorkoutEntity.workout);
     expect(pending.single.horseName, 'Luna Tormenta');
     expect(pending.single.workout!.date, '2026-12-07T06:42:10');
+  });
+
+  test('la dirección de un archivo: con solo el nombre se le antepone el bucket, como la 2.3.1 (Luis, 8-Dic)', () {
+    const bucket = 'https://eworkoutspace.sfo3.digitaloceanspaces.com';
+    expect(
+      WorkoutMedia.fromJson({'filename': 'a2e3_1698111560052.mp4', 'type': 'video/mp4'}).url,
+      '$bucket/a2e3_1698111560052.mp4',
+    );
+    expect(
+      WorkoutMedia.fromJson({'filename': '$bucket/app/x/workout/v.mp4', 'type': 'video/mp4'}).url,
+      '$bucket/app/x/workout/v.mp4',
+    );
+    expect(WorkoutMedia.fromJson({'type': 'video/mp4'}).url, '');
   });
 
   test('los valores del modelo: tiempos, salidas y filtro', () async {

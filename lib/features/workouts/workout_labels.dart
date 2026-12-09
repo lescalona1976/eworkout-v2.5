@@ -41,9 +41,9 @@ String workoutStart(WorkoutItem item) {
 // «good» → «Good»: los valores de la base, con mayúscula.
 String capitalized(String value) => value.isEmpty ? value : '${value[0].toUpperCase()}${value.substring(1)}';
 
-// La línea de arriba de la pista: «Salida 5F · Dirt · Breezing · 5 lapsos».
+// La línea de arriba de la pista: «Distancia 5F · Dirt · Breezing · 5 lapsos» (Luis, 8-Dic: es la distancia, no la salida).
 String workoutSummary(AppLocalizations l10n, WorkoutItem item) => [
-  if (workoutStart(item).isNotEmpty) l10n.workoutStartValue(workoutStart(item)),
+  if (workoutStart(item).isNotEmpty) l10n.workoutDistanceValue(workoutStart(item)),
   if (item.workout.surface.isNotEmpty) item.workout.surface,
   if (item.workout.workoutType.isNotEmpty) item.workout.workoutType,
   l10n.workoutLapsCount(item.laps.length),

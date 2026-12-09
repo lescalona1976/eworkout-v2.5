@@ -102,10 +102,10 @@ class _WorkoutDataTabState extends ConsumerState<WorkoutDataTab> {
         AppPickGroup(
           children: [
             AppPickRow(
-              label: l10n.workoutFieldStart,
+              label: l10n.workoutFieldDistance,
               value: workoutStart(item),
               onTap: editable
-                  ? () => _pick('distance', l10n.workoutFieldStart, Icons.flag_outlined, [
+                  ? () => _pick('distance', l10n.workoutFieldDistance, Icons.flag_outlined, [
                       for (final distance in WorkoutValues.distances) (distance, distanceShort(distance)),
                     ], workout.distance)
                   : null,

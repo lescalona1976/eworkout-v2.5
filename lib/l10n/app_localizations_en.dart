@@ -1529,8 +1529,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workoutTabData => 'Details';
 
   @override
-  String workoutStartValue(String start) {
-    return 'Start $start';
+  String get galleryOpenFailed => 'Couldn\'t open the file.';
+
+  @override
+  String workoutDistanceValue(String start) {
+    return 'Distance $start';
   }
 
   @override
@@ -1686,7 +1689,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weatherTime => 'Time';
 
   @override
-  String get workoutFieldStart => 'Start';
+  String get workoutFieldDistance => 'Distance';
 
   @override
   String get workoutFieldSurface => 'Surface';

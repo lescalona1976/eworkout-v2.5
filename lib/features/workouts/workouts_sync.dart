@@ -128,11 +128,8 @@ class WorkoutMarkSyncHandler implements SyncHandler {
     return repository.db.transaction(() async {
       final now = await repository.markRow(row.idUser, row.entityId);
       if (now != null && now.localUpdatedAt == mark.localUpdatedAt) {
-        // Solo mis marcas: el trabajo de la respuesta lo trae la bajada si cambió.
-        await repository.applyServer(row.idUser, {
-          'workout': response['workout'],
-          'me': response['me'],
-        }, forceMark: true);
+        // La respuesta es la vista entera (4.3): el trabajo con sus lapsos y mis marcas.
+        await repository.applyServer(row.idUser, response, forceMark: true);
         return PushResult.done;
       }
       return PushResult.again;

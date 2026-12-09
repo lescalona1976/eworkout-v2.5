@@ -61,6 +61,7 @@ abstract final class AppRoutes {
       Uri(path: workouts, queryParameters: {'horse': ?idHorse, 'id': ?id}).toString();
   // Caballos (tramo 3), dentro de su pestaña: la lista, el alta, «Por subir», la ficha, editar y los usuarios.
   static const horseNew = '/horses/new';
+  static const workoutsHorseNew = '/workouts/horse-new';
   static const horsesPending = '/horses/pending';
   static String horseDetail(String id, {String? tab}) => tab == null ? '/horses/$id' : '/horses/$id?tab=$tab';
   static String horseEdit(String id) => '/horses/$id/edit';
@@ -201,6 +202,8 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
         path: AppRoutes.workouts,
         builder: (context, state) =>
             WorkoutsScreen(idHorse: state.uri.queryParameters['horse'], initialId: state.uri.queryParameters['id']),
+        // «Crear caballo» desde Asignar: el mismo formulario, encima del carrusel y fuera de las pestañas.
+        routes: [GoRoute(path: 'horse-new', builder: (context, state) => const HorseFormScreen())],
       ),
       // Recibir un caballo: vista previa y «Aceptar», nunca al abrir (360, 4.6).
       GoRoute(

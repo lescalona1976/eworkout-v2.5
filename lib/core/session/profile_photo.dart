@@ -9,7 +9,13 @@ import '../../app/config.dart';
 // Sin foto, o si no se entiende, '' (el avatar muestra las iniciales).
 String profilePhotoUrl(Object? profileMedia) {
   final filename = _firstFilename(profileMedia);
-  if (filename == null) return '';
+  return filename == null ? '' : mediaUrl(filename);
+}
+
+// La dirección completa de un archivo de Spaces, como la arma la 2.3.1 (`mdl_media.dart`): si el nombre no empieza por
+// `http`, se le antepone el bucket público. La usan la foto del perfil y los archivos de los trabajos, que en la base
+// traen a veces solo `<uuid>_<marca>.mp4` (prueba de Luis, 8-Dic: el video no abría). Sin nombre, ''.
+String mediaUrl(String filename) {
   final clean = _sanitize(filename);
   if (clean.isEmpty) return '';
   if (clean.startsWith('http://') || clean.startsWith('https://')) return clean;

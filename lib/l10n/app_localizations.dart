@@ -2756,11 +2756,17 @@ abstract class AppLocalizations {
   /// **'Datos'**
   String get workoutTabData;
 
-  /// No description provided for @workoutStartValue.
+  /// No description provided for @galleryOpenFailed.
   ///
   /// In es, this message translates to:
-  /// **'Salida {start}'**
-  String workoutStartValue(String start);
+  /// **'No se pudo abrir el archivo.'**
+  String get galleryOpenFailed;
+
+  /// No description provided for @workoutDistanceValue.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia {start}'**
+  String workoutDistanceValue(String start);
 
   /// No description provided for @workoutLapsCount.
   ///
@@ -3014,11 +3020,11 @@ abstract class AppLocalizations {
   /// **'Hora'**
   String get weatherTime;
 
-  /// No description provided for @workoutFieldStart.
+  /// No description provided for @workoutFieldDistance.
   ///
   /// In es, this message translates to:
-  /// **'Salida'**
-  String get workoutFieldStart;
+  /// **'Distancia'**
+  String get workoutFieldDistance;
 
   /// No description provided for @workoutFieldSurface.
   ///

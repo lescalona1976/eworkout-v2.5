@@ -497,11 +497,19 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
   }
 }
 
-// Asignar caballo (cuadro 10): mis caballos donde puedo cronometrar, con búsqueda, o crear uno.
-Future<void> showAssignHorseSheet(BuildContext context, WorkoutItem item) => showAppSheet<void>(
-  context: context,
-  builder: (_) => _AssignSheet(item: item),
-);
+// Asignar caballo (cuadro 10): mis caballos donde puedo cronometrar, con búsqueda, o crear uno. «Crear caballo» va fijo abajo,
+// siempre a la vista (Luis, 8-Dic). Al volver del alta, la hoja se abre otra vez con el caballo nuevo en la lista. El alta
+// tiene su ruta bajo `/workouts`: empujar `/horses/new`, que vive dentro de las pestañas, duplicaba la página de la pestaña.
+Future<void> showAssignHorseSheet(BuildContext context, WorkoutItem item) async {
+  final create = await showAppSheet<bool>(
+    context: context,
+    builder: (_) => _AssignSheet(item: item),
+  );
+  if (create != true || !context.mounted) return;
+  await context.push(AppRoutes.workoutsHorseNew);
+  if (!context.mounted) return;
+  await showAssignHorseSheet(context, item);
+}
 
 class _AssignSheet extends ConsumerStatefulWidget {
   const _AssignSheet({required this.item});
@@ -532,6 +540,12 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
       title: l10n.assignTitle,
       message: l10n.assignHint,
       leading: const AppSheetIcon(Icons.link_rounded),
+      footer: AppButton(
+        label: l10n.assignCreate,
+        icon: Icons.add_rounded,
+        variant: AppButtonVariant.outline,
+        onPressed: () => Navigator.of(context).pop(true),
+      ),
       children: [
         AppSearchField(controller: _search, hint: l10n.assignSearch, onChanged: (_) => setState(() {})),
         const SizedBox(height: AppSpace.m),
@@ -554,16 +568,6 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
                 ),
             ],
           ),
-        const SizedBox(height: AppSpace.m),
-        AppButton(
-          label: l10n.assignCreate,
-          icon: Icons.add_rounded,
-          variant: AppButtonVariant.outline,
-          onPressed: () {
-            Navigator.of(context).pop();
-            context.push(AppRoutes.horseNew);
-          },
-        ),
       ],
     );
   }

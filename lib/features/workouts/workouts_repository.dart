@@ -558,7 +558,9 @@ class WorkoutsRepository {
     isVisibleComments: Value(_flag(json['isVisibleComments'])),
     sessionId: Value(_text(json['sessionId'])),
     actualDistanceFurlongs: Value((json['actualDistanceFurlongs'] as num?)?.toInt()),
-    laps: Value(laps is List ? jsonEncode(laps) : '[]'),
+    // Sin lapsos en la respuesta, los guardados se quedan: los lapsos se escriben una sola vez (04, 4.2). Una fila nueva toma
+    // la lista vacía de la columna. Antes, la respuesta de mis marcas sin lapsos los borraba (prueba de Luis, 8-Dic).
+    laps: laps is List ? Value(jsonEncode(laps)) : const Value.absent(),
     registerDate: Value(_text(json['registerDate'])),
     createdBy: Value(_text(json['createdBy'])),
     createdByName: Value('${json['createdByName'] ?? ''}'),

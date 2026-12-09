@@ -7,6 +7,7 @@ import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_network_image.dart';
 import '../../../design/widgets/app_segmented.dart';
+import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../workout_labels.dart';
 import '../workout_models.dart';
@@ -92,9 +93,10 @@ class _WorkoutGalleryTabState extends State<WorkoutGalleryTab> {
 
 // Abrir un archivo: por ahora, en el visor del teléfono. El visor propio (`AppViewerScaffold`, con compartir) llega con los
 // archivos.
-Future<void> _open(WorkoutMedia file) async {
+Future<void> _open(BuildContext context, WorkoutMedia file) async {
   final uri = Uri.tryParse(file.url);
-  if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
+  final opened = uri != null && uri.hasScheme && await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!opened && context.mounted) showAppToast(context, AppLocalizations.of(context).galleryOpenFailed);
 }
 
 class _Grid extends StatelessWidget {
@@ -127,7 +129,7 @@ class _Tile extends StatelessWidget {
       button: true,
       label: '${l10n.galleryOpen} · ${audienceLabel(l10n, file.audience)}',
       child: GestureDetector(
-        onTap: () => _open(file),
+        onTap: () => _open(context, file),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.tile),
           child: Stack(
@@ -186,7 +188,7 @@ class _FileRow extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.tile),
-          onTap: () => _open(file),
+          onTap: () => _open(context, file),
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.m),
             child: Row(

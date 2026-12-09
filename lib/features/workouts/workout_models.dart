@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../core/db/app_database.dart';
+import '../../core/session/profile_photo.dart';
 import '../../core/sync/outbox.dart';
 import '../horses/horse_models.dart';
 
@@ -114,7 +115,7 @@ class WorkoutMedia {
   });
 
   factory WorkoutMedia.fromJson(Map<String, dynamic> json) => WorkoutMedia(
-    url: '${json['filename'] ?? json['url'] ?? ''}',
+    url: mediaUrl('${json['filename'] ?? json['url'] ?? ''}'),
     type: '${json['type'] ?? ''}',
     audience: MediaAudience.parse(json['audience']),
     during: json['moment'] == 'during',
