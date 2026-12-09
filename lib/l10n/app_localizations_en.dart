@@ -2074,4 +2074,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String horseWorkoutOpen(String when) {
     return 'Open the workout of $when';
   }
+
+  @override
+  String get galleryAudio => 'Audio';
 }

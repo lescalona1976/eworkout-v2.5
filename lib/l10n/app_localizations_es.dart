@@ -2068,4 +2068,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String horseWorkoutOpen(String when) {
     return 'Abrir el trabajo del $when';
   }
+
+  @override
+  String get galleryAudio => 'Audio';
 }

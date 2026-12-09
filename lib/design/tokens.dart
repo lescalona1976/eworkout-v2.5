@@ -403,6 +403,8 @@ abstract final class AppSize {
   static const weatherTile = 32.0;
   // El círculo del ícono en una fila de la galería.
   static const galleryIconRadius = 18.0;
+  // La vista previa de cada fila de la galería en modo lista (Luis, 9-Dic).
+  static const galleryRowThumb = 56.0;
   // Los visores de eAuction 2.0 (8-Dic): el botón grande de reproducir sobre el video, su ícono, el de cada audio y la
   // barra de avance del audio que suena.
   static const playButton = 64.0;

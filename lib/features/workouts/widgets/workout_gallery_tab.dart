@@ -136,7 +136,6 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
     return Semantics(
       button: true,
       label: '${l10n.galleryOpen} · ${audienceLabel(l10n, file.audience)}',
@@ -147,34 +146,7 @@ class _Tile extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (file.kind == MediaKind.photo)
-                AppNetworkImage(file.url, cacheWidth: 400)
-              else if (file.kind == MediaKind.video)
-                // El cuadro del video, como la galería de eAuction 2.0 (Luis, 9-Dic), con el triángulo encima.
-                Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    AppVideoThumb(source: file.url),
-                    Center(
-                      child: DecoratedBox(
-                        decoration: const BoxDecoration(color: AppPalette.scrim, shape: BoxShape.circle),
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpace.xs),
-                          child: Icon(Icons.play_arrow_rounded, size: AppSize.iconXl, color: AppPalette.white),
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              else
-                ColoredBox(
-                  color: colors.surfaceHigh,
-                  child: Icon(
-                    file.kind == MediaKind.video ? Icons.play_arrow_rounded : Icons.graphic_eq_rounded,
-                    size: AppSize.iconXl,
-                    color: colors.ink,
-                  ),
-                ),
+              _MediaPreview(file: file, cacheWidth: 400, playSize: AppSize.iconXl),
               Positioned(
                 left: AppSpace.s,
                 bottom: AppSpace.s,
@@ -188,6 +160,47 @@ class _Tile extends StatelessWidget {
   }
 }
 
+// La vista previa de un archivo, la misma en la grilla y en la lista: la foto; el cuadro del video con el triángulo encima
+// (`AppVideoThumb`, de eAuction 2.0); el audio y lo demás, con su ícono.
+class _MediaPreview extends StatelessWidget {
+  const _MediaPreview({required this.file, required this.cacheWidth, required this.playSize});
+
+  final WorkoutMedia file;
+  final int cacheWidth;
+  final double playSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return switch (file.kind) {
+      MediaKind.photo => AppNetworkImage(file.url, cacheWidth: cacheWidth),
+      MediaKind.video => Stack(
+        fit: StackFit.expand,
+        children: [
+          AppVideoThumb(source: file.url),
+          Center(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(color: AppPalette.scrim, shape: BoxShape.circle),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpace.xs),
+                child: Icon(Icons.play_arrow_rounded, size: playSize, color: AppPalette.white),
+              ),
+            ),
+          ),
+        ],
+      ),
+      MediaKind.audio || MediaKind.other => ColoredBox(
+        color: colors.primaryContainer,
+        child: Icon(
+          file.kind == MediaKind.audio ? Icons.graphic_eq_rounded : Icons.insert_drive_file_outlined,
+          size: playSize,
+          color: colors.onPrimaryContainer,
+        ),
+      ),
+    };
+  }
+}
+
 class _FileRow extends StatelessWidget {
   const _FileRow({required this.file, required this.media});
 
@@ -198,11 +211,11 @@ class _FileRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final icon = switch (file.kind) {
-      MediaKind.photo => Icons.image_outlined,
-      MediaKind.video => Icons.play_arrow_rounded,
-      MediaKind.audio => Icons.play_arrow_rounded,
-      MediaKind.other => Icons.insert_drive_file_outlined,
+    final title = switch (file.kind) {
+      MediaKind.photo => l10n.galleryPhoto,
+      MediaKind.video => l10n.galleryVideo,
+      MediaKind.audio => l10n.galleryAudio,
+      MediaKind.other => l10n.galleryOpen,
     };
     final when = file.uploadedAt == null
         ? ''
@@ -222,17 +235,20 @@ class _FileRow extends StatelessWidget {
             padding: const EdgeInsets.all(AppSpace.m),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: AppSize.galleryIconRadius,
-                  backgroundColor: colors.primaryContainer,
-                  child: Icon(icon, color: colors.onPrimaryContainer),
+                // La misma vista previa de la grilla, en pequeño (Luis, 9-Dic): la foto, el cuadro del video o el audio.
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.s),
+                  child: SizedBox.square(
+                    dimension: AppSize.galleryRowThumb,
+                    child: _MediaPreview(file: file, cacheWidth: 160, playSize: AppSize.iconL),
+                  ),
                 ),
                 const SizedBox(width: AppSpace.m),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(l10n.galleryOpen, style: AppText.link.copyWith(color: colors.ink)),
+                      Text(title, style: AppText.link.copyWith(color: colors.ink)),
                       if (when.isNotEmpty) Text(when, style: AppText.small.copyWith(color: colors.muted)),
                     ],
                   ),

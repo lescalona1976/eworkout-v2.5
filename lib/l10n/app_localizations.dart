@@ -3721,6 +3721,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir el trabajo del {when}'**
   String horseWorkoutOpen(String when);
+
+  /// No description provided for @galleryAudio.
+  ///
+  /// In es, this message translates to:
+  /// **'Audio'**
+  String get galleryAudio;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

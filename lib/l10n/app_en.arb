@@ -619,5 +619,6 @@
   "horseWorkoutAdd": "Add workout",
   "horseWorkoutTotal": "Total",
   "horseWorkoutNew": "New",
-  "horseWorkoutOpen": "Open the workout of {when}"
+  "horseWorkoutOpen": "Open the workout of {when}",
+  "galleryAudio": "Audio"
 }
