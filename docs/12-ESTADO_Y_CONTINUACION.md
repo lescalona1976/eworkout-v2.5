@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 22:23 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 9-Dic-2026, 09:47 (Costa Rica).
 
 ## Dónde estamos
 
@@ -46,9 +46,17 @@
 
 ## Siguiente paso
 
-**9-Dic, 09:15:** hechas la zona horaria (API y teléfono), la ficha nueva del caballo, «Último trabajo» y la navegación v3 (☰, menú lateral, herramientas del cronómetro y «Cronómetro ⇉» en Trabajos). Detalle en [sesiones/TRABAJO_20261209.md](sesiones/TRABAJO_20261209.md).
-1. **Luis prueba en el simulador** con un reinicio completo, porque `video_frame` es un plugin nativo.
-2. **Queda para su tramo:** el número de avisos en ☰ y «Notificaciones» en el menú, y apagar ☰ y «Trabajos» con el trabajo corriendo.
+**9-Dic, 09:47 (cierre de la mañana):** hechos la zona horaria (API `aab01e1` y teléfono `45ab57f`), la ficha nueva del caballo con su lista de trabajos, las pestañas segmentadas, la miniatura del video, «Último trabajo», la navegación v3 y el menú lateral (propuesta A, que Luis aprobó en el simulador). La app tiene analyze limpio y 148/148 pruebas. Detalle en [sesiones/TRABAJO_20261209.md](sesiones/TRABAJO_20261209.md).
+1. **Lo que sigue: el tramo del cronómetro** (propuesta de Claude, pendiente del sí de Luis). Es el corazón de la app y lo que destraba lo demás:
+   - el cuerpo de la pestaña 0, que hoy es provisional;
+   - el alta de trabajos, que guarda `utcOffset`;
+   - Cámara, Nota y Comentario;
+   - apagar ☰ y «Trabajos» con el trabajo corriendo.
+   Se empieza como todo tramo: grep en `docs/` y en `lectura_231/`, las tres fuentes (droplet, la 2.3.1 y eAuction 2.0), y luego el 360 y la maqueta. Hay que cerrar antes el abierto «el cronómetro con la opción A o B y la pantalla de entrada».
+2. **Luis prueba con calma** con un reinicio completo (`video_frame` es nativo): la ficha, la galería, Trabajos y el menú.
+3. **Quedan para su tramo:**
+   - el número de avisos en ☰ y «Notificaciones» en el menú (notificaciones);
+   - Tendencias y Calendario, que siguen en blanco.
 
 **Para retomar el 9-Dic (cierre del 8-Dic, 22:22):**
 1. **Luis prueba en el simulador** lo de la noche (bitácora del 8-Dic, del 21:11 al cierre). Para correrlo: `scripts/dev.sh` en el API y `fvm flutter run --dart-define=API_BASE_URL=http://127.0.0.1:4400`.
