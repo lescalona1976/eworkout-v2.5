@@ -25,6 +25,28 @@ class WorkoutShareOptions {
   );
 }
 
+// Quiénes dejan de ver un trabajo al cambiarlo de caballo (4.2b). `names` es null cuando el API no los da.
+class HorseChangePreview {
+  const HorseChangePreview({required this.count, this.names});
+
+  final int count;
+  final List<String>? names;
+
+  factory HorseChangePreview.fromJson(Map<String, dynamic> json) {
+    final losing = json['losing'] is Map ? Map<String, dynamic>.from(json['losing'] as Map) : const <String, dynamic>{};
+    final users = losing['users'];
+    return HorseChangePreview(
+      count: (losing['count'] as num?)?.toInt() ?? 0,
+      names: users is List
+          ? [
+              for (final user in users.whereType<Map>())
+                '${user['firstName'] ?? ''} ${user['lastName'] ?? ''}'.trim(),
+            ].where((name) => name.isNotEmpty).toList()
+          : null,
+    );
+  }
+}
+
 class WorkoutsApi {
   WorkoutsApi(this._api);
 
@@ -33,6 +55,13 @@ class WorkoutsApi {
   // 4.2: crear (201) o editar (200) con `baseVersion`. Responde la vista del trabajo (4.1).
   Future<Map<String, dynamic>> saveWorkout(String id, Map<String, Object?> body) =>
       _api.put('/workouts/$id', body: body);
+
+  // 4.2b: antes de cambiar el caballo, quiénes dejan de verlo. Con nombres solo para el Owner del caballo actual; los demás
+  // reciben cuántos (`users: null`). Pide red: no va a la cola.
+  Future<HorseChangePreview> horseChange(String id, String idHorse) async {
+    final json = await _api.get('/workouts/$id/horse-change', query: {'idHorse': idHorse});
+    return HorseChangePreview.fromJson(json);
+  }
 
   // 4.3: favorito y «Nuevo».
   Future<Map<String, dynamic>> saveMine(String id, Map<String, Object?> body) =>

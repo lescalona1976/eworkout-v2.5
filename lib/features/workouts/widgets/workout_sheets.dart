@@ -16,6 +16,7 @@ import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_search_field.dart';
 import '../../../design/widgets/app_segmented.dart';
 import '../../../design/widgets/app_sheet.dart';
+import '../../../design/widgets/app_spinner.dart';
 import '../../../design/widgets/app_swatch.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/app_text_field.dart';
@@ -29,6 +30,7 @@ import '../workout_labels.dart';
 import '../workout_models.dart';
 import '../workouts_api.dart';
 import '../workouts_providers.dart';
+import '../workouts_repository.dart';
 
 // Las hojas de Trabajos (maqueta 2.1): toda selección va en hoja, nunca en combo; Eliminar en rojo y Cancelar con contorno.
 
@@ -599,17 +601,58 @@ class _HorsesPickSheetState extends State<_HorsesPickSheet> {
 // porque se está creando para este trabajo (Luis, 8-Dic). Si se cancela el alta, vuelve la hoja. Sin red también: el trabajo
 // espera a que suba su caballo. El alta tiene su ruta bajo `/workouts`: empujar `/horses/new`, que vive dentro de las
 // pestañas, duplicaba la página de la pestaña.
+//
+// Con caballo, la misma hoja lo cambia (Luis, 9-Dic; maqueta «Cambiar caballo», cuadros 2 a 5): el actual sale marcado
+// «Actual» y no se toca; elegir otro, o crear uno, pide confirmar antes de guardar.
 Future<void> showAssignHorseSheet(BuildContext context, WorkoutItem item) async {
-  final create = await showAppSheet<bool>(
+  final picked = await showAppSheet<_AssignPick>(
     context: context,
     builder: (_) => _AssignSheet(item: item),
   );
-  if (create != true || !context.mounted) return;
-  final idHorse = await context.push<String>(AppRoutes.workoutsHorseNew);
+  if (picked == null || !context.mounted) return;
+  final l10n = AppLocalizations.of(context);
+  final container = ProviderScope.containerOf(context, listen: false);
+  final actions = container.read(workoutsActionsProvider);
+  var target = picked.horse;
+  if (target == null) {
+    final idHorse = await context.push<String>(AppRoutes.workoutsHorseNew);
+    if (!context.mounted) return;
+    if (idHorse == null) return showAssignHorseSheet(context, item);
+    if (item.horseless) {
+      await actions.assignHorse(item.id, idHorse);
+      if (context.mounted) showAppToast(context, l10n.assignCreatedDone);
+      return;
+    }
+    final row = await container.read(workoutsRepositoryProvider).horseRow(idHorse);
+    if (!context.mounted) return;
+    target = _HorseTarget(id: idHorse, name: row?.name ?? '', onServer: (row?.version ?? 0) > 0);
+  }
+  if (item.horseless) {
+    await actions.assignHorse(item.id, target.id);
+    if (context.mounted) showAppToast(context, l10n.assignDone);
+    return;
+  }
+  if (!await _showChangeHorseSheet(context, item, target)) return;
   if (!context.mounted) return;
-  if (idHorse == null) return showAssignHorseSheet(context, item);
-  await ProviderScope.containerOf(context, listen: false).read(workoutsActionsProvider).assignHorse(item.id, idHorse);
-  if (context.mounted) showAppToast(context, AppLocalizations.of(context).assignCreatedDone);
+  // El aviso va primero: el carrusel de la ficha del caballo anterior deja de mostrar el trabajo, y esta página se va con él.
+  showAppToast(context, l10n.changeHorseDone(horseName(l10n, target.name)));
+  await actions.assignHorse(item.id, target.id);
+}
+
+// El caballo elegido en la hoja: uno de la lista, o null para crear uno.
+class _AssignPick {
+  const _AssignPick(this.horse);
+
+  final _HorseTarget? horse;
+}
+
+class _HorseTarget {
+  const _HorseTarget({required this.id, required this.name, required this.onServer});
+
+  final String id;
+  final String name;
+  // Ya subió: el API puede decir quién deja de ver el trabajo.
+  final bool onServer;
 }
 
 class _AssignSheet extends ConsumerStatefulWidget {
@@ -633,45 +676,165 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final item = widget.item;
+    final current = item.horseless ? null : item.workout.idHorse;
     final query = _search.text.trim().toLowerCase();
-    final horses = (ref.watch(horsesProvider).value ?? const <HorseItem>[])
-        .where((horse) => horse.level.canTrain && horse.name.toLowerCase().contains(query))
-        .toList();
+    final horses =
+        (ref.watch(horsesProvider).value ?? const <HorseItem>[])
+            .where((horse) => horse.level.canTrain && horse.name.toLowerCase().contains(query))
+            .toList()
+          // El actual, primero.
+          ..sort((a, b) => (b.id == current ? 1 : 0) - (a.id == current ? 1 : 0));
     return AppSheetBody(
-      title: l10n.assignTitle,
+      title: current == null ? l10n.assignTitle : l10n.changeHorseTitle,
       message: l10n.assignHint,
-      leading: const AppSheetIcon(Icons.link_rounded),
+      leading: AppSheetIcon(current == null ? Icons.link_rounded : Icons.swap_horiz_rounded),
       footer: AppButton(
         label: l10n.assignCreate,
         icon: Icons.add_rounded,
         variant: AppButtonVariant.outline,
-        onPressed: () => Navigator.of(context).pop(true),
+        onPressed: () => Navigator.of(context).pop(const _AssignPick(null)),
       ),
       children: [
         AppSearchField(controller: _search, hint: l10n.assignSearch, onChanged: (_) => setState(() {})),
         const SizedBox(height: AppSpace.m),
         if (horses.isEmpty)
-          Text(l10n.assignNone, style: AppText.small.copyWith(color: context.colors.muted))
+          Text(l10n.assignNone, style: AppText.small.copyWith(color: colors.muted))
         else
           AppMenuGroup(
             children: [
               for (final horse in horses)
-                AppMenuRow(
-                  icon: Icons.circle,
-                  glyph: HorseAvatar(item: horse, size: AppSize.iconXl),
-                  label: horseName(l10n, horse.name),
-                  onTap: () async {
-                    await ref.read(workoutsActionsProvider).assignHorse(widget.item.id, horse.id);
-                    if (!context.mounted) return;
-                    Navigator.of(context).pop();
-                    showAppToast(context, l10n.assignDone);
-                  },
-                ),
+                if (horse.id == current)
+                  AppMenuRow(
+                    icon: Icons.circle,
+                    glyph: HorseAvatar(item: horse, size: AppSize.iconXl),
+                    label: horseName(l10n, horse.name),
+                    value: l10n.assignCurrent,
+                    trailing: Icon(Icons.check_rounded, color: colors.primary, size: AppSize.iconXl),
+                  )
+                else
+                  AppMenuRow(
+                    icon: Icons.circle,
+                    glyph: HorseAvatar(item: horse, size: AppSize.iconXl),
+                    label: horseName(l10n, horse.name),
+                    onTap: () => Navigator.of(context).pop(
+                      _AssignPick(_HorseTarget(id: horse.id, name: horse.name, onServer: horse.horse.version > 0)),
+                    ),
+                  ),
             ],
           ),
       ],
     );
   }
+}
+
+// Confirmar el cambio de caballo (maqueta, cuadros 3 y 4): qué pasa antes de guardar. Con señal, el API dice quiénes dejan de
+// verlo (con nombre al Owner del caballo actual; a los demás, cuántos). Sin señal, o si no contesta, el texto general: el cambio
+// igual se guarda en el teléfono y sube solo. Cambiar es el botón principal: no borra nada. Devuelve si se confirmó.
+Future<bool> _showChangeHorseSheet(BuildContext context, WorkoutItem item, _HorseTarget target) async {
+  final confirmed = await showAppSheet<bool>(
+    context: context,
+    builder: (_) => _ChangeHorseSheet(item: item, target: target),
+  );
+  return confirmed ?? false;
+}
+
+class _ChangeHorseSheet extends ConsumerStatefulWidget {
+  const _ChangeHorseSheet({required this.item, required this.target});
+
+  final WorkoutItem item;
+  final _HorseTarget target;
+
+  @override
+  ConsumerState<_ChangeHorseSheet> createState() => _ChangeHorseSheetState();
+}
+
+class _ChangeHorseSheetState extends ConsumerState<_ChangeHorseSheet> {
+  HorseChangePreview? _preview;
+  late bool _loading;
+  late final bool _offline;
+
+  @override
+  void initState() {
+    super.initState();
+    final network = ref.read(connectivityProvider);
+    _offline = network != NetworkStatus.online && network != NetworkStatus.unknown;
+    // Solo si el trabajo y el caballo nuevo ya están en el servidor; si no, el API no los conoce.
+    _loading = !_offline && widget.item.workout.version > 0 && widget.target.onServer;
+    if (_loading) _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final preview = await ref.read(workoutsActionsProvider).horseChangePreview(widget.item.id, widget.target.id);
+      if (mounted) setState(() => _preview = preview);
+    } on ApiFailure catch (failure) {
+      debugPrint('HorseChangePreview => $failure');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  String _losing(AppLocalizations l10n, String from, String to) {
+    final preview = _preview;
+    if (preview == null) return l10n.changeHorseLosingGeneral(from, to);
+    if (preview.count == 0) return l10n.changeHorseLosingNone(from, to);
+    final names = preview.names;
+    if (names == null || names.isEmpty) return l10n.changeHorseLosingCount(preview.count, from, to);
+    return l10n.changeHorseLosingNames(joinNames(l10n, names), from, to);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final item = widget.item;
+    final from = horseName(l10n, item.horseName);
+    final to = horseName(l10n, widget.target.name);
+    final strong = AppText.body.copyWith(color: colors.ink, fontWeight: FontWeight.w700);
+    final plain = AppText.body.copyWith(color: colors.ink);
+    return AppSheetBody(
+      title: l10n.changeHorseConfirmTitle(to),
+      message: '${workoutWhen(context, item.date, utcOffset: item.workout.utcOffset)} · ${l10n.changeHorseNow(from)}',
+      leading: const AppSheetIcon(Icons.swap_horiz_rounded),
+      footer: AppSheetActions(
+        cancelLabel: l10n.cancel,
+        onCancel: () => Navigator.of(context).pop(false),
+        confirmLabel: l10n.changeHorseTitle,
+        confirmIcon: Icons.swap_horiz_rounded,
+        onConfirm: () => Navigator.of(context).pop(true),
+      ),
+      children: [
+        Text(l10n.changeHorseLosingLabel, style: strong),
+        const SizedBox(height: AppSpace.xs),
+        if (_loading)
+          const Align(alignment: Alignment.centerLeft, child: AppSpinner())
+        else
+          Text(_losing(l10n, from, to), style: plain),
+        const SizedBox(height: AppSpace.m),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '${l10n.changeHorseGainingLabel} ', style: strong),
+              TextSpan(text: l10n.changeHorseGaining(to), style: plain),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.m),
+        AppMessage(text: _offline ? l10n.changeHorseOffline : l10n.changeHorseTravels),
+      ],
+    );
+  }
+}
+
+// «Ana Rojas y Pedro Mora»; con muchos, los primeros y cuántos más.
+String joinNames(AppLocalizations l10n, List<String> names, {int max = 5}) {
+  if (names.length == 1) return names.first;
+  if (names.length > max) {
+    return l10n.namesAnd(names.take(max).join(', '), l10n.namesMore(names.length - max));
+  }
+  return l10n.namesAnd(names.take(names.length - 1).join(', '), names.last);
 }
 
 // Sesión compartida (cuadro 12): los trabajos cronometrados juntos; tocar uno salta a él. Devuelve su id.

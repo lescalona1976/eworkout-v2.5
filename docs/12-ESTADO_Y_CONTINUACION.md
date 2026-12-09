@@ -51,13 +51,11 @@
 - **El API 2.0 está hecho y certificado** (API `bcdfda0`; 189/189 en `echronometer_test`, pruebas 184/184; 04 §4.2b y §10):
   - el PUT de 4.2 cambia el caballo con bajas y marcas;
   - `GET /workouts/:id/horse-change` hace la vista previa.
-1. **Sigue la app:**
-   - «Caballo» como primera fila de Datos;
-   - la hoja de Asignar en modo cambiar, con «Actual»;
-   - la confirmación: con señal, nombres o cuántos; sin señal, el texto general;
-   - la cola local primero, deshaciendo el cambio si se rechaza;
-   - el teléfono quita el trabajo al recibir su baja;
-   - pruebas por perfil.
+- **La app está hecha (13:53):** la fila «Caballo» en Datos, la hoja con «Actual», la confirmación (nombres, cuántos o el texto general) y la cola. Un rechazo va a «Por subir». Análisis limpio y 196/196.
+1. **Luis prueba** (no hay paquetes nuevos):
+   - como Owner, cambiar un trabajo de caballo, con y sin señal;
+   - como Trainer, en uno suyo y en uno ajeno;
+   - en otro teléfono, de un usuario que deja de verlo: el trabajo se va.
 2. **Luego, el tramo del cronómetro**, con la nota de voz «durante».
 3. **Abierto para Luis:** cambiar quién ve un archivo ya subido; abrir en el visor lo que todavía espera.
 

@@ -327,10 +327,12 @@ class WorkoutsRepository {
     return true;
   }
 
-  // Asignar caballo a uno que no tiene (cuadro de asignar): una sola vez; después el API responde `HORSE_LOCKED`.
+  // Asignar caballo a uno que no tiene (cuadro de asignar), o cambiarlo por otro (Luis, 9-Dic; 04 §4.2b). Quitarlo no se puede:
+  // el API responde `HORSE_LOCKED`. Si el API rechaza el caballo nuevo, el trabajo queda en «Por subir» con su motivo, y
+  // «Descartar» trae la copia del servidor, con su caballo (como cualquier cambio rechazado).
   Future<bool> assignHorse(String idUser, String id, String idHorse) async {
     final current = await workoutRow(id);
-    if (current == null || current.idHorse != null) return false;
+    if (current == null || current.idHorse == idHorse) return false;
     final now = _now;
     await db.transaction(() async {
       await (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(

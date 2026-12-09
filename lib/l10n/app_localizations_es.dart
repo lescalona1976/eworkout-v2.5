@@ -2011,6 +2011,84 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assignCreatedDone => 'Caballo creado y asignado';
 
   @override
+  String get workoutFieldHorse => 'Caballo';
+
+  @override
+  String get assignCurrent => 'Actual';
+
+  @override
+  String get changeHorseTitle => 'Cambiar caballo';
+
+  @override
+  String changeHorseConfirmTitle(String horse) {
+    return '¿Pasar el trabajo a $horse?';
+  }
+
+  @override
+  String changeHorseNow(String horse) {
+    return 'hoy en $horse';
+  }
+
+  @override
+  String get changeHorseLosingLabel => 'Dejarán de verlo:';
+
+  @override
+  String changeHorseLosingNames(String names, String from, String to) {
+    return '$names. Están en $from y no en $to.';
+  }
+
+  @override
+  String changeHorseLosingCount(int count, String from, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count usuarios de $from que no están en $to.',
+      one: '1 usuario de $from que no está en $to.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String changeHorseLosingGeneral(String from, String to) {
+    return 'los usuarios de $from que no están en $to.';
+  }
+
+  @override
+  String changeHorseLosingNone(String from, String to) {
+    return 'nadie: todos los de $from están en $to.';
+  }
+
+  @override
+  String get changeHorseGainingLabel => 'Lo verán';
+
+  @override
+  String changeHorseGaining(String horse) {
+    return 'los usuarios de $horse.';
+  }
+
+  @override
+  String get changeHorseTravels => 'Sus lapsos, comentarios y archivos van con el trabajo.';
+
+  @override
+  String get changeHorseOffline => 'Sin señal: se guarda en el teléfono y sube solo.';
+
+  @override
+  String changeHorseDone(String horse) {
+    return 'Caballo cambiado: $horse';
+  }
+
+  @override
+  String namesAnd(String first, String last) {
+    return '$first y $last';
+  }
+
+  @override
+  String namesMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count más', one: '1 más');
+    return '$_temp0';
+  }
+
+  @override
   String get helpWorkouts =>
       'Aquí están tus trabajos, uno por página: el más nuevo primero. Desliza o usa Anterior y Siguiente. Trabajo muestra la pista y los lapsos; Galería, las fotos, los videos y las notas de voz; Datos, el clima, lo que se elige y los comentarios. Todo se guarda en tu teléfono y se sube solo.';
 

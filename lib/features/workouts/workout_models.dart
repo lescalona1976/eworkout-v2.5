@@ -273,6 +273,8 @@ class WorkoutItem {
   bool get canComment => !blocked;
   // Asignar caballo: solo si no tiene, y quien lo puede editar.
   bool get canAssign => horseless && mine;
+  // Cambiar el caballo (Luis, 9-Dic; 04 §4.2b): quien lo edita. El caballo nuevo, uno donde sea Owner o Trainer (la hoja).
+  bool get canChangeHorse => !horseless && canEdit;
   // Agregar a la galería: quien edita el trabajo. Quitar un archivo: quien lo subió o el Owner; sin caballo, el creador
   // (04 §4.6). El bloqueado, nada.
   bool get canAddFiles => canEdit && !blocked;

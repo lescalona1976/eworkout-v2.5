@@ -232,6 +232,77 @@ void main() {
     expect(byId['ajeno']!.canDelete, isFalse);
   });
 
+  test('cambiar el caballo (4.2b): quién puede, por perfil', () async {
+    await seed([
+      workoutChange(id: 'suyo', createdBy: 'u1', date: '2026-12-02T06:00:00'),
+      workoutChange(id: 'ajeno', createdBy: 'u9'),
+      workoutChange(id: 'sin', idHorse: null),
+    ], access: 'Trainer');
+    var byId = {for (final item in await visible()) item.id: item};
+    expect(byId['suyo']!.canChangeHorse, isTrue);
+    expect(byId['ajeno']!.canChangeHorse, isFalse);
+    // Sin caballo no se cambia: se asigna.
+    expect(byId['sin']!.canChangeHorse, isFalse);
+    expect(byId['sin']!.canAssign, isTrue);
+
+    await seed([workoutChange(id: 'ajeno', createdBy: 'u9')]);
+    byId = {for (final item in await visible()) item.id: item};
+    expect(byId['ajeno']!.canChangeHorse, isTrue, reason: 'el Owner, cualquiera');
+
+    await seed([workoutChange(id: 'ajeno', createdBy: 'u9')], access: 'Guest');
+    byId = {for (final item in await visible()) item.id: item};
+    expect(byId['ajeno']?.canChangeHorse ?? false, isFalse);
+  });
+
+  test('cambiar el caballo sube idHorse con baseVersion; al mismo caballo no anota nada', () async {
+    await seed([workoutChange(), horseChange(id: 'h2', name: 'Rayo del Bajío', accessType: 'Trainer')]);
+    expect(await workouts.assignHorse('u1', 'w1', 'h1'), isFalse);
+    expect(await outbox(), isEmpty);
+    expect(await workouts.assignHorse('u1', 'w1', 'h2'), isTrue);
+    final item = (await visible()).single;
+    expect(item.horse?.id, 'h2');
+    expect(item.pending, isTrue);
+
+    api.on('PUT /workouts/w1', [FakeReply(200, workoutView(idHorse: 'h2', version: 4))]);
+    await engine.push('u1');
+    expect(body('PUT /workouts/w1'), {'baseVersion': 3, 'idHorse': 'h2'});
+    final row = (await workouts.workoutRow('w1'))!;
+    expect(row.idHorse, 'h2');
+    expect(row.syncState, RowSync.synced);
+    expect(await outbox(), isEmpty);
+  });
+
+  test('cambio rechazado: «Por subir» con su motivo; descartar trae el caballo del servidor', () async {
+    await seed([workoutChange(), horseChange(id: 'h2', name: 'Rayo del Bajío', accessType: 'Trainer')]);
+    await workouts.assignHorse('u1', 'w1', 'h2');
+    api.on('PUT /workouts/w1', [FakeReply.error(403, 'FORBIDDEN')]);
+    await engine.push('u1');
+    final quarantined = (await workouts.workoutRow('w1'))!;
+    expect(quarantined.syncState, RowSync.quarantine);
+    expect(quarantined.quarantineCode, 'FORBIDDEN');
+    final row = (await outbox()).single;
+    expect(row.state, OutboxState.quarantine);
+
+    await engine.discard(row);
+    api.on('GET /sync/changes', [
+      FakeReply(200, changesPage([horseChange(), horseChange(id: 'h2', accessType: 'Trainer'), workoutChange()])),
+    ]);
+    await engine.pull('u1');
+    final back = (await workouts.workoutRow('w1'))!;
+    expect(back.idHorse, 'h1');
+    expect(back.syncState, RowSync.synced);
+    expect(await outbox(), isEmpty);
+  });
+
+  test('quien deja de verlo por el cambio recibe la baja y el trabajo se va de su teléfono', () async {
+    await seed([workoutChange(createdBy: 'u9')], access: 'Trainer');
+    expect(await visible(), hasLength(1));
+    api.on('GET /sync/changes', [FakeReply(200, changesPage([workoutRemoved('w1')]))]);
+    await engine.pull('u1');
+    expect(await workouts.workoutRow('w1'), isNull);
+    expect(await visible(), isEmpty);
+  });
+
   test('editar sube solo lo cambiado con baseVersion y toma la versión de la respuesta', () async {
     await seed([workoutChange()]);
     await workouts.updateFields('u1', 'w1', {'trainer': 'Carlos Vega', 'surface': 'Dirt'});

@@ -159,6 +159,10 @@ class WorkoutsActions {
     _kick();
   }
 
+  // Pide red (4.2b): quiénes dejan de verlo al cambiar el caballo. Lanza ApiFailure.
+  Future<HorseChangePreview> horseChangePreview(String id, String idHorse) =>
+      _ref.read(workoutsApiProvider).horseChange(id, idHorse);
+
   // Pide red (4.7): no va a la cola. Lanza ApiFailure.
   Future<String> shareLink(String id, WorkoutShareOptions options) =>
       _ref.read(workoutsApiProvider).createShareLink(id, options);

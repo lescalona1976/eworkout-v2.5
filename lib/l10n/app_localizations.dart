@@ -3566,6 +3566,108 @@ abstract class AppLocalizations {
   /// **'Caballo creado y asignado'**
   String get assignCreatedDone;
 
+  /// No description provided for @workoutFieldHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo'**
+  String get workoutFieldHorse;
+
+  /// No description provided for @assignCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'Actual'**
+  String get assignCurrent;
+
+  /// No description provided for @changeHorseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar caballo'**
+  String get changeHorseTitle;
+
+  /// No description provided for @changeHorseConfirmTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Pasar el trabajo a {horse}?'**
+  String changeHorseConfirmTitle(String horse);
+
+  /// No description provided for @changeHorseNow.
+  ///
+  /// In es, this message translates to:
+  /// **'hoy en {horse}'**
+  String changeHorseNow(String horse);
+
+  /// No description provided for @changeHorseLosingLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejarán de verlo:'**
+  String get changeHorseLosingLabel;
+
+  /// No description provided for @changeHorseLosingNames.
+  ///
+  /// In es, this message translates to:
+  /// **'{names}. Están en {from} y no en {to}.'**
+  String changeHorseLosingNames(String names, String from, String to);
+
+  /// No description provided for @changeHorseLosingCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 usuario de {from} que no está en {to}.} other{{count} usuarios de {from} que no están en {to}.}}'**
+  String changeHorseLosingCount(int count, String from, String to);
+
+  /// No description provided for @changeHorseLosingGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'los usuarios de {from} que no están en {to}.'**
+  String changeHorseLosingGeneral(String from, String to);
+
+  /// No description provided for @changeHorseLosingNone.
+  ///
+  /// In es, this message translates to:
+  /// **'nadie: todos los de {from} están en {to}.'**
+  String changeHorseLosingNone(String from, String to);
+
+  /// No description provided for @changeHorseGainingLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo verán'**
+  String get changeHorseGainingLabel;
+
+  /// No description provided for @changeHorseGaining.
+  ///
+  /// In es, this message translates to:
+  /// **'los usuarios de {horse}.'**
+  String changeHorseGaining(String horse);
+
+  /// No description provided for @changeHorseTravels.
+  ///
+  /// In es, this message translates to:
+  /// **'Sus lapsos, comentarios y archivos van con el trabajo.'**
+  String get changeHorseTravels;
+
+  /// No description provided for @changeHorseOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin señal: se guarda en el teléfono y sube solo.'**
+  String get changeHorseOffline;
+
+  /// No description provided for @changeHorseDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo cambiado: {horse}'**
+  String changeHorseDone(String horse);
+
+  /// No description provided for @namesAnd.
+  ///
+  /// In es, this message translates to:
+  /// **'{first} y {last}'**
+  String namesAnd(String first, String last);
+
+  /// No description provided for @namesMore.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 más} other{{count} más}}'**
+  String namesMore(int count);
+
   /// No description provided for @helpWorkouts.
   ///
   /// In es, this message translates to:

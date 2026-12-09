@@ -10,6 +10,7 @@ import '../../../design/widgets/app_swatch.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../horses/horse_labels.dart';
 import '../../horses/horse_models.dart';
 import '../../more/chronometer_preferences.dart';
 import '../workout_labels.dart';
@@ -18,7 +19,7 @@ import '../workouts_providers.dart';
 import 'workout_sheets.dart';
 
 // La pestaña Datos (maqueta 2.1, cuadros 6, 7 y 13), la de eAuction 2.0 (`workout_screen.dart`, `_dataTab`): el clima de solo
-// lectura; lo que se elige, en hojas, que se guarda al elegir; el equipo, que se guarda al salir del campo; los comentarios, uno
+// lectura; el caballo y lo que se elige, en hojas, que se guarda al elegir; el equipo, que se guarda al salir del campo; los comentarios, uno
 // por persona; y Eliminar al final. Quien no puede editar (el Guest, el Trainer en uno ajeno, el bloqueado) lo ve todo sin
 // cambiarlo.
 class WorkoutDataTab extends ConsumerStatefulWidget {
@@ -101,6 +102,14 @@ class _WorkoutDataTabState extends ConsumerState<WorkoutDataTab> {
         const SizedBox(height: AppSpace.l),
         AppPickGroup(
           children: [
+            // El caballo, primero (Luis, 9-Dic; maqueta «Cambiar caballo», cuadros 1 y 6): quien edita lo cambia; sin caballo,
+            // quien lo hizo lo asigna. Los demás lo ven sin flecha. La cabecera sigue llevando a la ficha.
+            AppPickRow(
+              label: l10n.workoutFieldHorse,
+              value: item.horseless ? l10n.workoutNoHorse : horseName(l10n, item.horseName),
+              leading: WorkoutHorseAvatar(item: item, size: AppSize.iconXl),
+              onTap: item.canChangeHorse || item.canAssign ? () => showAssignHorseSheet(context, item) : null,
+            ),
             AppPickRow(
               label: l10n.workoutFieldDistance,
               value: workoutStart(item),

@@ -2018,6 +2018,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignCreatedDone => 'Horse created and assigned';
 
   @override
+  String get workoutFieldHorse => 'Horse';
+
+  @override
+  String get assignCurrent => 'Current';
+
+  @override
+  String get changeHorseTitle => 'Change horse';
+
+  @override
+  String changeHorseConfirmTitle(String horse) {
+    return 'Move the workout to $horse?';
+  }
+
+  @override
+  String changeHorseNow(String horse) {
+    return 'now on $horse';
+  }
+
+  @override
+  String get changeHorseLosingLabel => 'Will stop seeing it:';
+
+  @override
+  String changeHorseLosingNames(String names, String from, String to) {
+    return '$names. They are on $from and not on $to.';
+  }
+
+  @override
+  String changeHorseLosingCount(int count, String from, String to) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count users of $from who are not on $to.',
+      one: '1 user of $from who is not on $to.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String changeHorseLosingGeneral(String from, String to) {
+    return 'the users of $from who are not on $to.';
+  }
+
+  @override
+  String changeHorseLosingNone(String from, String to) {
+    return 'nobody: everyone on $from is on $to.';
+  }
+
+  @override
+  String get changeHorseGainingLabel => 'Will see it';
+
+  @override
+  String changeHorseGaining(String horse) {
+    return 'the users of $horse.';
+  }
+
+  @override
+  String get changeHorseTravels => 'Its laps, comments and files go with the workout.';
+
+  @override
+  String get changeHorseOffline => 'No signal: it is saved on the phone and uploads by itself.';
+
+  @override
+  String changeHorseDone(String horse) {
+    return 'Horse changed: $horse';
+  }
+
+  @override
+  String namesAnd(String first, String last) {
+    return '$first and $last';
+  }
+
+  @override
+  String namesMore(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count more', one: '1 more');
+    return '$_temp0';
+  }
+
+  @override
   String get helpWorkouts =>
       'Here are your workouts, one per page, newest first. Swipe or use Previous and Next. Workout shows the track and the laps; Gallery, the photos, videos and voice notes; Details, the weather, the choices and the comments. Everything is saved on your phone and uploads by itself.';
 
