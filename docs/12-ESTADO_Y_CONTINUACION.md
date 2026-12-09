@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 21:11 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 8-Dic-2026, 21:51 (Costa Rica).
 
 ## Dónde estamos
 
@@ -103,7 +103,18 @@
        - todas las hojas;
        - las entradas: el botón «⇇ Trabajos» en la pestaña Cronómetro y «Ver sus trabajos» en la ficha del caballo;
        - 141 pruebas en verde. Detalle en la bitácora del 8-Dic, 21:11;
-       - **Luis lo prueba en el simulador.**
+       - **Luis lo probó en el simulador (8-Dic, noche).** Los ajustes de esa prueba están en la bitácora:
+         - lapsos que se borraban;
+         - direcciones de archivos;
+         - «Distancia»;
+         - «Crear caballo» fijo y que asigna de una vez;
+         - la placa del tiempo;
+         - el filtro de varios caballos;
+         - solo trabajos con lapsos;
+         - la pantalla más compacta;
+         - fotos, videos y audios dentro de la app;
+       - **drift va en el esquema 4** (`workout.utcOffset`). La migración 004 del API está aplicada en `echronometer_test`;
+       - **abierto:** el error al compartir de Luis no se reprodujo. Ya se traducen los códigos; falta la línea de la terminal del API.
      - **Sigue:**
        - la zona horaria;
        - la navegación v3 (☰ y las barras en una sola pieza);

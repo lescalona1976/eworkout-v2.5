@@ -37,6 +37,10 @@ String? failureMessage(AppLocalizations l10n, ApiFailure failure, {NetworkStatus
         'MAIL_UNAVAILABLE' => l10n.errorMailUnavailable,
         // Más (02-MAS, 3.7): la foto, mientras el API no tenga dónde guardarla.
         'STORAGE_UNAVAILABLE' => l10n.errorStorageUnavailable,
+        // Trabajos (04-TRABAJOS): compartir, editar y comentar. Antes caían en «Algo salió mal» (prueba de Luis, 8-Dic).
+        'WORKOUT_NOT_FOUND' => l10n.errorWorkoutNotFound,
+        'FORBIDDEN' => l10n.errorForbidden,
+        'ACCESS_BLOCKED' => l10n.errorAccessBlocked,
         'VALIDATION_FAILED' => l10n.errorValidation,
         'INTERNAL_ERROR' => l10n.errorServer,
         _ => l10n.errorGeneric,

@@ -591,5 +591,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "galleryPhoto": "Photo",
+  "galleryVideo": "Video",
+  "errorWorkoutNotFound": "This workout isn't in the cloud yet, or no longer exists. If you just made it, wait for it to upload.",
+  "errorForbidden": "You don't have permission to do this with this workout.",
+  "errorAccessBlocked": "Your access to this horse is blocked."
 }

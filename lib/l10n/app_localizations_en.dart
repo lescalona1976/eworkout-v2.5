@@ -1977,4 +1977,20 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Done ($count)', zero: 'Done');
     return '$_temp0';
   }
+
+  @override
+  String get galleryPhoto => 'Photo';
+
+  @override
+  String get galleryVideo => 'Video';
+
+  @override
+  String get errorWorkoutNotFound =>
+      'This workout isn\'t in the cloud yet, or no longer exists. If you just made it, wait for it to upload.';
+
+  @override
+  String get errorForbidden => 'You don\'t have permission to do this with this workout.';
+
+  @override
+  String get errorAccessBlocked => 'Your access to this horse is blocked.';
 }

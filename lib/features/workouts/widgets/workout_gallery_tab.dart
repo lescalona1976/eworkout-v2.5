@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_network_image.dart';
 import '../../../design/widgets/app_segmented.dart';
-import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../workout_labels.dart';
 import '../workout_models.dart';
+import 'workout_media_viewer.dart';
 
 // La pestaña Galería (maqueta 2.1, cuadros 2 y 3): la de eAuction, con Cuadrícula o Lista, los filtros con su número y quién ve
 // cada archivo. Los audios van separados en «durante» y «después» (Luis, 8-Dic). «Agregar» es un solo botón (cuadro 5); queda
@@ -80,29 +79,40 @@ class _WorkoutGalleryTabState extends State<WorkoutGalleryTab> {
           ),
           const SizedBox(height: AppSpace.m),
           if (audiosOnly)
-            _Audios(files: shown)
+            WorkoutAudioList(
+              files: shown,
+              tagOf: (file) => _AudienceTag(audience: file.audience),
+            )
           else if (_grid)
-            _Grid(files: shown)
+            _Grid(files: shown, media: media)
           else
-            Column(children: [for (final file in shown) _FileRow(file: file)]),
+            Column(
+              children: [for (final file in shown) _FileRow(file: file, media: media)],
+            ),
         ],
       ],
     );
   }
 }
 
-// Abrir un archivo: por ahora, en el visor del teléfono. El visor propio (`AppViewerScaffold`, con compartir) llega con los
-// archivos.
-Future<void> _open(BuildContext context, WorkoutMedia file) async {
-  final uri = Uri.tryParse(file.url);
-  final opened = uri != null && uri.hasScheme && await launchUrl(uri, mode: LaunchMode.externalApplication);
-  if (!opened && context.mounted) showAppToast(context, AppLocalizations.of(context).galleryOpenFailed);
+// Abrir un archivo dentro de la app, como eAuction 2.0 (Luis, 8-Dic): fotos y videos en el visor, deslizando entre los de su
+// tipo; un audio, en la hoja con todos los audios y su reproductor.
+void _open(BuildContext context, List<WorkoutMedia> media, WorkoutMedia file) {
+  if (file.kind == MediaKind.audio) {
+    showWorkoutAudiosSheet(context, [
+      for (final other in media)
+        if (other.kind == MediaKind.audio) other,
+    ]);
+    return;
+  }
+  openWorkoutMedia(context, media: media, file: file);
 }
 
 class _Grid extends StatelessWidget {
-  const _Grid({required this.files});
+  const _Grid({required this.files, required this.media});
 
   final List<WorkoutMedia> files;
+  final List<WorkoutMedia> media;
 
   @override
   Widget build(BuildContext context) => GridView.count(
@@ -112,14 +122,15 @@ class _Grid extends StatelessWidget {
     mainAxisSpacing: AppSpace.s,
     crossAxisSpacing: AppSpace.s,
     childAspectRatio: 1.4,
-    children: [for (final file in files) _Tile(file: file)],
+    children: [for (final file in files) _Tile(file: file, media: media)],
   );
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.file});
+  const _Tile({required this.file, required this.media});
 
   final WorkoutMedia file;
+  final List<WorkoutMedia> media;
 
   @override
   Widget build(BuildContext context) {
@@ -129,7 +140,7 @@ class _Tile extends StatelessWidget {
       button: true,
       label: '${l10n.galleryOpen} · ${audienceLabel(l10n, file.audience)}',
       child: GestureDetector(
-        onTap: () => _open(context, file),
+        onTap: () => _open(context, media, file),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(AppRadius.tile),
           child: Stack(
@@ -160,10 +171,10 @@ class _Tile extends StatelessWidget {
 }
 
 class _FileRow extends StatelessWidget {
-  const _FileRow({required this.file, this.title});
+  const _FileRow({required this.file, required this.media});
 
   final WorkoutMedia file;
-  final String? title;
+  final List<WorkoutMedia> media;
 
   @override
   Widget build(BuildContext context) {
@@ -188,7 +199,7 @@ class _FileRow extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.tile),
-          onTap: () => _open(context, file),
+          onTap: () => _open(context, media, file),
           child: Padding(
             padding: const EdgeInsets.all(AppSpace.m),
             child: Row(
@@ -203,7 +214,7 @@ class _FileRow extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(title ?? l10n.galleryOpen, style: AppText.link.copyWith(color: colors.ink)),
+                      Text(l10n.galleryOpen, style: AppText.link.copyWith(color: colors.ink)),
                       if (when.isNotEmpty) Text(when, style: AppText.small.copyWith(color: colors.muted)),
                     ],
                   ),
@@ -214,38 +225,6 @@ class _FileRow extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-// Los audios, en dos grupos (cuadro 3).
-class _Audios extends StatelessWidget {
-  const _Audios({required this.files});
-
-  final List<WorkoutMedia> files;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final during = files.where((file) => file.during).toList();
-    final after = files.where((file) => !file.during).toList();
-    var index = 0;
-    Widget group(String title, List<WorkoutMedia> list) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(title.toUpperCase(), style: AppText.label.copyWith(color: colors.muted)),
-        const SizedBox(height: AppSpace.s),
-        for (final file in list) _FileRow(file: file, title: l10n.galleryVoiceNote(++index)),
-        const SizedBox(height: AppSpace.s),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (during.isNotEmpty) group(l10n.galleryAudioDuring, during),
-        if (after.isNotEmpty) group(l10n.galleryAudioAfter, after),
-      ],
     );
   }
 }

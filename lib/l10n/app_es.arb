@@ -1147,5 +1147,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "galleryPhoto": "Foto",
+  "galleryVideo": "Video",
+  "errorWorkoutNotFound": "Este trabajo todavía no está en la nube, o ya no existe. Si lo acabas de hacer, espera a que suba.",
+  "errorForbidden": "No tienes permiso para hacer esto con este trabajo.",
+  "errorAccessBlocked": "Tu acceso a este caballo está bloqueado."
 }

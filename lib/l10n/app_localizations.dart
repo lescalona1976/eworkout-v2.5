@@ -3553,6 +3553,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{count, plural, =0{Listo} other{Listo ({count})}}'**
   String filterHorsesDone(int count);
+
+  /// No description provided for @galleryPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto'**
+  String get galleryPhoto;
+
+  /// No description provided for @galleryVideo.
+  ///
+  /// In es, this message translates to:
+  /// **'Video'**
+  String get galleryVideo;
+
+  /// No description provided for @errorWorkoutNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Este trabajo todavía no está en la nube, o ya no existe. Si lo acabas de hacer, espera a que suba.'**
+  String get errorWorkoutNotFound;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes permiso para hacer esto con este trabajo.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorAccessBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu acceso a este caballo está bloqueado.'**
+  String get errorAccessBlocked;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

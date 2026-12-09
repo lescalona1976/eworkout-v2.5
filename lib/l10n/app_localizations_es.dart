@@ -1971,4 +1971,20 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Listo ($count)', zero: 'Listo');
     return '$_temp0';
   }
+
+  @override
+  String get galleryPhoto => 'Foto';
+
+  @override
+  String get galleryVideo => 'Video';
+
+  @override
+  String get errorWorkoutNotFound =>
+      'Este trabajo todavía no está en la nube, o ya no existe. Si lo acabas de hacer, espera a que suba.';
+
+  @override
+  String get errorForbidden => 'No tienes permiso para hacer esto con este trabajo.';
+
+  @override
+  String get errorAccessBlocked => 'Tu acceso a este caballo está bloqueado.';
 }
