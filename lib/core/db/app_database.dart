@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
   static QueryExecutor _openDefault() => driftDatabase(name: fileName);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -56,6 +56,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(workoutCommentTable);
         await customStatement('UPDATE sync_state SET cursor = \'\'');
       }
+      // De la 3 a la 4 (8-Dic): `workout.utcOffset` (la zona horaria) y otra bajada completa. La bajada repara los lapsos que
+      // borraba la respuesta de mis marcas antes del arreglo del 8-Dic (solo en los simuladores de prueba: la 3 no salió).
+      // Desde antes de la 3, la tabla ya nace con la columna.
+      if (from == 3) await m.addColumn(workoutTable, workoutTable.utcOffset);
+      if (from < 4) await customStatement('UPDATE sync_state SET cursor = \'\'');
     },
     // Las llaves foráneas activas (§ 5.1): borrar un caballo borra sus accesos.
     beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),

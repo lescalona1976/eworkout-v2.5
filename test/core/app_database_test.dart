@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 // La base local abre, declara su versión de esquema y migra. El esquema 2 trae Caballos (360, § 5.1); el 3, Trabajos.
 void main() {
-  test('la base local abre en memoria con el esquema 3', () async {
+  test('la base local abre en memoria con el esquema 4', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
-    expect(database.schemaVersion, 3);
+    expect(database.schemaVersion, 4);
     final row = await database.customSelect('SELECT 1 AS one').getSingle();
     expect(row.read<int>('one'), 1);
   });
@@ -54,6 +54,35 @@ void main() {
     expect(tables, containsAll(['workout', 'userhorseworkout', 'workoutcomment']));
     final cursor = await database.customSelect('SELECT cursor FROM sync_state').getSingle();
     // Los trabajos que ya estaban en la nube bajan en la próxima vuelta.
+    expect(cursor.read<String>('cursor'), '');
+  });
+
+  test('de la 3 a la 4: suma workout.utcOffset sin perder filas y vuelve a bajar todo (repara los lapsos)', () async {
+    // Un teléfono con el esquema 3: la tabla de trabajos sin la columna, y un trabajo con los lapsos borrados por el error.
+    final v3 = AppDatabase.forTesting(NativeDatabase.memory());
+    final created = await v3.customSelect("SELECT sql FROM sqlite_master WHERE name = 'workout'").getSingle();
+    await v3.close();
+    final createV3 = created.read<String>('sql').replaceAll(RegExp(r',\s*"utcOffset" INTEGER NULL'), '');
+    final database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute('CREATE TABLE sync_state ("idUser" TEXT NOT NULL PRIMARY KEY, cursor TEXT NOT NULL DEFAULT \'\')')
+          ..execute("INSERT INTO sync_state VALUES ('u1', 'cursor-viejo')")
+          ..execute(createV3)
+          ..execute("INSERT INTO workout (id, date) VALUES ('w1', '2026-12-01T06:00:00')")
+          ..execute('PRAGMA user_version = 3'),
+      ),
+    );
+    addTearDown(database.close);
+    final columns = await database
+        .customSelect('PRAGMA table_info(workout)')
+        .map((row) => row.read<String>('name'))
+        .get();
+    expect(columns, contains('utcOffset'));
+    final row = await database.customSelect("SELECT id, utcOffset, laps FROM workout").getSingle();
+    expect(row.read<String>('id'), 'w1');
+    expect(row.read<int?>('utcOffset'), isNull);
+    final cursor = await database.customSelect('SELECT cursor FROM sync_state').getSingle();
     expect(cursor.read<String>('cursor'), '');
   });
 }

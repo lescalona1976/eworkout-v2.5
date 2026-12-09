@@ -150,6 +150,9 @@ class WorkoutTable extends Table with SyncColumns {
   BoolColumn get isVisibleComments => boolean().withDefault(const Constant(false))();
   TextColumn get sessionId => text().nullable()();
   IntColumn get actualDistanceFurlongs => integer().nullable()();
+  // El desfase con UTC del lugar donde se cronometró, en minutos (zona horaria, Luis 8-Dic; migración 004 del API). Null en los
+  // trabajos viejos: se muestran con la hora del lugar, como siempre.
+  IntColumn get utcOffset => integer().nullable()();
   // JSON: `[{lap, timeMs, totalMs, speedMph}]`, de la vuelta 1 en adelante. La pantalla los muestra al revés (Luis, 8-Dic).
   TextColumn get laps => text().withDefault(const Constant('[]'))();
   TextColumn get registerDate => text().nullable()();

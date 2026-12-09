@@ -99,6 +99,8 @@ void main() {
       workoutChange(id: 'w2', date: '2026-12-07T06:00:00'),
       // Agendado sin lapsos: es del calendario, no del carrusel.
       workoutChange(id: 'w3', date: '2026-12-09T06:00:00', isCalendar: 1, laps: const []),
+      // Sin marca de agendado y sin lapsos (hay 27 en la base): tampoco (Luis, 8-Dic).
+      workoutChange(id: 'w4', date: '2026-12-05T06:00:00', laps: const []),
     ]);
     final list = await visible();
     expect(list.map((item) => item.id), ['w2', 'w1']);

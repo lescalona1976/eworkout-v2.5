@@ -121,8 +121,10 @@ class WorkoutsRepository {
     return text.length > 19 ? text.substring(0, 19) : text;
   }
 
-  // El carrusel (maqueta 2.1): solo los ejecutados (un agendado sin lapsos es del calendario), el más nuevo primero.
-  static bool executed(WorkoutRow workout) => !workout.isCalendar || workout.laps != '[]';
+  // El carrusel (maqueta 2.1): solo los que tienen lapsos, el más nuevo primero (Luis, 8-Dic). Un trabajo sin lapsos es un
+  // agendado que no se ejecutó: en la base de prueba hay 27 sin marca de agendado y 162 con ella. El único agendado con lapsos
+  // sí sale.
+  static bool executed(WorkoutRow workout) => workout.laps != '[]';
 
   static int newestFirst(WorkoutItem a, WorkoutItem b) {
     final byDate = dbDateTime(b.workout.date).compareTo(dbDateTime(a.workout.date));
@@ -558,6 +560,7 @@ class WorkoutsRepository {
     isVisibleComments: Value(_flag(json['isVisibleComments'])),
     sessionId: Value(_text(json['sessionId'])),
     actualDistanceFurlongs: Value((json['actualDistanceFurlongs'] as num?)?.toInt()),
+    utcOffset: Value((json['utcOffset'] as num?)?.toInt()),
     // Sin lapsos en la respuesta, los guardados se quedan: los lapsos se escriben una sola vez (04, 4.2). Una fila nueva toma
     // la lista vacía de la columna. Antes, la respuesta de mis marcas sin lapsos los borraba (prueba de Luis, 8-Dic).
     laps: laps is List ? Value(jsonEncode(laps)) : const Value.absent(),

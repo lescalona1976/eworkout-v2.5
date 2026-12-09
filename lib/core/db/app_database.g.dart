@@ -2811,6 +2811,15 @@ class $WorkoutTableTable extends WorkoutTable with TableInfo<$WorkoutTableTable,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _utcOffsetMeta = const VerificationMeta('utcOffset');
+  @override
+  late final GeneratedColumn<int> utcOffset = GeneratedColumn<int>(
+    'utcOffset',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _lapsMeta = const VerificationMeta('laps');
   @override
   late final GeneratedColumn<String> laps = GeneratedColumn<String>(
@@ -2885,6 +2894,7 @@ class $WorkoutTableTable extends WorkoutTable with TableInfo<$WorkoutTableTable,
     isVisibleComments,
     sessionId,
     actualDistanceFurlongs,
+    utcOffset,
     laps,
     registerDate,
     createdBy,
@@ -2997,6 +3007,9 @@ class $WorkoutTableTable extends WorkoutTable with TableInfo<$WorkoutTableTable,
         actualDistanceFurlongs.isAcceptableOrUnknown(data['actualDistanceFurlongs']!, _actualDistanceFurlongsMeta),
       );
     }
+    if (data.containsKey('utcOffset')) {
+      context.handle(_utcOffsetMeta, utcOffset.isAcceptableOrUnknown(data['utcOffset']!, _utcOffsetMeta));
+    }
     if (data.containsKey('laps')) {
       context.handle(_lapsMeta, laps.isAcceptableOrUnknown(data['laps']!, _lapsMeta));
     }
@@ -3061,6 +3074,7 @@ class $WorkoutTableTable extends WorkoutTable with TableInfo<$WorkoutTableTable,
         DriftSqlType.int,
         data['${effectivePrefix}actualDistanceFurlongs'],
       ),
+      utcOffset: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}utcOffset']),
       laps: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}laps'])!,
       registerDate: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}registerDate']),
       createdBy: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}createdBy']),
@@ -3101,6 +3115,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
   final bool isVisibleComments;
   final String? sessionId;
   final int? actualDistanceFurlongs;
+  final int? utcOffset;
   final String laps;
   final String? registerDate;
   final String? createdBy;
@@ -3132,6 +3147,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     required this.isVisibleComments,
     this.sessionId,
     this.actualDistanceFurlongs,
+    this.utcOffset,
     required this.laps,
     this.registerDate,
     this.createdBy,
@@ -3182,6 +3198,9 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     if (!nullToAbsent || actualDistanceFurlongs != null) {
       map['actualDistanceFurlongs'] = Variable<int>(actualDistanceFurlongs);
     }
+    if (!nullToAbsent || utcOffset != null) {
+      map['utcOffset'] = Variable<int>(utcOffset);
+    }
     map['laps'] = Variable<String>(laps);
     if (!nullToAbsent || registerDate != null) {
       map['registerDate'] = Variable<String>(registerDate);
@@ -3225,6 +3244,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       actualDistanceFurlongs: actualDistanceFurlongs == null && nullToAbsent
           ? const Value.absent()
           : Value(actualDistanceFurlongs),
+      utcOffset: utcOffset == null && nullToAbsent ? const Value.absent() : Value(utcOffset),
       laps: Value(laps),
       registerDate: registerDate == null && nullToAbsent ? const Value.absent() : Value(registerDate),
       createdBy: createdBy == null && nullToAbsent ? const Value.absent() : Value(createdBy),
@@ -3261,6 +3281,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       isVisibleComments: serializer.fromJson<bool>(json['isVisibleComments']),
       sessionId: serializer.fromJson<String?>(json['sessionId']),
       actualDistanceFurlongs: serializer.fromJson<int?>(json['actualDistanceFurlongs']),
+      utcOffset: serializer.fromJson<int?>(json['utcOffset']),
       laps: serializer.fromJson<String>(json['laps']),
       registerDate: serializer.fromJson<String?>(json['registerDate']),
       createdBy: serializer.fromJson<String?>(json['createdBy']),
@@ -3297,6 +3318,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       'isVisibleComments': serializer.toJson<bool>(isVisibleComments),
       'sessionId': serializer.toJson<String?>(sessionId),
       'actualDistanceFurlongs': serializer.toJson<int?>(actualDistanceFurlongs),
+      'utcOffset': serializer.toJson<int?>(utcOffset),
       'laps': serializer.toJson<String>(laps),
       'registerDate': serializer.toJson<String?>(registerDate),
       'createdBy': serializer.toJson<String?>(createdBy),
@@ -3331,6 +3353,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     bool? isVisibleComments,
     Value<String?> sessionId = const Value.absent(),
     Value<int?> actualDistanceFurlongs = const Value.absent(),
+    Value<int?> utcOffset = const Value.absent(),
     String? laps,
     Value<String?> registerDate = const Value.absent(),
     Value<String?> createdBy = const Value.absent(),
@@ -3362,6 +3385,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     isVisibleComments: isVisibleComments ?? this.isVisibleComments,
     sessionId: sessionId.present ? sessionId.value : this.sessionId,
     actualDistanceFurlongs: actualDistanceFurlongs.present ? actualDistanceFurlongs.value : this.actualDistanceFurlongs,
+    utcOffset: utcOffset.present ? utcOffset.value : this.utcOffset,
     laps: laps ?? this.laps,
     registerDate: registerDate.present ? registerDate.value : this.registerDate,
     createdBy: createdBy.present ? createdBy.value : this.createdBy,
@@ -3397,6 +3421,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
       actualDistanceFurlongs: data.actualDistanceFurlongs.present
           ? data.actualDistanceFurlongs.value
           : this.actualDistanceFurlongs,
+      utcOffset: data.utcOffset.present ? data.utcOffset.value : this.utcOffset,
       laps: data.laps.present ? data.laps.value : this.laps,
       registerDate: data.registerDate.present ? data.registerDate.value : this.registerDate,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
@@ -3433,6 +3458,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
           ..write('isVisibleComments: $isVisibleComments, ')
           ..write('sessionId: $sessionId, ')
           ..write('actualDistanceFurlongs: $actualDistanceFurlongs, ')
+          ..write('utcOffset: $utcOffset, ')
           ..write('laps: $laps, ')
           ..write('registerDate: $registerDate, ')
           ..write('createdBy: $createdBy, ')
@@ -3469,6 +3495,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
     isVisibleComments,
     sessionId,
     actualDistanceFurlongs,
+    utcOffset,
     laps,
     registerDate,
     createdBy,
@@ -3504,6 +3531,7 @@ class WorkoutRow extends DataClass implements Insertable<WorkoutRow> {
           other.isVisibleComments == this.isVisibleComments &&
           other.sessionId == this.sessionId &&
           other.actualDistanceFurlongs == this.actualDistanceFurlongs &&
+          other.utcOffset == this.utcOffset &&
           other.laps == this.laps &&
           other.registerDate == this.registerDate &&
           other.createdBy == this.createdBy &&
@@ -3537,6 +3565,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
   final Value<bool> isVisibleComments;
   final Value<String?> sessionId;
   final Value<int?> actualDistanceFurlongs;
+  final Value<int?> utcOffset;
   final Value<String> laps;
   final Value<String?> registerDate;
   final Value<String?> createdBy;
@@ -3569,6 +3598,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
     this.isVisibleComments = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.actualDistanceFurlongs = const Value.absent(),
+    this.utcOffset = const Value.absent(),
     this.laps = const Value.absent(),
     this.registerDate = const Value.absent(),
     this.createdBy = const Value.absent(),
@@ -3602,6 +3632,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
     this.isVisibleComments = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.actualDistanceFurlongs = const Value.absent(),
+    this.utcOffset = const Value.absent(),
     this.laps = const Value.absent(),
     this.registerDate = const Value.absent(),
     this.createdBy = const Value.absent(),
@@ -3636,6 +3667,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
     Expression<bool>? isVisibleComments,
     Expression<String>? sessionId,
     Expression<int>? actualDistanceFurlongs,
+    Expression<int>? utcOffset,
     Expression<String>? laps,
     Expression<String>? registerDate,
     Expression<String>? createdBy,
@@ -3669,6 +3701,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
       if (isVisibleComments != null) 'isVisibleComments': isVisibleComments,
       if (sessionId != null) 'sessionId': sessionId,
       if (actualDistanceFurlongs != null) 'actualDistanceFurlongs': actualDistanceFurlongs,
+      if (utcOffset != null) 'utcOffset': utcOffset,
       if (laps != null) 'laps': laps,
       if (registerDate != null) 'registerDate': registerDate,
       if (createdBy != null) 'createdBy': createdBy,
@@ -3704,6 +3737,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
     Value<bool>? isVisibleComments,
     Value<String?>? sessionId,
     Value<int?>? actualDistanceFurlongs,
+    Value<int?>? utcOffset,
     Value<String>? laps,
     Value<String?>? registerDate,
     Value<String?>? createdBy,
@@ -3737,6 +3771,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
       isVisibleComments: isVisibleComments ?? this.isVisibleComments,
       sessionId: sessionId ?? this.sessionId,
       actualDistanceFurlongs: actualDistanceFurlongs ?? this.actualDistanceFurlongs,
+      utcOffset: utcOffset ?? this.utcOffset,
       laps: laps ?? this.laps,
       registerDate: registerDate ?? this.registerDate,
       createdBy: createdBy ?? this.createdBy,
@@ -3824,6 +3859,9 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
     if (actualDistanceFurlongs.present) {
       map['actualDistanceFurlongs'] = Variable<int>(actualDistanceFurlongs.value);
     }
+    if (utcOffset.present) {
+      map['utcOffset'] = Variable<int>(utcOffset.value);
+    }
     if (laps.present) {
       map['laps'] = Variable<String>(laps.value);
     }
@@ -3873,6 +3911,7 @@ class WorkoutTableCompanion extends UpdateCompanion<WorkoutRow> {
           ..write('isVisibleComments: $isVisibleComments, ')
           ..write('sessionId: $sessionId, ')
           ..write('actualDistanceFurlongs: $actualDistanceFurlongs, ')
+          ..write('utcOffset: $utcOffset, ')
           ..write('laps: $laps, ')
           ..write('registerDate: $registerDate, ')
           ..write('createdBy: $createdBy, ')
@@ -6182,6 +6221,7 @@ typedef $$WorkoutTableTableCreateCompanionBuilder = WorkoutTableCompanion Functi
   Value<bool> isVisibleComments,
   Value<String?> sessionId,
   Value<int?> actualDistanceFurlongs,
+  Value<int?> utcOffset,
   Value<String> laps,
   Value<String?> registerDate,
   Value<String?> createdBy,
@@ -6215,6 +6255,7 @@ typedef $$WorkoutTableTableUpdateCompanionBuilder = WorkoutTableCompanion Functi
   Value<bool> isVisibleComments,
   Value<String?> sessionId,
   Value<int?> actualDistanceFurlongs,
+  Value<int?> utcOffset,
   Value<String> laps,
   Value<String?> registerDate,
   Value<String?> createdBy,
@@ -6321,6 +6362,9 @@ class $$WorkoutTableTableFilterComposer extends Composer<_$AppDatabase, $Workout
 
   ColumnFilters<int> get actualDistanceFurlongs =>
       $composableBuilder(column: $table.actualDistanceFurlongs, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get utcOffset =>
+      $composableBuilder(column: $table.utcOffset, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get laps => $composableBuilder(column: $table.laps, builder: (column) => ColumnFilters(column));
 
@@ -6437,6 +6481,9 @@ class $$WorkoutTableTableOrderingComposer extends Composer<_$AppDatabase, $Worko
   ColumnOrderings<int> get actualDistanceFurlongs =>
       $composableBuilder(column: $table.actualDistanceFurlongs, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get utcOffset =>
+      $composableBuilder(column: $table.utcOffset, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get laps =>
       $composableBuilder(column: $table.laps, builder: (column) => ColumnOrderings(column));
 
@@ -6522,6 +6569,8 @@ class $$WorkoutTableTableAnnotationComposer extends Composer<_$AppDatabase, $Wor
   GeneratedColumn<int> get actualDistanceFurlongs =>
       $composableBuilder(column: $table.actualDistanceFurlongs, builder: (column) => column);
 
+  GeneratedColumn<int> get utcOffset => $composableBuilder(column: $table.utcOffset, builder: (column) => column);
+
   GeneratedColumn<String> get laps => $composableBuilder(column: $table.laps, builder: (column) => column);
 
   GeneratedColumn<String> get registerDate =>
@@ -6605,6 +6654,7 @@ class $$WorkoutTableTableTableManager
                 Value<bool> isVisibleComments = const Value.absent(),
                 Value<String?> sessionId = const Value.absent(),
                 Value<int?> actualDistanceFurlongs = const Value.absent(),
+                Value<int?> utcOffset = const Value.absent(),
                 Value<String> laps = const Value.absent(),
                 Value<String?> registerDate = const Value.absent(),
                 Value<String?> createdBy = const Value.absent(),
@@ -6637,6 +6687,7 @@ class $$WorkoutTableTableTableManager
                 isVisibleComments: isVisibleComments,
                 sessionId: sessionId,
                 actualDistanceFurlongs: actualDistanceFurlongs,
+                utcOffset: utcOffset,
                 laps: laps,
                 registerDate: registerDate,
                 createdBy: createdBy,
@@ -6671,6 +6722,7 @@ class $$WorkoutTableTableTableManager
                 Value<bool> isVisibleComments = const Value.absent(),
                 Value<String?> sessionId = const Value.absent(),
                 Value<int?> actualDistanceFurlongs = const Value.absent(),
+                Value<int?> utcOffset = const Value.absent(),
                 Value<String> laps = const Value.absent(),
                 Value<String?> registerDate = const Value.absent(),
                 Value<String?> createdBy = const Value.absent(),
@@ -6703,6 +6755,7 @@ class $$WorkoutTableTableTableManager
                 isVisibleComments: isVisibleComments,
                 sessionId: sessionId,
                 actualDistanceFurlongs: actualDistanceFurlongs,
+                utcOffset: utcOffset,
                 laps: laps,
                 registerDate: registerDate,
                 createdBy: createdBy,
