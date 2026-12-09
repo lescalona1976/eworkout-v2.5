@@ -193,9 +193,11 @@ class FakeLegacyReader implements LegacyReader {
 
 // El micrófono de las pruebas: «graba» unos bytes en la ruta pedida y avisa lo que le hicieron.
 class FakeVoiceRecorder implements VoiceRecorder {
-  FakeVoiceRecorder({this.permission = true});
+  FakeVoiceRecorder({this.permission = true, this.broken = false});
 
   final bool permission;
+  // Como sin su parte nativa (un hot restart tras agregar el paquete): todo lanza, también soltarla.
+  final bool broken;
   String? path;
   bool stopped = false;
   bool cancelled = false;
@@ -203,7 +205,10 @@ class FakeVoiceRecorder implements VoiceRecorder {
   final interruptionsController = StreamController<void>.broadcast();
 
   @override
-  Future<bool> hasPermission() async => permission;
+  Future<bool> hasPermission() async {
+    if (broken) throw Exception('MissingPluginException');
+    return permission;
+  }
 
   @override
   Future<void> start(String path) async {
@@ -231,5 +236,8 @@ class FakeVoiceRecorder implements VoiceRecorder {
   Stream<void> interruptions() => interruptionsController.stream;
 
   @override
-  Future<void> dispose() async => disposed = true;
+  Future<void> dispose() async {
+    disposed = true;
+    if (broken) throw Exception('MissingPluginException');
+  }
 }

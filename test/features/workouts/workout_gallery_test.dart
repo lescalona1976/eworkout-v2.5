@@ -131,8 +131,12 @@ void main() {
     }
   }
 
-  Future<(TestPhone, FakeVoiceRecorder)> recordVoice(WidgetTester tester, {bool permission = true}) async {
-    final recorder = FakeVoiceRecorder(permission: permission);
+  Future<(TestPhone, FakeVoiceRecorder)> recordVoice(
+    WidgetTester tester, {
+    bool permission = true,
+    bool broken = false,
+  }) async {
+    final recorder = FakeVoiceRecorder(permission: permission, broken: broken);
     final phone = await openGallery(tester, extraOverrides: [voiceRecorderProvider.overrideWithValue(() => recorder)]);
     await tester.tap(find.widgetWithText(AppButton, l10n.galleryAdd));
     await tester.pumpAndSettle();
@@ -203,6 +207,15 @@ void main() {
     expect(find.text(l10n.voiceMicTitle), findsOneWidget);
     expect(find.text(l10n.voiceOpenSettings), findsOneWidget);
     expect(recorder.path, isNull);
+    expect(await queued(tester, phone), isEmpty);
+  });
+
+  testWidgets('si el micrófono no arranca, la hoja lo dice y no queda ningún error suelto', (tester) async {
+    final (phone, recorder) = await recordVoice(tester, broken: true);
+    expect(find.text(l10n.voiceStartFailed), findsOneWidget);
+    expect(find.text(l10n.galleryRecordVoice), findsOneWidget);
+    expect(recorder.disposed, isTrue);
+    expect(tester.takeException(), isNull);
     expect(await queued(tester, phone), isEmpty);
   });
 }

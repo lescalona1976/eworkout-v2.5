@@ -109,7 +109,7 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
     final recorder = ref.read(voiceRecorderProvider)();
     try {
       if (!await recorder.hasPermission()) {
-        await recorder.dispose();
+        await releaseRecorder(recorder);
         if (mounted) setState(() => _step = _AddStep.microphone);
         return;
       }
@@ -117,7 +117,7 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
       await recorder.start(path);
       if (!mounted) {
         await recorder.cancel();
-        await recorder.dispose();
+        await releaseRecorder(recorder);
         return;
       }
       setState(() {
@@ -127,7 +127,7 @@ class _AddSheetState extends ConsumerState<_AddSheet> {
       });
     } catch (error) {
       debugPrint('addToGallery.voice => $error');
-      await recorder.dispose();
+      await releaseRecorder(recorder);
       if (mounted) setState(() => _notice = failed);
     } finally {
       if (mounted) setState(() => _starting = false);

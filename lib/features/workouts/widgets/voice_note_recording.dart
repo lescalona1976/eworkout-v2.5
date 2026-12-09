@@ -95,7 +95,7 @@ class _VoiceNoteRecordingState extends State<VoiceNoteRecording> with WidgetsBin
       // Lo que alcanzó a escribirse se guarda igual.
       if (!discard) saved = widget.path;
     } finally {
-      await recorder.dispose();
+      await releaseRecorder(recorder);
     }
     widget.onFinished(saved, reachedLimit: reachedLimit);
   }

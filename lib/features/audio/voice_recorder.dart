@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:record/record.dart';
 
@@ -57,6 +58,16 @@ class RecordVoiceRecorder implements VoiceRecorder {
 
   @override
   Future<void> dispose() => _recorder.dispose();
+}
+
+// Suelta el micrófono sin lanzar: si la grabadora ya falló (por ejemplo, sin su parte nativa), soltarla también falla, y ese
+// segundo error no le dice nada al usuario.
+Future<void> releaseRecorder(VoiceRecorder recorder) async {
+  try {
+    await recorder.dispose();
+  } catch (error) {
+    debugPrint('releaseRecorder => $error');
+  }
 }
 
 // Una grabadora nueva por grabación: `record` la libera al terminar.
