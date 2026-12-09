@@ -40,7 +40,16 @@ class TrackView extends StatelessWidget {
     this.raceColor = TrackColors.race,
     this.running = false,
     this.onStartTap,
+    this.center,
   });
+
+  /// Lo que va encima del centro de la pista (el tiempo total del carrusel, sobre su placa): cubre al menos el tote board y
+  /// el lago, y crece si su contenido es más ancho (prueba de Luis, 8-Dic: la placa centrada en el dibujo dejaba asomar el
+  /// tote board).
+  final Widget? center;
+
+  /// El área del centro en la caja de diseño: del tote board (y 75,5) al fondo del lago (y 116), con margen.
+  static const centerArea = Rect.fromLTRB(124, 72, 198, 119);
 
   /// La salida.
   final TrackStart start;
@@ -78,6 +87,10 @@ class TrackView extends StatelessWidget {
           // El GIF mira a la derecha. Se gira con el avance y, si va hacia la izquierda, se espeja para que no quede
           // patas arriba.
           final goingLeft = math.cos(horse.angle) < 0;
+          final centerRect = Rect.fromPoints(
+            geometry.toCanvas(centerArea.topLeft),
+            geometry.toCanvas(centerArea.bottomRight),
+          );
           return Stack(
             clipBehavior: Clip.none,
             children: [
@@ -114,6 +127,17 @@ class TrackView extends StatelessWidget {
                   ),
                 ),
               ),
+              if (center != null)
+                Positioned.fromRect(
+                  rect: centerRect,
+                  child: OverflowBox(
+                    minWidth: centerRect.width,
+                    minHeight: centerRect.height,
+                    maxWidth: double.infinity,
+                    maxHeight: double.infinity,
+                    child: center,
+                  ),
+                ),
             ],
           );
         },

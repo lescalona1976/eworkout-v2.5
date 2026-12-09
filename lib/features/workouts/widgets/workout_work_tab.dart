@@ -33,30 +33,30 @@ class WorkoutWorkTab extends ConsumerWidget {
       children: [
         Text(workoutSummary(l10n, item), style: AppText.small.copyWith(color: colors.ink)),
         const SizedBox(height: AppSpace.s),
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            TrackView(
-              start: route.start,
-              laps: route.laps,
-              coat: coat,
-              surface: trackSurface(item.workout.surface),
-              raceColor: raceColor,
-            ),
-            // El tiempo total al centro de la pista (maqueta 2.1), sobre su placa oscura (opción A de Luis, 8-Dic).
-            IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: TrackColors.clockPlate,
-                  borderRadius: BorderRadius.circular(AppRadius.field),
-                ),
+        TrackView(
+          start: route.start,
+          laps: route.laps,
+          coat: coat,
+          surface: trackSurface(item.workout.surface),
+          raceColor: raceColor,
+          // El tiempo total al centro de la pista (maqueta 2.1), sobre su placa oscura (opción A de Luis, 8-Dic). La
+          // placa cubre el tote board y el lago, y crece si el tiempo es más ancho.
+          center: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: TrackColors.clockPlate,
+                borderRadius: BorderRadius.circular(AppRadius.field),
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
                   child: Text(item.totalMs == 0 ? '—' : formatLapTime(item.totalMs), style: ChronoText.workoutTotal),
                 ),
               ),
             ),
-          ],
+          ),
         ),
         const SizedBox(height: AppSpace.m),
         if (laps.isEmpty)
