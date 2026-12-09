@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../app/router.dart';
 import '../../app/shell/app_menu_drawer.dart';
@@ -17,14 +18,20 @@ import '../../design/widgets/app_swatch.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../help/help_sheet.dart';
+import '../horses/horse_labels.dart';
+import '../horses/horse_models.dart';
+import '../horses/horses_providers.dart';
+import '../horses/widgets/horse_widgets.dart';
 import '../more/chronometer_preferences.dart';
 import '../workouts/widgets/workout_sheets.dart';
 import '../workouts/workout_labels.dart';
+import '../workouts/workouts_providers.dart';
 import 'chrono_format.dart';
 import 'chronometer_controller.dart';
 import 'track/horse_coat.dart';
 import 'track/track_model.dart';
 import 'track/track_view.dart';
+import 'widgets/chrono_sheets.dart';
 import 'widgets/gesture_strip.dart';
 import 'widgets/laps_table.dart';
 
@@ -46,7 +53,9 @@ class ChronometerScreen extends StatelessWidget {
 //   abajo guarda lo detenido. Antes de arrancar, tocar la pista mueve la salida;
 // - mientras corre se apagan ☰, «Trabajos», Ajustes, Comentario y los botones de arriba (doc 01, 9-Dic, punto 4).
 // La superficie y el color se eligen para este trabajo y ya no cambian la preferencia (la 2.3.1 sí la cambiaba: N10).
-// Guardar, los caballos, la distancia, salir y retomar llegan en los pasos 3 y 4.
+// Guardar (paso 3): en el teléfono, un trabajo por caballo con la misma sesión, y sube solo. Si se tomaron menos lapsos de
+// los que pide la salida, antes se confirma la distancia. Después queda limpio, con los mismos caballos, superficie, color y
+// salida, y el aviso «Trabajo guardado» con «Ver». Salir y retomar llegan en el paso 4.
 /// El reloj del cronómetro: en la app, un `Stopwatch`; las pruebas lo cambian por uno falso.
 final chronoClockProvider = Provider<ChronoClock Function()>((ref) => StopwatchClock.new);
 
@@ -62,12 +71,14 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   static const _swipeUpVelocity = -300.0;
   static const _swipeDownVelocity = 200.0;
 
-  late final ChronometerController _chrono = ChronometerController(clock: ref.read(chronoClockProvider)())
-    ..addListener(_changed);
+  late ChronometerController _chrono = _newChrono(TrackStart.initial);
   // Mientras corre, se repinta en cada cuadro: el reloj y el caballo que avanza por el furlong.
   late final Ticker _ticker = createTicker((_) => setState(() {}));
   late WorkoutSurface _surface;
   late int _raceColor;
+  // Los caballos del trabajo, en el orden en que se marcaron: el primero pinta el caballo de la pista.
+  List<String> _horses = const [];
+  bool _saving = false;
 
   ChronometerPreferences get _prefs => ref.read(chronometerPreferencesProvider);
 
@@ -90,14 +101,20 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
 
   void _changed() => setState(() {});
 
+  ChronometerController _newChrono(TrackStart start) =>
+      ChronometerController(start: start, clock: ref.read(chronoClockProvider)())..addListener(_changed);
+
   // Un gesto: lo hace el controlador, y aquí arranca o para el repintado.
   void _act(ChronometerEvent? Function() action) {
     final event = action();
     switch (event) {
       case ChronometerEvent.started:
         unawaited(_ticker.start());
-      case ChronometerEvent.stopped || ChronometerEvent.finished:
+      case ChronometerEvent.stopped:
         _ticker.stop();
+      case ChronometerEvent.finished:
+        _ticker.stop();
+        unawaited(_save());
       case ChronometerEvent.lap || null:
         break;
     }
@@ -129,6 +146,65 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     if (picked != null && mounted) setState(() => _raceColor = picked);
   }
 
+  Future<void> _pickHorses() async {
+    final picked = await showChronoHorsesSheet(context, selected: _horses);
+    if (picked != null && mounted) setState(() => _horses = picked);
+  }
+
+  // Guarda lo terminado: confirma la distancia si hace falta, crea un trabajo por caballo (o uno sin caballo) y deja el
+  // cronómetro limpio. El guardado es local: no falla por falta de red; la cola lo sube.
+  Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
+    try {
+      final chrono = _chrono;
+      final start = chrono.start;
+      final startedAt = chrono.startedAt;
+      if (startedAt == null || chrono.laps == 0) return;
+      int? actual;
+      if (chrono.needsDistance) {
+        actual = await showChronoDistanceSheet(context, laps: chrono.laps, expected: start.expectedFurlongs);
+        if (!mounted) return;
+      }
+      // Solo los que sigo pudiendo cronometrar: si a uno lo borraron o me quitaron el acceso mientras corría, no se le guarda.
+      final allowed = {
+        for (final horse in ref.read(horsesProvider).value ?? const <HorseItem>[])
+          if (horse.level.canTrain) horse.id,
+      };
+      final horses = [for (final id in _horses) if (allowed.contains(id)) id];
+      final ids = await ref.read(workoutsActionsProvider).createTimed(
+        startedAt: startedAt,
+        lapTotalsMs: chrono.totals,
+        horses: horses,
+        fields: {
+          'surface': _surface.code,
+          'distance': start.distance,
+          'workoutType': 'Breezing',
+          'trackCondition': 'good',
+          'customColor': '$_raceColor',
+          'isCalendar': 0,
+          if (horses.length > 1) 'sessionId': const Uuid().v4(),
+          'actualDistanceFurlongs': ?actual,
+        },
+      );
+      if (!mounted) return;
+      setState(() {
+        _chrono.removeListener(_changed);
+        _chrono.dispose();
+        _chrono = _newChrono(start);
+      });
+      final l10n = AppLocalizations.of(context);
+      showAppToast(
+        context,
+        l10n.chronoWorkoutSaved(ids.length),
+        actionLabel: l10n.chronoView,
+        onAction: () => context.push(AppRoutes.workoutsOf(id: ids.first)),
+      );
+    } finally {
+      _saving = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -136,6 +212,11 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     final prefs = ref.watch(chronometerPreferencesProvider);
     final chrono = _chrono;
     final running = chrono.isRunning;
+    final allHorses = ref.watch(horsesProvider).value ?? const <HorseItem>[];
+    final picked = [
+      for (final id in _horses) ?allHorses.where((horse) => horse.id == id).firstOrNull,
+    ];
+    final first = picked.firstOrNull;
     void soon() => showAppToast(context, l10n.chronometerToolSoon, icon: Icons.info_outline_rounded);
     final tools = <(AppNavItem, VoidCallback)>[
       (
@@ -190,6 +271,18 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                       runSpacing: AppSpace.xs,
                       children: [
                         AppPickChip(
+                          leading: first == null
+                              ? Image.asset(AppNavIcons.horse, width: AppSize.iconM, height: AppSize.iconM)
+                              : HorseAvatar(item: first, size: AppSize.iconM),
+                          label: first == null
+                              ? l10n.workoutNoHorse
+                              : [
+                                  horseName(l10n, first.name),
+                                  if (picked.length > 1) '+${picked.length - 1}',
+                                ].join(' '),
+                          onTap: _canPick ? _pickHorses : null,
+                        ),
+                        AppPickChip(
                           leading: Icon(Icons.landscape_outlined, size: AppSize.iconM, color: colors.primary),
                           label: _surfaceName(l10n, _surface),
                           onTap: _canPick ? _pickSurface : null,
@@ -209,7 +302,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                         laps: chrono.laps,
                         progress: chrono.progress,
                         running: running,
-                        coat: HorseCoat.fromCoat(prefs.unassignedHorseColor),
+                        coat: HorseCoat.fromCoat(first?.coat ?? prefs.unassignedHorseColor),
                         surface: trackSurface(_surface.code),
                         raceColor: AppChronometerPalette.fromArgb(_raceColor),
                         onStartTap: chrono.canChangeStart ? chrono.nextStart : null,

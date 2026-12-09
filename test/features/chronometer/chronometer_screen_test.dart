@@ -12,7 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/app_harness.dart';
 import 'chronometer_controller_test.dart' show FakeClock;
 
-// La pantalla del cronómetro (fase 1, paso 2; maqueta del cronómetro, entrega 2): la salida, el reloj, la tabla B, las
+// La pantalla del cronómetro (fase 1, pasos 2 y 3; maqueta del cronómetro, entrega 2): la salida, el reloj, la tabla B, las
 // manitos y los gestos, con un reloj falso. Corriendo se repinta en cada cuadro: aquí se avanza con `pump`, nunca con
 // `pumpAndSettle`.
 void main() {
@@ -110,6 +110,9 @@ void main() {
     await swipe(tester, 400);
     expect(find.text('Terminó en 0:24.50'), findsOneWidget);
     expect(find.byType(GestureIcon), findsNothing);
+    // Dos lapsos desde 5F: antes de guardar, la distancia (paso 3).
+    await tester.pumpAndSettle();
+    expect(find.text('¿Qué distancia hizo?'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -121,6 +124,8 @@ void main() {
     clock.advance(12000);
     await swipe(tester, -400);
     expect(find.text('Terminó en 0:24.40'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.text('¿Qué distancia hizo?'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -150,8 +155,11 @@ void main() {
     expect(find.text('Lapso 8 de 8'), findsOneWidget);
     clock.advance(12000);
     await tapBody(tester);
-    // El octavo completa el tope: termina solo.
-    expect(find.text('Terminó en 1:36.00'), findsOneWidget);
+    // El octavo completa el tope: termina y guarda solo, sin preguntar la distancia, y queda limpio.
+    await tester.pump();
+    expect(find.text('¿Qué distancia hizo?'), findsNothing);
+    expect(find.text('Trabajo guardado'), findsOneWidget);
+    expect(find.text('0:00.00'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

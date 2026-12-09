@@ -122,6 +122,34 @@ class WorkoutsActions {
     if (await _repository.updateFields(_idUser, id, changes)) _kick();
   }
 
+  // Lo que guarda el cronómetro (fase 1, paso 3): un trabajo por caballo, con los mismos lapsos, campos y sesión, como la
+  // 2.3.1 (`_saveWorkout`, CP:4098-4169). Sin caballos, uno sin caballo. La fecha es la hora local del arranque, sin zona; el
+  // desfase lo pone el repositorio (04 § 7.5). Se guarda en el teléfono y sube solo. Devuelve los ids, en el orden de los
+  // caballos.
+  Future<List<String>> createTimed({
+    required DateTime startedAt,
+    required List<int> lapTotalsMs,
+    required List<String> horses,
+    required Map<String, Object?> fields,
+  }) async {
+    final user = _ref.read(sessionProvider).user;
+    final name = [user?.firstName ?? '', user?.lastName ?? ''].where((part) => part.isNotEmpty).join(' ');
+    final date = localDateTime(startedAt);
+    final ids = <String>[
+      for (final idHorse in horses.isEmpty ? const <String?>[null] : horses)
+        await _repository.create(
+          _idUser,
+          date: date,
+          lapTotalsMs: lapTotalsMs,
+          idHorse: idHorse,
+          createdByName: name,
+          fields: fields,
+        ),
+    ];
+    _kick();
+    return ids;
+  }
+
   Future<void> assignHorse(String id, String idHorse) async {
     if (await _repository.assignHorse(_idUser, id, idHorse)) _kick();
   }

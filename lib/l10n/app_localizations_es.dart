@@ -1534,6 +1534,62 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoPickSurfaceTitle => 'La superficie';
 
   @override
+  String get chronoHorsesTitle => 'Caballos del trabajo';
+
+  @override
+  String chronoHorsesHint(int max) {
+    return 'Hasta $max · un trabajo por caballo';
+  }
+
+  @override
+  String get chronoNoHorseHint => 'Solo lo ves tú; se le asigna después';
+
+  @override
+  String chronoHorsesDone(int count) {
+    return 'Listo · $count';
+  }
+
+  @override
+  String chronoHorsesMax(int max) {
+    return 'Máximo $max caballos por trabajo';
+  }
+
+  @override
+  String get chronoDistanceTitle => '¿Qué distancia hizo?';
+
+  @override
+  String chronoDistanceHint(int laps, int expected) {
+    String _temp0 = intl.Intl.pluralLogic(laps, locale: localeName, other: '$laps lapsos', one: '1 lapso');
+    return 'Tomaste $_temp0; la salida pide $expected.';
+  }
+
+  @override
+  String chronoDistanceOption(int furlongs) {
+    String _temp0 = intl.Intl.pluralLogic(furlongs, locale: localeName, other: '$furlongs furlongs', one: '1 furlong');
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoDistanceStart => 'la de la salida';
+
+  @override
+  String get chronoDistancePerLap => 'un furlong por lapso';
+
+  @override
+  String chronoWorkoutSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trabajos guardados',
+      one: 'Trabajo guardado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoView => 'Ver';
+
+  @override
   String get chronoStartAtWire => 'En la raya';
 
   @override

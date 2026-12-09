@@ -2810,6 +2810,78 @@ abstract class AppLocalizations {
   /// **'La superficie'**
   String get chronoPickSurfaceTitle;
 
+  /// No description provided for @chronoHorsesTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballos del trabajo'**
+  String get chronoHorsesTitle;
+
+  /// No description provided for @chronoHorsesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta {max} · un trabajo por caballo'**
+  String chronoHorsesHint(int max);
+
+  /// No description provided for @chronoNoHorseHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lo ves tú; se le asigna después'**
+  String get chronoNoHorseHint;
+
+  /// No description provided for @chronoHorsesDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo · {count}'**
+  String chronoHorsesDone(int count);
+
+  /// No description provided for @chronoHorsesMax.
+  ///
+  /// In es, this message translates to:
+  /// **'Máximo {max} caballos por trabajo'**
+  String chronoHorsesMax(int max);
+
+  /// No description provided for @chronoDistanceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué distancia hizo?'**
+  String get chronoDistanceTitle;
+
+  /// No description provided for @chronoDistanceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomaste {laps, plural, =1{1 lapso} other{{laps} lapsos}}; la salida pide {expected}.'**
+  String chronoDistanceHint(int laps, int expected);
+
+  /// No description provided for @chronoDistanceOption.
+  ///
+  /// In es, this message translates to:
+  /// **'{furlongs, plural, =1{1 furlong} other{{furlongs} furlongs}}'**
+  String chronoDistanceOption(int furlongs);
+
+  /// No description provided for @chronoDistanceStart.
+  ///
+  /// In es, this message translates to:
+  /// **'la de la salida'**
+  String get chronoDistanceStart;
+
+  /// No description provided for @chronoDistancePerLap.
+  ///
+  /// In es, this message translates to:
+  /// **'un furlong por lapso'**
+  String get chronoDistancePerLap;
+
+  /// No description provided for @chronoWorkoutSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Trabajo guardado} other{{count} trabajos guardados}}'**
+  String chronoWorkoutSaved(int count);
+
+  /// No description provided for @chronoView.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get chronoView;
+
   /// No description provided for @chronoStartAtWire.
   ///
   /// In es, this message translates to:

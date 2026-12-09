@@ -1540,6 +1540,62 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chronoPickSurfaceTitle => 'Surface';
 
   @override
+  String get chronoHorsesTitle => 'Horses for this workout';
+
+  @override
+  String chronoHorsesHint(int max) {
+    return 'Up to $max · one workout per horse';
+  }
+
+  @override
+  String get chronoNoHorseHint => 'Only you see it; assign it later';
+
+  @override
+  String chronoHorsesDone(int count) {
+    return 'Done · $count';
+  }
+
+  @override
+  String chronoHorsesMax(int max) {
+    return 'Up to $max horses per workout';
+  }
+
+  @override
+  String get chronoDistanceTitle => 'What distance did it run?';
+
+  @override
+  String chronoDistanceHint(int laps, int expected) {
+    String _temp0 = intl.Intl.pluralLogic(laps, locale: localeName, other: '$laps laps', one: '1 lap');
+    return 'You timed $_temp0; the start calls for $expected.';
+  }
+
+  @override
+  String chronoDistanceOption(int furlongs) {
+    String _temp0 = intl.Intl.pluralLogic(furlongs, locale: localeName, other: '$furlongs furlongs', one: '1 furlong');
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoDistanceStart => 'the start\'s distance';
+
+  @override
+  String get chronoDistancePerLap => 'one furlong per lap';
+
+  @override
+  String chronoWorkoutSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts saved',
+      one: 'Workout saved',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoView => 'View';
+
+  @override
   String get chronoStartAtWire => 'At the finish';
 
   @override

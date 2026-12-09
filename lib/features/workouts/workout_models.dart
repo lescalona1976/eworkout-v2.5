@@ -208,6 +208,15 @@ class WorkoutWeather {
 }
 
 // Un trabajo del carrusel: el trabajo, su caballo y mi acceso (si tiene), mis marcas y los comentarios que veo.
+// La fecha de un trabajo nuevo (04 § 4.2): la hora de este teléfono, sin zona ni fracción («2026-12-08T06:42:10»). El desfase
+// va aparte, en `utcOffset`.
+String localDateTime(DateTime at) {
+  final local = at.toLocal();
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${local.year.toString().padLeft(4, '0')}-${two(local.month)}-${two(local.day)}'
+      'T${two(local.hour)}:${two(local.minute)}:${two(local.second)}';
+}
+
 // La hora exacta de un trabajo (04 § 7.5): su fecha es la hora del lugar; con su desfase, el instante en UTC. Sin desfase (los
 // viejos y los de la 2.3.1), la fecha como hora de este teléfono, como hasta hoy.
 DateTime? workoutInstant(String date, int? utcOffset) {
