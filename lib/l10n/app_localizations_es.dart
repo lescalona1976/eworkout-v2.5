@@ -2071,4 +2071,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get galleryAudio => 'Audio';
+
+  @override
+  String workoutPlaceAndHere(String place, String here) {
+    return '$place, hora del lugar ($here aquí)';
+  }
 }

@@ -584,7 +584,7 @@ class _ScheduledRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.horseScheduledTitle(workoutWhen(context, workout.date)),
+                  l10n.horseScheduledTitle(workoutWhen(context, workout.date, utcOffset: workout.workout.utcOffset)),
                   style: AppText.label.copyWith(color: colors.ink),
                 ),
                 if (details.isNotEmpty) Text(details, style: AppText.small.copyWith(color: colors.muted)),
@@ -632,7 +632,7 @@ class HorseWorkoutRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpace.s),
       child: Semantics(
         button: true,
-        label: l10n.horseWorkoutOpen(workoutWhen(context, date)),
+        label: l10n.horseWorkoutOpen(workoutWhen(context, date, utcOffset: workout.workout.utcOffset)),
         child: Material(
           color: colors.card,
           shape: RoundedRectangleBorder(
@@ -697,7 +697,7 @@ class HorseWorkoutRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          title.isEmpty ? workoutWhen(context, date) : title,
+                          title.isEmpty ? workoutWhen(context, date, utcOffset: workout.workout.utcOffset) : title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.label.copyWith(color: colors.ink),

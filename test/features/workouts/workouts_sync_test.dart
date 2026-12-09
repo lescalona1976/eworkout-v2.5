@@ -55,7 +55,7 @@ void main() {
     now = DateTime.utc(2026, 12, 8, 15);
     ids = 0;
     horses = HorsesRepository(db, clock: () => now, newId: () => 'id-${++ids}');
-    workouts = WorkoutsRepository(db, clock: () => now, newId: () => 'id-${++ids}');
+    workouts = WorkoutsRepository(db, clock: () => now, newId: () => 'id-${++ids}', utcOffset: () => -360);
     final client = ApiClient(dio: api.dio(), hooks: _Hooks());
     final horsesApi = HorsesApi(client);
     final workoutsApi = WorkoutsApi(client);
@@ -138,6 +138,60 @@ void main() {
     expect(stats.bestMs, 23000);
     expect(stats.bestDistance, '05 Furlongs');
     expect(HorseWorkoutStats.of(const [], (item) => '').bestMs, isNull);
+  });
+
+  test('zona horaria (04 § 7.5): la hora exacta ordena y decide la ventana; sin desfase, como siempre', () {
+    // 6:42 en Costa Rica (−360) son las 12:42 UTC; sin desfase, la hora de este teléfono.
+    expect(workoutInstant('2026-12-08T06:42:10', -360), DateTime.utc(2026, 12, 8, 12, 42, 10));
+    expect(workoutInstant('2026-12-08 06:42:10', 60), DateTime.utc(2026, 12, 8, 5, 42, 10));
+    expect(workoutInstant('2026-12-08T06:42:10', null), DateTime(2026, 12, 8, 6, 42, 10));
+    expect(workoutInstant('', -360), isNull);
+
+    WorkoutRow row(String date, int? offset) => WorkoutRow(
+      id: 'w',
+      idHorse: 'h1',
+      date: date,
+      utcOffset: offset,
+      trainer: '',
+      jockey: '',
+      racecourse: '',
+      surface: '',
+      distance: '',
+      workoutType: '',
+      workoutTime: '',
+      trackCondition: '',
+      customColor: '',
+      isCalendar: false,
+      comments: '',
+      isVisibleComments: false,
+      laps: '[]',
+      createdBy: 'u2',
+      createdByName: '',
+      version: 1,
+      dirtyFields: '[]',
+      syncState: RowSync.synced,
+    );
+    UserHorseRow access(String type, {String? first, String? changed}) => UserHorseRow(
+      id: 'a',
+      idUser: 'u1',
+      idHorse: 'h1',
+      accessType: type,
+      isNew: false,
+      isFavorite: false,
+      firstAccessAt: first,
+      accessChangedAt: changed,
+      version: 1,
+      dirtyFields: '[]',
+      syncState: RowSync.synced,
+    );
+    // El Guest entró a las 12:00 UTC. 6:30 en Costa Rica son las 12:30 UTC: lo ve. A las 6:30 en UTC+1 son 5:30 UTC: no.
+    final guest = access('Guest', first: '2026-12-08T12:00:00.000Z');
+    expect(WorkoutsRepository.isVisible(row('2026-12-08T06:30:00', -360), guest, 'u1'), isTrue);
+    expect(WorkoutsRepository.isVisible(row('2026-12-08T06:30:00', 60), guest, 'u1'), isFalse);
+    // El bloqueado desde las 12:00 UTC: el de Costa Rica de las 6:30 ya es posterior, no lo ve.
+    final blocked = access('Blocked', first: '2026-12-01T00:00:00.000Z', changed: '2026-12-08T12:00:00.000Z');
+    expect(WorkoutsRepository.isVisible(row('2026-12-08T06:30:00', -360), blocked, 'u1'), isFalse);
+    expect(WorkoutsRepository.isVisible(row('2026-12-08T05:30:00', -360), blocked, 'u1'), isTrue);
   });
 
   test('ventana de quién ve: el Guest desde que entró; el bloqueado, hasta que lo bloquearon', () async {
@@ -231,6 +285,8 @@ void main() {
     expect(sent['laps'], [12.3, 24.4]);
     expect(sent['date'], '2026-12-08T06:42:10');
     expect(sent['surface'], 'Dirt');
+    // El desfase de este teléfono al cronometrar (04 § 7.5).
+    expect(sent['utcOffset'], -360);
     expect(sent.containsKey('idHorse'), isFalse);
     expect(sent.containsKey('trainer'), isFalse);
     expect((await workouts.workoutRow(id))!.version, 2);

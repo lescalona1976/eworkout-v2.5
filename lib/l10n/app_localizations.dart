@@ -3727,6 +3727,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Audio'**
   String get galleryAudio;
+
+  /// No description provided for @workoutPlaceAndHere.
+  ///
+  /// In es, this message translates to:
+  /// **'{place}, hora del lugar ({here} aquí)'**
+  String workoutPlaceAndHere(String place, String here);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

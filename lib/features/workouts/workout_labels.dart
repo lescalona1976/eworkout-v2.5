@@ -14,18 +14,30 @@ String _locale(BuildContext context) => Localizations.localeOf(context).toString
 
 // «Hoy · 6:42 a. m.», «Ayer · 6:10 a. m.» o «5 dic 2026 · 6:10 a. m.». La hora es la del lugar donde se cronometró, como la
 // guarda la base (decisión del 8-Dic sobre la zona horaria).
-String workoutWhen(BuildContext context, DateTime? date, {DateTime? now}) {
+//
+// Si quien mira está en otra zona que el lugar (el trabajo trae su desfase, 04 § 7.5), se muestran las dos horas: «Hoy · 6:42 a. m.,
+// hora del lugar (7:42 a. m. aquí)». Si aquí ya es otro día, la hora de aquí lleva su fecha.
+String workoutWhen(BuildContext context, DateTime? date, {int? utcOffset, DateTime? now}) {
   if (date == null) return '';
   final l10n = AppLocalizations.of(context);
+  final locale = _locale(context);
   final today = DateUtils.dateOnly(now ?? DateTime.now());
   final day = DateUtils.dateOnly(date);
-  final time = DateFormat.jm(_locale(context)).format(date);
+  final time = DateFormat.jm(locale).format(date);
   final dayText = switch (today.difference(day).inDays) {
     0 => l10n.workoutToday,
     1 => l10n.workoutYesterday,
-    _ => DateFormat.yMMMd(_locale(context)).format(date),
+    _ => DateFormat.yMMMd(locale).format(date),
   };
-  return l10n.workoutDateTime(dayText, time);
+  final place = l10n.workoutDateTime(dayText, time);
+  if (utcOffset == null) return place;
+  final here = workoutInstant(date.toIso8601String(), utcOffset)!.toLocal();
+  if (here.timeZoneOffset.inMinutes == utcOffset) return place;
+  final hereTime = DateFormat.jm(locale).format(here);
+  final hereText = DateUtils.isSameDay(here, date)
+      ? hereTime
+      : l10n.workoutDateTime(DateFormat.MMMd(locale).format(here), hereTime);
+  return l10n.workoutPlaceAndHere(place, hereText);
 }
 
 String workoutTime(BuildContext context, DateTime? date) =>

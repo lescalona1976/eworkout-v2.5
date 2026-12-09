@@ -195,6 +195,22 @@ class WorkoutWeather {
 }
 
 // Un trabajo del carrusel: el trabajo, su caballo y mi acceso (si tiene), mis marcas y los comentarios que veo.
+// La hora exacta de un trabajo (04 § 7.5): su fecha es la hora del lugar; con su desfase, el instante en UTC. Sin desfase (los
+// viejos y los de la 2.3.1), la fecha como hora de este teléfono, como hasta hoy.
+DateTime? workoutInstant(String date, int? utcOffset) {
+  final wall = DateTime.tryParse(date.trim().replaceFirst(' ', 'T'));
+  if (wall == null) return null;
+  if (utcOffset == null) return wall;
+  return DateTime.utc(
+    wall.year,
+    wall.month,
+    wall.day,
+    wall.hour,
+    wall.minute,
+    wall.second,
+  ).subtract(Duration(minutes: utcOffset));
+}
+
 class WorkoutItem {
   const WorkoutItem({
     required this.workout,
@@ -216,7 +232,10 @@ class WorkoutItem {
   String get id => workout.id;
   bool get horseless => workout.idHorse == null || horse == null;
   String get horseName => horse?.name ?? '';
+  // La hora del lugar, la que se muestra.
   DateTime? get date => DateTime.tryParse(workout.date);
+  // La hora exacta: para el orden, el filtro de días y la ventana (04 § 7.5).
+  DateTime? get instant => workoutInstant(workout.date, workout.utcOffset);
   List<WorkoutLap> get laps => decodeLaps(workout.laps);
   List<WorkoutMedia> get media => decodeMedia(workout.media);
   WorkoutWeather? get weather => WorkoutWeather.parse(workout.weatherData);
@@ -305,7 +324,7 @@ class WorkoutFilter {
       DateWindow.days90 => 90,
     };
     if (days != null) {
-      final date = item.date;
+      final date = item.instant;
       if (date == null || date.isBefore(now.subtract(Duration(days: days)))) return false;
     }
     return true;

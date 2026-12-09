@@ -550,6 +550,10 @@ La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos co
   - **4.1** la devuelve;
   - **la ventana** (`VISIBLE`, en `workouts.repository.ts`): con desfase compara los segundos UTC del trabajo (`date − utcOffset`) contra `UNIX_TIMESTAMP` de `firstAccessAt` o `accessChangedAt`, que la base guarda en su zona (EST, −300). Sin desfase, la regla de siempre. Vale igual para el aviso, que usa la misma ventana;
   - **la baja** guarda `utcOffset` en su copia del trabajo.
+- **En el teléfono** (9-Dic):
+  - el alta (`WorkoutsRepository.create`) guarda el desfase del teléfono al cronometrar, y viaja en el PUT como un campo más. Se fusiona en un 409 y cambia junto con la fecha;
+  - **la hora exacta** (`workoutInstant`) ordena el carrusel y decide el filtro de días y la ventana local del Guest y del bloqueado, contra las fechas del acceso, que llegan en UTC. Sin desfase, como siempre;
+  - **las dos horas:** si quien mira está en otra zona, «Hoy · 6:42 a. m., hora del lugar (7:42 a. m. aquí)». Si aquí ya es otro día, la hora de aquí lleva su fecha. El «Hoy» y el «Ayer» del texto son los del lugar, para que la fecha y la hora mostradas no se contradigan.
 
 ## 8. Resuelto por precedente
 

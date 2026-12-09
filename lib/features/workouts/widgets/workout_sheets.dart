@@ -175,7 +175,8 @@ Future<bool> showDeleteWorkoutSheet(BuildContext context, WidgetRef ref, Workout
   final confirmed = await showAppConfirmSheet(
     context: context,
     title: l10n.workoutDeleteTitle,
-    message: '$name · ${workoutWhen(context, item.date)}\n\n${l10n.workoutDeleteMessage}',
+    message:
+        '$name · ${workoutWhen(context, item.date, utcOffset: item.workout.utcOffset)}\n\n${l10n.workoutDeleteMessage}',
     icon: Icons.delete_outline_rounded,
     confirmLabel: l10n.workoutDeleteConfirm,
     confirmIcon: Icons.delete_outline_rounded,
@@ -242,7 +243,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
     final name = item.horseless ? l10n.workoutNoHorse : horseName(l10n, item.horseName);
     final subtitle = [
       name,
-      workoutWhen(context, item.date),
+      workoutWhen(context, item.date, utcOffset: item.workout.utcOffset),
       if (item.totalMs > 0) formatLapTime(item.totalMs),
       if (workoutStart(item).isNotEmpty) workoutStart(item),
     ].join(' · ');
@@ -309,7 +310,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                         (url) => SharePlus.instance.share(
                           ShareParams(
                             text:
-                                '${l10n.shareWorkoutText(name, workoutWhen(context, item.date), formatLapTime(item.totalMs))}\n$url',
+                                '${l10n.shareWorkoutText(name, workoutWhen(context, item.date, utcOffset: item.workout.utcOffset), formatLapTime(item.totalMs))}\n$url',
                           ),
                         ),
                       ),
@@ -680,7 +681,7 @@ Future<String?> showSessionSheet(BuildContext context, WorkoutItem item, List<Wo
     context: context,
     builder: (sheetContext) => AppSheetBody(
       title: l10n.workoutSessionTitle(session.length),
-      message: l10n.workoutSessionBody(workoutWhen(context, item.date)),
+      message: l10n.workoutSessionBody(workoutWhen(context, item.date, utcOffset: item.workout.utcOffset)),
       leading: const AppSheetIcon(Icons.groups_outlined),
       children: [
         AppMenuGroup(

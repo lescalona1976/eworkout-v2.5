@@ -620,5 +620,6 @@
   "horseWorkoutTotal": "Total",
   "horseWorkoutNew": "New",
   "horseWorkoutOpen": "Open the workout of {when}",
-  "galleryAudio": "Audio"
+  "galleryAudio": "Audio",
+  "workoutPlaceAndHere": "{place} local time ({here} here)"
 }

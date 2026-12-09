@@ -1221,5 +1221,16 @@
       }
     }
   },
-  "galleryAudio": "Audio"
+  "galleryAudio": "Audio",
+  "workoutPlaceAndHere": "{place}, hora del lugar ({here} aquí)",
+  "@workoutPlaceAndHere": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      },
+      "here": {
+        "type": "String"
+      }
+    }
+  }
 }

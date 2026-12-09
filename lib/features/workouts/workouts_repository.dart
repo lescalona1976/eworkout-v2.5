@@ -30,17 +30,22 @@ abstract final class WorkoutCodes {
 }
 
 class WorkoutsRepository {
-  WorkoutsRepository(this.db, {DateTime Function()? clock, String Function()? newId})
+  WorkoutsRepository(this.db, {DateTime Function()? clock, String Function()? newId, int Function()? utcOffset})
     : _clock = clock ?? DateTime.now,
-      _newId = newId ?? const Uuid().v4;
+      _newId = newId ?? const Uuid().v4,
+      _utcOffset = utcOffset ?? (() => DateTime.now().timeZoneOffset.inMinutes);
 
   final AppDatabase db;
   final DateTime Function() _clock;
   final String Function() _newId;
+  // El desfase del teléfono con UTC, en minutos, al cronometrar (zona horaria, Luis 8-Dic). Las pruebas lo fijan.
+  final int Function() _utcOffset;
 
   // Los campos que el teléfono escribe (04-TRABAJOS, 4.2; `WORKOUT_FIELDS` del API). `idHorse` va aparte: solo se asigna.
   static const editableFields = [
     'date',
+    // El desfase del lugar (04 § 7.5): viaja con la fecha; lo pone el cronómetro al crear o al ejecutar un agendado.
+    'utcOffset',
     'trainer',
     'jockey',
     'racecourse',
@@ -106,6 +111,22 @@ class WorkoutsRepository {
   static bool isVisible(WorkoutRow workout, UserHorseRow? access, String idUser) {
     if (workout.idHorse == null) return workout.createdBy == idUser;
     if (access == null) return false;
+    // Con el desfase del lugar, en hora exacta contra las fechas del acceso, que llegan en UTC (como el API, 04 § 7.5).
+    final instant = workout.utcOffset == null ? null : workoutInstant(workout.date, workout.utcOffset);
+    if (instant != null) {
+      final since = DateTime.tryParse(access.firstAccessAt ?? access.registerDate ?? '');
+      final until = DateTime.tryParse(access.accessChangedAt ?? access.registerDate ?? '');
+      switch (AccessLevel.parse(access.accessType)) {
+        case AccessLevel.owner || AccessLevel.trainer:
+          return true;
+        case AccessLevel.blocked when until != null:
+          return instant.isBefore(until);
+        case AccessLevel.guest when since != null:
+          return !instant.isBefore(since);
+        default:
+          break;
+      }
+    }
     final date = dbDateTime(workout.date);
     return switch (AccessLevel.parse(access.accessType)) {
       AccessLevel.owner || AccessLevel.trainer => true,
@@ -126,8 +147,10 @@ class WorkoutsRepository {
   // sí sale.
   static bool executed(WorkoutRow workout) => workout.laps != '[]';
 
+  // En hora exacta cuando el trabajo trae su desfase; sin él, su fecha como hora de este teléfono (04 § 7.5).
   static int newestFirst(WorkoutItem a, WorkoutItem b) {
-    final byDate = dbDateTime(b.workout.date).compareTo(dbDateTime(a.workout.date));
+    final epoch = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    final byDate = (b.instant ?? epoch).compareTo(a.instant ?? epoch);
     if (byDate != 0) return byDate;
     return (b.workout.registerDate ?? '').compareTo(a.workout.registerDate ?? '');
   }
@@ -233,6 +256,8 @@ class WorkoutsRepository {
   }) async {
     final id = _newId();
     final now = _now;
+    // El desfase de este teléfono al cronometrar, salvo que venga en los campos.
+    fields = {'utcOffset': _utcOffset(), ...fields};
     await db.transaction(() async {
       await db
           .into(db.workoutTable)
@@ -619,6 +644,7 @@ class WorkoutsRepository {
       actualDistanceFurlongs: fields.containsKey('actualDistanceFurlongs')
           ? Value((fields['actualDistanceFurlongs'] as num?)?.toInt())
           : companion.actualDistanceFurlongs,
+      utcOffset: fields.containsKey('utcOffset') ? Value((fields['utcOffset'] as num?)?.toInt()) : companion.utcOffset,
     );
   }
 
@@ -659,6 +685,7 @@ class WorkoutsRepository {
     'isVisibleComments': row.isVisibleComments,
     'sessionId': row.sessionId,
     'actualDistanceFurlongs': row.actualDistanceFurlongs,
+    'utcOffset': row.utcOffset,
   };
 
   // El valor de un campo como lo pide el API (4.2): banderas 0/1, el clima como objeto y la fecha con «T».

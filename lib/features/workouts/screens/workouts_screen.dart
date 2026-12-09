@@ -252,7 +252,10 @@ class _WorkoutPage extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(name, style: AppText.title.copyWith(color: colors.ink)),
-                        Text(workoutWhen(context, item.date), style: AppText.small.copyWith(color: colors.muted)),
+                        Text(
+                          workoutWhen(context, item.date, utcOffset: item.workout.utcOffset),
+                          style: AppText.small.copyWith(color: colors.muted),
+                        ),
                         if (session.length > 1 || showPending) ...[
                           const SizedBox(height: AppSpace.xs),
                           Wrap(
