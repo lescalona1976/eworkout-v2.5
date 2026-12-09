@@ -77,7 +77,8 @@
        - verify dio 21 de 21, con las huellas iguales;
        - los 5 triggers quedaron creados por root;
        - Caballos sigue en 89/89 y Más en 83/83;
-     - **sigue:** el módulo `workouts` del API 2.0, `certify-workouts.mjs` y las pantallas.
+     - **el módulo `workouts` del API 2.0 está hecho y certificado (8-Dic, 18:45):** `certify-workouts.mjs` 85/85; Caballos 89/89 y Más 83/83 tras la mezcla en `/sync/changes`; tiempos contra el API 1 en 04 § 10 (crear −47 %, editar −38 %, descarga −50 %; favorito +121 ms y borrar +392 ms, explicados allí);
+     - **sigue:** compartir (4.7) y la notificación FCM al crear, Postman, y después las pantallas.
    - **Al construir:** `ChronometerScreen` ya no es provisional a pantalla completa con barra. La pestaña 0 abre el cronómetro sin barra. La palabra «Entrenar» (`horseTrain`) pasa a «Cronómetro».
 
    **Abierto de la app** (bitácora del 8-Dic, 13:40):

@@ -2,7 +2,8 @@
 
 > **Estado:** documentado el 8-Dic-2026 (17:19). **La 003 y la 003b están aplicadas en `echronometer_test`** (17:49, con el sí
 > de Luis): verify 21 de 21, los 5 triggers creados por root, y Caballos (89/89) y Más (83/83) siguen pasando (sección 10).
-> Sigue el módulo `workouts` del API 2.0.
+> **El módulo `workouts` está hecho y certificado** (18:45): 85 de 85 y la comparación de tiempos con el API 1 (sección 10).
+> Siguen compartir (4.7), la notificación al crear y Postman.
 >
 > **Sale de:**
 > - `sesiones/360_TRABAJOS_20261208.md` (§ 5, 6, 11, 12, 13 y 23);
@@ -598,9 +599,79 @@ Se usó un túnel propio y se cerró al terminar.
 | Una página de 100 | 1.173 ms |
 | **Descarga completa del que más ve:** 1.001 trabajos, 11 páginas y 2,6 MB | **12.696 ms** |
 
-El API 2.0 se mide con el mismo script, con las mismas peticiones, cuando exista el módulo.
+### API 2.0: `certify-workouts.mjs` (8-Dic-2026, 18:45)
+
+**El módulo** (`src/modules/workouts/`):
+- `PUT /workouts/:id`: crear, editar, reintentar, ejecutar un agendado y asignar caballo (4.2);
+- `PUT /workouts/:id/me`: las marcas (4.3);
+- `PUT` y `DELETE /workouts/:id/comments/me`: los comentarios (4.4);
+- `DELETE /workouts/:id`: el borrado (4.5);
+- Trabajos y comentarios viajan en `/sync/changes` junto con Caballos (`ChangeSource`, mezcla ordenada por `at`, tipo e id).
+
+**Certificación contra `echronometer_test`: 85 de 85.** Con los triggers de la 003b, cuentas `cert-*` y huellas de las 9 tablas
+que toca. Lo de los demás no cambió, ni durante la prueba ni después de limpiar. Cubre:
+- la matriz de la sección 3: Owner, dos Trainers, Guest (5 días), bloqueado (10 días) y un usuario sin acceso;
+- las ventanas del Guest y del bloqueado, el trabajo sin caballo y el Guest que pasa a Owner y recibe los trabajos viejos;
+- lapsos `"01"` y `HH:MM:SS.CC`, y las 3 velocidades del API 2.0 iguales a las del trigger (34,416 mph en 13 s);
+- reparto de 5 filas para 5 usuarios, **sin el creador repetido**;
+- reintento del alta sin escribir, 409 con la copia del servidor, `LAPS_LOCKED`, `HORSE_LOCKED`, el agendado que recibe sus lapsos;
+- editar sin `media` **no** borra los archivos; el Owner ve el archivo privado del Trainer;
+- comentario privado que al Owner le llega vacío, visible después, uno por persona y su baja;
+- borrado: trabajo, lapsos, marcas y comentarios fuera; la copia de la baja **con sus 3 lapsos**; una baja por cada uno de los 5;
+- **ninguna** baja de caballo ni de acceso al borrar un trabajo: la corrección de Caballos (`entity IN ('horse','userhorse')`).
+
+**Regresión por la mezcla en `/sync/changes`:** Caballos **89/89** y Más **83/83**.
+
+**Lo que el API 2.0 corrige del API 1** (misma prueba, otro resultado):
+
+| Caso | API 1 | API 2.0 |
+|---|---|---|
+| Crear sin acceso al caballo | 201 | 404 `PARENT_NOT_FOUND` |
+| Crear siendo Guest | 201 | 403 `FORBIDDEN` |
+| El Guest ve un trabajo anterior a su acceso | Sí | No |
+| El bloqueado ve uno posterior a su bloqueo | Sí | No |
+| Comentario privado ajeno | Le llega al Guest | Le llega vacío |
+| PUT sin `media` | Borra los archivos | Los conserva |
+| PUT con otros lapsos | Los ignora en silencio | 409 `LAPS_LOCKED` |
+| El bloqueado marca favorito o asigna caballo | 200 | 403 `ACCESS_BLOCKED` |
+| El Owner borra el del Trainer | 200, y el trabajo sigue | 200, y se borra |
+| Copia de la baja | Sin lapsos | Con sus lapsos |
+| Reparto | El creador, repetido | Una fila por usuario |
+
+**Tiempos,** mediana de 5 por el mismo túnel (una ida a la base cuesta 121 ms):
+
+| Operación | API 1 | API 2.0 | |
+|---|---|---|---|
+| Crear con 3 lapsos | 2.984 ms | 1.573 ms | −47 % |
+| Editar | 1.693 ms | 1.053 ms | −38 % |
+| Favorito | 407 ms | 528 ms | +30 % |
+| Borrar | 1.176 ms | 1.568 ms | +33 % |
+| Descarga completa del que más ve | 12.696 ms (1.001 trabajos, 11 páginas de 100, 2,6 MB, por HTTP) | 6.289 ms (990 trabajos y 5.366 lapsos, 6 páginas de 200, 1,6 MB, sin HTTP) | −50 % |
+
+- **Primera medición:** favorito tardaba 1.577 ms y la descarga 8,2 s.
+  - **El arreglo:**
+    - el contexto de un trabajo hace sus 3 consultas a la vez;
+    - la cuenta y el trabajo se leen a la vez (precedente: eAuction, `workouts.service`);
+    - favorito responde con lo ya leído;
+    - `setMarks` es un UPDATE directo.
+  - **Sin cambiar ningún resultado:** 85/85 antes y después.
+- **Favorito, +121 ms:**
+  - el API 2.0 comprueba la sesión, la cuenta y la ventana de acceso;
+  - el API 1 solo escribe.
+  - Es una ida más, el precio de la regla de visibilidad.
+- **Borrar, +392 ms:**
+  - el API 2.0 anota las bajas que el API 1 no anota;
+  - mientras la 003b no sea obligatoria, las anota dos veces (sección 9.3);
+  - al lanzar, con la 003b obligatoria, salen dos idas.
+- **Por qué son tiempos de túnel:** las cifras salen de la Mac, a 121 ms por ida. En el droplet, con la base al lado, cada ida cuesta
+  menos de 1 ms. Allí pesa el número de idas, no su costo.
+- **La descarga se compara con cautela:**
+  - el API 2.0 no se puede llamar con la sesión del usuario real, así que se midió dentro del proceso;
+  - los 11 trabajos de diferencia son los que la ventana del 04 ya no le muestra.
 
 ### Lo que falta
 
-1. Implementar el módulo y `certify-workouts.mjs`, con cada celda de la matriz de la sección 3 probada con usuarios `cert-*` de
-   correo `@example.invalid`, como `certify-horses`.
+1. Los enlaces para compartir (4.7) y la notificación FCM al crear (conservar lo del API 1: leer `fcm.service` en el droplet).
+2. Los archivos (4.6), cuando exista el almacenamiento: hoy la subida responde 503.
+3. Las peticiones de Postman.
+4. Al lanzar: la 003 y la 003b en producción con script auditado y el sí de Luis, y quitar las bajas dobles (sección 9.3).
