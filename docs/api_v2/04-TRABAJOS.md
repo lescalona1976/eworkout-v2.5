@@ -164,7 +164,7 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
 - **`removed` con `reason: "workout"`:** una baja de `sync_tombstone` que me nombra. Sale de:
   - el borrado, del API 2.0 o del trigger;
   - el cambio de caballo, si no tengo acceso al nuevo (trigger).
-- **`removed` con `reason: "comment"`:** un comentario ajeno que se borró.
+- **`removed` con `reason: "comment"`:** un comentario ajeno que se borró. Trae `idComment`, el id del comentario. Se agregó el 8-Dic al construir la app, porque sin él el teléfono no sabría cuál quitar; certificado 129/129.
 
 **Cifras:** el que más trabajos ve tiene 991 y 5.400 lapsos (doc 06, § 4.1). Su descarga completa son 5 páginas de 200.
 
