@@ -46,6 +46,13 @@
 
 ## Siguiente paso
 
+**9-Dic, tarde (Luis prueba en su iPhone 16e contra el API de la Mac):**
+- **Antes de TestFlight y de la prueba en Android de Iván y Karelis**, cuando Luis avise:
+  1. desplegar el API 2.0 en el droplet, con su sí;
+  2. quitar del `Info.plist` `NSLocalNetworkUsageDescription` y `NSAppTransportSecurity` (doc 01, 9-Dic);
+  3. confirmar en producción `…/v2/privacypolicy` y `…/v2/termsandconditions`; la app ya los abre.
+- **La página `/w/:código`** (abrir un trabajo compartido) **falta implementarla en el API**: la maqueta, entrega 2, está aprobada desde el 8-Dic. Hoy el enlace se crea, pero da 404 también contra la Mac. Hay que hacerla antes del despliegue.
+
 **9-Dic, 13:44 (cambiar el caballo de un trabajo):**
 - **Hechos y probados por Luis:** la nota de voz y tocar el caballo del carrusel para abrir su ficha (`4ace889`). La maqueta de «Cambiar caballo» está aprobada (`de1ec6c`).
 - **El API 2.0 está hecho y certificado** (API `bcdfda0`; 189/189 en `echronometer_test`, pruebas 184/184; 04 §4.2b y §10):
