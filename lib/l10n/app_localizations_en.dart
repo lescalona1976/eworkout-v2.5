@@ -1894,6 +1894,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignDone => 'Horse assigned';
 
   @override
+  String get assignCreatedDone => 'Horse created and assigned';
+
+  @override
   String get helpWorkouts =>
       'Here are your workouts, one per page, newest first. Swipe or use Previous and Next. Workout shows the track and the laps; Gallery, the photos, videos and voice notes; Details, the weather, the choices and the comments. Everything is saved on your phone and uploads by itself.';
 

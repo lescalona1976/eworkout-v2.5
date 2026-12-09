@@ -3392,6 +3392,12 @@ abstract class AppLocalizations {
   /// **'Caballo asignado'**
   String get assignDone;
 
+  /// No description provided for @assignCreatedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo creado y asignado'**
+  String get assignCreatedDone;
+
   /// No description provided for @helpWorkouts.
   ///
   /// In es, this message translates to:

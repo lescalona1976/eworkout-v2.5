@@ -143,12 +143,14 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
       await actions.update(widget.id!, draft);
       if (!mounted) return;
       showAppToast(context, l10n.horseSaved);
+      Navigator.of(context).maybePop();
     } else {
-      await actions.create(draft);
+      final id = await actions.create(draft);
       if (!mounted) return;
       showAppToast(context, l10n.horseCreated(draft.name));
+      // El alta devuelve el id del caballo nuevo: Asignar (Trabajos) lo asigna de una vez (Luis, 8-Dic). Caballos lo ignora.
+      Navigator.of(context).maybePop(id);
     }
-    Navigator.of(context).maybePop();
   }
 
   Future<void> _pickGender() async {

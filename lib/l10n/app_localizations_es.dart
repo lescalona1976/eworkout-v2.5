@@ -1888,6 +1888,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assignDone => 'Caballo asignado';
 
   @override
+  String get assignCreatedDone => 'Caballo creado y asignado';
+
+  @override
   String get helpWorkouts =>
       'Aquí están tus trabajos, uno por página: el más nuevo primero. Desliza o usa Anterior y Siguiente. Trabajo muestra la pista y los lapsos; Galería, las fotos, los videos y las notas de voz; Datos, el clima, lo que se elige y los comentarios. Todo se guarda en tu teléfono y se sube solo.';
 

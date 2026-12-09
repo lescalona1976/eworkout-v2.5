@@ -498,17 +498,21 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
 }
 
 // Asignar caballo (cuadro 10): mis caballos donde puedo cronometrar, con búsqueda, o crear uno. «Crear caballo» va fijo abajo,
-// siempre a la vista (Luis, 8-Dic). Al volver del alta, la hoja se abre otra vez con el caballo nuevo en la lista. El alta
-// tiene su ruta bajo `/workouts`: empujar `/horses/new`, que vive dentro de las pestañas, duplicaba la página de la pestaña.
+// siempre a la vista (Luis, 8-Dic). El caballo que se crea desde aquí queda asignado de una vez: si no estaba en la lista, es
+// porque se está creando para este trabajo (Luis, 8-Dic). Si se cancela el alta, vuelve la hoja. Sin red también: el trabajo
+// espera a que suba su caballo. El alta tiene su ruta bajo `/workouts`: empujar `/horses/new`, que vive dentro de las
+// pestañas, duplicaba la página de la pestaña.
 Future<void> showAssignHorseSheet(BuildContext context, WorkoutItem item) async {
   final create = await showAppSheet<bool>(
     context: context,
     builder: (_) => _AssignSheet(item: item),
   );
   if (create != true || !context.mounted) return;
-  await context.push(AppRoutes.workoutsHorseNew);
+  final idHorse = await context.push<String>(AppRoutes.workoutsHorseNew);
   if (!context.mounted) return;
-  await showAssignHorseSheet(context, item);
+  if (idHorse == null) return showAssignHorseSheet(context, item);
+  await ProviderScope.containerOf(context, listen: false).read(workoutsActionsProvider).assignHorse(item.id, idHorse);
+  if (context.mounted) showAppToast(context, AppLocalizations.of(context).assignCreatedDone);
 }
 
 class _AssignSheet extends ConsumerStatefulWidget {
