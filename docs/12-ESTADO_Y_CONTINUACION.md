@@ -46,6 +46,13 @@
 
 ## Siguiente paso
 
+**9-Dic, 12:02 (galería del trabajo):**
+- **Hecha la galería:** «Agregar» (foto, video y del teléfono), con Público o Equipo; lo agregado se ve al instante con su estado (subiendo, «Sin subir», espera el Wi-Fi con «Subir ahora») y sube solo; quitar con confirmación; la lectura tolerante (P11). drift en esquema 6. Análisis limpio y 175/175 pruebas.
+1. **Luis prueba** con una compilación completa, porque cambió `Info.plist` (micrófono): agregar foto, video y varios del teléfono; el modo avión; quitar; un video grande con datos móviles.
+2. **Sigue la nota de voz:** un paquete de grabación nuevo, «Grabar nota de voz» en «Agregar», el permiso del micrófono en Android y el tope de 10 minutos como eAuction.
+3. **Luego, el tramo del cronómetro.**
+4. **Abierto para Luis:** cambiar quién ve un archivo ya subido; abrir en el visor lo que todavía espera.
+
 **9-Dic, 11:38 (tramo de archivos):**
 - **El API de archivos** está hecho y certificado (55/55, el 9-Dic). La llave de Spaces va al droplet con el despliegue, y la pone Luis.
 - **La maqueta de fotos y archivos** está aprobada.

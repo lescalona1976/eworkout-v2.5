@@ -2942,11 +2942,125 @@ abstract class AppLocalizations {
   /// **'Agregar'**
   String get galleryAdd;
 
-  /// No description provided for @galleryAddSoon.
+  /// No description provided for @galleryAddTitle.
   ///
   /// In es, this message translates to:
-  /// **'Agregar archivos llega cuando la nube tenga dónde guardarlos. Los que ya existen se ven aquí.'**
-  String get galleryAddSoon;
+  /// **'Agregar a la galería'**
+  String get galleryAddTitle;
+
+  /// No description provided for @galleryAddHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Se guarda primero en el teléfono y sube solo.'**
+  String get galleryAddHint;
+
+  /// No description provided for @galleryTakePhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get galleryTakePhoto;
+
+  /// No description provided for @galleryRecordVideo.
+  ///
+  /// In es, this message translates to:
+  /// **'Grabar video'**
+  String get galleryRecordVideo;
+
+  /// No description provided for @galleryFromPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir del teléfono'**
+  String get galleryFromPhone;
+
+  /// No description provided for @galleryWhoSees.
+  ///
+  /// In es, this message translates to:
+  /// **'¿QUIÉN LO VE?'**
+  String get galleryWhoSees;
+
+  /// No description provided for @galleryAudienceHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Equipo: quienes tienen acceso al caballo. Público: además, quien reciba el enlace del trabajo.'**
+  String get galleryAudienceHint;
+
+  /// No description provided for @galleryAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Archivo agregado. Sube solo.} other{{count} archivos agregados. Suben solos.}}'**
+  String galleryAdded(int count);
+
+  /// No description provided for @galleryRejected.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Un archivo no se agregó: no es foto ni video, o pasa del tope (fotos 25 MB, videos 500 MB).} other{{count} archivos no se agregaron: no son fotos ni videos, o pasan del tope (fotos 25 MB, videos 500 MB).}}'**
+  String galleryRejected(int count);
+
+  /// No description provided for @galleryDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Quitar este archivo?'**
+  String get galleryDeleteTitle;
+
+  /// No description provided for @galleryDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quita de la galería del trabajo para todos.'**
+  String get galleryDeleteBody;
+
+  /// No description provided for @galleryDelete.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get galleryDelete;
+
+  /// No description provided for @galleryRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo quitado.'**
+  String get galleryRemoved;
+
+  /// No description provided for @galleryUploading.
+  ///
+  /// In es, this message translates to:
+  /// **'Subiendo'**
+  String get galleryUploading;
+
+  /// No description provided for @galleryNotUploaded.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin subir'**
+  String get galleryNotUploaded;
+
+  /// No description provided for @galleryNotUploadedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'sube solo con señal'**
+  String get galleryNotUploadedHint;
+
+  /// No description provided for @galleryWaitWifi.
+  ///
+  /// In es, this message translates to:
+  /// **'{size} · espera el Wi-Fi'**
+  String galleryWaitWifi(String size);
+
+  /// No description provided for @galleryUploadNow.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir ahora'**
+  String get galleryUploadNow;
+
+  /// No description provided for @galleryQueue.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 archivo por subir} other{{count} archivos por subir}}'**
+  String galleryQueue(int count);
+
+  /// No description provided for @galleryQueueWifi.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 espera el Wi-Fi} other{{count} esperan el Wi-Fi}}'**
+  String galleryQueueWifi(int count);
 
   /// No description provided for @galleryGrid.
   ///

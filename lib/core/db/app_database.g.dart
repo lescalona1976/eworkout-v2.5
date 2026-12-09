@@ -4983,6 +4983,15 @@ class $FileUploadTableTable extends FileUploadTable with TableInfo<$FileUploadTa
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _refMeta = const VerificationMeta('ref');
+  @override
+  late final GeneratedColumn<String> ref = GeneratedColumn<String>(
+    'ref',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _ticketMeta = const VerificationMeta('ticket');
   @override
   late final GeneratedColumn<String> ticket = GeneratedColumn<String>(
@@ -5052,6 +5061,7 @@ class $FileUploadTableTable extends FileUploadTable with TableInfo<$FileUploadTa
     size,
     audience,
     moment,
+    ref,
     ticket,
     allowCellular,
     attempts,
@@ -5108,6 +5118,9 @@ class $FileUploadTableTable extends FileUploadTable with TableInfo<$FileUploadTa
     if (data.containsKey('moment')) {
       context.handle(_momentMeta, moment.isAcceptableOrUnknown(data['moment']!, _momentMeta));
     }
+    if (data.containsKey('ref')) {
+      context.handle(_refMeta, ref.isAcceptableOrUnknown(data['ref']!, _refMeta));
+    }
     if (data.containsKey('ticket')) {
       context.handle(_ticketMeta, ticket.isAcceptableOrUnknown(data['ticket']!, _ticketMeta));
     }
@@ -5153,6 +5166,7 @@ class $FileUploadTableTable extends FileUploadTable with TableInfo<$FileUploadTa
       size: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}size'])!,
       audience: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}audience']),
       moment: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}moment']),
+      ref: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ref']),
       ticket: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}ticket']),
       allowCellular: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}allowCellular'])!,
       attempts: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}attempts'])!,
@@ -5179,6 +5193,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
   final int size;
   final String? audience;
   final String? moment;
+  final String? ref;
   final String? ticket;
   final bool allowCellular;
   final int attempts;
@@ -5196,6 +5211,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
     required this.size,
     this.audience,
     this.moment,
+    this.ref,
     this.ticket,
     required this.allowCellular,
     required this.attempts,
@@ -5224,6 +5240,9 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
     if (!nullToAbsent || moment != null) {
       map['moment'] = Variable<String>(moment);
     }
+    if (!nullToAbsent || ref != null) {
+      map['ref'] = Variable<String>(ref);
+    }
     if (!nullToAbsent || ticket != null) {
       map['ticket'] = Variable<String>(ticket);
     }
@@ -5251,6 +5270,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
       size: Value(size),
       audience: audience == null && nullToAbsent ? const Value.absent() : Value(audience),
       moment: moment == null && nullToAbsent ? const Value.absent() : Value(moment),
+      ref: ref == null && nullToAbsent ? const Value.absent() : Value(ref),
       ticket: ticket == null && nullToAbsent ? const Value.absent() : Value(ticket),
       allowCellular: Value(allowCellular),
       attempts: Value(attempts),
@@ -5273,6 +5293,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
       size: serializer.fromJson<int>(json['size']),
       audience: serializer.fromJson<String?>(json['audience']),
       moment: serializer.fromJson<String?>(json['moment']),
+      ref: serializer.fromJson<String?>(json['ref']),
       ticket: serializer.fromJson<String?>(json['ticket']),
       allowCellular: serializer.fromJson<bool>(json['allowCellular']),
       attempts: serializer.fromJson<int>(json['attempts']),
@@ -5295,6 +5316,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
       'size': serializer.toJson<int>(size),
       'audience': serializer.toJson<String?>(audience),
       'moment': serializer.toJson<String?>(moment),
+      'ref': serializer.toJson<String?>(ref),
       'ticket': serializer.toJson<String?>(ticket),
       'allowCellular': serializer.toJson<bool>(allowCellular),
       'attempts': serializer.toJson<int>(attempts),
@@ -5315,6 +5337,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
     int? size,
     Value<String?> audience = const Value.absent(),
     Value<String?> moment = const Value.absent(),
+    Value<String?> ref = const Value.absent(),
     Value<String?> ticket = const Value.absent(),
     bool? allowCellular,
     int? attempts,
@@ -5332,6 +5355,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
     size: size ?? this.size,
     audience: audience.present ? audience.value : this.audience,
     moment: moment.present ? moment.value : this.moment,
+    ref: ref.present ? ref.value : this.ref,
     ticket: ticket.present ? ticket.value : this.ticket,
     allowCellular: allowCellular ?? this.allowCellular,
     attempts: attempts ?? this.attempts,
@@ -5351,6 +5375,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
       size: data.size.present ? data.size.value : this.size,
       audience: data.audience.present ? data.audience.value : this.audience,
       moment: data.moment.present ? data.moment.value : this.moment,
+      ref: data.ref.present ? data.ref.value : this.ref,
       ticket: data.ticket.present ? data.ticket.value : this.ticket,
       allowCellular: data.allowCellular.present ? data.allowCellular.value : this.allowCellular,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
@@ -5373,6 +5398,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
           ..write('size: $size, ')
           ..write('audience: $audience, ')
           ..write('moment: $moment, ')
+          ..write('ref: $ref, ')
           ..write('ticket: $ticket, ')
           ..write('allowCellular: $allowCellular, ')
           ..write('attempts: $attempts, ')
@@ -5395,6 +5421,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
     size,
     audience,
     moment,
+    ref,
     ticket,
     allowCellular,
     attempts,
@@ -5416,6 +5443,7 @@ class FileUploadRow extends DataClass implements Insertable<FileUploadRow> {
           other.size == this.size &&
           other.audience == this.audience &&
           other.moment == this.moment &&
+          other.ref == this.ref &&
           other.ticket == this.ticket &&
           other.allowCellular == this.allowCellular &&
           other.attempts == this.attempts &&
@@ -5435,6 +5463,7 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
   final Value<int> size;
   final Value<String?> audience;
   final Value<String?> moment;
+  final Value<String?> ref;
   final Value<String?> ticket;
   final Value<bool> allowCellular;
   final Value<int> attempts;
@@ -5453,6 +5482,7 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
     this.size = const Value.absent(),
     this.audience = const Value.absent(),
     this.moment = const Value.absent(),
+    this.ref = const Value.absent(),
     this.ticket = const Value.absent(),
     this.allowCellular = const Value.absent(),
     this.attempts = const Value.absent(),
@@ -5472,6 +5502,7 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
     this.size = const Value.absent(),
     this.audience = const Value.absent(),
     this.moment = const Value.absent(),
+    this.ref = const Value.absent(),
     this.ticket = const Value.absent(),
     this.allowCellular = const Value.absent(),
     this.attempts = const Value.absent(),
@@ -5496,6 +5527,7 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
     Expression<int>? size,
     Expression<String>? audience,
     Expression<String>? moment,
+    Expression<String>? ref,
     Expression<String>? ticket,
     Expression<bool>? allowCellular,
     Expression<int>? attempts,
@@ -5515,6 +5547,7 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
       if (size != null) 'size': size,
       if (audience != null) 'audience': audience,
       if (moment != null) 'moment': moment,
+      if (ref != null) 'ref': ref,
       if (ticket != null) 'ticket': ticket,
       if (allowCellular != null) 'allowCellular': allowCellular,
       if (attempts != null) 'attempts': attempts,
@@ -5536,6 +5569,7 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
     Value<int>? size,
     Value<String?>? audience,
     Value<String?>? moment,
+    Value<String?>? ref,
     Value<String?>? ticket,
     Value<bool>? allowCellular,
     Value<int>? attempts,
@@ -5555,6 +5589,7 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
       size: size ?? this.size,
       audience: audience ?? this.audience,
       moment: moment ?? this.moment,
+      ref: ref ?? this.ref,
       ticket: ticket ?? this.ticket,
       allowCellular: allowCellular ?? this.allowCellular,
       attempts: attempts ?? this.attempts,
@@ -5598,6 +5633,9 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
     if (moment.present) {
       map['moment'] = Variable<String>(moment.value);
     }
+    if (ref.present) {
+      map['ref'] = Variable<String>(ref.value);
+    }
     if (ticket.present) {
       map['ticket'] = Variable<String>(ticket.value);
     }
@@ -5635,6 +5673,7 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
           ..write('size: $size, ')
           ..write('audience: $audience, ')
           ..write('moment: $moment, ')
+          ..write('ref: $ref, ')
           ..write('ticket: $ticket, ')
           ..write('allowCellular: $allowCellular, ')
           ..write('attempts: $attempts, ')
@@ -8129,6 +8168,7 @@ typedef $$FileUploadTableTableCreateCompanionBuilder = FileUploadTableCompanion 
   Value<int> size,
   Value<String?> audience,
   Value<String?> moment,
+  Value<String?> ref,
   Value<String?> ticket,
   Value<bool> allowCellular,
   Value<int> attempts,
@@ -8148,6 +8188,7 @@ typedef $$FileUploadTableTableUpdateCompanionBuilder = FileUploadTableCompanion 
   Value<int> size,
   Value<String?> audience,
   Value<String?> moment,
+  Value<String?> ref,
   Value<String?> ticket,
   Value<bool> allowCellular,
   Value<int> attempts,
@@ -8190,6 +8231,8 @@ class $$FileUploadTableTableFilterComposer extends Composer<_$AppDatabase, $File
 
   ColumnFilters<String> get moment =>
       $composableBuilder(column: $table.moment, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ref => $composableBuilder(column: $table.ref, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get ticket =>
       $composableBuilder(column: $table.ticket, builder: (column) => ColumnFilters(column));
@@ -8246,6 +8289,9 @@ class $$FileUploadTableTableOrderingComposer extends Composer<_$AppDatabase, $Fi
   ColumnOrderings<String> get moment =>
       $composableBuilder(column: $table.moment, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get ref =>
+      $composableBuilder(column: $table.ref, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get ticket =>
       $composableBuilder(column: $table.ticket, builder: (column) => ColumnOrderings(column));
 
@@ -8293,6 +8339,8 @@ class $$FileUploadTableTableAnnotationComposer extends Composer<_$AppDatabase, $
   GeneratedColumn<String> get audience => $composableBuilder(column: $table.audience, builder: (column) => column);
 
   GeneratedColumn<String> get moment => $composableBuilder(column: $table.moment, builder: (column) => column);
+
+  GeneratedColumn<String> get ref => $composableBuilder(column: $table.ref, builder: (column) => column);
 
   GeneratedColumn<String> get ticket => $composableBuilder(column: $table.ticket, builder: (column) => column);
 
@@ -8344,6 +8392,7 @@ class $$FileUploadTableTableTableManager
                 Value<int> size = const Value.absent(),
                 Value<String?> audience = const Value.absent(),
                 Value<String?> moment = const Value.absent(),
+                Value<String?> ref = const Value.absent(),
                 Value<String?> ticket = const Value.absent(),
                 Value<bool> allowCellular = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
@@ -8362,6 +8411,7 @@ class $$FileUploadTableTableTableManager
                 size: size,
                 audience: audience,
                 moment: moment,
+                ref: ref,
                 ticket: ticket,
                 allowCellular: allowCellular,
                 attempts: attempts,
@@ -8382,6 +8432,7 @@ class $$FileUploadTableTableTableManager
                 Value<int> size = const Value.absent(),
                 Value<String?> audience = const Value.absent(),
                 Value<String?> moment = const Value.absent(),
+                Value<String?> ref = const Value.absent(),
                 Value<String?> ticket = const Value.absent(),
                 Value<bool> allowCellular = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
@@ -8400,6 +8451,7 @@ class $$FileUploadTableTableTableManager
                 size: size,
                 audience: audience,
                 moment: moment,
+                ref: ref,
                 ticket: ticket,
                 allowCellular: allowCellular,
                 attempts: attempts,

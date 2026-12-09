@@ -527,6 +527,20 @@ class WorkoutsRepository {
     }
   }
 
+  // La respuesta de subir o quitar un archivo (la vista 4.1, 04 §4.6). Si el trabajo no tiene cambios sin subir, entra completa
+  // con su versión nueva. Si los tiene, solo cambian los archivos: la versión queda, y la subida de esos cambios recibe un 409 que
+  // fusiona por campos. Nunca pisa lo que el usuario escribió.
+  Future<void> applyMedia(String idUser, Map<String, dynamic> view) async {
+    final workout = _map(view['workout']);
+    if (workout == null || workout['id'] == null) return;
+    final local = await workoutRow('${workout['id']}');
+    if (local == null) return;
+    if (local.syncState == RowSync.synced) return applyServer(idUser, view);
+    await (db.update(
+      db.workoutTable,
+    )..where((row) => row.id.equals(local.id))).write(WorkoutTableCompanion(media: Value(_json(workout['media']))));
+  }
+
   // Un comentario ajeno o el mío (4.4). Vacío y ajeno: se volvió privado, se quita. Se guarda aunque su trabajo todavía no
   // esté: puede llegar en la página siguiente.
   Future<void> applyComment(String idUser, Map<String, dynamic>? json, {bool force = false}) async {

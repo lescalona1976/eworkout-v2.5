@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 // La base local abre, declara su versión de esquema y migra. El esquema 2 trae Caballos (360, § 5.1); el 3, Trabajos;
 // el 5, la cola de archivos.
 void main() {
-  test('la base local abre en memoria con el esquema 5', () async {
+  test('la base local abre en memoria con el esquema 6', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
-    expect(database.schemaVersion, 5);
+    expect(database.schemaVersion, 6);
     final row = await database.customSelect('SELECT 1 AS one').getSingle();
     expect(row.read<int>('one'), 1);
   });
@@ -102,8 +102,33 @@ void main() {
         .customSelect('PRAGMA table_info(file_upload)')
         .map((row) => row.read<String>('name'))
         .get();
-    expect(columns, containsAll(['idUser', 'purpose', 'target', 'op', 'path', 'ticket', 'allowCellular', 'attempts']));
+    expect(
+      columns,
+      containsAll(['idUser', 'purpose', 'target', 'op', 'path', 'ticket', 'allowCellular', 'attempts', 'ref']),
+    );
     final cursor = await database.customSelect('SELECT cursor FROM sync_state').getSingle();
     expect(cursor.read<String>('cursor'), 'cursor-al-dia');
+  });
+
+  test('de la 5 a la 6: suma file_upload.ref sin perder lo que espera', () async {
+    final v5 = AppDatabase.forTesting(NativeDatabase.memory());
+    final created = await v5.customSelect("SELECT sql FROM sqlite_master WHERE name = 'file_upload'").getSingle();
+    await v5.close();
+    final createV5 = created.read<String>('sql').replaceAll(RegExp(r',\s*"ref" TEXT NULL'), '');
+    final database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute(createV5)
+          ..execute(
+            "INSERT INTO file_upload (id, idUser, purpose, target, op, createdAt) "
+            "VALUES ('f1', 'u1', 'horse', 'h1', 'upload', 0)",
+          )
+          ..execute('PRAGMA user_version = 5'),
+      ),
+    );
+    addTearDown(database.close);
+    final row = await database.customSelect('SELECT id, ref FROM file_upload').getSingle();
+    expect(row.read<String>('id'), 'f1');
+    expect(row.read<String?>('ref'), isNull);
   });
 }

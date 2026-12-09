@@ -46,4 +46,26 @@ void main() {
       expect(profilePhotoUrl(media), '', reason: '$media');
     }
   });
+
+  test('la lista dentro de `{"media": [...]}` y las rutas del teléfono que guardó la 2.3.1 (P11)', () {
+    expect(
+      profilePhotoUrl({
+        'media': [item(file)],
+      }),
+      '$base/$file',
+    );
+    expect(
+      profilePhotoUrl(
+        jsonEncode({
+          'media': [item(file)],
+        }),
+      ),
+      '$base/$file',
+    );
+    // Una ruta del teléfono nunca es la foto: se salta y manda la siguiente.
+    expect(profilePhotoUrl([item('/var/mobile/Containers/Data/x.jpg'), item(file)]), '$base/$file');
+    expect(profilePhotoUrl([item('file:///data/user/0/x.jpg')]), '');
+    expect(isLocalPath('content://media/external/images/1'), isTrue);
+    expect(isLocalPath(file), isFalse);
+  });
 }

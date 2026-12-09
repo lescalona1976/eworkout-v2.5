@@ -10,10 +10,12 @@ import 'package:eworkout/core/files/files_api.dart';
 import 'package:eworkout/core/sync/outbox.dart';
 import 'package:eworkout/features/horses/horse_models.dart';
 import 'package:eworkout/features/horses/horses_repository.dart';
+import 'package:eworkout/features/workouts/workouts_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fakes.dart';
 import '../support/horses_fixtures.dart';
+import '../support/workouts_fixtures.dart';
 
 // La cola de archivos (360_ARCHIVOS_20261209): la foto del perfil y la del caballo, local primero. Se prueba contra el API y el
 // bucket simulados: sube en tres pasos, sin red espera, reintentar reusa la misma clave, el caballo nuevo espera a existir en
@@ -65,6 +67,7 @@ void main() {
   late Directory documents;
   late FileUploads queue;
   late HorsesRepository horses;
+  late WorkoutsRepository workouts;
   late FileUploadEngine engine;
   var wifi = true;
   Object? avatarMedia = 'sin cambio';
@@ -83,10 +86,12 @@ void main() {
     avatarRemoved = 0;
     queue = FileUploads(db, documents: () async => documents, clock: () => now, newId: () => 'f${++ids}');
     horses = HorsesRepository(db, clock: () => now, newId: () => 'id-${++ids}');
+    workouts = WorkoutsRepository(db, clock: () => now, newId: () => 'w-${++ids}', utcOffset: () => -360);
     engine = FileUploadEngine(
       queue: queue,
       api: FilesApi(ApiClient(dio: api.dio(), hooks: _Hooks()), bucket.dio()),
       horses: horses,
+      workouts: workouts,
       onWifi: () async => wifi,
       avatarUploaded: (media) async => avatarMedia = media,
       avatarRemove: () async => avatarRemoved++,
@@ -314,5 +319,126 @@ void main() {
     expect(pending?.tried, isFalse);
     await queue.setPhoto(idUser: 'u1', purpose: FilePurpose.horse, target: 'h1', hasServerPhoto: true);
     expect(shownPhoto(server, await queue.watchPhoto('u1', FilePurpose.horse, 'h1').first), '');
+  });
+
+  // ---------------------------------------------------------------------------------------------------- La galería del trabajo
+
+  const videoKey = 'app/k/workout/uuid.mp4';
+  const videoUrl = 'https://bucket.test/app/k/workout/uuid.mp4';
+
+  Map<String, Object?> viewWithMedia(List<Map<String, Object?>> media, {int version = 4}) {
+    final view = workoutView(version: version);
+    return {
+      ...view,
+      'workout': {...(view['workout']! as Map<String, Object?>), 'media': media},
+    };
+  }
+
+  Future<File> sourceFile(int bytes) async {
+    final file = File('${documents.path}/fuente.mp4');
+    await file.writeAsBytes(List.filled(bytes, 1));
+    return file;
+  }
+
+  Future<FileUploadRow> addVideo({int bytes = 2000}) async => queue.addFile(
+    idUser: 'u1',
+    idWorkout: 'w1',
+    source: await sourceFile(bytes),
+    contentType: 'video/mp4',
+    extension: 'mp4',
+    audience: 'team',
+  );
+
+  test(
+    'la galería: el video sube con su idWorkout, confirma con quién lo ve y el trabajo queda con su archivo',
+    () async {
+      await workouts.applyServer('u1', workoutView());
+      final row = await addVideo();
+      expect(File('${documents.path}/pendientes/${row.id}.mp4').lengthSync(), 2000);
+      api.on('POST /files/uploads', [FakeReply(201, _permit(url: videoUrl))]);
+      bucket.on('PUT $videoUrl', [FakeReply(200, Uint8List(0))]);
+      api.on('POST /files/uploads/complete', [
+        FakeReply(
+          200,
+          viewWithMedia([
+            {'type': 'video', 'filename': videoKey, 'audience': 'team', 'uploadedBy': 'u1'},
+          ]),
+        ),
+      ]);
+      final progress = <double?>[];
+
+      final report = await engine.flush('u1', onProgress: (_, value) => progress.add(value));
+
+      expect(report.sent, 1);
+      expect(body(api, 'POST /files/uploads'), {
+        'purpose': 'workout',
+        'contentType': 'video/mp4',
+        'size': 2000,
+        'idWorkout': 'w1',
+      });
+      expect(body(api, 'POST /files/uploads/complete'), {'ticket': 'ticket-1', 'audience': 'team'});
+      expect(progress.first, 0);
+      expect(progress.last, isNull);
+      final local = await workouts.workoutRow('w1');
+      expect(local?.version, 4);
+      expect(local?.media, contains(videoKey));
+      expect(await rows(), isEmpty);
+      expect(File('${documents.path}/pendientes/${row.id}.mp4').existsSync(), isFalse);
+    },
+  );
+
+  test(
+    'la galería: el trabajo que todavía no sube espera; el que ya no está en el teléfono suelta su archivo',
+    () async {
+      await workouts.applyServer('u1', workoutView(version: 0));
+      await addVideo();
+      expect((await engine.flush('u1')).sent, 0);
+      expect(api.requests, isEmpty);
+      expect(await rows(), hasLength(1));
+
+      await workouts.forget('w1');
+      await engine.flush('u1');
+      expect(await rows(), isEmpty);
+    },
+  );
+
+  test(
+    'la galería: quitar lo que espera lo olvida sin red; quitar lo de la nube espera y llama al API con su clave',
+    () async {
+      await workouts.applyServer(
+        'u1',
+        viewWithMedia([
+          {'type': 'video', 'filename': videoKey, 'audience': 'team', 'uploadedBy': 'u1'},
+        ]),
+      );
+      final pending = await addVideo();
+      await queue.removeWorkoutFile(idUser: 'u1', idWorkout: 'w1', pendingId: pending.id);
+      expect(await rows(), isEmpty);
+      expect(File('${documents.path}/pendientes/${pending.id}.mp4').existsSync(), isFalse);
+
+      await queue.removeWorkoutFile(idUser: 'u1', idWorkout: 'w1', ref: videoKey);
+      final waiting = await queue.watchWorkout('u1', 'w1').first;
+      expect(waiting.single.removing, isTrue);
+      api.on('DELETE /workouts/w1/files', [FakeReply(200, viewWithMedia(const [], version: 5))]);
+
+      expect((await engine.flush('u1')).sent, 1);
+      expect(api.calls('DELETE /workouts/w1/files').single.queryParameters, {'ref': videoKey});
+      final local = await workouts.workoutRow('w1');
+      expect(local?.version, 5);
+      expect(local?.media, isNot(contains(videoKey)));
+      expect(await rows(), isEmpty);
+    },
+  );
+
+  test('la galería: más de 25 MB sin Wi-Fi espera; «Subir ahora» lo deja salir con datos', () async {
+    await workouts.applyServer('u1', workoutView());
+    final row = await addVideo(bytes: bigFileBytes + 1);
+    wifi = false;
+    expect((await engine.flush('u1')).sent, 0);
+    expect(api.requests, isEmpty);
+    expect((await rows()).single.attempts, 0);
+
+    await queue.allowCellular(row.id);
+    expect((await rows()).single.allowCellular, isTrue);
   });
 }

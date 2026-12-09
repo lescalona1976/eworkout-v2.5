@@ -112,16 +112,22 @@ class WorkoutMedia {
     required this.during,
     required this.uploadedBy,
     required this.uploadedAt,
+    this.ref = '',
   });
 
-  factory WorkoutMedia.fromJson(Map<String, dynamic> json) => WorkoutMedia(
-    url: mediaUrl('${json['filename'] ?? json['url'] ?? ''}'),
-    type: '${json['type'] ?? ''}',
-    audience: MediaAudience.parse(json['audience']),
-    during: json['moment'] == 'during',
-    uploadedBy: '${json['uploadedBy'] ?? ''}',
-    uploadedAt: DateTime.tryParse('${json['uploadedAt'] ?? ''}'),
-  );
+  factory WorkoutMedia.fromJson(Map<String, dynamic> json) {
+    final filename = '${json['filename'] ?? json['url'] ?? ''}';
+    return WorkoutMedia(
+      url: mediaUrl(filename),
+      type: '${json['type'] ?? ''}',
+      audience: MediaAudience.parse(json['audience']),
+      during: json['moment'] == 'during',
+      uploadedBy: '${json['uploadedBy'] ?? ''}',
+      uploadedAt: DateTime.tryParse('${json['uploadedAt'] ?? ''}'),
+      // Con qué se quita (`DELETE /workouts/:id/files?ref=`): la clave de la 2.5, o el nombre tal como está en la base.
+      ref: '${json['key'] ?? filename}',
+    );
+  }
 
   final String url;
   final String type;
@@ -130,29 +136,36 @@ class WorkoutMedia {
   final bool during;
   final String uploadedBy;
   final DateTime? uploadedAt;
+  final String ref;
 
-  MediaKind get kind {
-    final value = type.toLowerCase();
-    if (value.startsWith('image')) return MediaKind.photo;
-    if (value.startsWith('video')) return MediaKind.video;
-    if (value.startsWith('audio')) return MediaKind.audio;
-    return MediaKind.other;
-  }
+  // El reproductor se elige por la extensión, no por `type` (360_ARCHIVOS, P11): la 2.3.1 guardaba `audio/mp3` en un `.m4a` y
+  // `video/mp4` en un `.mov`, y a veces solo `image`. Sin extensión conocida, manda el tipo.
+  MediaKind get kind => mediaKindOf(url, type);
 }
 
-List<WorkoutMedia> decodeMedia(String? raw) {
-  if (raw == null || raw.isEmpty) return const [];
-  try {
-    final list = jsonDecode(raw);
-    if (list is! List) return const [];
-    return [
-      for (final item in list)
-        if (item is Map) WorkoutMedia.fromJson(Map<String, dynamic>.from(item)),
-    ].where((media) => media.url.isNotEmpty).toList();
-  } catch (_) {
-    return const [];
-  }
+const _photoExtensions = {'jpg', 'jpeg', 'png', 'webp', 'heic', 'gif'};
+const _videoExtensions = {'mp4', 'mov', 'm4v', '3gp'};
+const _audioExtensions = {'m4a', 'aac', 'mp3', 'wav', 'caf', 'ogg'};
+
+MediaKind mediaKindOf(String url, String type) {
+  final path = Uri.tryParse(url)?.path ?? url;
+  final dot = path.lastIndexOf('.');
+  final extension = dot < 0 ? '' : path.substring(dot + 1).toLowerCase();
+  if (_photoExtensions.contains(extension)) return MediaKind.photo;
+  if (_videoExtensions.contains(extension)) return MediaKind.video;
+  if (_audioExtensions.contains(extension)) return MediaKind.audio;
+  final value = type.toLowerCase();
+  if (value.startsWith('image')) return MediaKind.photo;
+  if (value.startsWith('video')) return MediaKind.video;
+  if (value.startsWith('audio')) return MediaKind.audio;
+  return MediaKind.other;
 }
+
+// Los archivos de `workout.media`, en cualquiera de sus formas (P11), sin las rutas del teléfono que guardó la 2.3.1.
+List<WorkoutMedia> decodeMedia(String? raw) => [
+  for (final item in mediaItemsOf(raw))
+    if (!isLocalPath('${item['filename'] ?? item['url'] ?? ''}')) WorkoutMedia.fromJson(item),
+].where((media) => media.url.isNotEmpty).toList();
 
 // El clima al tomarlo, con las claves de la 2.3.1. Solo lectura.
 class WorkoutWeather {
@@ -260,6 +273,11 @@ class WorkoutItem {
   bool get canComment => !blocked;
   // Asignar caballo: solo si no tiene, y quien lo puede editar.
   bool get canAssign => horseless && mine;
+  // Agregar a la galería: quien edita el trabajo. Quitar un archivo: quien lo subió o el Owner; sin caballo, el creador
+  // (04 §4.6). El bloqueado, nada.
+  bool get canAddFiles => canEdit && !blocked;
+  bool canRemoveFile(WorkoutMedia file) =>
+      !blocked && (file.uploadedBy == idUser || (horseless ? mine : level == AccessLevel.owner));
 }
 
 // El filtro del carrusel (cuadro 11): se combinan entre sí.

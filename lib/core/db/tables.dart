@@ -233,9 +233,11 @@ class FileUploadTable extends Table {
   TextColumn get path => text().nullable()();
   TextColumn get contentType => text().nullable()();
   IntColumn get size => integer().withDefault(const Constant(0))();
-  // Los del trabajo: quién lo ve y, en los audios, el momento (04 §4.6). Llegan con la galería.
+  // Los del trabajo: quién lo ve y, en los audios, el momento (04 §4.6).
   TextColumn get audience => text().nullable()();
   TextColumn get moment => text().nullable()();
+  // Quitar un archivo del trabajo: su clave o su URL (`DELETE /workouts/:id/files?ref=`). Esquema 6.
+  TextColumn get ref => text().nullable()();
   // El pedido de un intento anterior (el boleto y la dirección firmada, en JSON): reintentar reusa la misma clave (eAuction).
   TextColumn get ticket => text().nullable()();
   // Subir aunque pase de 25 MB y no haya Wi-Fi: el usuario dijo «Subir ahora».

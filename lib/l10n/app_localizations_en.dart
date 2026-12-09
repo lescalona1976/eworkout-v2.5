@@ -1639,8 +1639,100 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryAdd => 'Add';
 
   @override
-  String get galleryAddSoon =>
-      'Adding files arrives when the cloud has a place to keep them. The ones that already exist show here.';
+  String get galleryAddTitle => 'Add to the gallery';
+
+  @override
+  String get galleryAddHint => 'It is saved on the phone first and uploads on its own.';
+
+  @override
+  String get galleryTakePhoto => 'Take photo';
+
+  @override
+  String get galleryRecordVideo => 'Record video';
+
+  @override
+  String get galleryFromPhone => 'Choose from phone';
+
+  @override
+  String get galleryWhoSees => 'WHO SEES IT?';
+
+  @override
+  String get galleryAudienceHint =>
+      'Team: everyone with access to the horse. Public: also anyone who gets the workout link.';
+
+  @override
+  String galleryAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files added. They upload on their own.',
+      one: 'File added. It uploads on its own.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count files were not added: they are not photos or videos, or they are over the limit (photos 25 MB, videos 500 MB).',
+      one: 'One file was not added: it is not a photo or video, or it is over the limit (photos 25 MB, videos 500 MB).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get galleryDeleteTitle => 'Remove this file?';
+
+  @override
+  String get galleryDeleteBody => 'It is removed from the workout gallery for everyone.';
+
+  @override
+  String get galleryDelete => 'Remove';
+
+  @override
+  String get galleryRemoved => 'File removed.';
+
+  @override
+  String get galleryUploading => 'Uploading';
+
+  @override
+  String get galleryNotUploaded => 'Not uploaded';
+
+  @override
+  String get galleryNotUploadedHint => 'uploads when online';
+
+  @override
+  String galleryWaitWifi(String size) {
+    return '$size · waiting for Wi-Fi';
+  }
+
+  @override
+  String get galleryUploadNow => 'Upload now';
+
+  @override
+  String galleryQueue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files to upload',
+      one: '1 file to upload',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryQueueWifi(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waiting for Wi-Fi',
+      one: '1 waiting for Wi-Fi',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get galleryGrid => 'Grid';

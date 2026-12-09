@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../features/horses/horses_repository.dart';
 import '../../features/more/me_api.dart';
+import '../../features/workouts/workouts_repository.dart';
 import '../api/api_failure.dart';
 import '../db/app_database.dart';
 import '../network/connectivity_controller.dart';
@@ -53,6 +54,21 @@ class PendingPhoto {
   final bool tried;
 
   bool get removing => file == null;
+}
+
+// Lo que espera de la galería de un trabajo: un archivo por subir, o uno por quitar (`ref`).
+@immutable
+class PendingFile {
+  const PendingFile({required this.row, required this.file});
+
+  final FileUploadRow row;
+  // La ruta completa en el teléfono; null si es quitar.
+  final String? file;
+
+  String get id => row.id;
+  bool get removing => row.op == FileOp.remove;
+  String get contentType => row.contentType ?? '';
+  bool get tried => row.attempts > 0;
 }
 
 // La foto que se muestra: la que espera en el teléfono manda sobre la del servidor. Quitarla deja la vista sin foto.
@@ -149,6 +165,88 @@ class FileUploads {
     });
   }
 
+  // Un archivo para la galería del trabajo: se copia a `pendientes/` (un video puede pesar cientos de MB: nunca se carga en
+  // memoria). Devuelve la fila.
+  Future<FileUploadRow> addFile({
+    required String idUser,
+    required String idWorkout,
+    required File source,
+    required String contentType,
+    required String extension,
+    required String audience,
+    String? moment,
+  }) async {
+    final id = _newId();
+    final relative = '$folder/$id.$extension';
+    final target = File(await _absolute(relative));
+    await target.parent.create(recursive: true);
+    await source.copy(target.path);
+    final size = await target.length();
+    final row = FileUploadTableCompanion.insert(
+      id: id,
+      idUser: idUser,
+      purpose: FilePurpose.workout,
+      target: idWorkout,
+      op: FileOp.upload,
+      path: Value(relative),
+      contentType: Value(contentType),
+      size: Value(size),
+      audience: Value(audience),
+      moment: Value(moment),
+      createdAt: _clock(),
+    );
+    await db.into(db.fileUploadTable).insert(row);
+    return (db.select(db.fileUploadTable)..where((r) => r.id.equals(id))).getSingle();
+  }
+
+  // Quitar un archivo del trabajo: lo que espera se olvida con su archivo; lo que ya está en la nube espera la red para
+  // quitarse allá (`ref`: su clave o su URL).
+  Future<void> removeWorkoutFile({
+    required String idUser,
+    required String idWorkout,
+    String? pendingId,
+    String? ref,
+  }) async {
+    if (pendingId != null) {
+      final row = await (db.select(db.fileUploadTable)..where((r) => r.id.equals(pendingId))).getSingleOrNull();
+      if (row != null) await finish(row);
+      return;
+    }
+    if (ref == null || ref.isEmpty) return;
+    await db
+        .into(db.fileUploadTable)
+        .insert(
+          FileUploadTableCompanion.insert(
+            id: _newId(),
+            idUser: idUser,
+            purpose: FilePurpose.workout,
+            target: idWorkout,
+            op: FileOp.remove,
+            ref: Value(ref),
+            createdAt: _clock(),
+          ),
+        );
+  }
+
+  // «Subir ahora»: el archivo grande sale con datos móviles.
+  Future<void> allowCellular(String id) => (db.update(db.fileUploadTable)..where((row) => row.id.equals(id))).write(
+    const FileUploadTableCompanion(allowCellular: Value(true), nextAttemptAt: Value(null)),
+  );
+
+  // Lo que espera de un trabajo, con la ruta completa de cada archivo.
+  Stream<List<PendingFile>> watchWorkout(String idUser, String idWorkout) {
+    final query = db.select(db.fileUploadTable)
+      ..where(
+        (row) => row.idUser.equals(idUser) & row.purpose.equals(FilePurpose.workout) & row.target.equals(idWorkout),
+      )
+      ..orderBy([(row) => OrderingTerm.asc(row.createdAt)]);
+    return query.watch().asyncMap(
+      (rows) async => [
+        for (final row in rows) PendingFile(row: row, file: row.path == null ? null : await _absolute(row.path!)),
+      ],
+    );
+  }
+
   // Lo que puede salir ya, primero lo más viejo.
   Future<List<FileUploadRow>> ready(String idUser) {
     final now = _clock();
@@ -225,6 +323,7 @@ class FileUploadEngine {
     required this.queue,
     required this.api,
     required this.horses,
+    required this.workouts,
     required this.onWifi,
     required this.avatarUploaded,
     required this.avatarRemove,
@@ -233,6 +332,7 @@ class FileUploadEngine {
   final FileUploads queue;
   final FilesApi api;
   final HorsesRepository horses;
+  final WorkoutsRepository workouts;
   final Future<bool> Function() onWifi;
   // La foto del perfil subió: el `profileMedia` nuevo, para la sesión.
   final Future<void> Function(Object? profileMedia) avatarUploaded;
@@ -248,11 +348,20 @@ class FileUploadEngine {
     ApiFailure.accountDisabled,
   };
 
-  Future<FlushReport> flush(String idUser, {void Function(String id, bool busy)? onBusy}) async {
+  // [onProgress]: la fila que sube y su avance (0 a 1); null cuando terminó, bien o mal.
+  Future<FlushReport> flush(String idUser, {void Function(String id, double? progress)? onProgress}) async {
     var sent = 0;
     for (final row in await queue.ready(idUser)) {
-      // La galería del trabajo llega con su paso.
-      if (row.purpose == FilePurpose.workout) continue;
+      if (row.purpose == FilePurpose.workout) {
+        final workout = await workouts.workoutRow(row.target);
+        // El trabajo ya no está en el teléfono (lo borraron, o ya no lo ves): no tiene a dónde ir.
+        if (workout == null) {
+          await queue.finish(row);
+          continue;
+        }
+        // Un trabajo que todavía no sube: el archivo espera a que exista en la nube.
+        if (workout.version == 0) continue;
+      }
       if (row.purpose == FilePurpose.horse) {
         final horse = await horses.horseRow(row.target);
         // El caballo ya no está en el teléfono (te lo quitaron o lo borraron): no tiene a dónde ir.
@@ -263,9 +372,9 @@ class FileUploadEngine {
         // Un caballo nuevo que todavía no sube: la foto espera a que exista en la nube.
         if (horse.version == 0) continue;
       }
-      onBusy?.call(row.id, true);
+      onProgress?.call(row.id, 0);
       try {
-        await _send(idUser, row);
+        await _send(idUser, row, (value) => onProgress?.call(row.id, value));
         await queue.finish(row);
         sent++;
       } on _Skip {
@@ -286,15 +395,18 @@ class FileUploadEngine {
         debugPrint('FileUploadEngine ${row.purpose}/${row.target} => $error');
         await queue.backoff(row.id, 'UNKNOWN');
       } finally {
-        onBusy?.call(row.id, false);
+        onProgress?.call(row.id, null);
       }
     }
     return FlushReport(sent: sent);
   }
 
-  Future<void> _send(String idUser, FileUploadRow row) async {
+  Future<void> _send(String idUser, FileUploadRow row, void Function(double progress) onProgress) async {
     if (row.op == FileOp.remove) {
       if (row.purpose == FilePurpose.avatar) return avatarRemove();
+      if (row.purpose == FilePurpose.workout) {
+        return workouts.applyMedia(idUser, await api.removeWorkoutFile(row.target, row.ref ?? ''));
+      }
       return horses.applyPhoto(idUser, await api.removeHorsePhoto(row.target));
     }
     final file = await queue.fileOf(row);
@@ -307,13 +419,17 @@ class FileUploadEngine {
         'contentType': row.contentType ?? 'image/jpeg',
         'size': row.size,
         if (row.purpose == FilePurpose.horse) 'idHorse': row.target,
+        if (row.purpose == FilePurpose.workout) 'idWorkout': row.target,
       },
       size: row.size,
       open: file.openRead,
       saved: row.ticket,
       onRequest: (request) => queue.saveTicket(row.id, request),
+      complete: {'audience': ?row.audience, 'moment': ?row.moment},
+      onProgress: onProgress,
     );
     if (row.purpose == FilePurpose.avatar) return avatarUploaded(done['profileMedia']);
+    if (row.purpose == FilePurpose.workout) return workouts.applyMedia(idUser, done);
     await horses.applyPhoto(idUser, done);
   }
 }
@@ -339,14 +455,14 @@ final pendingPhotoProvider = StreamProvider.family<PendingPhoto?, (String, Strin
 
 // Cuándo sube (como la sincronía): al entrar, al terminar cada vuelta de la sincronía (un caballo nuevo ya está arriba), al
 // volver la señal, al volver a la app, al elegir una foto y, si algo quedó esperando, a la hora de su próximo intento. Una
-// sola vuelta a la vez. El estado son las filas que suben en este momento: «Subiendo…».
-class FileUploadController extends Notifier<Set<String>> {
+// sola vuelta a la vez. El estado son las filas que suben en este momento, con su avance: «Subiendo…» y el anillo.
+class FileUploadController extends Notifier<Map<String, double>> {
   Future<void>? _running;
   bool _again = false;
   Timer? _retry;
 
   @override
-  Set<String> build() {
+  Map<String, double> build() {
     ref.listen<SessionStatus>(sessionProvider.select((session) => session.status), (previous, next) {
       if (next == SessionStatus.signedIn && previous != SessionStatus.signedIn) kick();
     });
@@ -357,9 +473,18 @@ class FileUploadController extends Notifier<Set<String>> {
       if ((previous?.running ?? false) && !next.running) kick();
     });
     final lifecycle = AppLifecycleListener(onResume: kick);
+    // Llegó el Wi-Fi: los archivos grandes que lo esperaban salen.
+    final wifi = ref
+        .read(networkProbeProvider)
+        .wifiChanges()
+        .listen(
+          (on) => on ? kick() : null,
+          onError: (Object error) => debugPrint('FileUploadController.wifi => $error'),
+        );
     ref.onDispose(() {
       _retry?.cancel();
       lifecycle.dispose();
+      wifi.cancel();
     });
     if (ref.read(sessionProvider).isSignedIn) scheduleMicrotask(kick);
     return const {};
@@ -371,6 +496,7 @@ class FileUploadController extends Notifier<Set<String>> {
       queue: ref.read(fileUploadsProvider),
       api: ref.read(filesApiProvider),
       horses: ref.read(horsesRepositoryProvider),
+      workouts: ref.read(workoutsRepositoryProvider),
       onWifi: ref.read(networkProbeProvider).onWifi,
       avatarUploaded: (media) async {
         final user = ref.read(sessionProvider).user;
@@ -389,6 +515,12 @@ class FileUploadController extends Notifier<Set<String>> {
 
   void kick() => unawaited(flush());
 
+  // «Subir ahora» en un archivo grande sin Wi-Fi.
+  Future<void> uploadNow(String id) async {
+    await ref.read(fileUploadsProvider).allowCellular(id);
+    kick();
+  }
+
   Future<void> flush() {
     if (_running != null) _again = true;
     return _running ??= _loop().whenComplete(() => _running = null);
@@ -404,8 +536,9 @@ class FileUploadController extends Notifier<Set<String>> {
       try {
         await _engine.flush(
           idUser,
-          onBusy: (id, busy) {
-            if (ref.mounted) state = busy ? {...state, id} : ({...state}..remove(id));
+          onProgress: (id, progress) {
+            if (!ref.mounted) return;
+            state = progress == null ? ({...state}..remove(id)) : {...state, id: progress};
           },
         );
       } catch (error) {
@@ -425,4 +558,20 @@ class FileUploadController extends Notifier<Set<String>> {
   }
 }
 
-final fileUploadControllerProvider = NotifierProvider<FileUploadController, Set<String>>(FileUploadController.new);
+final fileUploadControllerProvider = NotifierProvider<FileUploadController, Map<String, double>>(
+  FileUploadController.new,
+);
+
+// Lo que espera de la galería de un trabajo.
+final pendingWorkoutFilesProvider = StreamProvider.family<List<PendingFile>, String>((ref, idWorkout) {
+  final idUser = ref.watch(sessionProvider.select((session) => session.user?.id));
+  if (idUser == null) return Stream.value(const []);
+  return ref.watch(fileUploadsProvider).watchWorkout(idUser, idWorkout);
+});
+
+// Si hay Wi-Fi ahora: los archivos grandes lo esperan (cuadro 7).
+final onWifiProvider = StreamProvider<bool>((ref) async* {
+  final probe = ref.watch(networkProbeProvider);
+  yield await probe.onWifi();
+  yield* probe.wifiChanges();
+});

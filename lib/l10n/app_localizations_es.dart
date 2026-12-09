@@ -1633,8 +1633,99 @@ class AppLocalizationsEs extends AppLocalizations {
   String get galleryAdd => 'Agregar';
 
   @override
-  String get galleryAddSoon =>
-      'Agregar archivos llega cuando la nube tenga dónde guardarlos. Los que ya existen se ven aquí.';
+  String get galleryAddTitle => 'Agregar a la galería';
+
+  @override
+  String get galleryAddHint => 'Se guarda primero en el teléfono y sube solo.';
+
+  @override
+  String get galleryTakePhoto => 'Tomar foto';
+
+  @override
+  String get galleryRecordVideo => 'Grabar video';
+
+  @override
+  String get galleryFromPhone => 'Elegir del teléfono';
+
+  @override
+  String get galleryWhoSees => '¿QUIÉN LO VE?';
+
+  @override
+  String get galleryAudienceHint =>
+      'Equipo: quienes tienen acceso al caballo. Público: además, quien reciba el enlace del trabajo.';
+
+  @override
+  String galleryAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos agregados. Suben solos.',
+      one: 'Archivo agregado. Sube solo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryRejected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos no se agregaron: no son fotos ni videos, o pasan del tope (fotos 25 MB, videos 500 MB).',
+      one: 'Un archivo no se agregó: no es foto ni video, o pasa del tope (fotos 25 MB, videos 500 MB).',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get galleryDeleteTitle => '¿Quitar este archivo?';
+
+  @override
+  String get galleryDeleteBody => 'Se quita de la galería del trabajo para todos.';
+
+  @override
+  String get galleryDelete => 'Quitar';
+
+  @override
+  String get galleryRemoved => 'Archivo quitado.';
+
+  @override
+  String get galleryUploading => 'Subiendo';
+
+  @override
+  String get galleryNotUploaded => 'Sin subir';
+
+  @override
+  String get galleryNotUploadedHint => 'sube solo con señal';
+
+  @override
+  String galleryWaitWifi(String size) {
+    return '$size · espera el Wi-Fi';
+  }
+
+  @override
+  String get galleryUploadNow => 'Subir ahora';
+
+  @override
+  String galleryQueue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count archivos por subir',
+      one: '1 archivo por subir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String galleryQueueWifi(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esperan el Wi-Fi',
+      one: '1 espera el Wi-Fi',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get galleryGrid => 'Cuadrícula';

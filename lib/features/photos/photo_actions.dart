@@ -143,7 +143,7 @@ PhotoView watchPhoto(WidgetRef ref, {required String purpose, required String ta
   final pending = ref.watch(pendingPhotoProvider((purpose, target))).value;
   final url = shownPhoto(serverUrl, pending);
   if (pending == null) return (url: url, status: AppPhotoStatus.none);
-  final busy = ref.watch(fileUploadControllerProvider).contains(pending.id);
+  final busy = ref.watch(fileUploadControllerProvider).containsKey(pending.id);
   final down = ref.watch(connectivityProvider).isDown;
   final status = !busy && (pending.tried || down) ? AppPhotoStatus.notUploaded : AppPhotoStatus.uploading;
   return (url: url, status: status);

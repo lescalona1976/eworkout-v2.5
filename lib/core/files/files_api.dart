@@ -34,20 +34,25 @@ class FilesApi {
     required Stream<List<int>> Function() open,
     String? saved,
     Future<void> Function(String request)? onRequest,
+    // Lo que se manda al confirmar, además del boleto: en el trabajo, `audience` y `moment` (04 §4.6).
+    Map<String, Object> complete = const {},
+    // El avance de la subida al bucket, de 0 a 1: el anillo de la galería.
+    void Function(double progress)? onProgress,
   }) async {
+    Future<Map<String, dynamic>> confirm(String ticket) => _complete(ticket, complete);
     final previous = savedRequest(saved);
     if (previous != null) {
       final ticket = previous['ticket'] as String;
       try {
-        return await _complete(ticket);
+        return await confirm(ticket);
       } on ApiFailure catch (failure) {
         debugPrint('FilesApi.upload => confirmar con el pedido guardado: ${failure.status} ${failure.code}');
         if (failure.kind != FailureKind.api || (failure.status ?? 0) >= 500) rethrow;
       }
       if (previous['upload'] is Map) {
         try {
-          await _put(previous, size, open);
-          return await _complete(ticket);
+          await _put(previous, size, open, onProgress);
+          return await confirm(ticket);
         } on DioException catch (error) {
           // Sin respuesta: corte de red. Se reintenta después con el mismo pedido.
           if (error.response?.statusCode == null) throw ApiFailure.fromDio(error);
@@ -61,18 +66,27 @@ class FilesApi {
     if (request['ticket'] is! String || request['upload'] is! Map) throw const ApiFailure(FailureKind.unknown);
     await onRequest?.call(jsonEncode({'ticket': request['ticket'], 'upload': request['upload']}));
     try {
-      await _put(request, size, open);
+      await _put(request, size, open, onProgress);
     } on DioException catch (error) {
       throw ApiFailure.fromDio(error);
     }
-    return _complete(request['ticket'] as String);
+    return confirm(request['ticket'] as String);
   }
 
   // Quita la foto del caballo. Devuelve `{horse, access}`, como las demás rutas del caballo.
   Future<Map<String, dynamic>> removeHorsePhoto(String idHorse) => _client.delete('/horses/$idHorse/photo');
 
+  // Quita un archivo del trabajo por su clave o su URL. Devuelve la vista del trabajo (4.1) con `removed`.
+  Future<Map<String, dynamic>> removeWorkoutFile(String idWorkout, String ref) =>
+      _client.delete('/workouts/$idWorkout/files', query: {'ref': ref});
+
   // El paso 2: el archivo directo al bucket con la dirección firmada.
-  Future<void> _put(Map<String, dynamic> request, int size, Stream<List<int>> Function() open) async {
+  Future<void> _put(
+    Map<String, dynamic> request,
+    int size,
+    Stream<List<int>> Function() open,
+    void Function(double progress)? onProgress,
+  ) async {
     final upload = Map<String, dynamic>.from(request['upload'] as Map);
     await _storage.request<void>(
       upload['url'] as String,
@@ -84,11 +98,12 @@ class FilesApi {
           Headers.contentLengthHeader: size,
         },
       ),
+      onSendProgress: onProgress == null || size <= 0 ? null : (sent, _) => onProgress((sent / size).clamp(0, 1)),
     );
   }
 
-  Future<Map<String, dynamic>> _complete(String ticket) =>
-      _client.post('/files/uploads/complete', body: {'ticket': ticket});
+  Future<Map<String, dynamic>> _complete(String ticket, Map<String, Object> extra) =>
+      _client.post('/files/uploads/complete', body: {'ticket': ticket, ...extra});
 
   // El pedido guardado: el JSON con el boleto y la dirección, o null si no se entiende.
   static Map<String, dynamic>? savedRequest(String? saved) {

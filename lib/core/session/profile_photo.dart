@@ -8,8 +8,42 @@ import '../../app/config.dart';
 // `<uuid>_<marca>.jpg` y 8 `profile_<uuid>_<marca>.jpg`); se aceptan también las formas con dominio que corrige la 2.3.1.
 // Sin foto, o si no se entiende, '' (el avatar muestra las iniciales).
 String profilePhotoUrl(Object? profileMedia) {
-  final filename = _firstFilename(profileMedia);
-  return filename == null ? '' : mediaUrl(filename);
+  for (final item in mediaItemsOf(profileMedia)) {
+    final filename = item['filename'];
+    if (filename is! String || isLocalPath(filename)) continue;
+    final url = mediaUrl(filename);
+    if (url.isNotEmpty) return url;
+  }
+  return '';
+}
+
+// La lista de archivos de una columna `media`, en cualquiera de sus formas (360_ARCHIVOS, P11): la lista; el texto con la lista
+// dentro, también dos veces; y el formato del panel, `{"media":[…]}`, que dejaba sin foto a esos usuarios. Lo que no se
+// entiende, vacío.
+List<Map<String, dynamic>> mediaItemsOf(Object? media) {
+  var value = media;
+  for (var i = 0; i < 2 && value is String; i++) {
+    final text = value.trim();
+    if (text.isEmpty || text == 'null') return const [];
+    try {
+      value = jsonDecode(text);
+    } on FormatException {
+      return const [];
+    }
+  }
+  if (value is Map && value['media'] != null) return mediaItemsOf(value['media']);
+  if (value is! List) return const [];
+  return [
+    for (final item in value)
+      if (item is Map) Map<String, dynamic>.from(item),
+  ];
+}
+
+// Una ruta del teléfono que guardó la 2.3.1 por error (`/var/mobile/…`, `/data/user/…`, `file://…`): no está en el bucket y
+// nunca abre. Las claves del bucket nunca empiezan con `/`.
+bool isLocalPath(String filename) {
+  final text = filename.trim();
+  return text.startsWith('/') || text.startsWith('file:') || text.startsWith('content:');
 }
 
 // La dirección completa de un archivo de Spaces, como la arma la 2.3.1 (`mdl_media.dart`): si el nombre no empieza por
@@ -25,25 +59,6 @@ String mediaUrl(String filename) {
   const wrong = 'sfo3.digitaloceanspaces.com/eworkoutspace/';
   if (clean.startsWith(wrong)) return '${AppConfig.mediaBaseUrl}/${clean.substring(wrong.length)}';
   return '${AppConfig.mediaBaseUrl}/$clean';
-}
-
-String? _firstFilename(Object? media) {
-  var value = media;
-  // Hasta dos vueltas: el texto con la lista dentro.
-  for (var i = 0; i < 2 && value is String; i++) {
-    final text = value.trim();
-    if (text.isEmpty || text == 'null') return null;
-    try {
-      value = jsonDecode(text);
-    } on FormatException {
-      return null;
-    }
-  }
-  if (value is! List || value.isEmpty) return null;
-  final first = value.first;
-  if (first is! Map) return null;
-  final filename = first['filename'];
-  return filename is String ? filename : null;
 }
 
 // Quita al principio y al final lo que no puede ir en una dirección (separadores, comillas, corchetes), como la 2.3.1.
