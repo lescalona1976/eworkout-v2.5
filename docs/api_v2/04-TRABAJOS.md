@@ -53,11 +53,11 @@ hechas en el tramo de Más) y `src/modules/me/me.repository.ts` (el borrado de c
 | Tema | API actual (`/api/workout/*`) | API 2.0 (`/v2/...`) | Por qué |
 |---|---|---|---|
 | Bajar | `GET /` y `POST /search`: 20 por página, tope de 100, sin bajas | `GET /sync/changes`, con los tipos `workout` y `comment` y las bajas | Doc 06, § 4.2 |
-| Quién ve | El Guest ve **todos** los trabajos del caballo. El bloqueado ve los anteriores a `registerDate`, que el API pisa (`searchWorkouts`, líneas 509-516) | Ventana por acceso: el Guest desde `firstAccessAt`; el bloqueado hasta `accessChangedAt` | Luis, 8-Dic (360, § 11.1 y 11.3) |
+| Quién ve | El Guest ve **todos** los trabajos del caballo. El bloqueado ve los anteriores a `registerDate`, que el API pisa, **y también los posteriores**: el reparto de `userhorseworkout` le da fila y con fila se ve todo (`searchWorkouts`, líneas 509-516; comprobado, sección 10) | Ventana por acceso: el Guest desde `firstAccessAt`; el bloqueado hasta `accessChangedAt` | Luis, 8-Dic (360, § 11.1 y 11.3) |
 | Crear | `POST /` acepta el id del teléfono, pero **no comprueba el acceso al caballo**. La «transacción» va sobre el pool (línea 807) | `PUT /workouts/:id`: solo el Owner y el Trainer del caballo, en una transacción real | 360, § 11.6 |
 | Lapsos | Van con el alta o con `POST /:id/times`, de a uno. El PUT los ignora | Viajan con el trabajo, como acumulados. Se escriben **una sola vez** | eAuction; 2.3.1 |
 | Editar | `PUT /:id` reemplaza **todo**, también `media`. `updatedBy` viene del cliente. Edita cualquier Owner o Trainer, o el creador | Solo lo que cambia, con `baseVersion` y 409. Edita el Owner, cualquiera; el Trainer, los suyos | N1 (Luis, 8-Dic) |
-| Borrar | El creador borra **de verdad**; cualquier otro solo quita su fila de `userhorseworkout` | El Owner, cualquiera; el Trainer, los suyos. Borra de verdad, con la baja para todos los aparatos | Luis, 8-Dic (360, § 11.1) |
+| Borrar | El creador borra **de verdad**. Un Owner o Trainer que no lo creó solo quita su fila de `userhorseworkout`; el Guest recibe 403 (comprobado, sección 10) | El Owner, cualquiera; el Trainer, los suyos. Borra de verdad, con la baja para todos los aparatos | Luis, 8-Dic (360, § 11.1) |
 | Comentarios | Uno por trabajo; la 2.3.1 lo muestra aunque sea privado | El del creador sigue en `workout.comments`; cada otra persona, el suyo en `workoutcomment`. El privado solo le llega a quien lo escribió | N2 |
 | Archivos | La app manda el JSON `media` entero en el PUT | Se suben con `/files/uploads` y el servidor los anota. Cada uno lleva `audience` | N3, N4; eAuction |
 | Asignar caballo | `POST /:id/horse` con **cualquier** acceso al caballo, también bloqueado | En el `PUT`, solo a un trabajo sin caballo y solo si soy Owner o Trainer del caballo | 360, § 12 |
@@ -147,7 +147,8 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
 - **`laps`:** `[{ "lap": 1, "timeMs": 6530, "totalMs": 6530, "speedMph": 68.51 }, …]`, de la vuelta 1 en adelante. El teléfono
   los muestra al revés (Luis, 8-Dic).
   - Se normalizan al leer, con la regla de la sección 7.4.
-  - La velocidad la calcula el servidor a 200 m por lapso, igual que el trigger de la base. Si el lapso dura menos de 5 s, sale
+  - La velocidad la calcula el servidor a 200 m por lapso, con la misma cifra que el trigger de la base. `calculate_lap_speed_mph`
+    redondea en DECIMAL: millas = round(200 / 1609,34; 6) y horas = round(s / 3600; 6). Con 13,00 s da 34,416 mph, no 34,414. Si el lapso dura menos de 5 s, sale
     `null` y el teléfono muestra «—» (N8).
 - **`me`:** mis marcas, de `userhorseworkout`. Sin fila, `isFavorite: false` e `isNew: false`.
 
@@ -407,6 +408,8 @@ Lo que corrige:
 
 ### 6.3 Marcas, enlaces y comentarios
 - `userhorseworkout`: 5.309 filas.
+  - **El origen de las repetidas:** al crear, el API 1 da una fila a cada usuario del caballo **y otra al creador**, sin regla
+    única. El creador queda con dos (comprobado, sección 10).
   - 195 repetidas de (`idUser`, `idWorkout`).
   - 120 favoritos y 3.618 con calificación.
   - 22 trabajos sin fila de su creador.
@@ -552,6 +555,50 @@ La certificación pasa la regla por los 18.283 lapsos y lista los 81 trabajos co
    - No quedó ninguna cuenta `cert-*`.
 
 Se usó un túnel propio y se cerró al terminar.
+
+### Línea de base del API 1 (8-Dic-2026, 18:17)
+
+**El método es el de eAuction (`scripts/compare-v1/`):**
+- una copia local del API 1 en el puerto 4901, contra `echronometer_test`;
+- la copia se trajo del droplet sin `.env`, `config/` (`.p8`, `.p12` ni la cuenta de servicio de Firebase) ni respaldos;
+- el correo es un simulador y Firebase no arranca: no sale nada;
+- las cuentas son `cert-*@example.invalid`, y se borran al final.
+
+**`workouts.mjs v1`: 38 de 38.** Lo que el API 1 hace de verdad:
+
+| Caso | API 1 |
+|---|---|
+| Crear con 3 lapsos | Guarda `"01"` y `HH:MM:SS.CC`. La velocidad la pone el trigger (34,416 mph en 13,00 s). Con la 003b, la versión queda en 4 |
+| Reparto de `userhorseworkout` | 5 filas para 4 accesos: el creador, repetido |
+| Crear sin acceso al caballo | **201** (fallo) |
+| Crear siendo Guest | **201** (fallo) |
+| El Guest ve un trabajo anterior a su acceso | **Sí** (fallo) |
+| El bloqueado ve uno posterior a su bloqueo | **Sí**, por la fila del reparto (fallo) |
+| Comentario privado y archivo privado | **Le llegan al Guest** (fallo) |
+| El Owner edita el del Trainer | 200 |
+| El Guest edita | 403 |
+| PUT sin `media` | **Borra los archivos** de la lista |
+| PUT con otros lapsos | Los ignora |
+| El bloqueado marca favorito | 200 |
+| El bloqueado asigna caballo a su trabajo sin caballo | **200** (fallo) |
+| Enlace del Owner y del Guest | 200 y 403 |
+| `GET /share?ref=` | 200 en HTML. En esta prueba no mostró el archivo privado |
+| El Guest borra | 403 |
+| El Owner borra el del Trainer | 200, pero el trabajo **sigue** |
+| El creador borra | Lo borra. La copia de la baja sale **sin lapsos**: los borra antes (línea 1202) |
+
+**Tiempos del API 1,** mediana de 5 con el túnel:
+
+| Operación | API 1 |
+|---|---|
+| Crear con 3 lapsos | 2.984 ms |
+| Editar | 1.693 ms |
+| Favorito | 407 ms |
+| Borrar | 1.176 ms |
+| Una página de 100 | 1.173 ms |
+| **Descarga completa del que más ve:** 1.001 trabajos, 11 páginas y 2,6 MB | **12.696 ms** |
+
+El API 2.0 se mide con el mismo script, con las mismas peticiones, cuando exista el módulo.
 
 ### Lo que falta
 
