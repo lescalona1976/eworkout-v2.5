@@ -388,6 +388,24 @@ aparte, con el sí de Luis (sección 9).
 
 **Cifras:** 41 enlaces viejos, del 6-Oct-2025 al 1-Dic-2026. 29 los generó un Owner y 12 un Trainer.
 
+### 4.12b La foto del caballo (tramo de archivos, 9-Dic)
+
+Usa el mismo mecanismo que la foto del perfil (02-MAS 3.7) y que los archivos del trabajo (04 §4.6). El detalle está en [360_ARCHIVOS_20261209.md](../sesiones/360_ARCHIVOS_20261209.md).
+
+- **Subir:**
+  1. `POST /v2/files/uploads` con `{ purpose: "horse", contentType, size, idHorse }` (jpg, png o webp, hasta 10 MB);
+  2. el teléfono sube directo a Spaces;
+  3. `POST /v2/files/uploads/complete` con `{ ticket }`.
+- **Al confirmar:**
+  - `horse.media` queda con una sola foto, en el formato de la 2.3.1: `[{ type, filename: <clave>, uploadedAt, uploadedBy, visibility: "public", description: "Horse photo", syncStatus: 1 }]`;
+  - la versión sube una y responde `{ horse, access }`;
+  - confirmar dos veces no escribe otra vez.
+- **Quitar:** `DELETE /v2/horses/:id/photo` deja `media` en `[]`. Repetirlo no escribe.
+- **Quién:** el Owner y el Trainer. El Guest recibe 403, el bloqueado 403 `ACCESS_BLOCKED` y quien no tiene acceso 404.
+  - El permiso se vuelve a mirar al confirmar.
+- **El objeto no se borra del bucket** mientras viva la 2.3.1 (`SPACES_DELETE_ENABLED` apagado).
+- **Par del API actual:** la 2.3.1 sube con `POST /api/utilities/uploadfile`, en la raíz del bucket, y manda `media` en el PUT. El `PUT /v2/horses/:id` sigue sin aceptar `media`.
+
 ### 4.13 Sin equivalente en el API 2.0
 
 | Ruta del API actual | Por qué |

@@ -339,6 +339,22 @@ foto de 25 MB, video de 500 MB y audio de 50 MB, sin HEIC.
 
 Cada cambio en `media` sube la versión del trabajo, y el teléfono lo recibe por 4.1.
 
+**Implementado el 9-Dic (tramo de archivos, [360](../sesiones/360_ARCHIVOS_20261209.md)):**
+- **Tipos:**
+  - jpg, png y webp, hasta 25 MB;
+  - mp4 y mov, hasta 500 MB;
+  - m4a (`audio/mp4`), aac, mp3 y wav, hasta 50 MB.
+- **Clave:** `app/<HMAC del usuario>/workout/<uuid>.<ext>`. Fuera de producción va a `app/qa-v2/`.
+- **Tope:** 60 archivos por trabajo.
+- **`moment`** solo se escribe en los audios; sin él, vale `after`.
+- **Quién:**
+  - **agrega** quien edita el trabajo;
+  - **cambia o quita** quien subió el archivo o el Owner;
+  - en un trabajo sin caballo, el creador.
+- **`ref`** puede ser la clave (`key`) o la URL (`filename`). Quitar algo que ya no está responde 200 `{ removed: false, … }`.
+- **Al quitar, solo se manda a borrar del bucket lo que subió la 2.5** (bajo `app/`), y con el borrado apagado eso solo se anota. Antes de encender `SPACES_DELETE_ENABLED` hay que agregar la comprobación de eAuction de que ninguna otra fila nombre el archivo.
+- **El almacenamiento** es `SpacesFileStore`, el de eAuction sin réplica, con la llave propia del API 2.0 que pone Luis.
+
 **Par del API actual:** la 2.3.1 sube con `POST /api/utilities/uploadfile` y manda el `media` entero en el PUT. Lo que corrige: la clave
 pisada, el tipo forzado y el archivo que nunca se borraba de la lista.
 
