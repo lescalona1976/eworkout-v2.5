@@ -230,8 +230,10 @@ pantalla para editarlos:
 
 Si el trabajo ya tiene lapsos, mandar los mismos es un reintento y da 200; mandar otros da 409 `LAPS_LOCKED`.
 
-**El caballo:** `idHorse` solo cambia de vacío a un caballo («Asignar», Luis, 8-Dic), y solo si en él soy Owner o Trainer.
-Cambiarlo a otro caballo da 409 `HORSE_LOCKED`. Al asignar se crean las filas de `userhorseworkout` de los usuarios del caballo.
+**El caballo:**
+- **Asignar** un trabajo sin caballo («Asignar», Luis, 8-Dic) lo puede hacer quien sea Owner o Trainer en el caballo. Se crean las filas de `userhorseworkout` de los usuarios del caballo.
+- **Cambiarlo a otro caballo** (Luis, 9-Dic; doc 01) lo puede hacer quien edita el trabajo, y solo hacia un caballo donde sea Owner o Trainer. Va en 4.2b.
+- **Dejarlo sin caballo** no se permite: 409 `HORSE_LOCKED`.
 
 **El comentario del creador:** si lo manda el creador, va a `workout.comments`, que lee la 2.3.1. Si lo manda otra persona, da 400:
 el suyo va por 4.4.
@@ -268,6 +270,44 @@ Lo que corrige:
 - los lapsos ignorados en el PUT;
 - el 409 eterno de `reconcileDuplicateWorkout`;
 - asignar caballo estando bloqueado.
+
+### 4.2b Cambiar el caballo de un trabajo (Luis, 9-Dic)
+
+Decisión del 9-Dic (doc 01; `sesiones/360_CABALLO_DEL_TRABAJO_20261209.md`; maqueta `sesiones/maqueta_cambiar_caballo_entrega1_20261209.html`).
+Sirve para corregir un trabajo mal asignado.
+
+**Quién ve el trabajo sale de su caballo** (sección 3: mi acceso al caballo del trabajo). Al moverlo de A a B:
+- los usuarios de A que con B ya no lo ven **dejan de verlo**;
+- los de B lo ven según su acceso;
+- quien está en los dos no nota nada.
+
+**Escritura: `PUT /v2/workouts/:id` con `idHorse` de otro caballo.**
+- **Permiso:**
+  - quien edita el trabajo (sección 3: el Owner, cualquiera; el Trainer, los suyos);
+  - y en B, Owner o Trainer.
+  - Sin acceso a B: 404 `HORSE_NOT_FOUND`; bloqueado en B: 403 `ACCESS_BLOCKED`; Guest en B: 403 `FORBIDDEN`.
+- **En la misma transacción, después del `UPDATE` con su versión:**
+  1. **Una baja por cada usuario de A que con B ya no lo ve** (`sync_tombstone`, `entity = 'workout'`, con su `idUser`). Así su teléfono lo quita en el siguiente `/sync/changes`, como si lo hubieran borrado. Sin esto se quedaría con una copia vieja para siempre: `CHANGES` solo manda bajas desde `sync_tombstone`.
+  2. **`userhorseworkout`:** se borran las filas de esos usuarios que no tienen acceso a B; las demás pasan a B, y se suman los usuarios de B que faltan, como al asignar.
+- **Sin aviso:** asignar tampoco avisa (doc 01, 9-Dic).
+- **El orden de `/sync/changes`:** la baja nunca va a quien sigue viéndolo. La baja y el trabajo tienen la misma hora, y `removed` va después de `workout` en el orden `(at, kind, id)`: una baja a quien lo sigue viendo se lo borraría.
+
+**Antes de confirmar: `GET /v2/workouts/:id/horse-change?idHorse=<B>`.**
+- **Para qué:** la hoja de confirmar de la app dice quién deja de verlo (maqueta, cuadro 3).
+- **Permiso:** el mismo de la escritura. No escribe nada.
+- **Responde:** `{ "losing": { "count": 2, "users": [{ "idUser", "firstName", "lastName" }] } }`.
+  - `count` cuenta las cuentas activas de A que lo ven hoy y con B ya no.
+  - **`users` solo va si soy Owner de A.** La lista de usuarios de un caballo solo la ve su Owner (03, 4.7, `listUsers`). Un Trainer recibe `users: null` y la app dice cuántas personas son.
+- **Mismo caballo:** `count` en 0.
+
+**Par del API 1:**
+- **`PUT /api/workout/:id`** escribe el `idHorse` que le manden, sin revisar el caballo nuevo y sin tocar `userhorseworkout` (`workout.controller.js:1081-1100`).
+- **`POST /:id/horse`** (`assignHorseToWorkout`, línea 1550) tampoco revisa que el trabajo no tenga caballo: mueve **todas** las filas de `userhorseworkout` al caballo nuevo (también las de quien deja de verlo) y suma los usuarios que faltan.
+- **Lo que corrige el 2.0:**
+  - el permiso en el caballo nuevo;
+  - las filas de quien deja de verlo;
+  - las bajas para sus teléfonos.
+- **La 2.3.1:** su pantalla nunca lo permitió («una vez asignado, solo lectura», `lote_08`). Un teléfono con la 2.3.1 de quien deja de verlo conserva su copia, porque la 2.3.1 no borra lo que baja. Si la edita, el API 1 le responde 403 (`checkWorkoutPermission` mira su acceso al caballo del trabajo) y cae en el bucle conocido `PUT 403 → POST` (`lote_11`, punto 1). Es un caso raro: se dice en las novedades.
 
 ### 4.3 `PUT /v2/workouts/:id/me`
 
@@ -804,6 +844,35 @@ que toca. Lo de los demás no cambió, ni durante la prueba ni después de limpi
 - las huellas de los demás no cambian (`workout` 3597).
 
 Pruebas del API: 169/169.
+
+### Cambiar el caballo: `certify-workouts.mjs` (9-Dic-2026, 13:40)
+
+**189/189**, con las secciones «4.2b» nuevas (37 casos), con los triggers de la 003b presentes. El caso: el Trainer crea un trabajo de
+ayer en el primer caballo y lo pasa a un segundo caballo del Owner donde él también es Trainer. El otro Trainer y el Guest no están
+en el segundo.
+- **Vista previa:**
+  - el Owner del caballo actual recibe 2 con nombre (`guest`, `trainer2`);
+  - el Trainer recibe 2 con `users: null`;
+  - al mismo caballo, 0; y si se devolviera al primero, 0.
+  - Rechazos: Guest y otro Trainer, 403 `FORBIDDEN`. Caballo sin acceso, 404 `HORSE_NOT_FOUND`; donde es Guest, 403 `FORBIDDEN`; donde está bloqueado, 403 `ACCESS_BLOCKED`. Sin `idHorse`, 400; trabajo inexistente, 404.
+- **Rechazos del cambio:** los mismos códigos y 409 `HORSE_LOCKED` al quitarlo. Tras ellos, la misma versión, el mismo caballo y ninguna baja.
+- **El cambio**, 200:
+  - la respuesta y la base traen el caballo nuevo;
+  - las marcas quedan solo para el Owner y el Trainer, todas en el caballo nuevo (el bloqueado también tenía la suya, como en el reparto de 4.2);
+  - ninguna baja a quien lo sigue viendo;
+  - el mismo caballo otra vez no escribe;
+  - ningún aviso.
+- **Las bajas:**
+  - 5 filas para 3 usuarios: el otro Trainer y el Guest, dos veces cada uno (las bajas dobles de 9.3, la del API 2.0 y la del trigger `trg_workout_horse_change`);
+  - y una al bloqueado, que pone el trigger aunque nunca tuvo el trabajo. Al teléfono no le afecta: quita lo que no tiene.
+  - Sin la 003b serían 2 filas; el script espera una u otra cifra según los triggers.
+- **Sincronía:** al Owner y al Trainer les llega el trabajo con el caballo nuevo y sin baja. Al otro Trainer y al Guest, la baja sin el trabajo. El que lo perdió, al marcarlo, recibe 404.
+- **Tiempos de túnel:** vista previa, 763 ms; el cambio, 1864 ms (la transacción: actualizar, bajas, marcas y reparto).
+- La limpieza deja 0 cuentas `cert-*`, y las huellas de los demás no cambian.
+
+Primera corrida: 185/188. Los 3 fallos eran del script, que no contaba las bajas del trigger ni la marca del bloqueado; el API no cambió.
+
+Pruebas del API: 184/184.
 
 ### Lo que falta
 

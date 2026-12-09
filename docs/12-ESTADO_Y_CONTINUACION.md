@@ -46,6 +46,21 @@
 
 ## Siguiente paso
 
+**9-Dic, 13:44 (cambiar el caballo de un trabajo):**
+- **Hechos y probados por Luis:** la nota de voz y tocar el caballo del carrusel para abrir su ficha (`4ace889`). La maqueta de «Cambiar caballo» está aprobada (`de1ec6c`).
+- **El API 2.0 está hecho y certificado** (API `bcdfda0`; 189/189 en `echronometer_test`, pruebas 184/184; 04 §4.2b y §10):
+  - el PUT de 4.2 cambia el caballo con bajas y marcas;
+  - `GET /workouts/:id/horse-change` hace la vista previa.
+1. **Sigue la app:**
+   - «Caballo» como primera fila de Datos;
+   - la hoja de Asignar en modo cambiar, con «Actual»;
+   - la confirmación: con señal, nombres o cuántos; sin señal, el texto general;
+   - la cola local primero, deshaciendo el cambio si se rechaza;
+   - el teléfono quita el trabajo al recibir su baja;
+   - pruebas por perfil.
+2. **Luego, el tramo del cronómetro**, con la nota de voz «durante».
+3. **Abierto para Luis:** cambiar quién ve un archivo ya subido; abrir en el visor lo que todavía espera.
+
 **9-Dic, 12:18 (nota de voz):**
 - **Hecha la nota de voz** en «Agregar», como eAuction: se graba en la misma hoja, con tope de 10 minutos; nunca se pierde lo grabado; va por la cola como audio «después». Análisis limpio y 181/181 pruebas. Luis ya probó la galería.
 1. **Luis prueba** con una compilación completa (paquete nativo nuevo `record` y permisos): grabar, «Listo», «Descartar», negar el micrófono, el modo avión y escucharla en «Audios».
