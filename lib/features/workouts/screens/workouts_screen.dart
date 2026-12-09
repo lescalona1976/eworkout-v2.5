@@ -53,7 +53,7 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
     super.initState();
     _currentId = widget.initialId;
     if (widget.idHorse != null) {
-      Future.microtask(() => ref.read(workoutFilterProvider.notifier).set(WorkoutFilter(idHorse: widget.idHorse)));
+      Future.microtask(() => ref.read(workoutFilterProvider.notifier).set(WorkoutFilter(idHorses: {widget.idHorse!})));
     }
   }
 
@@ -167,11 +167,12 @@ class _FilterBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(workoutFilterProvider.notifier);
-    final horse = filter.idHorse == null
-        ? null
-        : all.where((item) => item.workout.idHorse == filter.idHorse).map((item) => item.horseName).firstOrNull;
+    String nameOf(String id) => horseName(
+      l10n,
+      all.where((item) => item.workout.idHorse == id).map((item) => item.horseName).firstOrNull ?? '',
+    );
     final chips = <(String, WorkoutFilter)>[
-      if (filter.idHorse != null) (horseName(l10n, horse ?? ''), filter.copyWith(idHorse: null)),
+      for (final id in filter.idHorses) (nameOf(id), filter.copyWith(idHorses: {...filter.idHorses}..remove(id))),
       if (filter.horseless) (l10n.workoutNoHorse, filter.copyWith(horseless: false)),
       if (filter.surface != null) (filter.surface!, filter.copyWith(surface: null)),
       if (filter.band != null)

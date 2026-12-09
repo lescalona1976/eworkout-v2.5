@@ -1899,4 +1899,76 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get horseSeeWorkouts => 'Ver sus trabajos';
+
+  @override
+  String get videoExitFullScreen => 'Salir de pantalla completa';
+
+  @override
+  String get videoFullScreen => 'Pantalla completa';
+
+  @override
+  String get videoLoadFailed => 'No se pudo reproducir el video.';
+
+  @override
+  String get videoMute => 'Sin sonido';
+
+  @override
+  String get videoUnmute => 'Con sonido';
+
+  @override
+  String get videoPause => 'Pausa';
+
+  @override
+  String get videoPlay => 'Reproducir';
+
+  @override
+  String get videoPosition => 'Posición del video';
+
+  @override
+  String get videoRetry => 'Reintentar';
+
+  @override
+  String get videoSpeed => 'Velocidad';
+
+  @override
+  String get videoSpeedHint => 'Más lento para ver cada paso.';
+
+  @override
+  String get videoSpeedNormal => 'Normal';
+
+  @override
+  String get videoStepBack => 'Atrás un instante';
+
+  @override
+  String get videoStepForward => 'Adelante un instante';
+
+  @override
+  String get videoUnsupported => 'Este video está en un formato que el teléfono no reproduce.';
+
+  @override
+  String get checkCurrent => 'actual';
+
+  @override
+  String get docOpenInBrowser => 'Abrir en el navegador';
+
+  @override
+  String get viewerShareFailed => 'No se pudo compartir el archivo.';
+
+  @override
+  String get voicePlayFailed => 'No se pudo reproducir este audio.';
+
+  @override
+  String get viewerShare => 'Compartir';
+
+  @override
+  String get filterHorses => 'Caballos';
+
+  @override
+  String get filterHorsesHint => 'Marca los que quieres ver. Pasan los trabajos de cualquiera de ellos.';
+
+  @override
+  String filterHorsesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Listo ($count)', zero: 'Listo');
+    return '$_temp0';
+  }
 }

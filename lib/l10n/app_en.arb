@@ -561,5 +561,35 @@
   "assignCreatedDone": "Horse created and assigned",
   "helpWorkouts": "Here are your workouts, one per page, newest first. Swipe or use Previous and Next. Workout shows the track and the laps; Gallery, the photos, videos and voice notes; Details, the weather, the choices and the comments. Everything is saved on your phone and uploads by itself.",
   "workoutsOpen": "Workouts",
-  "horseSeeWorkouts": "See its workouts"
+  "horseSeeWorkouts": "See its workouts",
+  "videoExitFullScreen": "Exit full screen",
+  "videoFullScreen": "Full screen",
+  "videoLoadFailed": "The video could not be played.",
+  "videoMute": "Mute",
+  "videoUnmute": "Unmute",
+  "videoPause": "Pause",
+  "videoPlay": "Play",
+  "videoPosition": "Video position",
+  "videoRetry": "Retry",
+  "videoSpeed": "Speed",
+  "videoSpeedHint": "Slower to see every step.",
+  "videoSpeedNormal": "Normal",
+  "videoStepBack": "Back an instant",
+  "videoStepForward": "Forward an instant",
+  "videoUnsupported": "This video is in a format the phone cannot play.",
+  "checkCurrent": "current",
+  "docOpenInBrowser": "Open in the browser",
+  "viewerShareFailed": "The file could not be shared.",
+  "voicePlayFailed": "Couldn't play this audio.",
+  "viewerShare": "Share",
+  "filterHorses": "Horses",
+  "filterHorsesHint": "Check the ones you want to see. Workouts of any of them are shown.",
+  "filterHorsesDone": "{count, plural, =0{Done} other{Done ({count})}}",
+  "@filterHorsesDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

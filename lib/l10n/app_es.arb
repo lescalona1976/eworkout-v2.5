@@ -829,9 +829,23 @@
   "chronoStartAtWire": "En la raya",
   "chronoTrackWire": "Raya",
   "chronoWeatherCondition": "{code, select, thunderstorm{tormenta eléctrica} drizzle{llovizna} lightRain{lluvia ligera} sleet{aguanieve} rain{lluvia} snow{nieve} mist{neblina} fog{niebla} windy{ventoso} clear{despejado} partlyCloudy{parcialmente nublado} cloudy{nublado} overcast{cubierto} other{sin dato}}",
-  "@chronoWeatherCondition": {"description": "El código de clima que manda el API (GET /weather), con la tabla de la 1.0.", "placeholders": {"code": {"type": "String"}}},
+  "@chronoWeatherCondition": {
+    "description": "El código de clima que manda el API (GET /weather), con la tabla de la 1.0.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
   "chronoWindDirection": "{direction, select, N{N} NE{NE} E{E} SE{SE} S{S} SW{SO} W{O} NW{NO} other{—}}",
-  "@chronoWindDirection": {"description": "El rumbo del viento que manda el API, en 8 puntos.", "placeholders": {"direction": {"type": "String"}}},
+  "@chronoWindDirection": {
+    "description": "El rumbo del viento que manda el API, en 8 puntos.",
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
   "workoutsTitle": "Trabajos",
   "workoutsFilters": "Filtros",
   "workoutsHelp": "Ayuda de Trabajos",
@@ -841,13 +855,31 @@
   "workoutsClearFilters": "Limpiar filtros",
   "workoutTabWork": "Trabajo",
   "workoutTabGallery": "Galería · {count}",
-  "@workoutTabGallery": {"placeholders": {"count": {"type": "int"}}},
+  "@workoutTabGallery": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workoutTabData": "Datos",
   "galleryOpenFailed": "No se pudo abrir el archivo.",
   "workoutDistanceValue": "Distancia {start}",
-  "@workoutDistanceValue": {"placeholders": {"start": {"type": "String"}}},
+  "@workoutDistanceValue": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      }
+    }
+  },
   "workoutLapsCount": "{count, plural, =1{1 lapso} other{{count} lapsos}}",
-  "@workoutLapsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@workoutLapsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workoutNoLaps": "Este trabajo no tiene lapsos.",
   "lapsHeaderLap": "Lapso",
   "lapsHeaderPartial": "Parcial",
@@ -856,40 +888,112 @@
   "pagerPrevious": "Anterior",
   "pagerNext": "Siguiente",
   "pagerCount": "{index} de {total}",
-  "@pagerCount": {"placeholders": {"index": {"type": "int"}, "total": {"type": "int"}}},
+  "@pagerCount": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "workoutToday": "Hoy",
   "workoutYesterday": "Ayer",
   "workoutDateTime": "{date} · {time}",
-  "@workoutDateTime": {"placeholders": {"date": {"type": "String"}, "time": {"type": "String"}}},
+  "@workoutDateTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "workoutShare": "Compartir el trabajo",
   "workoutAssign": "Asignar",
   "workoutFavorite": "Favorito",
   "workoutPendingBadge": "Por subir",
   "workoutSession": "Sesión · {count} caballos",
-  "@workoutSession": {"placeholders": {"count": {"type": "int"}}},
+  "@workoutSession": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workoutSessionTitle": "Sesión compartida ({count})",
-  "@workoutSessionTitle": {"placeholders": {"count": {"type": "int"}}},
+  "@workoutSessionTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workoutSessionBody": "Cronometrados juntos · {date}",
-  "@workoutSessionBody": {"placeholders": {"date": {"type": "String"}}},
+  "@workoutSessionBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "workoutBlockedSince": "Bloqueado desde el {date}: ves los trabajos hasta esa fecha, sin cambios.",
-  "@workoutBlockedSince": {"placeholders": {"date": {"type": "String"}}},
+  "@workoutBlockedSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "galleryAdd": "Agregar",
   "galleryAddSoon": "Agregar archivos llega cuando la nube tenga dónde guardarlos. Los que ya existen se ven aquí.",
   "galleryGrid": "Cuadrícula",
   "galleryList": "Lista",
   "galleryAll": "Todo {count}",
-  "@galleryAll": {"placeholders": {"count": {"type": "int"}}},
+  "@galleryAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "galleryPhotos": "Fotos {count}",
-  "@galleryPhotos": {"placeholders": {"count": {"type": "int"}}},
+  "@galleryPhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "galleryVideos": "Videos {count}",
-  "@galleryVideos": {"placeholders": {"count": {"type": "int"}}},
+  "@galleryVideos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "galleryAudios": "Audios {count}",
-  "@galleryAudios": {"placeholders": {"count": {"type": "int"}}},
+  "@galleryAudios": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "galleryEmpty": "Este trabajo no tiene archivos.",
   "galleryAudioDuring": "Durante el trabajo",
   "galleryAudioAfter": "Después del trabajo",
   "galleryVoiceNote": "Nota {index}",
-  "@galleryVoiceNote": {"placeholders": {"index": {"type": "int"}}},
+  "@galleryVoiceNote": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
   "galleryOpen": "Abrir el archivo",
   "audiencePublic": "Público",
   "audienceTeam": "Equipo",
@@ -933,18 +1037,48 @@
   "shareMore": "Más información",
   "shareMoreHint": "Entrenador, jinete, tipo e hipódromo",
   "sharePhotos": "Fotos públicas ({count})",
-  "@sharePhotos": {"placeholders": {"count": {"type": "int"}}},
+  "@sharePhotos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareVideos": "Videos públicos ({count})",
-  "@shareVideos": {"placeholders": {"count": {"type": "int"}}},
+  "@shareVideos": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareAudios": "Notas de voz públicas ({count})",
-  "@shareAudios": {"placeholders": {"count": {"type": "int"}}},
+  "@shareAudios": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "shareNote": "Lo de equipo y lo privado nunca va por el enlace. El enlace se reutiliza.",
   "shareCopy": "Copiar",
   "shareSend": "Enviar",
   "shareCopied": "Enlace copiado",
   "shareNeedsNetwork": "Compartir necesita conexión.",
   "shareWorkoutText": "{horse} · {date} · {time}",
-  "@shareWorkoutText": {"placeholders": {"horse": {"type": "String"}, "date": {"type": "String"}, "time": {"type": "String"}}},
+  "@shareWorkoutText": {
+    "placeholders": {
+      "horse": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "filterTitle": "Filtrar trabajos",
   "filterHint": "Se combinan entre sí",
   "filterHorse": "Caballo",
@@ -958,10 +1092,22 @@
   "filterDate": "Fecha",
   "filterAlways": "Siempre",
   "filterDays": "{count} días",
-  "@filterDays": {"placeholders": {"count": {"type": "int"}}},
+  "@filterDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "filterClear": "Limpiar",
   "filterApply": "{count, plural, =0{Ningún trabajo} =1{Ver 1 trabajo} other{Ver {count} trabajos}}",
-  "@filterApply": {"placeholders": {"count": {"type": "int"}}},
+  "@filterApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "assignTitle": "Asignar caballo",
   "assignHint": "Tus caballos donde puedes cronometrar",
   "assignSearch": "Buscar caballo",
@@ -971,5 +1117,35 @@
   "assignCreatedDone": "Caballo creado y asignado",
   "helpWorkouts": "Aquí están tus trabajos, uno por página: el más nuevo primero. Desliza o usa Anterior y Siguiente. Trabajo muestra la pista y los lapsos; Galería, las fotos, los videos y las notas de voz; Datos, el clima, lo que se elige y los comentarios. Todo se guarda en tu teléfono y se sube solo.",
   "workoutsOpen": "Trabajos",
-  "horseSeeWorkouts": "Ver sus trabajos"
+  "horseSeeWorkouts": "Ver sus trabajos",
+  "videoExitFullScreen": "Salir de pantalla completa",
+  "videoFullScreen": "Pantalla completa",
+  "videoLoadFailed": "No se pudo reproducir el video.",
+  "videoMute": "Sin sonido",
+  "videoUnmute": "Con sonido",
+  "videoPause": "Pausa",
+  "videoPlay": "Reproducir",
+  "videoPosition": "Posición del video",
+  "videoRetry": "Reintentar",
+  "videoSpeed": "Velocidad",
+  "videoSpeedHint": "Más lento para ver cada paso.",
+  "videoSpeedNormal": "Normal",
+  "videoStepBack": "Atrás un instante",
+  "videoStepForward": "Adelante un instante",
+  "videoUnsupported": "Este video está en un formato que el teléfono no reproduce.",
+  "checkCurrent": "actual",
+  "docOpenInBrowser": "Abrir en el navegador",
+  "viewerShareFailed": "No se pudo compartir el archivo.",
+  "voicePlayFailed": "No se pudo reproducir este audio.",
+  "viewerShare": "Compartir",
+  "filterHorses": "Caballos",
+  "filterHorsesHint": "Marca los que quieres ver. Pasan los trabajos de cualquiera de ellos.",
+  "filterHorsesDone": "{count, plural, =0{Listo} other{Listo ({count})}}",
+  "@filterHorsesDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -249,10 +249,17 @@ enum DistanceBand { short, middle, gates }
 enum DateWindow { always, days7, days30, days90 }
 
 class WorkoutFilter {
-  const WorkoutFilter({this.idHorse, this.horseless = false, this.surface, this.band, this.window = DateWindow.always});
+  const WorkoutFilter({
+    this.idHorses = const {},
+    this.horseless = false,
+    this.surface,
+    this.band,
+    this.window = DateWindow.always,
+  });
 
-  // Un caballo, o «Sin caballo», o todos.
-  final String? idHorse;
+  // Varios caballos a la vez, y «Sin caballo» junto con ellos (Luis, 8-Dic: selección múltiple). Pasa el trabajo de
+  // cualquiera de los elegidos. Sin ninguno, todos.
+  final Set<String> idHorses;
   final bool horseless;
   final String? surface;
   final DistanceBand? band;
@@ -260,16 +267,16 @@ class WorkoutFilter {
 
   static const none = WorkoutFilter();
 
-  bool get isEmpty => idHorse == null && !horseless && surface == null && band == null && window == DateWindow.always;
+  bool get isEmpty => idHorses.isEmpty && !horseless && surface == null && band == null && window == DateWindow.always;
 
   WorkoutFilter copyWith({
-    Object? idHorse = _keep,
+    Set<String>? idHorses,
     bool? horseless,
     Object? surface = _keep,
     Object? band = _keep,
     DateWindow? window,
   }) => WorkoutFilter(
-    idHorse: idHorse == _keep ? this.idHorse : idHorse as String?,
+    idHorses: idHorses ?? this.idHorses,
     horseless: horseless ?? this.horseless,
     surface: surface == _keep ? this.surface : surface as String?,
     band: band == _keep ? this.band : band as DistanceBand?,
@@ -277,8 +284,10 @@ class WorkoutFilter {
   );
 
   bool matches(WorkoutItem item, DateTime now) {
-    if (idHorse != null && item.workout.idHorse != idHorse) return false;
-    if (horseless && !item.horseless) return false;
+    if (idHorses.isNotEmpty || horseless) {
+      final picked = item.horseless ? horseless : idHorses.contains(item.workout.idHorse);
+      if (!picked) return false;
+    }
     if (surface != null && item.workout.surface != surface) return false;
     if (band != null) {
       final furlongs = distanceFurlongs(item.workout.distance);

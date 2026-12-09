@@ -382,5 +382,13 @@ void main() {
       'w1',
     ]);
     expect(list.where((item) => const WorkoutFilter(band: DistanceBand.middle).matches(item, at)), hasLength(2));
+    // Varios caballos, y «Sin caballo» junto con ellos (Luis, 8-Dic).
+    final horse = list.firstWhere((item) => item.id == 'w1').workout.idHorse!;
+    ids(WorkoutFilter filter) => list.where((item) => filter.matches(item, at)).map((i) => i.id).toList()..sort();
+    expect(ids(WorkoutFilter(idHorses: {horse})), ['w1']);
+    expect(ids(WorkoutFilter(idHorses: {horse, 'otro'})), ['w1']);
+    expect(ids(WorkoutFilter(idHorses: {horse}, horseless: true)), ['w1', 'w2']);
+    expect(ids(const WorkoutFilter(idHorses: {'otro'})), isEmpty);
+    expect(const WorkoutFilter(idHorses: {'otro'}).isEmpty, isFalse);
   });
 }

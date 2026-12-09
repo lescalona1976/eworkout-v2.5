@@ -387,9 +387,6 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
         ],
       ),
     );
-    final pickedHorse = _filter.idHorse == null
-        ? null
-        : horses.where((entry) => entry.key == _filter.idHorse).map((entry) => entry.value).firstOrNull;
     return AppSheetBody(
       title: l10n.filterTitle,
       message: l10n.filterHint,
@@ -398,29 +395,29 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
         section(l10n.filterHorse, [
           AppChoiceChip(
             label: l10n.filterAll,
-            selected: _filter.idHorse == null && !_filter.horseless,
-            onTap: () => setState(() => _filter = _filter.copyWith(idHorse: null, horseless: false)),
+            selected: _filter.idHorses.isEmpty && !_filter.horseless,
+            onTap: () => setState(() => _filter = _filter.copyWith(idHorses: const {}, horseless: false)),
           ),
-          if (pickedHorse != null) AppChoiceChip(label: pickedHorse, selected: true, onTap: () {}),
+          // Los elegidos, cada uno con su chip: tocarlo lo quita.
+          for (final entry in horses)
+            if (_filter.idHorses.contains(entry.key))
+              AppChoiceChip(
+                label: entry.value,
+                selected: true,
+                onTap: () =>
+                    setState(() => _filter = _filter.copyWith(idHorses: {..._filter.idHorses}..remove(entry.key))),
+              ),
           AppChoiceChip(
             label: l10n.workoutNoHorse,
             selected: _filter.horseless,
-            onTap: () => setState(() => _filter = _filter.copyWith(idHorse: null, horseless: true)),
+            onTap: () => setState(() => _filter = _filter.copyWith(horseless: !_filter.horseless)),
           ),
           AppChoiceChip(
             label: l10n.filterPick,
             selected: false,
             onTap: () async {
-              final picked = await showWorkoutOptionSheet(
-                context,
-                title: l10n.filterHorse,
-                icon: Icons.search_rounded,
-                options: [for (final entry in horses) (entry.key, entry.value)],
-                current: _filter.idHorse ?? '',
-              );
-              if (picked != null && mounted) {
-                setState(() => _filter = _filter.copyWith(idHorse: picked, horseless: false));
-              }
+              final picked = await _showHorsesPickSheet(context, horses: horses, selected: _filter.idHorses);
+              if (picked != null && mounted) setState(() => _filter = _filter.copyWith(idHorses: picked));
             },
           ),
         ]),
@@ -490,6 +487,90 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
                       },
               ),
             ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+// Elegir varios caballos para el filtro (Luis, 8-Dic): la búsqueda arriba, cada caballo con su marca y «Listo (N)» fijo abajo.
+// Devuelve los elegidos; null si se cierra sin «Listo».
+Future<Set<String>?> _showHorsesPickSheet(
+  BuildContext context, {
+  required List<MapEntry<String, String>> horses,
+  required Set<String> selected,
+}) => showAppSheet<Set<String>>(
+  context: context,
+  builder: (_) => _HorsesPickSheet(horses: horses, selected: selected),
+);
+
+class _HorsesPickSheet extends StatefulWidget {
+  const _HorsesPickSheet({required this.horses, required this.selected});
+
+  final List<MapEntry<String, String>> horses;
+  final Set<String> selected;
+
+  @override
+  State<_HorsesPickSheet> createState() => _HorsesPickSheetState();
+}
+
+class _HorsesPickSheetState extends State<_HorsesPickSheet> {
+  final _search = TextEditingController();
+  late final Set<String> _picked = {...widget.selected};
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final query = _search.text.trim().toLowerCase();
+    final shown = widget.horses.where((entry) => entry.value.toLowerCase().contains(query)).toList();
+    return AppSheetBody(
+      title: l10n.filterHorses,
+      message: l10n.filterHorsesHint,
+      leading: const AppSheetIcon(Icons.checklist_rounded),
+      footer: Row(
+        children: [
+          Expanded(
+            child: AppButton(
+              label: l10n.filterClear,
+              icon: Icons.clear_all_rounded,
+              variant: AppButtonVariant.outline,
+              onPressed: _picked.isEmpty ? null : () => setState(_picked.clear),
+            ),
+          ),
+          const SizedBox(width: AppSpace.m),
+          Expanded(
+            child: AppButton(
+              label: l10n.filterHorsesDone(_picked.length),
+              icon: Icons.check_rounded,
+              onPressed: () => Navigator.of(context).pop(_picked),
+            ),
+          ),
+        ],
+      ),
+      children: [
+        AppSearchField(controller: _search, hint: l10n.assignSearch, onChanged: (_) => setState(() {})),
+        const SizedBox(height: AppSpace.m),
+        AppMenuGroup(
+          children: [
+            for (final entry in shown)
+              AppMenuRow(
+                icon: Icons.circle_outlined,
+                label: entry.value,
+                trailing: Icon(
+                  _picked.contains(entry.key) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                  color: _picked.contains(entry.key) ? colors.primary : colors.muted,
+                ),
+                onTap: () =>
+                    setState(() => _picked.contains(entry.key) ? _picked.remove(entry.key) : _picked.add(entry.key)),
+              ),
           ],
         ),
       ],

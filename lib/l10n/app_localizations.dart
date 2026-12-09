@@ -3415,6 +3415,144 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ver sus trabajos'**
   String get horseSeeWorkouts;
+
+  /// No description provided for @videoExitFullScreen.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir de pantalla completa'**
+  String get videoExitFullScreen;
+
+  /// No description provided for @videoFullScreen.
+  ///
+  /// In es, this message translates to:
+  /// **'Pantalla completa'**
+  String get videoFullScreen;
+
+  /// No description provided for @videoLoadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo reproducir el video.'**
+  String get videoLoadFailed;
+
+  /// No description provided for @videoMute.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin sonido'**
+  String get videoMute;
+
+  /// No description provided for @videoUnmute.
+  ///
+  /// In es, this message translates to:
+  /// **'Con sonido'**
+  String get videoUnmute;
+
+  /// No description provided for @videoPause.
+  ///
+  /// In es, this message translates to:
+  /// **'Pausa'**
+  String get videoPause;
+
+  /// No description provided for @videoPlay.
+  ///
+  /// In es, this message translates to:
+  /// **'Reproducir'**
+  String get videoPlay;
+
+  /// No description provided for @videoPosition.
+  ///
+  /// In es, this message translates to:
+  /// **'Posición del video'**
+  String get videoPosition;
+
+  /// No description provided for @videoRetry.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get videoRetry;
+
+  /// No description provided for @videoSpeed.
+  ///
+  /// In es, this message translates to:
+  /// **'Velocidad'**
+  String get videoSpeed;
+
+  /// No description provided for @videoSpeedHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Más lento para ver cada paso.'**
+  String get videoSpeedHint;
+
+  /// No description provided for @videoSpeedNormal.
+  ///
+  /// In es, this message translates to:
+  /// **'Normal'**
+  String get videoSpeedNormal;
+
+  /// No description provided for @videoStepBack.
+  ///
+  /// In es, this message translates to:
+  /// **'Atrás un instante'**
+  String get videoStepBack;
+
+  /// No description provided for @videoStepForward.
+  ///
+  /// In es, this message translates to:
+  /// **'Adelante un instante'**
+  String get videoStepForward;
+
+  /// No description provided for @videoUnsupported.
+  ///
+  /// In es, this message translates to:
+  /// **'Este video está en un formato que el teléfono no reproduce.'**
+  String get videoUnsupported;
+
+  /// No description provided for @checkCurrent.
+  ///
+  /// In es, this message translates to:
+  /// **'actual'**
+  String get checkCurrent;
+
+  /// No description provided for @docOpenInBrowser.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir en el navegador'**
+  String get docOpenInBrowser;
+
+  /// No description provided for @viewerShareFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo compartir el archivo.'**
+  String get viewerShareFailed;
+
+  /// No description provided for @voicePlayFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo reproducir este audio.'**
+  String get voicePlayFailed;
+
+  /// No description provided for @viewerShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir'**
+  String get viewerShare;
+
+  /// No description provided for @filterHorses.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballos'**
+  String get filterHorses;
+
+  /// No description provided for @filterHorsesHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Marca los que quieres ver. Pasan los trabajos de cualquiera de ellos.'**
+  String get filterHorsesHint;
+
+  /// No description provided for @filterHorsesDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Listo} other{Listo ({count})}}'**
+  String filterHorsesDone(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

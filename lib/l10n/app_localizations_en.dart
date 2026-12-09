@@ -1905,4 +1905,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get horseSeeWorkouts => 'See its workouts';
+
+  @override
+  String get videoExitFullScreen => 'Exit full screen';
+
+  @override
+  String get videoFullScreen => 'Full screen';
+
+  @override
+  String get videoLoadFailed => 'The video could not be played.';
+
+  @override
+  String get videoMute => 'Mute';
+
+  @override
+  String get videoUnmute => 'Unmute';
+
+  @override
+  String get videoPause => 'Pause';
+
+  @override
+  String get videoPlay => 'Play';
+
+  @override
+  String get videoPosition => 'Video position';
+
+  @override
+  String get videoRetry => 'Retry';
+
+  @override
+  String get videoSpeed => 'Speed';
+
+  @override
+  String get videoSpeedHint => 'Slower to see every step.';
+
+  @override
+  String get videoSpeedNormal => 'Normal';
+
+  @override
+  String get videoStepBack => 'Back an instant';
+
+  @override
+  String get videoStepForward => 'Forward an instant';
+
+  @override
+  String get videoUnsupported => 'This video is in a format the phone cannot play.';
+
+  @override
+  String get checkCurrent => 'current';
+
+  @override
+  String get docOpenInBrowser => 'Open in the browser';
+
+  @override
+  String get viewerShareFailed => 'The file could not be shared.';
+
+  @override
+  String get voicePlayFailed => 'Couldn\'t play this audio.';
+
+  @override
+  String get viewerShare => 'Share';
+
+  @override
+  String get filterHorses => 'Horses';
+
+  @override
+  String get filterHorsesHint => 'Check the ones you want to see. Workouts of any of them are shown.';
+
+  @override
+  String filterHorsesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: 'Done ($count)', zero: 'Done');
+    return '$_temp0';
+  }
 }
