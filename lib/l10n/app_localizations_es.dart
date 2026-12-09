@@ -1990,4 +1990,82 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorSessionCheck => 'No se pudo confirmar tu sesión con la nube. Intenta otra vez en un momento.';
+
+  @override
+  String get horseStatWorkouts => 'Trabajos';
+
+  @override
+  String get horseStatLast => 'Último trabajo';
+
+  @override
+  String horseStatBest(String distance) {
+    return 'Mejor $distance';
+  }
+
+  @override
+  String get horseStatNone => '—';
+
+  @override
+  String get horseGroupIdentity => 'Identidad';
+
+  @override
+  String get horseGroupPedigree => 'Pedigrí';
+
+  @override
+  String get horseGroupMeasures => 'Medidas';
+
+  @override
+  String get horseFieldWeight => 'Peso';
+
+  @override
+  String get horseFieldHeight => 'Alzada';
+
+  @override
+  String horseBirthAge(String date, String age) {
+    return '$date · $age';
+  }
+
+  @override
+  String horseWorkoutsAll(int count) {
+    return 'Todos · $count';
+  }
+
+  @override
+  String horseWorkoutsWithMedia(int count) {
+    return 'Con archivos · $count';
+  }
+
+  @override
+  String get horseWorkoutsNoMedia => 'Ningún trabajo de este caballo tiene archivos.';
+
+  @override
+  String horseScheduledTitle(String when) {
+    return 'Agendado · $when';
+  }
+
+  @override
+  String get horseWorkoutsEmptyTitle => 'Todavía no tiene trabajos';
+
+  @override
+  String get horseWorkoutsEmptyBody => 'Cronometra su primer trabajo y aparecerá aquí.';
+
+  @override
+  String get horseWorkoutsEmptyGuestTitle => 'Todavía no hay trabajos para ver';
+
+  @override
+  String get horseWorkoutsEmptyGuestBody => 'Aparecerán aquí cuando su Owner o su Trainer los cronometren.';
+
+  @override
+  String get horseWorkoutAdd => 'Agregar trabajo';
+
+  @override
+  String get horseWorkoutTotal => 'Total';
+
+  @override
+  String get horseWorkoutNew => 'Nuevo';
+
+  @override
+  String horseWorkoutOpen(String when) {
+    return 'Abrir el trabajo del $when';
+  }
 }

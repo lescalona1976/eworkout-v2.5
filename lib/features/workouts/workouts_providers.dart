@@ -63,6 +63,49 @@ final lastWorkoutByHorseProvider = Provider<Map<String, WorkoutItem>>((ref) {
   return byHorse;
 });
 
+// Los trabajos de un caballo, el más nuevo primero: la pestaña Trabajos de la ficha (entrega 3, Luis 9-Dic). Los mismos del
+// carrusel, así que tocar uno lo encuentra ahí.
+final horseWorkoutsProvider = Provider.family<AsyncValue<List<WorkoutItem>>, String>(
+  (ref, idHorse) => ref
+      .watch(workoutsProvider)
+      .whenData((list) => list.where((item) => item.workout.idHorse == idHorse && !item.horseless).toList()),
+);
+
+// Los agendados de un caballo, de hoy en adelante.
+final horseScheduledProvider = StreamProvider.family<List<WorkoutItem>, String>((ref, idHorse) {
+  final idUser = _me(ref);
+  if (idUser == null) return Stream.value(const []);
+  return ref.watch(workoutsRepositoryProvider).watchScheduled(idUser, idHorse, DateTime.now());
+});
+
+// Las tres cifras de la ficha (entrega 3): cuántos trabajos, el último y el mejor tiempo en la distancia más trabajada.
+class HorseWorkoutStats {
+  const HorseWorkoutStats({required this.count, this.last, this.bestMs, this.bestDistance});
+
+  final int count;
+  final DateTime? last;
+  final int? bestMs;
+  // La distancia corta de la mejor marca: «4F», «Gate A».
+  final String? bestDistance;
+
+  // [workouts] viene del más nuevo al más viejo. A igual número de trabajos, gana la distancia del más reciente.
+  static HorseWorkoutStats of(List<WorkoutItem> workouts, String Function(WorkoutItem item) distanceOf) {
+    if (workouts.isEmpty) return const HorseWorkoutStats(count: 0);
+    final byDistance = <String, List<WorkoutItem>>{};
+    for (final item in workouts) {
+      final distance = distanceOf(item);
+      if (distance.isEmpty || item.totalMs <= 0) continue;
+      byDistance.putIfAbsent(distance, () => []).add(item);
+    }
+    String? top;
+    for (final entry in byDistance.entries) {
+      if (top == null || entry.value.length > byDistance[top]!.length) top = entry.key;
+    }
+    final best = top == null ? null : byDistance[top]!.map((item) => item.totalMs).reduce((a, b) => a < b ? a : b);
+    return HorseWorkoutStats(count: workouts.length, last: workouts.first.date, bestMs: best, bestDistance: top);
+  }
+}
+
 // Los cambios del usuario: al teléfono ya, y la sincronía los sube en seguida.
 class WorkoutsActions {
   WorkoutsActions(this._ref);

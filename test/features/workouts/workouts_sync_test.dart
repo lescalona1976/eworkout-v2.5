@@ -12,6 +12,7 @@ import 'package:eworkout/features/horses/horses_repository.dart';
 import 'package:eworkout/features/horses/horses_sync.dart';
 import 'package:eworkout/features/workouts/workout_models.dart';
 import 'package:eworkout/features/workouts/workouts_api.dart';
+import 'package:eworkout/features/workouts/workouts_providers.dart';
 import 'package:eworkout/features/workouts/workouts_repository.dart';
 import 'package:eworkout/features/workouts/workouts_sync.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,6 +112,32 @@ void main() {
     expect(first.totalMs, 24400);
     expect(first.weather!.temperature, 22.5);
     expect(first.canEdit, isTrue);
+  });
+
+  test('la ficha (entrega 3): los agendados de hoy en adelante y las tres cifras del caballo', () async {
+    await seed([
+      workoutChange(id: 'w1', date: '2026-12-01T06:00:00'),
+      workoutChange(
+        id: 'w2',
+        date: '2026-12-07T06:00:00',
+        laps: const [
+          {'lap': 1, 'timeMs': 12000, 'totalMs': 12000, 'speedMph': 37.5},
+          {'lap': 2, 'timeMs': 11000, 'totalMs': 23000, 'speedMph': 40.9},
+        ],
+      ),
+      // Agendado para mañana: sale arriba en la lista.
+      workoutChange(id: 'w3', date: '2026-12-09T06:30:00', isCalendar: 1, laps: const []),
+      // Agendado viejo que nunca se ejecutó: no sale (162 así en la base de prueba).
+      workoutChange(id: 'w4', date: '2026-12-01T06:30:00', isCalendar: 1, laps: const []),
+    ]);
+    final scheduled = await workouts.watchScheduled('u1', 'h1', DateTime(2026, 12, 8, 10)).first;
+    expect(scheduled.map((item) => item.id), ['w3']);
+    final stats = HorseWorkoutStats.of(await visible(), (item) => item.workout.distance);
+    expect(stats.count, 2);
+    expect(stats.last, DateTime(2026, 12, 7, 6));
+    expect(stats.bestMs, 23000);
+    expect(stats.bestDistance, '05 Furlongs');
+    expect(HorseWorkoutStats.of(const [], (item) => '').bestMs, isNull);
   });
 
   test('ventana de quién ve: el Guest desde que entró; el bloqueado, hasta que lo bloquearon', () async {

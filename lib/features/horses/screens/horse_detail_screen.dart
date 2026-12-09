@@ -1,8 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-
-import '../../../app/router.dart';
 
 import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
@@ -19,6 +16,7 @@ import '../horse_actions.dart';
 import '../horse_labels.dart';
 import '../horse_models.dart';
 import '../horses_providers.dart';
+import '../widgets/horse_detail_parts.dart';
 import '../widgets/horse_widgets.dart';
 
 // La ficha del caballo (NUEVO; 360, 4.3; maqueta, entregas 1 y 2), la de eAuction (`hip_detail` con `AppCardTabs`): la cabecera
@@ -67,11 +65,7 @@ class _HorseDetailScreenState extends ConsumerState<HorseDetailScreen> {
                 children: [
                   AppBarBackButton(onPressed: () => Navigator.of(context).maybePop(), label: l10n.back),
                   const Spacer(),
-                  if (item != null && item.level.canSee) ...[
-                    HorseFavoriteButton(item: item),
-                    // La misma separación de los accesos directos: los botones no se tocan (Luis, 8-Dic).
-                    const SizedBox(width: AppSpace.m),
-                  ],
+                  // La estrella de favorito va sobre la portada (entrega 3, Luis 9-Dic).
                   if (item != null) ...[
                     AppIconButton(
                       icon: Icons.more_horiz_rounded,
@@ -127,38 +121,20 @@ class _Body extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, AppSpace.xl),
             children: [
-              Row(
-                children: [
-                  HorseAvatar(item: item, size: AppSize.horseAvatarHero),
-                  const SizedBox(width: AppSpace.m),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(horseName(l10n, item.name), style: AppText.headline.copyWith(color: colors.ink)),
-                        ),
-                        const SizedBox(height: AppSpace.xs),
-                        Wrap(
-                          spacing: AppSpace.xs,
-                          runSpacing: AppSpace.xs,
-                          children: [
-                            AccessBadge(level: item.level),
-                            if (item.quarantined || (item.pending && ref.watch(connectivityProvider).isDown))
-                              HorseTag(
-                                icon: item.quarantined ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
-                                label: l10n.horsePendingBadge,
-                                background: item.quarantined ? colors.errorContainer : colors.surfaceHigh,
-                                ink: item.quarantined ? colors.error : colors.ink,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
+              // La ficha de la entrega 3 (Luis, 9-Dic): portada, accesos directos, tres cifras y pestañas.
+              HorseCover(item: item),
+              if (item.quarantined || (item.pending && ref.watch(connectivityProvider).isDown)) ...[
+                const SizedBox(height: AppSpace.s),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: HorseTag(
+                    icon: item.quarantined ? Icons.error_outline_rounded : Icons.cloud_upload_outlined,
+                    label: l10n.horsePendingBadge,
+                    background: item.quarantined ? colors.errorContainer : colors.surfaceHigh,
+                    ink: item.quarantined ? colors.error : colors.ink,
                   ),
-                ],
-              ),
+                ),
+              ],
               if (shortcuts.isNotEmpty) ...[
                 const SizedBox(height: AppSpace.m),
                 // Una sola fila de botones de solo ícono, como en la tarjeta (Luis, 8-Dic).
@@ -177,6 +153,8 @@ class _Body extends ConsumerWidget {
                   ],
                 ),
               ],
+              const SizedBox(height: AppSpace.m),
+              HorseStatsRow(item: item, onOpenWorkouts: () => controller.animateTo(HorseTab.workouts.index)),
               const SizedBox(height: AppSpace.l),
               AppCardTabs(
                 labels: [l10n.horseTabData, l10n.horseWorkouts, l10n.horseTrends],
@@ -190,8 +168,8 @@ class _Body extends ConsumerWidget {
               ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) => switch (HorseTab.values[controller.index]) {
-                  HorseTab.data => _DataTab(item: item),
-                  HorseTab.workouts => _WorkoutsTab(item: item),
+                  HorseTab.data => HorseDataSections(item: item),
+                  HorseTab.workouts => HorseWorkoutsTab(item: item),
                   HorseTab.trends => _ComingTab(item: item, image: AppNavIcons.trends),
                 },
               ),
@@ -199,107 +177,6 @@ class _Body extends ConsumerWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _DataTab extends StatelessWidget {
-  const _DataTab({required this.item});
-
-  final HorseItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final horse = item.horse;
-    final dob = item.dob;
-    final age = item.ageAt(DateTime.now());
-    String? text(String? value) => (value ?? '').trim().isEmpty ? null : value!.trim();
-    String number(double value) => value == value.roundToDouble() ? value.toInt().toString() : value.toString();
-    final weightHeight = [
-      if (horse.weight != null) l10n.horseWeightValue(number(horse.weight!)),
-      if (horse.height != null) l10n.horseHeightValue(number(horse.height!)),
-    ].join(' · ');
-    final rows = <(String, String?)>[
-      (l10n.horseFieldGender, genderLabel(l10n, item.gender)),
-      (
-        l10n.horseFieldBirth,
-        dob == null ? null : l10n.horseBirthValue(shortDate(context, dob), age == null ? '' : l10n.horseAge(age)),
-      ),
-      (l10n.horseFieldCoat, coatLabel(l10n, item.coat)),
-      (l10n.horseFieldRegistration, text(horse.registrationNumber)),
-      (l10n.horseFieldSire, text(horse.sire)),
-      (l10n.horseFieldDame, text(horse.dame)),
-      // La raza no tiene campo en el formulario: se muestra si la base la trae (360, 4.4).
-      (l10n.horseFieldBreed, text(horse.breed)),
-      (l10n.horseFieldWeightHeight, weightHeight.isEmpty ? null : weightHeight),
-    ];
-    return Container(
-      decoration: BoxDecoration(
-        color: context.colors.card,
-        borderRadius: BorderRadius.circular(AppRadius.tile),
-        border: Border.all(color: context.colors.line),
-      ),
-      child: Column(
-        children: [
-          for (final (label, value) in rows)
-            if (value != null) _DataRow(label: label, value: value),
-        ],
-      ),
-    );
-  }
-}
-
-class _DataRow extends StatelessWidget {
-  const _DataRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.ms),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Text(label, style: AppText.small.copyWith(color: colors.muted)),
-          ),
-          const SizedBox(width: AppSpace.m),
-          Expanded(
-            flex: 2,
-            child: Text(value, style: AppText.body.copyWith(color: colors.ink)),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// Trabajos: el historial del caballo es el mismo carrusel, filtrado por él (doc 01, 8-Dic). El Guest ve desde cuándo los ve.
-class _WorkoutsTab extends StatelessWidget {
-  const _WorkoutsTab({required this.item});
-
-  final HorseItem item;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (item.level.limitedHistory && item.firstAccessAt != null) ...[
-          AppMessage(text: l10n.horseGuestNotice(shortDate(context, item.firstAccessAt!))),
-          const SizedBox(height: AppSpace.m),
-        ],
-        AppButton(
-          label: l10n.horseSeeWorkouts,
-          icon: Icons.keyboard_double_arrow_right_rounded,
-          onPressed: () => context.push(AppRoutes.workoutsOf(idHorse: item.id)),
-        ),
-      ],
     );
   }
 }

@@ -1153,5 +1153,72 @@
   "errorWorkoutNotFound": "Este trabajo todavía no está en la nube, o ya no existe. Si lo acabas de hacer, espera a que suba.",
   "errorForbidden": "No tienes permiso para hacer esto con este trabajo.",
   "errorAccessBlocked": "Tu acceso a este caballo está bloqueado.",
-  "errorSessionCheck": "No se pudo confirmar tu sesión con la nube. Intenta otra vez en un momento."
+  "errorSessionCheck": "No se pudo confirmar tu sesión con la nube. Intenta otra vez en un momento.",
+  "horseStatWorkouts": "Trabajos",
+  "horseStatLast": "Último trabajo",
+  "horseStatBest": "Mejor {distance}",
+  "@horseStatBest": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "horseStatNone": "—",
+  "horseGroupIdentity": "Identidad",
+  "horseGroupPedigree": "Pedigrí",
+  "horseGroupMeasures": "Medidas",
+  "horseFieldWeight": "Peso",
+  "horseFieldHeight": "Alzada",
+  "horseBirthAge": "{date} · {age}",
+  "@horseBirthAge": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "horseWorkoutsAll": "Todos · {count}",
+  "@horseWorkoutsAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "horseWorkoutsWithMedia": "Con archivos · {count}",
+  "@horseWorkoutsWithMedia": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "horseWorkoutsNoMedia": "Ningún trabajo de este caballo tiene archivos.",
+  "horseScheduledTitle": "Agendado · {when}",
+  "@horseScheduledTitle": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "horseWorkoutsEmptyTitle": "Todavía no tiene trabajos",
+  "horseWorkoutsEmptyBody": "Cronometra su primer trabajo y aparecerá aquí.",
+  "horseWorkoutsEmptyGuestTitle": "Todavía no hay trabajos para ver",
+  "horseWorkoutsEmptyGuestBody": "Aparecerán aquí cuando su Owner o su Trainer los cronometren.",
+  "horseWorkoutAdd": "Agregar trabajo",
+  "horseWorkoutTotal": "Total",
+  "horseWorkoutNew": "Nuevo",
+  "horseWorkoutOpen": "Abrir el trabajo del {when}",
+  "@horseWorkoutOpen": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  }
 }

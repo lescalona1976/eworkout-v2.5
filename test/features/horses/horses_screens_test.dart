@@ -184,9 +184,15 @@ void main() {
     expect(find.text(l10n.horseTabData), findsOneWidget);
     expect(find.text('Gran Viento'), findsOneWidget);
     expect(find.text('JC-2023-0412'), findsOneWidget);
+    // La pestaña Trabajos sin trabajos: el mensaje y «Agregar trabajo», que abre el cronómetro (entrega 3, Luis 9-Dic).
     await tester.tap(find.text(l10n.horseWorkouts));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.horseSeeWorkouts), findsOneWidget);
+    expect(find.text(l10n.horseWorkoutsEmptyTitle), findsOneWidget);
+    await tester.ensureVisible(find.text(l10n.horseWorkoutAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.horseWorkoutAdd));
+    await tester.pumpAndSettle();
+    expect(location(tester).path, '/chronometer');
   });
 
   testWidgets('la ficha del Guest: sin accesos directos, con el aviso de su fecha; abrirla limpia «Nuevo»', (
@@ -226,7 +232,7 @@ void main() {
       await openHorses(tester, extraOverrides: [horseHasWorkoutsProvider.overrideWith((ref, id) => true)]);
       await tapAndWait(tester, shortcutIn('Luna Tormenta', l10n.horseTrain));
       expect(location(tester).toString(), '/horses/h1?tab=workouts');
-      expect(find.text(l10n.horseSeeWorkouts), findsOneWidget);
+      expect(find.text(l10n.horseWorkoutsEmptyTitle), findsOneWidget);
 
       await tester.tap(find.bySemanticsLabel(l10n.back).first);
       await tester.pumpAndSettle();

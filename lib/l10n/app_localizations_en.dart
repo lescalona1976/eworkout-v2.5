@@ -1996,4 +1996,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorSessionCheck => 'Your session couldn\'t be confirmed with the cloud. Try again in a moment.';
+
+  @override
+  String get horseStatWorkouts => 'Workouts';
+
+  @override
+  String get horseStatLast => 'Last workout';
+
+  @override
+  String horseStatBest(String distance) {
+    return 'Best $distance';
+  }
+
+  @override
+  String get horseStatNone => '—';
+
+  @override
+  String get horseGroupIdentity => 'Identity';
+
+  @override
+  String get horseGroupPedigree => 'Pedigree';
+
+  @override
+  String get horseGroupMeasures => 'Measurements';
+
+  @override
+  String get horseFieldWeight => 'Weight';
+
+  @override
+  String get horseFieldHeight => 'Height';
+
+  @override
+  String horseBirthAge(String date, String age) {
+    return '$date · $age';
+  }
+
+  @override
+  String horseWorkoutsAll(int count) {
+    return 'All · $count';
+  }
+
+  @override
+  String horseWorkoutsWithMedia(int count) {
+    return 'With files · $count';
+  }
+
+  @override
+  String get horseWorkoutsNoMedia => 'None of this horse\'s workouts have files.';
+
+  @override
+  String horseScheduledTitle(String when) {
+    return 'Scheduled · $when';
+  }
+
+  @override
+  String get horseWorkoutsEmptyTitle => 'No workouts yet';
+
+  @override
+  String get horseWorkoutsEmptyBody => 'Time its first workout and it will show up here.';
+
+  @override
+  String get horseWorkoutsEmptyGuestTitle => 'No workouts to see yet';
+
+  @override
+  String get horseWorkoutsEmptyGuestBody => 'They will show up here when its Owner or Trainer times them.';
+
+  @override
+  String get horseWorkoutAdd => 'Add workout';
+
+  @override
+  String get horseWorkoutTotal => 'Total';
+
+  @override
+  String get horseWorkoutNew => 'New';
+
+  @override
+  String horseWorkoutOpen(String when) {
+    return 'Open the workout of $when';
+  }
 }

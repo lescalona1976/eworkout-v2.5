@@ -3589,6 +3589,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo confirmar tu sesión con la nube. Intenta otra vez en un momento.'**
   String get errorSessionCheck;
+
+  /// No description provided for @horseStatWorkouts.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos'**
+  String get horseStatWorkouts;
+
+  /// No description provided for @horseStatLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último trabajo'**
+  String get horseStatLast;
+
+  /// No description provided for @horseStatBest.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor {distance}'**
+  String horseStatBest(String distance);
+
+  /// No description provided for @horseStatNone.
+  ///
+  /// In es, this message translates to:
+  /// **'—'**
+  String get horseStatNone;
+
+  /// No description provided for @horseGroupIdentity.
+  ///
+  /// In es, this message translates to:
+  /// **'Identidad'**
+  String get horseGroupIdentity;
+
+  /// No description provided for @horseGroupPedigree.
+  ///
+  /// In es, this message translates to:
+  /// **'Pedigrí'**
+  String get horseGroupPedigree;
+
+  /// No description provided for @horseGroupMeasures.
+  ///
+  /// In es, this message translates to:
+  /// **'Medidas'**
+  String get horseGroupMeasures;
+
+  /// No description provided for @horseFieldWeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Peso'**
+  String get horseFieldWeight;
+
+  /// No description provided for @horseFieldHeight.
+  ///
+  /// In es, this message translates to:
+  /// **'Alzada'**
+  String get horseFieldHeight;
+
+  /// No description provided for @horseBirthAge.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · {age}'**
+  String horseBirthAge(String date, String age);
+
+  /// No description provided for @horseWorkoutsAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos · {count}'**
+  String horseWorkoutsAll(int count);
+
+  /// No description provided for @horseWorkoutsWithMedia.
+  ///
+  /// In es, this message translates to:
+  /// **'Con archivos · {count}'**
+  String horseWorkoutsWithMedia(int count);
+
+  /// No description provided for @horseWorkoutsNoMedia.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún trabajo de este caballo tiene archivos.'**
+  String get horseWorkoutsNoMedia;
+
+  /// No description provided for @horseScheduledTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendado · {when}'**
+  String horseScheduledTitle(String when);
+
+  /// No description provided for @horseWorkoutsEmptyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no tiene trabajos'**
+  String get horseWorkoutsEmptyTitle;
+
+  /// No description provided for @horseWorkoutsEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cronometra su primer trabajo y aparecerá aquí.'**
+  String get horseWorkoutsEmptyBody;
+
+  /// No description provided for @horseWorkoutsEmptyGuestTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Todavía no hay trabajos para ver'**
+  String get horseWorkoutsEmptyGuestTitle;
+
+  /// No description provided for @horseWorkoutsEmptyGuestBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Aparecerán aquí cuando su Owner o su Trainer los cronometren.'**
+  String get horseWorkoutsEmptyGuestBody;
+
+  /// No description provided for @horseWorkoutAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar trabajo'**
+  String get horseWorkoutAdd;
+
+  /// No description provided for @horseWorkoutTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get horseWorkoutTotal;
+
+  /// No description provided for @horseWorkoutNew.
+  ///
+  /// In es, this message translates to:
+  /// **'Nuevo'**
+  String get horseWorkoutNew;
+
+  /// No description provided for @horseWorkoutOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir el trabajo del {when}'**
+  String horseWorkoutOpen(String when);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

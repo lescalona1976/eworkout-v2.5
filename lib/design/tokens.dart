@@ -10,6 +10,11 @@ abstract final class AppPalette {
   static const gold = Color(0xFFDAA520);
 
   static const white = Color(0xFFFFFFFF);
+  // La portada de la ficha del caballo (maqueta entrega 3): la sombra de abajo, donde va el nombre, y el fondo de la estrella.
+  static const coverShade = Color(0xB8000000);
+  static const coverGlass = Color(0x61000000);
+  // La silueta del caballo de Karelis sobre la portada sin foto.
+  static const coverSilhouette = Color(0x38FFFFFF);
   static const black = Color(0xFF000000);
 
   // La sombra detrás de una hoja abierta.
@@ -386,6 +391,8 @@ abstract final class AppRadius {
   static const navBar = 20.0;
   static const sheet = 24.0;
   static const pill = 999.0;
+  // La portada de la ficha del caballo (maqueta entrega 3).
+  static const cover = 18.0;
   // Las esquinas de abajo de la barra de arriba de una pestaña (eAuction, la 1.0: 12,5; maqueta de Más).
   static const bar = 12.5;
 }
@@ -480,6 +487,15 @@ abstract final class AppSize {
   static const accentBorder = 3.0;
   static const horseAvatar = 54.0;
   static const horseAvatarHero = 72.0;
+  // La ficha del caballo, entrega 3 (Luis, 9-Dic): la portada, el ícono de cada dato y la marca del pedigrí.
+  static const horseCover = 206.0;
+  static const horseCoverSilhouette = 150.0;
+  static const factIcon = 32.0;
+  static const pedigreeMark = 44.0;
+  // La fila compacta de un trabajo: el día a la izquierda y el punto de «nuevo».
+  static const dayBadgeWidth = 44.0;
+  static const dayBadgeHeight = 48.0;
+  static const newDot = 9.0;
   // El calendario de la hoja de la fecha de nacimiento.
   static const datePickerHeight = 340.0;
 }

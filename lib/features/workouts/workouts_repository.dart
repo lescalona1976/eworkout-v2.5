@@ -138,6 +138,27 @@ class WorkoutsRepository {
           ..sort(newestFirst),
   );
 
+  // Los agendados de un caballo de hoy en adelante, el más próximo primero (ficha, entrega 3, Luis 9-Dic): con la marca de
+  // agendado y sin lapsos. Los viejos que nunca se ejecutaron (162 en la base de prueba) no se muestran.
+  Stream<List<WorkoutItem>> watchScheduled(String idUser, String idHorse, DateTime today) {
+    final query = _joined(idUser)
+      ..where(
+        db.workoutTable.idHorse.equals(idHorse) &
+            db.workoutTable.isCalendar.equals(true) &
+            db.workoutTable.laps.equals('[]'),
+      );
+    final from = DateTime(today.year, today.month, today.day);
+    return query.watch().map(
+      (rows) =>
+          rows
+              .map((row) => _item(row, idUser))
+              .whereType<WorkoutItem>()
+              .where((item) => !(item.date?.isBefore(from) ?? true))
+              .toList()
+            ..sort((a, b) => dbDateTime(a.workout.date).compareTo(dbDateTime(b.workout.date))),
+    );
+  }
+
   Stream<WorkoutItem?> watchWorkout(String idUser, String id) {
     final query = _joined(idUser)..where(db.workoutTable.id.equals(id));
     return query.watch().map((rows) => rows.isEmpty ? null : _item(rows.first, idUser));
