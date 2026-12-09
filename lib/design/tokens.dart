@@ -43,6 +43,9 @@ abstract final class AppPalette {
   // El velo del login sobre la foto (maqueta 4): el degradado de eAuction en el oscuro cálido del dorado.
   static const veilTop = Color(0x595C4300);
   static const veilMiddle = Color(0x8C17130B);
+  // Grabar una nota de voz (eAuction 2.0, `voice_widgets.dart`): el rojo del botón que late y su halo.
+  static const record = Color(0xFFD92D20);
+  static const recordGlow = Color(0x73D92D20);
   static const veilBottom = Color(0xEB17130B);
   // La sombra del logo grande.
   static const shadow = Color(0x73000000);
@@ -437,6 +440,12 @@ abstract final class AppSize {
   static const iconXxl = 40.0;
   static const playSmall = 40.0;
   static const levelBar = 4.0;
+  // La grabación (maqueta de archivos, cuadro 6): el botón que late, su halo, y el nivel de la voz con sus barras.
+  static const recordPulse = 96.0;
+  static const recordPulseSpread = 18.0;
+  static const levelMeter = 34.0;
+  static const levelGap = 1.5;
+  static const iconJumbo = 44.0;
   // El ícono de una pantalla sin datos, sin red o con error (`AppStateMessage`), el de eAuction.
   static const emptyIcon = 40.0;
   // Objetivo táctil mínimo y alto del botón grande.
@@ -555,6 +564,10 @@ abstract final class AppDuration {
   static const networkBackNotice = Duration(seconds: 3);
   // El arranque dura al menos 2 s (eAuction, Luis 10-Nov: con 1 el logo se veía cortado).
   static const splashMinimum = Duration(seconds: 2);
+  // El latido del botón de grabar (eAuction).
+  static const recordPulse = Duration(milliseconds: 1600);
+  // El tope de una nota de voz (eAuction, 12-Nov): una grabación olvidada no llena el teléfono.
+  static const voiceNoteMax = Duration(minutes: 10);
   // El paso de una página de la bienvenida a la siguiente.
   static const page = Duration(milliseconds: 300);
   // El aviso corto (`showAppToast`), el de eAuction: se va solo, o se queda más con «OK» si explica algo.

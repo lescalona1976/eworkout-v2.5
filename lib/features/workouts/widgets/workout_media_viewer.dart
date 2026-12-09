@@ -199,7 +199,26 @@ class _WorkoutAudioListState extends State<WorkoutAudioList> {
   @override
   void initState() {
     super.initState();
+    _syncPlayers();
+  }
+
+  // Una nota que termina de subir aparece en la lista: lleva su reproductor. La que se quitó, suelta el suyo.
+  @override
+  void didUpdateWidget(WorkoutAudioList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncPlayers();
+  }
+
+  void _syncPlayers() {
+    final urls = {for (final file in widget.files) file.url};
+    for (final url in _players.keys.where((url) => !urls.contains(url)).toList()) {
+      final player = _players.remove(url)!..removeListener(_changed);
+      WidgetsBinding.instance.addPostFrameCallback((_) => player.dispose());
+      _failed.remove(url);
+      if (_current == url) _current = null;
+    }
     for (final file in widget.files) {
+      if (_players.containsKey(file.url)) continue;
       final player = VideoPlayerController.networkUrl(Uri.parse(file.url));
       _players[file.url] = player;
       player.addListener(_changed);

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
@@ -8,6 +9,7 @@ import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
 import 'package:eworkout/core/storage/legacy_v231.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
+import 'package:eworkout/features/audio/voice_recorder.dart';
 
 // Dobles de prueba, los de eAuction (`test/helpers/fakes.dart`): el teléfono (almacenamiento, aparato, biometría) y el API, sin red
 // ni plugins.
@@ -187,4 +189,47 @@ class FakeLegacyReader implements LegacyReader {
 
   @override
   Future<String?> read(String key) async => values[key];
+}
+
+// El micrófono de las pruebas: «graba» unos bytes en la ruta pedida y avisa lo que le hicieron.
+class FakeVoiceRecorder implements VoiceRecorder {
+  FakeVoiceRecorder({this.permission = true});
+
+  final bool permission;
+  String? path;
+  bool stopped = false;
+  bool cancelled = false;
+  bool disposed = false;
+  final interruptionsController = StreamController<void>.broadcast();
+
+  @override
+  Future<bool> hasPermission() async => permission;
+
+  @override
+  Future<void> start(String path) async {
+    this.path = path;
+    File(path).writeAsBytesSync(List.filled(640, 3));
+  }
+
+  @override
+  Future<String?> stop() async {
+    stopped = true;
+    return path;
+  }
+
+  @override
+  Future<void> cancel() async {
+    cancelled = true;
+    final file = File(path ?? '');
+    if (file.existsSync()) file.deleteSync();
+  }
+
+  @override
+  Stream<double> levels() => Stream.value(0.5);
+
+  @override
+  Stream<void> interruptions() => interruptionsController.stream;
+
+  @override
+  Future<void> dispose() async => disposed = true;
 }

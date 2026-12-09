@@ -2080,6 +2080,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voicePlayFailed => 'Couldn\'t play this audio.';
 
   @override
+  String get galleryRecordVoice => 'Record voice note';
+
+  @override
+  String get voiceRecording => 'Recording';
+
+  @override
+  String get voiceRecordingHint =>
+      'Tap the button or “Done” to finish. If a call comes in, what you recorded so far is kept.';
+
+  @override
+  String get voiceStop => 'Stop recording';
+
+  @override
+  String get voiceDiscard => 'Discard';
+
+  @override
+  String get voiceDone => 'Done';
+
+  @override
+  String voiceOfMax(String max) {
+    return 'of $max';
+  }
+
+  @override
+  String get voiceMicTitle => 'Microphone needed';
+
+  @override
+  String get voiceMicHint =>
+      'To record voice notes, Equitime Chronometer needs the microphone. You can allow it in your phone\'s settings.';
+
+  @override
+  String get voiceOpenSettings => 'Open settings';
+
+  @override
+  String get voiceStartFailed => 'Couldn\'t start recording. Please try again.';
+
+  @override
+  String get voiceLimitReached => 'The note reached 10 minutes and was saved.';
+
+  @override
+  String get voiceSaved => 'Voice note saved.';
+
+  @override
+  String get voiceDiscarded => 'Voice note discarded.';
+
+  @override
   String get viewerShare => 'Share';
 
   @override

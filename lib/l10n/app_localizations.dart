@@ -3692,6 +3692,90 @@ abstract class AppLocalizations {
   /// **'No se pudo reproducir este audio.'**
   String get voicePlayFailed;
 
+  /// No description provided for @galleryRecordVoice.
+  ///
+  /// In es, this message translates to:
+  /// **'Grabar nota de voz'**
+  String get galleryRecordVoice;
+
+  /// No description provided for @voiceRecording.
+  ///
+  /// In es, this message translates to:
+  /// **'Grabando'**
+  String get voiceRecording;
+
+  /// No description provided for @voiceRecordingHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca el botón o «Listo» para terminar. Si entra una llamada, se guarda lo grabado hasta ahí.'**
+  String get voiceRecordingHint;
+
+  /// No description provided for @voiceStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminar de grabar'**
+  String get voiceStop;
+
+  /// No description provided for @voiceDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get voiceDiscard;
+
+  /// No description provided for @voiceDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get voiceDone;
+
+  /// No description provided for @voiceOfMax.
+  ///
+  /// In es, this message translates to:
+  /// **'de {max}'**
+  String voiceOfMax(String max);
+
+  /// No description provided for @voiceMicTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el micrófono'**
+  String get voiceMicTitle;
+
+  /// No description provided for @voiceMicHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Para grabar notas de voz, Equitime Chronometer necesita usar el micrófono. Puedes darle permiso en los ajustes del teléfono.'**
+  String get voiceMicHint;
+
+  /// No description provided for @voiceOpenSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir ajustes'**
+  String get voiceOpenSettings;
+
+  /// No description provided for @voiceStartFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo empezar a grabar. Prueba de nuevo.'**
+  String get voiceStartFailed;
+
+  /// No description provided for @voiceLimitReached.
+  ///
+  /// In es, this message translates to:
+  /// **'La nota llegó a 10 minutos y se guardó.'**
+  String get voiceLimitReached;
+
+  /// No description provided for @voiceSaved.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota de voz guardada.'**
+  String get voiceSaved;
+
+  /// No description provided for @voiceDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota de voz descartada.'**
+  String get voiceDiscarded;
+
   /// No description provided for @viewerShare.
   ///
   /// In es, this message translates to:

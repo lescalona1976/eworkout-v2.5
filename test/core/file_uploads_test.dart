@@ -441,4 +441,42 @@ void main() {
     await queue.allowCellular(row.id);
     expect((await rows()).single.allowCellular, isTrue);
   });
+
+  test('la nota de voz: lo grabado se mueve a la cola, y la confirmación lleva quién la ve y su momento', () async {
+    await workouts.applyServer('u1', workoutView());
+    final recording = File(await queue.newRecordingPath());
+    expect(recording.path, contains('/grabando/'));
+    await recording.writeAsBytes(List.filled(500, 2));
+    await queue.addFile(
+      idUser: 'u1',
+      idWorkout: 'w1',
+      source: recording,
+      contentType: 'audio/mp4',
+      extension: 'm4a',
+      audience: 'public',
+      moment: 'after',
+      move: true,
+    );
+    expect(recording.existsSync(), isFalse);
+    // Grabar la siguiente limpia lo que haya quedado de una grabación cortada.
+    final orphan = File(await queue.newRecordingPath())..writeAsBytesSync([1]);
+    await queue.newRecordingPath();
+    expect(orphan.existsSync(), isFalse);
+
+    const audioUrl = 'https://bucket.test/app/k/workout/nota.m4a';
+    api.on('POST /files/uploads', [FakeReply(201, _permit(url: audioUrl))]);
+    bucket.on('PUT $audioUrl', [FakeReply(200, Uint8List(0))]);
+    api.on('POST /files/uploads/complete', [
+      FakeReply(
+        200,
+        viewWithMedia([
+          {'type': 'audio/mp4', 'filename': 'app/k/workout/nota.m4a', 'moment': 'after', 'audience': 'public'},
+        ]),
+      ),
+    ]);
+    expect((await engine.flush('u1')).sent, 1);
+    expect(body(api, 'POST /files/uploads')['contentType'], 'audio/mp4');
+    expect(body(api, 'POST /files/uploads/complete'), {'ticket': 'ticket-1', 'audience': 'public', 'moment': 'after'});
+    expect(await rows(), isEmpty);
+  });
 }

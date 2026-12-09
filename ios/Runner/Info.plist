@@ -11,7 +11,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Equitime Chronometer uses the camera so you can take photos for your profile and your horses, and photos and videos of your workouts.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Equitime Chronometer uses the microphone to record the sound of the videos you take of your workouts.</string>
+	<string>Equitime Chronometer uses the microphone to record voice notes and the sound of the videos you take of your workouts.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Equitime Chronometer lets you choose photos for your profile and your horses, and photos and videos for your workouts, from your library.</string>
 	<key>CFBundleDisplayName</key>

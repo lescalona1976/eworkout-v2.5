@@ -110,12 +110,14 @@ class _WorkoutGalleryTabState extends ConsumerState<WorkoutGalleryTab> {
             ],
           ),
           const SizedBox(height: AppSpace.m),
-          if (audiosOnly)
+          if (audiosOnly) ...[
+            // Las notas que esperan subir, arriba, con su estado; las subidas, en sus dos grupos.
+            for (final file in shownUploads) _PendingRow(item: item, file: file, wifi: wifi),
             WorkoutAudioList(
               files: shown,
               tagOf: (file) => _AudienceTag(audience: file.audience),
-            )
-          else if (_grid)
+            ),
+          ] else if (_grid)
             GridView.count(
               crossAxisCount: 2,
               shrinkWrap: true,

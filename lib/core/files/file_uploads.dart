@@ -91,6 +91,9 @@ class FileUploads {
   final String Function() _newId;
 
   static const folder = 'pendientes';
+  // Donde graba la nota de voz mientras dura: al guardarla, pasa a `pendientes/`; si la app se cierra a medias, se limpia al
+  // grabar la siguiente.
+  static const recordingFolder = 'grabando';
 
   Future<String> _absolute(String relative) async => '${(await documents()).path}/$relative';
 
@@ -175,12 +178,18 @@ class FileUploads {
     required String extension,
     required String audience,
     String? moment,
+    bool move = false,
   }) async {
     final id = _newId();
     final relative = '$folder/$id.$extension';
     final target = File(await _absolute(relative));
     await target.parent.create(recursive: true);
-    await source.copy(target.path);
+    // Lo grabado ya es de la app: se mueve. Lo elegido del teléfono se copia.
+    if (move) {
+      await source.rename(target.path);
+    } else {
+      await source.copy(target.path);
+    }
     final size = await target.length();
     final row = FileUploadTableCompanion.insert(
       id: id,
@@ -197,6 +206,14 @@ class FileUploads {
     );
     await db.into(db.fileUploadTable).insert(row);
     return (db.select(db.fileUploadTable)..where((r) => r.id.equals(id))).getSingle();
+  }
+
+  // Dónde grabar una nota de voz nueva. Lo que quedó de una grabación cortada (la app se cerró) se borra antes.
+  Future<String> newRecordingPath() async {
+    final dir = Directory(await _absolute(recordingFolder));
+    if (await dir.exists()) await dir.delete(recursive: true);
+    await dir.create(recursive: true);
+    return '${dir.path}/${_newId()}.m4a';
   }
 
   // Quitar un archivo del trabajo: lo que espera se olvida con su archivo; lo que ya está en la nube espera la red para

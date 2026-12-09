@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/files/file_uploads.dart';
+import '../../core/platform/app_settings.dart';
 import '../../core/session/session_controller.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_menu.dart';
@@ -13,6 +15,9 @@ import '../../design/widgets/app_segmented.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
+import '../audio/voice_recorder.dart';
+import '../horses/horse_labels.dart';
+import 'widgets/voice_note_recording.dart';
 import 'workout_labels.dart';
 import 'workout_models.dart';
 
@@ -22,6 +27,9 @@ import 'workout_models.dart';
 enum GallerySource { photo, video, phone }
 
 // Lo que se puede subir y su tope (04 §4.6; 360_ARCHIVOS, P6 y P7). El tipo sale de los bytes, nunca del nombre.
+// El tipo que el API firma para el m4a que graba `record` (eAuction).
+const voiceNoteContentType = 'audio/mp4';
+
 abstract final class GalleryLimits {
   static const photoBytes = 25 * 1024 * 1024;
   static const videoBytes = 500 * 1024 * 1024;
@@ -54,30 +62,115 @@ abstract final class GalleryLimits {
   return null;
 }
 
-// La hoja «Agregar» (cuadro 5): tomar foto, grabar video o elegir del teléfono, y quién lo ve con «Equipo» marcado (N4).
-// «Privado» no se ofrece mientras el bucket sea público y conviva la 2.3.1 (doc 01, 8-Dic; 360_ARCHIVOS, P12).
-Future<({GallerySource source, MediaAudience audience})?> showAddToGallerySheet(BuildContext context) =>
-    showAppSheet<({GallerySource source, MediaAudience audience})>(context: context, builder: (_) => const _AddSheet());
+// La hoja «Agregar» (cuadro 5): tomar foto, grabar video, grabar una nota de voz o elegir del teléfono, y quién lo ve con
+// «Equipo» marcado (N4). «Privado» no se ofrece mientras el bucket sea público y conviva la 2.3.1 (doc 01, 8-Dic; P12).
+// La nota de voz se graba en la misma hoja (cuadro 6) y se entrega con [onVoiceNote], que sigue vivo aunque la hoja se cierre.
+Future<({GallerySource source, MediaAudience audience})?> showAddToGallerySheet(
+  BuildContext context, {
+  required String subtitle,
+  required VoiceNoteSaved onVoiceNote,
+}) => showAppSheet<({GallerySource source, MediaAudience audience})>(
+  context: context,
+  builder: (_) => _AddSheet(subtitle: subtitle, onVoiceNote: onVoiceNote),
+);
 
-class _AddSheet extends StatefulWidget {
-  const _AddSheet();
+// Lo grabado (su ruta), quién lo ve y si llegó al tope; null si se descartó.
+typedef VoiceNoteSaved = void Function(String? path, MediaAudience audience, {required bool reachedLimit});
+
+enum _AddStep { menu, recording, microphone }
+
+class _AddSheet extends ConsumerStatefulWidget {
+  const _AddSheet({required this.subtitle, required this.onVoiceNote});
+
+  final String subtitle;
+  final VoiceNoteSaved onVoiceNote;
 
   @override
-  State<_AddSheet> createState() => _AddSheetState();
+  ConsumerState<_AddSheet> createState() => _AddSheetState();
 }
 
-class _AddSheetState extends State<_AddSheet> {
+class _AddSheetState extends ConsumerState<_AddSheet> {
   MediaAudience _audience = MediaAudience.team;
+  _AddStep _step = _AddStep.menu;
+  bool _starting = false;
+  String? _notice;
+  VoiceRecorder? _recorder;
+  String? _path;
+
+  // Pide el micrófono y arranca. Sin permiso, la hoja lleva a los ajustes; si no arranca, lo dice aquí mismo.
+  Future<void> _startVoice() async {
+    if (_starting) return;
+    setState(() {
+      _starting = true;
+      _notice = null;
+    });
+    final failed = AppLocalizations.of(context).voiceStartFailed;
+    final queue = ref.read(fileUploadsProvider);
+    final recorder = ref.read(voiceRecorderProvider)();
+    try {
+      if (!await recorder.hasPermission()) {
+        await recorder.dispose();
+        if (mounted) setState(() => _step = _AddStep.microphone);
+        return;
+      }
+      final path = await queue.newRecordingPath();
+      await recorder.start(path);
+      if (!mounted) {
+        await recorder.cancel();
+        await recorder.dispose();
+        return;
+      }
+      setState(() {
+        _recorder = recorder;
+        _path = path;
+        _step = _AddStep.recording;
+      });
+    } catch (error) {
+      debugPrint('addToGallery.voice => $error');
+      await recorder.dispose();
+      if (mounted) setState(() => _notice = failed);
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
+
+  void _voiceFinished(String? path, {required bool reachedLimit}) {
+    widget.onVoiceNote(path, _audience, reachedLimit: reachedLimit);
+    // Si la hoja ya se cerró (tocar fuera, salir), no hay nada que cerrar.
+    if (mounted) Navigator.of(context).pop();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    switch (_step) {
+      case _AddStep.recording:
+        return VoiceNoteRecording(
+          recorder: _recorder!,
+          path: _path!,
+          subtitle: widget.subtitle,
+          onFinished: _voiceFinished,
+        );
+      case _AddStep.microphone:
+        return VoiceMicrophoneMissing(
+          onOpenSettings: () {
+            Navigator.of(context).pop();
+            ref.read(appSettingsProvider)();
+          },
+        );
+      case _AddStep.menu:
+        break;
+    }
     void pick(GallerySource source) => Navigator.of(context).pop((source: source, audience: _audience));
     return AppSheetBody(
       title: l10n.galleryAddTitle,
       leading: const AppSheetIcon(Icons.add_rounded),
       message: l10n.galleryAddHint,
       children: [
+        if (_notice case final notice?) ...[
+          AppMessage(text: notice, kind: AppMessageKind.error),
+          const SizedBox(height: AppSpace.m),
+        ],
         AppMenuGroup(
           children: [
             AppMenuRow(
@@ -90,6 +183,7 @@ class _AddSheetState extends State<_AddSheet> {
               label: l10n.galleryRecordVideo,
               onTap: () => pick(GallerySource.video),
             ),
+            AppMenuRow(icon: Icons.mic_none_rounded, label: l10n.galleryRecordVoice, onTap: _startVoice),
             AppMenuRow(
               icon: Icons.photo_library_outlined,
               label: l10n.galleryFromPhone,
@@ -123,7 +217,47 @@ Future<void> addToGallery(BuildContext context, WidgetRef ref, WorkoutItem item)
   // Mientras elige, puede salir de la pantalla: la cola y su motor se toman antes.
   final queue = ref.read(fileUploadsProvider);
   final controller = ref.read(fileUploadControllerProvider.notifier);
-  final choice = await showAddToGallerySheet(context);
+  final subtitle = item.horseless ? l10n.workoutNoHorse : horseName(l10n, item.horseName);
+  // La nota de voz llega cuando termina de grabar, aunque la hoja ya se haya cerrado: se mueve a la cola y sube sola.
+  Future<void> voiceNote(String? path, MediaAudience audience, {required bool reachedLimit}) async {
+    if (path == null) {
+      if (context.mounted) showAppToast(context, l10n.voiceDiscarded, icon: Icons.delete_outline_rounded);
+      return;
+    }
+    try {
+      final file = File(path);
+      if (!await file.exists() || await file.length() == 0) return;
+      await queue.addFile(
+        idUser: idUser,
+        idWorkout: item.id,
+        source: file,
+        contentType: voiceNoteContentType,
+        extension: 'm4a',
+        audience: audience.name,
+        // Grabada desde la galería, el trabajo ya pasó. La del cronómetro, mientras corre, será `during`.
+        moment: 'after',
+        move: true,
+      );
+      controller.kick();
+      if (context.mounted) {
+        showAppToast(
+          context,
+          reachedLimit ? l10n.voiceLimitReached : l10n.voiceSaved,
+          icon: Icons.check_circle_outline_rounded,
+          long: reachedLimit,
+        );
+      }
+    } catch (error) {
+      debugPrint('addToGallery.voiceNote => $error');
+    }
+  }
+
+  final choice = await showAddToGallerySheet(
+    context,
+    subtitle: subtitle,
+    onVoiceNote: (path, audience, {required reachedLimit}) =>
+        unawaited(voiceNote(path, audience, reachedLimit: reachedLimit)),
+  );
   if (choice == null) return;
   final picker = ImagePicker();
   final picked = switch (choice.source) {

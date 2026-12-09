@@ -8,8 +8,11 @@ import 'package:eworkout/core/files/file_uploads.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_button.dart';
+import 'package:eworkout/design/widgets/app_record.dart';
+import 'package:eworkout/features/audio/voice_recorder.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
@@ -30,7 +33,7 @@ void main() {
   Future<TestPhone> openGallery(
     WidgetTester tester, {
     String access = 'Owner',
-    void Function(TestPhone)? prepare,
+    List<Override> extraOverrides = const [],
   }) async {
     final user = authResultJson()['user']!;
     final phone = TestPhone(
@@ -40,7 +43,7 @@ void main() {
     phone.api.on('GET /sync/changes', [
       FakeReply(200, changesPage([horseChange(id: 'h1', name: 'Luna Tormenta', accessType: access), workoutChange()])),
     ]);
-    await phone.pump(tester, preferenceValues: {'ew2_onboarding': false});
+    await phone.pump(tester, preferenceValues: {'ew2_onboarding': false}, extraOverrides: extraOverrides);
     await tester.pump(AppDuration.splashMinimum);
     await tester.pumpAndSettle();
     GoRouter.of(tester.element(find.byType(Scaffold).last)).go(AppRoutes.workoutsOf(idHorse: 'h1', id: 'w1'));
@@ -116,5 +119,90 @@ void main() {
     expect(find.text(l10n.galleryNotUploaded), findsNothing);
     expect(await tester.runAsync(() => phone.database.select(phone.database.fileUploadTable).get()), isEmpty);
     expect(phone.api.calls('DELETE /workouts/w1/files'), isEmpty);
+  });
+
+  // ------------------------------------------------------------------------------------- La nota de voz (cuadro 6, como eAuction)
+
+  // El botón late sin parar: el reloj se avanza a mano, dejando correr también lo que no es del reloj de la prueba.
+  Future<void> settle(WidgetTester tester, [int steps = 20]) async {
+    for (var i = 0; i < steps; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<(TestPhone, FakeVoiceRecorder)> recordVoice(WidgetTester tester, {bool permission = true}) async {
+    final recorder = FakeVoiceRecorder(permission: permission);
+    final phone = await openGallery(tester, extraOverrides: [voiceRecorderProvider.overrideWithValue(() => recorder)]);
+    await tester.tap(find.widgetWithText(AppButton, l10n.galleryAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.galleryRecordVoice));
+    await settle(tester);
+    return (phone, recorder);
+  }
+
+  Future<List<FileUploadRow>> queued(WidgetTester tester, TestPhone phone) async =>
+      (await tester.runAsync(() => phone.database.select(phone.database.fileUploadTable).get()))!;
+
+  testWidgets(
+    'grabar: la hoja cambia a «Grabando» con el botón que late; «Listo» la deja en la cola como audio de después',
+    (tester) async {
+      final (phone, recorder) = await recordVoice(tester);
+      expect(find.text(l10n.voiceRecording), findsOneWidget);
+      expect(find.byType(AppRecordPulse), findsOneWidget);
+      expect(find.byType(AppLevelMeter), findsOneWidget);
+      expect(find.text(l10n.voiceRecordingHint), findsOneWidget);
+      expect(recorder.path, contains('/grabando/'));
+
+      await tester.tap(find.widgetWithText(AppButton, l10n.voiceDone));
+      await settle(tester);
+      expect(recorder.stopped, isTrue);
+      expect(recorder.disposed, isTrue);
+      expect(find.text(l10n.voiceSaved), findsOneWidget);
+      expect(find.text(l10n.voiceRecording), findsNothing);
+      final row = (await queued(tester, phone)).single;
+      expect(row.contentType, 'audio/mp4');
+      expect(row.moment, 'after');
+      expect(row.audience, 'team');
+      expect(row.size, 640);
+      // Se movió, no se copió: lo grabado ya no está en la carpeta de grabar.
+      expect(File(recorder.path!).existsSync(), isFalse);
+      expect(File('${phone.documents.path}/${row.path}').existsSync(), isTrue);
+    },
+  );
+
+  testWidgets('«Descartar» la borra y no deja nada en la cola', (tester) async {
+    final (phone, recorder) = await recordVoice(tester);
+    await tester.tap(find.widgetWithText(AppButton, l10n.voiceDiscard));
+    await settle(tester);
+    expect(recorder.cancelled, isTrue);
+    expect(find.text(l10n.voiceDiscarded), findsOneWidget);
+    expect(await queued(tester, phone), isEmpty);
+  });
+
+  testWidgets('una llamada a media grabación guarda lo grabado', (tester) async {
+    final (phone, recorder) = await recordVoice(tester);
+    recorder.interruptionsController.add(null);
+    await settle(tester);
+    expect(recorder.stopped, isTrue);
+    expect(find.text(l10n.voiceRecording), findsNothing);
+    expect(await queued(tester, phone), hasLength(1));
+  });
+
+  testWidgets('a los 10 minutos se guarda sola y lo dice', (tester) async {
+    final (phone, recorder) = await recordVoice(tester);
+    await tester.pump(AppDuration.voiceNoteMax);
+    await settle(tester);
+    expect(recorder.stopped, isTrue);
+    expect(find.text(l10n.voiceLimitReached), findsOneWidget);
+    expect(await queued(tester, phone), hasLength(1));
+  });
+
+  testWidgets('sin permiso del micrófono, la hoja lleva a los ajustes y no graba', (tester) async {
+    final (phone, recorder) = await recordVoice(tester, permission: false);
+    expect(find.text(l10n.voiceMicTitle), findsOneWidget);
+    expect(find.text(l10n.voiceOpenSettings), findsOneWidget);
+    expect(recorder.path, isNull);
+    expect(await queued(tester, phone), isEmpty);
   });
 }

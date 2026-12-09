@@ -46,6 +46,12 @@
 
 ## Siguiente paso
 
+**9-Dic, 12:18 (nota de voz):**
+- **Hecha la nota de voz** en «Agregar», como eAuction: se graba en la misma hoja, con tope de 10 minutos; nunca se pierde lo grabado; va por la cola como audio «después». Análisis limpio y 181/181 pruebas. Luis ya probó la galería.
+1. **Luis prueba** con una compilación completa (paquete nativo nuevo `record` y permisos): grabar, «Listo», «Descartar», negar el micrófono, el modo avión y escucharla en «Audios».
+2. **Sigue el tramo del cronómetro**, con la nota de voz «durante» desde su pie.
+3. **Abierto para Luis:** cambiar quién ve un archivo ya subido; abrir en el visor lo que todavía espera.
+
 **9-Dic, 12:02 (galería del trabajo):**
 - **Hecha la galería:** «Agregar» (foto, video y del teléfono), con Público o Equipo; lo agregado se ve al instante con su estado (subiendo, «Sin subir», espera el Wi-Fi con «Subir ahora») y sube solo; quitar con confirmación; la lectura tolerante (P11). drift en esquema 6. Análisis limpio y 175/175 pruebas.
 1. **Luis prueba** con una compilación completa, porque cambió `Info.plist` (micrófono): agregar foto, video y varios del teléfono; el modo avión; quitar; un video grande con datos móviles.
