@@ -1,0 +1,204 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Páginas públicas del API 2.0: portada, privacidad, términos y borrar cuenta · entrega 1 · 8-Dic-2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+/* El marco de la maqueta (no es parte de la página). */
+body{margin:0;background:#E7E1D7;color:#1F1B13;font-family:"Libre Franklin",system-ui,sans-serif;font-size:14px;line-height:1.5;padding:22px 14px 60px}
+.wrap{max-width:1320px;margin:0 auto}
+.wrap>h1{font-size:22px;margin:0 0 4px}.wrap>h2{font-size:17px;margin:30px 0 6px}
+.lead{color:#4D4639;max-width:100ch;margin:0 0 8px}
+table.w{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px;margin:6px 0}
+table.w th,table.w td{padding:7px 11px;border-bottom:1px solid #D0C5B4;text-align:left;vertical-align:top}
+table.w th{background:#F7ECDF}
+.frames{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:12px}
+.frame{width:390px}
+.cap{font-weight:700;margin-bottom:8px;min-height:58px}.cap small{display:block;font-weight:400;color:#4D4639;font-size:12.5px}
+.phone{border-radius:30px;overflow:hidden;border:1px solid #CFC5B5;box-shadow:0 10px 28px rgba(0,0,0,.14);height:820px;overflow-y:auto;position:relative}
+.urlbar{position:sticky;top:0;z-index:3;background:#F2F2F2;border-bottom:1px solid #ddd;font:12px system-ui;color:#555;padding:8px 12px;display:flex;gap:6px;align-items:center}
+.urlbar b{color:#111;font-weight:600}
+.q{background:#FFF3D6;border-left:4px solid #DAA520;padding:8px 12px;border-radius:8px;margin:8px 0;max-width:100ch}
+
+/* ===== La página, como la serviría el API 2.0 (molde: infoPages.ts de eAuction 2.0, aprobado el 9-Nov) ===== */
+.pg{--ground:#F6F1E8;--card:#fff;--ink:#1F1B13;--muted:#5E5446;--line:#E3D9C9;--soft:#FBF5EA;--mode:#78590C;--on-mode:#fff;--plate:#fff;--warn:#9b2c1f;--warn-bg:#fdecea;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Libre Franklin","Helvetica Neue",Arial,sans-serif;
+  background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;padding:18px 16px 30px;display:grid;gap:16px}
+.pg.dark{--ground:#15120C;--card:#211D15;--ink:#EDE6DA;--muted:#B5AA98;--line:#383126;--soft:#2A251B;--mode:#E9C46A;--on-mode:#241A00;--warn:#ff8a7a;--warn-bg:#3a1d19}
+.pg .brand{display:flex;align-items:center;gap:12px}
+.pg .brand img{width:64px;height:64px;border-radius:16px;background:var(--plate);padding:4px;box-shadow:0 1px 2px rgba(40,30,10,.12);flex:none}
+.pg .brand div{display:grid;line-height:1.15}.pg .brand b{font-family:var(--display);font-size:22px;letter-spacing:.04em}.pg .brand span{font-size:12.5px;color:var(--muted)}
+.pg .sheet{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:14px;box-shadow:0 1px 2px rgba(40,30,10,.08)}
+.pg h1{font-family:var(--display);font-weight:700;font-size:30px;line-height:1.1;margin:0}
+.pg .leadp{margin:0;color:var(--muted)}
+.pg .links{display:grid;gap:8px}
+.pg .links a{display:flex;justify-content:space-between;align-items:center;text-decoration:none;color:var(--ink);background:var(--soft);border-radius:12px;padding:13px 14px;font-weight:600}
+.pg .links a::after{content:"›";color:var(--mode);font-size:20px}
+.pg .mail{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.pg .mail code{font:600 14px var(--body);background:var(--soft);padding:6px 10px;border-radius:8px}
+.pg .mail button{font:600 13px var(--body);border:1.5px solid var(--mode);color:var(--mode);background:transparent;border-radius:8px;padding:6px 10px}
+.pg .back{justify-self:start;font-size:13.5px;font-weight:600;color:var(--mode);text-decoration:none}
+.pg .stamp{font-size:13px;color:var(--muted)}
+.pg .toc{background:var(--soft);border-radius:12px;padding:12px 14px}
+.pg .toc b{font:700 15px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--mode)}
+.pg .toc ol{list-style:none;margin:6px 0 0;padding:0;columns:2;column-gap:20px;font-size:13px}
+.pg .toc li{break-inside:avoid;padding:1px 0}
+.pg section{display:grid;gap:8px}
+.pg h2{font:700 21px/1.15 var(--display);margin:8px 0 0}
+.pg h3{font:600 15px var(--body);margin:4px 0 0}
+.pg section p{margin:0}
+.pg .new{background:#FFF3D6;border-radius:4px;padding:0 3px}
+.pg.dark .new{background:#4a3b12}
+.pg .steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.pg .steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start}
+.pg .steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--mode);color:var(--on-mode);display:grid;place-items:center;font:700 16px var(--display)}
+.pg .steps b{display:block}.pg .steps span{color:var(--muted);font-size:14px}
+.pg .warn{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.pg .warn ul{margin:0;padding-left:18px;color:var(--ink);font-size:14px}
+.pg .keep{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:6px;font-size:14px}
+.pg .keep ul{margin:0;padding-left:18px}
+.pg .install{display:grid;gap:8px}.pg .install span{font-size:13.5px;color:var(--muted)}
+.pg .stores{display:flex;gap:10px;flex-wrap:wrap}
+.pg .store{height:44px;border-radius:9px;background:#000;color:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;font:600 13px system-ui}
+.pg .store small{display:block;font-size:9.5px;font-weight:400}
+.pg .owner{text-align:center;font-size:12.5px;color:var(--muted)}
+</style></head><body><div class="wrap">
+
+<h1>Páginas públicas del API 2.0: portada, privacidad, términos y borrar cuenta · entrega 1</h1>
+<p class="lead">Las cuatro páginas que hoy sirve el API 1 (<code>/</code>, <code>/privacypolicy</code>, <code>/termsandconditions</code> y <code>/deleteaccount</code>), hechas desde cero en el API 2.0 con el molde de eAuction 2.0 (<code>infoPages.ts</code>, aprobado el 9-Nov; textos vigentes desde el 7-Dic). Mismas rutas, bajo <code>/v2</code> mientras convivan los dos API. Lo resaltado en amarillo es texto propio de eWorkout; el resto es el texto vigente de eAuction tal cual.</p>
+
+<h2>Lo que hoy sirve el API 1 (droplet) y por qué se rehace</h2>
+<table class="w">
+<tr><th>Página</th><th>Problema</th></tr>
+<tr><td>Portada</td><td>Dice «Professional horse <b>auction</b> platform»: es el texto de eAuction copiado. Y «EquiTime Chronometer <b>API</b>»</td></tr>
+<tr><td>Privacidad y términos</td><td>La plantilla genérica de 2023 (PolicyMaker.io), la misma que tenía eAuction 1.0: «Gelfenstein Farm and Stellis Solutions & Services Corp.», cookies de publicidad, remarketing, CI/CD, concursos y sorteos, ley de Estados Unidos sin estado, contacto <code>mobile.app@stelliscorp.com</code></td></tr>
+<tr><td>Borrar cuenta</td><td>Siete pasos genéricos, un hueco de «captura de pantalla» vacío, y promete borrar «auction history, favorites»: no existen en eWorkout. Y el API 1 <b>no borra los trabajos</b> (02-MAS §4)</td></tr>
+</table>
+
+<h2>Resuelto por precedente</h2>
+<table class="w">
+<tr><th>Qué</th><th>Cómo</th><th>Fuente</th></tr>
+<tr><td>Rutas</td><td>Las mismas del API 1, bajo <code>/v2</code>. Al retirar el API 1, se cambian los enlaces en las consolas de las tiendas</td><td>eAuction, 9-Nov y 7-Dic</td></tr>
+<tr><td>Diseño</td><td>Marca arriba (logo de 64 px en placa blanca), hoja blanca, índice en dos columnas, insignias oficiales de las tiendas y «© Gelfenstein Farm» al pie. Modo oscuro según el teléfono</td><td><code>infoPages.ts</code></td></tr>
+<tr><td>Idioma</td><td>Español si el navegador lo prefiere; si no, inglés. El español es traducción fiel; <b>prevalece el inglés</b></td><td>eAuction, 7-Dic</td></tr>
+<tr><td>Empresa y ley</td><td>Solo <b>Gelfenstein Farm</b>, sin Stellis. Ley del <b>estado de Florida</b>. Contacto <code>support@gelfensteinfarm.com</code></td><td>eAuction, 7-Dic</td></tr>
+<tr><td>Textos</td><td>Los vigentes de eAuction tal cual, cambiando solo lo que eWorkout hace distinto, cada cambio apoyado en el código. La lista va en <code>docs/legal/CAMBIOS_TEXTOS_LEGALES_20261208.md</code> para quien haga la revisión legal</td><td>eAuction, <code>CAMBIOS_TEXTOS_LEGALES_20261109.md</code></td></tr>
+<tr><td>Marca</td><td><b>EQUITIME CHRONOMETER</b>, igual en las dos lenguas</td><td>Luis, 8-Dic</td></tr>
+<tr><td>Privacidad de la página</td><td>Sin cookies, sin caché, <code>noindex</code>, sin referer, política de contenido estricta; el logo y las insignias van incrustados</td><td><code>sendPage</code>, <code>pageSecurityPolicy</code></td></tr>
+</table>
+
+<div class="frames">
+
+<!-- 1. Portada -->
+<div class="frame"><div class="cap">1 · Portada<small><code>/v2/</code>. Teléfono en español.</small></div>
+<div class="phone" style="height:640px"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <h1>Bienvenido a EQUITIME CHRONOMETER</h1>
+    <p class="leadp"><span class="new">El cronómetro de trabajos de caballos de Gelfenstein Farm.</span></p>
+    <nav class="links"><a href="#">Términos y condiciones</a><a href="#">Política de privacidad</a><a href="#">Cómo borrar tu cuenta</a></nav>
+    <div class="mail"><span>Soporte:</span><code>support@gelfensteinfarm.com</code><button type="button">Copiar</button></div>
+  </main>
+  <div class="install"><span>Descarga la app</span>
+    <div class="stores"><span class="store"> <span><small>Download on the</small>App Store</span></span><span class="store">▶ <span><small>Descargar en</small>Google Play</span></span></div></div>
+  <footer class="owner">© Gelfenstein Farm</footer>
+</div></div></div>
+
+<!-- 2. Privacidad -->
+<div class="frame"><div class="cap">2 · Política de privacidad<small><code>/v2/privacypolicy</code>. Índice y el comienzo de la sección 4, la que más cambia.</small></div>
+<div class="phone"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/privacypolicy</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <a class="back" href="#">‹ Inicio</a>
+    <h1>Política de privacidad</h1>
+    <span class="stamp">Vigente desde el 8 de diciembre de 2026</span>
+    <nav class="toc"><b>Contenido</b><ol>
+      <li>1. Introducción</li><li>2. Definiciones</li><li>3. Recolección y uso</li><li>4. Datos que recolectamos</li><li>5. Uso de los datos</li><li>6. Conservación</li><li>7. Transferencia</li><li>8. Divulgación</li><li>9. Seguridad</li><li>10. GDPR</li><li>11. CalOPPA</li><li>12. CCPA</li><li>13. Proveedores</li><li>14. Analítica y publicidad</li><li><span class="new">15. Trabajos y caballos compartidos</span></li><li><span class="new">16. Notificaciones y recordatorios</span></li><li>17. Enlaces a otros sitios</li><li>18. Menores</li><li>19. Cambios</li><li>20. Contacto</li>
+    </ol></nav>
+    <section><h2>1. Introducción</h2>
+      <p>Bienvenido a <b>EQUITIME CHRONOMETER</b>, de <b>Gelfenstein Farm</b>.</p>
+      <p><b>Gelfenstein Farm</b> («nosotros») opera la app <b>EQUITIME CHRONOMETER</b> y su servicio web en <b>api.echronometer.gelfensteinfarm.com</b> (el «Servicio»).</p></section>
+    <section><h2>4. Datos que recolectamos</h2>
+      <h3>Datos personales</h3>
+      <p>Correo, nombre y apellido, teléfono, foto de perfil si la agregas, <span class="new">y la zona horaria y el idioma de la app</span>.</p>
+      <h3>Datos de ubicación</h3>
+      <p>Cuando usas el cronómetro, la app lee la ubicación <b>aproximada</b> de tu dispositivo para obtener las condiciones del clima del trabajo <span class="new">(temperatura, humedad, viento, presión y visibilidad)</span> con el servicio OpenWeatherMap, y guarda esas condiciones con el trabajo. <span class="new">No guardamos tu ubicación.</span> La app no usa tu ubicación precisa ni la lee en segundo plano. Te pide permiso antes, y puedes negarlo.</p>
+      <h3><span class="new">Caballos compartidos con tu equipo</span></h3>
+      <p class="new">Cuando das a otro usuario acceso a un caballo, como dueño, entrenador o invitado, ese usuario ve el caballo y sus trabajos según ese papel; un invitado ve solo los trabajos desde el día en que recibió el acceso. Los archivos que marcas como privados solo los ves tú.</p>
+      <h3><span class="new">Copias en tu teléfono</span></h3>
+      <p class="new">La app guarda tus datos primero en tu teléfono, para funcionar sin conexión, y los sincroniza con nuestros servidores cuando hay conexión. Nuestros servidores los conservan para que puedas recuperarlos en un teléfono nuevo. Cuando borras tu cuenta, la app también borra la copia de tu teléfono.</p>
+    </section>
+  </main>
+</div></div></div>
+
+<!-- 3. Términos, inglés y oscuro -->
+<div class="frame"><div class="cap">3 · Términos, en inglés y en modo oscuro<small><code>/v2/termsandconditions</code>. La sección 3 nueva, como la de eAuction («Analysis and Information»), adaptada al cronómetro.</small></div>
+<div class="phone"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/termsandconditions</div>
+<div class="pg dark">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Horse workout stopwatch</span></div></div>
+  <main class="sheet">
+    <a class="back" href="#">‹ Home</a>
+    <h1>Terms and conditions</h1>
+    <span class="stamp">Last updated: December 8, 2026</span>
+    <nav class="toc"><b>Contents</b><ol>
+      <li>1. Introduction</li><li>2. Communications</li><li><span class="new">3. Timing and Information</span></li><li>4. Content</li><li>5. Prohibited Uses</li><li>6. Analytics</li><li>7. No Use By Minors</li><li>8. Accounts</li><li>9. Intellectual Property</li><li>10. Copyright Policy</li><li>11. DMCA</li><li>12. Error Reporting and Feedback</li><li>13. Links To Other Web Sites</li><li>14. Disclaimer Of Warranty</li><li>15. Limitation Of Liability</li><li>16. Termination</li><li>17. Governing Law</li><li>18. Changes To Service</li><li>19. Amendments To Terms</li><li>20. Waiver And Severability</li><li>21. Acknowledgement</li><li>22. Contact Us</li>
+    </ol></nav>
+    <section><h2>3. Timing and Information</h2>
+      <p class="new">The Service records the times, laps, speeds and weather conditions of the workouts of your horses. The times are taken by you with your phone, and the weather comes from a third-party service; both may contain errors. They are provided for information and training only: they are not official timing and are not certified by any racing authority.</p>
+      <p class="new">Any decision about the training, purchase or sale of a horse is your own responsibility.</p></section>
+    <section><h2>17. Governing Law</h2>
+      <p>These Terms shall be governed and construed in accordance with the laws of the State of Florida, United States… If the two versions differ, the English version prevails.</p></section>
+  </main>
+</div></div></div>
+
+<!-- 4. Borrar cuenta -->
+<div class="frame"><div class="cap">4 · Cómo borrar tu cuenta<small><code>/v2/deleteaccount</code>. Es la que piden Apple y Google. Dice lo que de verdad borra <code>DELETE /v2/me</code> (02-MAS §3.8) y lo que se queda.</small></div>
+<div class="phone"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/deleteaccount</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <a class="back" href="#">‹ Inicio</a>
+    <h1>Cómo borrar tu cuenta</h1>
+    <p class="leadp">Puedes borrar tu cuenta desde la app, en cualquier momento.</p>
+    <ol class="steps">
+      <li><div><b>Abre EQUITIME CHRONOMETER e inicia sesión</b></div></li>
+      <li><div><b class="new">Entra en «Más»</b><span>Al final de la lista está «Borrar cuenta».</span></div></li>
+      <li><div><b>Toca «Borrar cuenta» y confirma con tu clave</b><span>Pedimos tu clave para que nadie más pueda borrarla.</span></div></li>
+    </ol>
+    <div class="warn"><b>Es permanente: no se puede deshacer. Se borra todo esto:</b><ul>
+      <li>Tu cuenta y tu perfil</li>
+      <li class="new">Tus trabajos y sus tiempos</li>
+      <li class="new">Tus caballos que nadie más usa</li>
+      <li class="new">Tus videos, fotos y audios</li>
+      <li>Lo que compartiste</li>
+      <li>Tus notificaciones</li>
+      <li>Tus sesiones, aparatos y historial de accesos</li>
+      <li class="new">La copia de todo eso en el teléfono</li>
+    </ul></div>
+    <div class="keep new"><b>Lo que se queda, porque también es de otros:</b><ul>
+      <li>Los caballos que otra persona tiene en su cuenta.</li>
+      <li>Los trabajos que otra persona tiene: los ve y los califica, así que siguen siendo suyos.</li>
+    </ul></div>
+    <div class="mail"><span>¿No puedes entrar a la app? Escríbenos y la borramos por ti:</span><code>support@gelfensteinfarm.com</code></div>
+  </main>
+  <div class="install"><span>Descarga la app</span>
+    <div class="stores"><span class="store"> <span><small>Download on the</small>App Store</span></span><span class="store">▶ <span><small>Descargar en</small>Google Play</span></span></div></div>
+  <footer class="owner">© Gelfenstein Farm</footer>
+</div></div></div>
+
+</div>
+
+<h2>Abierto: lo que decide Luis</h2>
+<p class="lead">Los textos completos ya están escritos (inglés y español) en <code>api_echronometer_v2/assets/legal/</code>, y cada cambio respecto de eAuction, con su porqué, en <code>docs/legal/CAMBIOS_TEXTOS_LEGALES_20261208.md</code>. Lo que cambia: fuera Deepgram, notas, HIPs y dossiers; entran los caballos compartidos con el equipo, la copia en el teléfono, los enlaces de trabajos y caballos, los avisos y los recordatorios locales, y en los términos «Cronometraje e información» (no es cronometraje oficial).</p>
+<table class="w">
+<tr><th>#</th><th>Pregunta</th><th>Recomendación</th></tr>
+<tr><td>1</td><td><b>Archivos al borrar la cuenta.</b> El texto promete, como eAuction, que se borran también los archivos. Hoy no: el API 2.0 aún no guarda archivos y se dejó «nada del bucket sin el sí de Luis»</td><td>Sí: al llegar el almacenamiento, <code>DELETE /me</code> borra los archivos de lo que se borra (no los de trabajos y caballos que se quedan para otros)</td></tr>
+<tr><td>2</td><td><b>Ubicación aproximada.</b> La 2.3.1 pide la precisa en Android, aunque usa precisión media. El texto dice «aproximada», como eAuction desde el 7-Dic</td><td>Sí: la 2.5 pide solo la aproximada; basta para el clima</td></tr>
+<tr><td>3</td><td><b>Grabar la pantalla del cronómetro.</b> La 2.3.1 lo tiene y el texto lo menciona</td><td>Dejarlo en el texto; si al rediseñar el cronómetro se retira, se quita</td></tr>
+<tr><td>4</td><td><b>Permisos sin uso de la 2.3.1</b>: contactos, reconocimiento de voz, música, red local, <code>AD_ID</code> y <code>ACTIVITY_RECOGNITION</code></td><td>Quitarlos en la 2.5: declarar <code>AD_ID</code> contradice «no usamos publicidad»</td></tr>
+<tr><td>5</td><td><b>¿Vigente o borrador?</b></td><td>Publicarlo en <code>/v2</code> con la marca de borrador, como eAuction el 9-Nov, y quitarla cuando leas el texto completo. El API 1 sigue sirviendo el suyo hasta retirarlo</td></tr>
+</table>
+<p class="q">Encontrado de paso en el API 1 (no cambia la 2.0): su enlace público de un trabajo o de un caballo entrega el correo de quien comparte si se pide en JSON. El API 2.0 no lo hace.</p>
+
+</div></body></html>
