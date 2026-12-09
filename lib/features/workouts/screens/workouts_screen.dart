@@ -8,7 +8,6 @@ import '../../../design/widgets/app_bar_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card_tabs.dart';
 import '../../../design/widgets/app_help_button.dart';
-import '../../../design/widgets/app_initials_circle.dart';
 import '../../../design/widgets/app_logo.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_pill_chip.dart';
@@ -16,7 +15,6 @@ import '../../../design/widgets/app_spinner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_sheet.dart';
 import '../../horses/horse_labels.dart';
-import '../../horses/horse_models.dart';
 import '../../horses/widgets/horse_widgets.dart';
 import '../workout_labels.dart';
 import '../workout_models.dart';
@@ -244,12 +242,7 @@ class _WorkoutPage extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  if (item.horseless || item.horse == null || item.access == null)
-                    AppInitialsCircle(initials: '?', color: colors.muted, size: AppSize.horseAvatar)
-                  else
-                    HorseAvatar(
-                      item: HorseItem(horse: item.horse!, access: item.access!),
-                    ),
+                  WorkoutHorseAvatar(item: item),
                   const SizedBox(width: AppSpace.m),
                   Expanded(
                     child: Column(

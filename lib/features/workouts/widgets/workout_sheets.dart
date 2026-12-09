@@ -10,6 +10,7 @@ import '../../../core/api/failure_messages.dart';
 import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_initials_circle.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_search_field.dart';
@@ -371,11 +372,15 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
     final all = ref.watch(workoutsProvider).value ?? const <WorkoutItem>[];
     final now = DateTime.now();
     final count = all.where((item) => _filter.matches(item, now)).length;
-    // Los caballos que tienen trabajos, por nombre.
-    final horses = <String, String>{
+    // Los caballos que tienen trabajos, por nombre, cada uno con un trabajo suyo para mostrar su cara.
+    final samples = <String, WorkoutItem>{
       for (final item in all)
-        if (item.workout.idHorse != null && item.horse != null) item.workout.idHorse!: horseName(l10n, item.horseName),
-    }.entries.toList()..sort((a, b) => a.value.toLowerCase().compareTo(b.value.toLowerCase()));
+        if (item.workout.idHorse != null && item.horse != null) item.workout.idHorse!: item,
+    };
+    final horses = [
+      for (final entry in samples.entries)
+        (id: entry.key, name: horseName(l10n, entry.value.horseName), item: entry.value),
+    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     Widget section(String title, List<Widget> chips) => Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.m),
       child: Column(
@@ -399,13 +404,13 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
             onTap: () => setState(() => _filter = _filter.copyWith(idHorses: const {}, horseless: false)),
           ),
           // Los elegidos, cada uno con su chip: tocarlo lo quita.
-          for (final entry in horses)
-            if (_filter.idHorses.contains(entry.key))
+          for (final horse in horses)
+            if (_filter.idHorses.contains(horse.id))
               AppChoiceChip(
-                label: entry.value,
+                label: horse.name,
                 selected: true,
                 onTap: () =>
-                    setState(() => _filter = _filter.copyWith(idHorses: {..._filter.idHorses}..remove(entry.key))),
+                    setState(() => _filter = _filter.copyWith(idHorses: {..._filter.idHorses}..remove(horse.id))),
               ),
           AppChoiceChip(
             label: l10n.workoutNoHorse,
@@ -498,7 +503,7 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
 // Devuelve los elegidos; null si se cierra sin «Listo».
 Future<Set<String>?> _showHorsesPickSheet(
   BuildContext context, {
-  required List<MapEntry<String, String>> horses,
+  required List<({String id, String name, WorkoutItem item})> horses,
   required Set<String> selected,
 }) => showAppSheet<Set<String>>(
   context: context,
@@ -508,7 +513,7 @@ Future<Set<String>?> _showHorsesPickSheet(
 class _HorsesPickSheet extends StatefulWidget {
   const _HorsesPickSheet({required this.horses, required this.selected});
 
-  final List<MapEntry<String, String>> horses;
+  final List<({String id, String name, WorkoutItem item})> horses;
   final Set<String> selected;
 
   @override
@@ -530,7 +535,7 @@ class _HorsesPickSheetState extends State<_HorsesPickSheet> {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final query = _search.text.trim().toLowerCase();
-    final shown = widget.horses.where((entry) => entry.value.toLowerCase().contains(query)).toList();
+    final shown = widget.horses.where((horse) => horse.name.toLowerCase().contains(query)).toList();
     return AppSheetBody(
       title: l10n.filterHorses,
       message: l10n.filterHorsesHint,
@@ -560,16 +565,17 @@ class _HorsesPickSheetState extends State<_HorsesPickSheet> {
         const SizedBox(height: AppSpace.m),
         AppMenuGroup(
           children: [
-            for (final entry in shown)
+            for (final horse in shown)
               AppMenuRow(
-                icon: Icons.circle_outlined,
-                label: entry.value,
+                icon: Icons.circle,
+                glyph: WorkoutHorseAvatar(item: horse.item, size: AppSize.iconXl),
+                label: horse.name,
                 trailing: Icon(
-                  _picked.contains(entry.key) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                  color: _picked.contains(entry.key) ? colors.primary : colors.muted,
+                  _picked.contains(horse.id) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                  color: _picked.contains(horse.id) ? colors.primary : colors.muted,
                 ),
                 onTap: () =>
-                    setState(() => _picked.contains(entry.key) ? _picked.remove(entry.key) : _picked.add(entry.key)),
+                    setState(() => _picked.contains(horse.id) ? _picked.remove(horse.id) : _picked.add(horse.id)),
               ),
           ],
         ),
@@ -673,6 +679,7 @@ Future<String?> showSessionSheet(BuildContext context, WorkoutItem item, List<Wo
             for (final other in session)
               AppMenuRow(
                 icon: Icons.circle,
+                glyph: WorkoutHorseAvatar(item: other, size: AppSize.iconXl),
                 label: other.horseless ? l10n.workoutNoHorse : horseName(l10n, other.horseName),
                 value: other.totalMs == 0 ? '—' : formatLapTime(other.totalMs),
                 trailing: other.id == item.id ? Icon(Icons.check_rounded, color: sheetContext.colors.primary) : null,
@@ -683,4 +690,24 @@ Future<String?> showSessionSheet(BuildContext context, WorkoutItem item, List<Wo
       ],
     ),
   );
+}
+
+// La cara del caballo de un trabajo: su foto o sus iniciales (`HorseAvatar`), o «?» si no tiene caballo. La usan la cabecera del
+// carrusel y las listas de las hojas (Luis, 8-Dic: no un círculo vacío).
+class WorkoutHorseAvatar extends StatelessWidget {
+  const WorkoutHorseAvatar({super.key, required this.item, this.size = AppSize.horseAvatar});
+
+  final WorkoutItem item;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    if (item.horseless || item.horse == null || item.access == null) {
+      return AppInitialsCircle(initials: '?', color: context.colors.muted, size: size);
+    }
+    return HorseAvatar(
+      item: HorseItem(horse: item.horse!, access: item.access!),
+      size: size,
+    );
+  }
 }
