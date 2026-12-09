@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Ficha del caballo y sus trabajos · entrega 3 · 9-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Piezas comunes con la maqueta de «Más» (8-Dic): menús, hojas, AppFormPage y barra de navegación, con el dorado de la 2.5.
+   Las propias de Caballos van al final de este bloque. */
+.device{height:780px}
+svg.s{width:20px;height:20px;display:block}
+.scr{flex:1;overflow:auto;background:var(--sLow)}
+/* Cabecera de Más: AppBar con logo de 38 + título, esquinas de abajo redondeadas */
+.mbar{display:flex;align-items:center;gap:10px;padding:6px 14px 10px;background:var(--card);border-radius:0 0 12.5px 12.5px;box-shadow:0 1px 0 var(--line)}
+.mbar b{font-size:20px;flex:1}
+.hlogo{width:38px;height:38px;border-radius:7px;background:#fff;border:1.5px solid #283583;display:grid;place-items:center;overflow:hidden;flex:none}
+.hlogo img{width:32px;height:32px}
+.q38{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--primary);flex:none;font-weight:800}
+.list{padding:14px;display:grid;gap:14px}
+/* Tarjeta de perfil */
+.pc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.av{width:54px;height:54px;border-radius:50%;background:var(--primaryC);color:var(--onPrimaryC);display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.av.big{width:88px;height:88px;font-size:30px;position:relative;margin:0 auto}
+.av.big .cam{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center;border:2px solid var(--card)}
+.av.big .cam svg{width:16px;height:16px}
+.pc .t{flex:1;min-width:0} .pc .t b{display:block;font-size:16px} .pc .t small{color:var(--muted);font-size:12.5px}
+/* AppMenuGroup / AppMenuTitle / AppMenuRow */
+.mt{font-size:11.5px;font-weight:700;letter-spacing:.8px;color:var(--muted);margin:0 4px 6px}
+.mg{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mr{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px}
+.mr+.mr{border-top:1px solid var(--line)}
+.ic{width:38px;height:38px;border-radius:8px;background:var(--sMid);color:var(--primary);display:grid;place-items:center;flex:none}
+.ic img{width:26px;height:26px}
+.mr .l{flex:1;min-width:0;font-size:14.5px} .mr .l small{display:block;color:var(--muted);font-size:12px}
+.mr .v{color:var(--muted);font-size:13px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr .ch{width:18px;color:var(--outline);flex:none} .mr .ch svg{width:18px;height:18px}
+.mr.danger .ic{color:var(--error)}
+.tg{width:44px;height:26px;border-radius:99px;background:var(--primary);position:relative;flex:none}
+.tg::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.tg.off{background:var(--line)} .tg.off::after{right:auto;left:3px}
+.btn svg{width:18px;height:18px}
+.btn.do{border:1.5px solid var(--error);color:var(--error)}
+/* AppFormPage */
+.fp{display:flex;flex-direction:column;height:100%;background:var(--surface)}
+.hdr{display:flex;align-items:center;gap:8px;padding:4px 14px 4px 12px}
+.back{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.hdr .sp{flex:1}
+.fbody{padding:4px 16px 20px;display:grid;gap:12px;align-content:start;overflow:auto}
+.fbody h3{margin:0;font-size:26px;line-height:1.1} .fbody .sub{font-size:13.5px;color:var(--muted);margin-top:-6px}
+/* Hojas */
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.45);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 22px;display:grid;gap:12px}
+.sheet .grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 4px}
+.sh{display:flex;gap:12px;align-items:flex-start}
+.sh .ic{background:var(--primaryC);color:var(--onPrimaryC)}
+.sh b{font-size:18px;display:block} .sh small{color:var(--muted);font-size:13px;display:block;margin-top:2px}
+.seg2{display:flex;background:var(--sMid);border-radius:12px;padding:3px;gap:3px}
+.seg2 span{flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:13.5px;color:var(--muted)}
+.seg2 span.on{background:var(--card);color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)}
+.seg2 svg{width:17px;height:17px}
+.sw{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:99px;border:1.5px solid var(--line);font-size:12.5px;font-weight:600}
+.chips span.on{border-color:var(--primary);background:var(--primaryC);color:var(--onPrimaryC)}
+.chips i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.2)}
+.ta{border:1.5px solid var(--line);border-radius:12px;min-height:120px;padding:10px 12px;font-size:14px;color:var(--muted);background:var(--card)}
+.code{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.code span{height:50px;border:1.5px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:700;background:var(--card)}
+.code span.cur{border-color:var(--primary);box-shadow:0 0 0 3px var(--primaryC)}
+.st{font-size:12.5px;font-weight:700} .st.ok{color:#2E7D32} .st.no{color:var(--error)} .st.ask{color:var(--muted);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--primaryC);color:var(--onPrimaryC);margin-left:4px}
+.new{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;background:#2E7D32;color:#fff;margin-left:6px;vertical-align:middle}
+.mejora{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;background:var(--primary);color:var(--onPrimary);margin-left:6px;vertical-align:middle}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.center{text-align:center;font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;font-size:13px;width:100%} td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top} th{background:var(--sMid)}
+.navb{display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 0 10px}
+.navb div{display:grid;justify-items:center;font-size:10.5px;color:var(--muted);gap:2px}
+.navb img{width:26px;height:26px;opacity:.55} .navb .on{color:var(--primary);font-weight:700} .navb .on img{opacity:1}
+/* Caballos (tramo 3). Lista calcada de hip_list_screen de eAuction 2.0 (AppSearchField, AppPillChip, AppSwipeDelete),
+   ficha con AppCardTabs y formulario con AppFormPage. Colores de pelaje = AppChronometerPalette.coat*. 360: 360_CABALLOS_20261208.md */
+.sbar{display:flex;gap:8px;padding:0 14px 8px;background:var(--card)}
+.sf{flex:1;display:flex;align-items:center;gap:8px;height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;color:var(--muted);font-size:14px;background:var(--surface)}
+.sf svg{width:18px;height:18px}
+.pills{display:flex;gap:6px;padding:8px 14px;overflow:hidden}
+.pill{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);font-size:12.5px;font-weight:700;background:var(--card);white-space:nowrap}
+.pill.on{background:var(--primary);border-color:var(--primary);color:var(--onPrimary)}
+.pill svg{width:15px;height:15px}
+.pill.w{background:#FFE7C2;border-color:#E8B25A;color:#6B4400}
+.hc{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hc .top{display:flex;gap:12px;padding:12px 12px 8px;align-items:flex-start}
+.hav{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;color:#fff;border:2px solid var(--line)}
+.hav.ph{background:linear-gradient(135deg,#7a5230,#3b2a1a)}
+.hc .t{flex:1;min-width:0} .hc .t b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc .t small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.acc{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-top:5px}
+.acc.ow{background:var(--primaryC);color:var(--onPrimaryC)} .acc.tr{background:#DCEBFF;color:#123E7A} .acc.gu{background:var(--sMid);color:var(--muted)} .acc.bl{background:#FDE2E0;color:var(--error)}
+.acc svg{width:13px;height:13px}
+.stc{color:var(--primary)} .stc svg{width:24px;height:24px} .stc.off{color:var(--outline)}
+.hc .ft{display:flex;gap:8px;padding:8px 12px 12px;align-items:center}
+.hc .ft .note{flex:1}
+.hc .ft .btn img{width:22px;height:22px}
+.pend{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#6B4400}
+.pend svg{width:13px;height:13px}
+.swipe{position:relative;border-radius:14px;overflow:hidden;background:var(--error)}
+.swipe .lbl{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.swipe .lbl svg{width:20px;height:20px}
+.swipe .hc{transform:translateX(-120px);border-radius:14px}
+.empty{display:grid;justify-items:center;gap:10px;text-align:center;padding:60px 26px;color:var(--muted)}
+.empty img{width:84px;height:84px;opacity:.85} .empty b{color:var(--ink);font-size:17px}
+.dhead{display:grid;justify-items:center;gap:6px;padding:4px 16px 12px}
+.dhead .hav{width:92px;height:92px;font-size:30px}
+.dhead b{font-size:22px} .dhead small{color:var(--muted)}
+.tabs{display:flex;margin:0 14px;background:var(--sMid);border-radius:12px;padding:3px;gap:3px}
+.tabs span{flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px;color:var(--muted)}
+.tabs span.on{background:var(--card);color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)}
+.tabs img{width:18px;height:18px}
+.kv{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:12px 14px;overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;font-size:14px}
+.kv div+div{border-top:1px solid var(--line)} .kv span{color:var(--muted)}
+.collapse{display:flex;align-items:center;gap:8px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;color:var(--primary)}
+.collapse svg{width:18px;height:18px}
+.ur{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.ur+.ur{border-top:1px solid var(--line)}
+.ur .av{width:40px;height:40px;font-size:15px}
+.ur .t{flex:1} .ur .t b{display:block;font-size:14.5px} .ur .t small{color:var(--muted);font-size:12px}
+.tok{display:flex;align-items:center;gap:8px;background:var(--sMid);border-radius:12px;padding:10px 12px;font-size:13px;font-family:ui-monospace,monospace;color:var(--ink);overflow:hidden;white-space:nowrap}
+.tok svg{width:18px;height:18px;flex:none;color:var(--primary)}
+.qrow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.qrow .t{flex:1;min-width:0} .qrow .t b{display:block;font-size:14px} .qrow .t small{display:block;color:var(--muted);font-size:12px}
+.qrow.bad{border-color:var(--error)} .qrow.bad small.e{color:var(--error);font-weight:600}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;z-index:6;background:#2b261c;color:#fff;border-radius:12px;padding:12px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center}
+.toast svg{width:18px;height:18px;color:#8BD48F}
+.netb{display:flex;align-items:center;gap:8px;background:var(--offline,#5b5b5b);color:#fff;font-size:12.5px;font-weight:600;padding:7px 14px}
+</style>
+<style>
+/* Entrega 2 (Luis, 8-Dic): accesos directos a la vista, como el pie de la 2.3.1, pero con ícono y texto. */
+.sc{display:grid;grid-template-columns:repeat(var(--n,5),1fr);gap:4px;padding:6px 8px 10px;border-top:1px solid var(--line)}
+.sc div{display:grid;justify-items:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--ink);text-align:center;line-height:1.1}
+.sc i{width:38px;height:38px;border-radius:10px;background:var(--sMid);color:var(--primary);display:grid;place-items:center;font-style:normal}
+.sc i img{width:24px;height:24px} .sc i svg{width:20px;height:20px}
+.sc .p i{background:var(--primaryC);box-shadow:inset 0 0 0 1.5px var(--primary)} .sc .p{color:var(--primary)}
+.hc .top .dots{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--muted);flex:none}
+.hc .top .side{display:grid;gap:6px;justify-items:center}
+.since{margin:0 12px 10px;padding:7px 10px;border-radius:10px;background:var(--sMid);color:var(--muted);font-size:11.5px;display:flex;gap:6px;align-items:center}
+.since svg{width:14px;height:14px;flex:none}
+.wrow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.wrow b{font-size:14px} .wrow small{display:block;color:var(--muted);font-size:12px}
+.wrow img{width:26px;height:26px}
+.perm td,.perm th{text-align:center} .perm td:first-child,.perm th:first-child{text-align:left}
+</style>
+<style>
+/* Entrega 3 (Luis, 9-Dic): la ficha con portada y la lista compacta de trabajos. */
+.fp .scr2{flex:1;overflow:auto}
+.cover{position:relative;margin:2px 14px 0;border-radius:18px;overflow:hidden;height:206px;background:linear-gradient(160deg,#9b6a3e,#5a3a1f 70%,#3b2614)}
+.cover img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .sil{position:absolute;right:-6px;top:18px;width:150px;opacity:.22;filter:brightness(3)}
+.cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.72))}
+.cover .tx{position:absolute;left:14px;right:14px;bottom:12px;color:#fff}
+.cover .tx b{display:block;font-size:25px;line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.cover .tx small{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.95;margin-top:3px}
+.cover .tx small i{width:12px;height:12px;border-radius:50%;display:inline-block;border:1.5px solid #fff}
+.cover .topr{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.cover .topl{position:absolute;top:10px;left:10px}
+.glass{width:36px;height:36px;border-radius:10px;background:rgba(0,0,0,.38);display:grid;place-items:center;color:#FFD15C}
+.glass svg{width:20px;height:20px}
+.cover .acc{margin-top:0;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sex{font-weight:800}
+.sex.m{color:#8EC5FF}.sex.f{color:#FFB3D1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 8px 7px;text-align:center}
+.stats b{display:block;font-size:17px;color:var(--ink)} .stats small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.grp{margin:12px 14px 0}
+.grp .mt{display:flex;align-items:center;gap:6px}
+.grp .mt svg{width:14px;height:14px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fact{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;gap:8px;align-items:center;min-width:0}
+.fact .fi{width:32px;height:32px;border-radius:8px;background:var(--sMid);color:var(--primary);display:grid;place-items:center;flex:none;font-weight:800;font-size:16px}
+.fact .fi svg{width:18px;height:18px}
+.fact .ft2{min-width:0} .fact small{display:block;font-size:10.5px;color:var(--muted);font-weight:600} .fact b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact.w{grid-column:1/3}
+.ped{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}
+.ped .me{grid-row:1/3;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--primaryC);color:var(--onPrimaryC)}
+.ped .me img{width:28px;height:28px}
+.ped .par{display:flex;align-items:center;gap:8px;border-left:2px solid var(--line);padding:4px 0 4px 10px}
+.ped .par small{width:44px;font-size:10.5px;color:var(--muted);font-weight:700}
+.ped .par b{font-size:14px}
+.ped .par .sx{font-weight:800}
+/* Lista compacta de trabajos */
+.wl{display:grid;gap:8px;padding:0 14px 14px}
+.wi{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px 8px 8px;position:relative}
+.wi .day{width:44px;height:48px;border-radius:9px;background:var(--sMid);display:grid;align-content:center;justify-items:center;flex:none;line-height:1}
+.wi .day b{font-size:18px} .wi .day small{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.5px;margin-top:2px}
+.wi .mid{flex:1;min-width:0}
+.wi .mid b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wi .mid small{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11.5px;margin-top:2px}
+.wi .mid small span{display:inline-flex;align-items:center;gap:3px}
+.wi .mid small svg{width:13px;height:13px}
+.wi .tm{text-align:right;flex:none}
+.wi .tm b{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.wi .tm small{font-size:10.5px;color:var(--muted);font-weight:600}
+.wi .go{width:18px;color:var(--outline);flex:none} .wi .go svg{width:18px;height:18px}
+.wi .nw{position:absolute;left:4px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--primary);border:2px solid var(--card)}
+.wi .fav{color:var(--primary)}
+.typ{display:inline-block;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;margin-right:4px;vertical-align:1px}
+.typ.br{background:#FFE2D6;color:#8A2D0B}.typ.ga{background:#DCEFD9;color:#1F5A1A}.typ.ha{background:#DCEBFF;color:#123E7A}.typ.wo{background:var(--primaryC);color:var(--onPrimaryC)}
+.wtop{display:flex;align-items:center;gap:6px;padding:10px 14px 8px}
+.wtop .pill{height:30px}
+.wtop .sp{flex:1}
+.cal{display:flex;align-items:center;gap:10px;background:var(--sMid);border:1.5px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px;color:var(--muted)}
+.cal img{width:24px;height:24px}
+.emp{display:grid;justify-items:center;gap:8px;text-align:center;padding:26px 24px 10px;color:var(--muted);font-size:13px}
+.emp img{width:72px;height:72px;opacity:.9} .emp b{color:var(--ink);font-size:16px}
+.emp .btn{margin-top:6px}
+.cover .tx b,.cover .tx small{color:#fff!important}
+.fp .scr2{min-width:0}.wl{grid-template-columns:minmax(0,1fr)}.wi,.cal{min-width:0}.cal div{min-width:0}
+.emp .btn{width:auto;padding:0 18px;white-space:nowrap}
+.wi .mid small .typ{margin-right:0}
+.wi .mid small{white-space:nowrap;overflow:hidden;gap:6px}.wi .mid small span{white-space:nowrap}
+.optA{outline:3px solid var(--primary);outline-offset:6px;border-radius:30px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.5M8.2 13.2l7.6 4.5"/></g></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></g></symbol>
+  <symbol id="bad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/></g></symbol>
+  <symbol id="mid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M8 12h8"/></g></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13l11-6.5z"/></symbol>
+  <symbol id="img" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M4 18l5-5 4 4 3-3 4 4"/></g></symbol>
+  <symbol id="tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="9" width="6" height="6" rx="1.5"/><rect x="15" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M9 12h3M12 6v12M12 6h3M12 18h3"/></g></symbol>
+  <symbol id="doc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></g></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+  <symbol id="fact" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9.5l1.5 1.5 3-3M7 15l1.5 1.5 3-3M14 10h4M14 15.5h4"/></g></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+  <symbol id="pdf" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></g><text x="12" y="17" font-size="5.5" font-weight="800" text-anchor="middle" fill="currentColor" font-family="sans-serif">PDF</text></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></g></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M7 10l5 5 5-5"/></symbol>
+  <symbol id="forum" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h11v8H8l-4 3z"/><path d="M15 9h5v8l-3-2h-6v-2"/></g></symbol>
+  <symbol id="unfold" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4M8 15l4 4 4-4"/></symbol>
+  <symbol id="staro" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></g></symbol>
+  <symbol id="key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M15 8l2 2"/></g></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2" stroke-linecap="round"/></g></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/></g></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></g></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M12 13l-2.2-2.1a1.5 1.5 0 012.2-2 1.5 1.5 0 012.2 2z" fill="currentColor"/></g></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></symbol>
+  <symbol id="globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></g></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></g></symbol>
+  <symbol id="play2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></g></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></g></symbol>
+  <symbol id="broom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3l-4 9M6 12h10l2 9H4z"/></g></symbol>
+  <symbol id="logout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></g></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></g></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></g></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></g></symbol>
+  <symbol id="archive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v12h14V8M10 12h4"/></g></symbol>
+  <symbol id="checks" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13l4 4 8-9M10 15l2 2 8-9"/></g></symbol>
+  <symbol id="ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></g></symbol>
+  <symbol id="mic2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></g></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></g></symbol>
+  <symbol id="palette" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 100 18c1.2 0 1.6-.9 1.2-1.8-.5-1 .1-2.2 1.3-2.2H17a4 4 0 004-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></g></symbol>
+  <symbol id="vol" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></g></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></g></symbol>
+  <symbol id="face" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a4 4 0 005 0"/></g></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></g></symbol>
+  <symbol id="auto" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 000-17z" fill="currentColor"/></g></symbol>
+  <symbol id="save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3.5 11.5L20.5 4l-6 16.5-3-7z"/></symbol>
+  <symbol id="unlink" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/><path d="M4 4l16 16"/></g></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/><path d="M12 15V10M9.5 12.5L12 10l2.5 2.5"/></g></symbol>
+  <symbol id="cloudoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 18h10a4 4 0 00.5-8A6 6 0 006 9.5 4.3 4.3 0 007 18z"/><path d="M4 4l16 16"/></g></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+  <symbol id="crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="whistle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="9" cy="14" r="5"/><path d="M12 10h9v4h-5"/></g></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></g></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+  <symbol id="retry" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></g></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.3 0 4 1.5 4.7 4"/></g></symbol>
+  <symbol id="remove" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></g></symbol>
+</svg>
+<div class="wrap">
+  <header>
+    <h1>Ficha del caballo y sus trabajos <span class="tag">entrega 3</span></h1>
+    <p class="lead">Pedidos de Luis (9-Dic): «la ficha está muy simplona, dale otro diseño» y «en la pestaña de Trabajos, una lista compacta con lo más importante; al tocar uno, al carrusel; si no tiene, un botón para agregar». Se conservan los accesos directos, las pestañas (<code>AppCardTabs</code>) y los permisos aprobados en la entrega 2. Nombres y datos inventados; la foto es un fondo de la 2.3.1 puesto de ejemplo.</p>
+  </header>
+  <div class="bar">
+    <b>Tema</b>
+    <div class="seg" id="theme"><button class="on" data-t="light">Claro</button><button data-t="dark">Oscuro</button></div>
+  </div>
+  <div class="phones">
+<div class="ph"><div class="cap">1 · Ficha del Owner, con foto <span class="mejora">NUEVO DISEÑO</span><small>Portada con la foto, el nombre encima y su sexo, edad y pelaje. Owner y favorito sobre la foto. Debajo, los accesos directos y tres cifras</small></div><div class="device" style="height:900px"><div class="fp"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38"><svg class="s"><use href="#more"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div><div class="scr2"><div class="cover"><img class="ph" src="maqueta_assets/bg_24.jpg" alt=""><div class="shade"></div><div class="topl"><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div><div class="topr"><div class="glass"><svg><use href="#star"/></svg></div></div><div class="tx"><b>Luna Tormenta</b><small><span class="sex f">♀</span> Potranca · 3 años · <i style="background:#7B3F1D"></i> Castaño</small></div></div><div class="hc" style="margin:10px 14px 0"><div class="sc" style="--n:4;border-top:0;padding-top:10px"><div class="p"><i><img src="maqueta_assets/cronometro_karelis.png" alt=""></i>Cronómetro</div><div class=""><i><svg><use href="#pencil"/></svg></i>Editar</div><div class=""><i><svg><use href="#user"/></svg></i>Usuarios</div><div class=""><i><svg><use href="#share"/></svg></i>Compartir</div></div></div><div class="stats"><div><b>12</b><small>TRABAJOS</small></div><div><b>7-dic</b><small>ÚLTIMO TRABAJO</small></div><div><b>47.80</b><small>MEJOR 4 F</small></div></div><div class="tabs" style="margin-top:2px"><span class="on"><img src="maqueta_assets/caballo_karelis.png" alt="">Datos</span><span class=""><img src="maqueta_assets/cronometro_karelis.png" alt="">Trabajos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span></div><div class="grp"><div class="mt">IDENTIDAD</div><div class="facts">
+<div class="fact"><span class="fi" style="color:#D63384">♀</span><div class="ft2"><small>Sexo</small><b>Potranca</b></div></div>
+
+<div class="fact"><span class="fi"><i style="width:16px;height:16px;border-radius:50%;background:#7B3F1D;display:block;border:1px solid rgba(0,0,0,.25)"></i></span><div class="ft2"><small>Pelaje</small><b>Castaño</b></div></div>
+<div class="fact w"><span class="fi"><svg><use href="#clock"/></svg></span><div class="ft2"><small>Nacimiento</small><b>14-mar-2023 · 3 años</b></div></div>
+<div class="fact w"><span class="fi"><svg><use href="#tag"/></svg></span><div class="ft2"><small>Registro</small><b>JC-2023-0412</b></div></div>
+<div class="fact w"><span class="fi"><svg><use href="#book"/></svg></span><div class="ft2"><small>Raza</small><b>Pura Sangre Inglés</b></div></div>
+</div></div>
+<div class="grp"><div class="mt">PEDIGRÍ</div><div class="ped"><span class="me"><img src="maqueta_assets/caballo_karelis.png" alt=""></span>
+<div class="par"><small>PADRE</small><span class="sx" style="color:#1E6FD9">♂</span><b>Gran Viento</b></div>
+<div class="par"><small>MADRE</small><span class="sx" style="color:#D63384">♀</span><b>Estrella Azul</b></div></div></div>
+<div class="grp" style="margin-bottom:14px"><div class="mt">MEDIDAS</div><div class="facts">
+<div class="fact"><span class="fi">kg</span><div class="ft2"><small>Peso</small><b>452 kg</b></div></div>
+<div class="fact"><span class="fi">h</span><div class="ft2"><small>Alzada</small><b>15.2 manos</b></div></div>
+</div></div></div></div></div></div>
+<div class="ph"><div class="cap">2 · Sin foto<small>La portada toma el color de su pelaje, con la silueta del caballo de Karelis. Trainer: sin Usuarios ni Compartir</small></div><div class="device" style="height:900px"><div class="fp"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38"><svg class="s"><use href="#more"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div><div class="scr2"><div class="cover"><img class="sil" src="maqueta_assets/caballo_karelis.png" alt=""><div class="shade"></div><div class="topl"><span class="acc tr"><svg><use href="#whistle"/></svg>Trainer</span></div><div class="topr"><div class="glass"><svg><use href="#staro"/></svg></div></div><div class="tx"><b>Rayo del Bajío</b><small><span class="sex m">♂</span> Potro · 2 años · <i style="background:#A55231"></i> Alazán oscuro</small></div></div><div class="hc" style="margin:10px 14px 0"><div class="sc" style="--n:2;border-top:0;padding-top:10px"><div class="p"><i><img src="maqueta_assets/cronometro_karelis.png" alt=""></i>Cronómetro</div><div class=""><i><svg><use href="#pencil"/></svg></i>Editar</div></div></div><div class="stats"><div><b>3</b><small>TRABAJOS</small></div><div><b>hoy</b><small>ÚLTIMO TRABAJO</small></div><div><b>—</b><small>MEJOR 4 F</small></div></div><div class="tabs" style="margin-top:2px"><span class="on"><img src="maqueta_assets/caballo_karelis.png" alt="">Datos</span><span class=""><img src="maqueta_assets/cronometro_karelis.png" alt="">Trabajos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span></div><div class="grp"><div class="mt">IDENTIDAD</div><div class="facts">
+<div class="fact"><span class="fi" style="color:#D63384">♀</span><div class="ft2"><small>Sexo</small><b>Potranca</b></div></div>
+
+<div class="fact"><span class="fi"><i style="width:16px;height:16px;border-radius:50%;background:#7B3F1D;display:block;border:1px solid rgba(0,0,0,.25)"></i></span><div class="ft2"><small>Pelaje</small><b>Castaño</b></div></div>
+<div class="fact w"><span class="fi"><svg><use href="#clock"/></svg></span><div class="ft2"><small>Nacimiento</small><b>14-mar-2023 · 3 años</b></div></div>
+<div class="fact w"><span class="fi"><svg><use href="#tag"/></svg></span><div class="ft2"><small>Registro</small><b>JC-2023-0412</b></div></div>
+<div class="fact w"><span class="fi"><svg><use href="#book"/></svg></span><div class="ft2"><small>Raza</small><b>Pura Sangre Inglés</b></div></div>
+</div></div>
+<div class="grp"><div class="mt">PEDIGRÍ</div><div class="ped"><span class="me"><img src="maqueta_assets/caballo_karelis.png" alt=""></span>
+<div class="par"><small>PADRE</small><span class="sx" style="color:#1E6FD9">♂</span><b>Gran Viento</b></div>
+<div class="par"><small>MADRE</small><span class="sx" style="color:#D63384">♀</span><b>Estrella Azul</b></div></div></div>
+<div class="grp" style="margin-bottom:14px"><div class="mt">MEDIDAS</div><div class="facts">
+<div class="fact"><span class="fi">kg</span><div class="ft2"><small>Peso</small><b>452 kg</b></div></div>
+<div class="fact"><span class="fi">h</span><div class="ft2"><small>Alzada</small><b>15.2 manos</b></div></div>
+</div></div></div></div></div></div>
+<div class="ph"><div class="cap">3 · Pestaña Trabajos <span class="new">NUEVO</span><small>Lista compacta, del más reciente al más viejo. Tocar uno abre el carrusel en ese trabajo, filtrado por este caballo. Punto dorado = nuevo</small></div><div class="device" style="height:900px"><div class="fp"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38"><svg class="s"><use href="#more"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div><div class="scr2"><div class="cover"><img class="ph" src="maqueta_assets/bg_24.jpg" alt=""><div class="shade"></div><div class="topl"><span class="acc ow"><svg><use href="#crown"/></svg>Owner</span></div><div class="topr"><div class="glass"><svg><use href="#star"/></svg></div></div><div class="tx"><b>Luna Tormenta</b><small><span class="sex f">♀</span> Potranca · 3 años · <i style="background:#7B3F1D"></i> Castaño</small></div></div><div class="hc" style="margin:10px 14px 0"><div class="sc" style="--n:4;border-top:0;padding-top:10px"><div class="p"><i><img src="maqueta_assets/cronometro_karelis.png" alt=""></i>Cronómetro</div><div class=""><i><svg><use href="#pencil"/></svg></i>Editar</div><div class=""><i><svg><use href="#user"/></svg></i>Usuarios</div><div class=""><i><svg><use href="#share"/></svg></i>Compartir</div></div></div><div class="tabs" style="margin-top:2px"><span class=""><img src="maqueta_assets/caballo_karelis.png" alt="">Datos</span><span class="on"><img src="maqueta_assets/cronometro_karelis.png" alt="">Trabajos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span></div><div class="wtop"><span class="pill on">Todos · 12</span><span class="pill"><svg><use href="#img"/></svg>Con archivos · 5</span><span class="sp"></span></div><div class="wl"><div class="cal"><img src="maqueta_assets/calendario_karelis.png" alt=""><div><b style="color:var(--ink)">Agendado · 10-dic-2026, 6:30 a. m.</b><br>Breezing · 4 furlongs. Se cronometra desde el cronómetro.</div></div><div class="wi"><span class="nw"></span><div class="day"><b>07</b><small>DIC</small></div><div class="mid"><b>4 furlongs · Arena · Hipódromo Nacional</b><small><span class="typ br">BREEZING</span><span>4 lapsos</span><span><svg><use href="#img"/></svg>3</span><span><svg><use href="#play2"/></svg>1</span><span class="fav"><svg><use href="#star"/></svg></span></small></div><div class="tm"><b>47.80</b><small>TOTAL</small></div><span class="go"><svg><use href="#right"/></svg></span></div><div class="wi"><div class="day"><b>05</b><small>DIC</small></div><div class="mid"><b>5 furlongs · Arena</b><small><span class="typ ga">GALLOP</span><span>5 lapsos</span><span><svg><use href="#mic"/></svg>2</span></small></div><div class="tm"><b>1:04.12</b><small>TOTAL</small></div><span class="go"><svg><use href="#right"/></svg></span></div><div class="wi"><div class="day"><b>02</b><small>DIC</small></div><div class="mid"><b>3 furlongs · Césped</b><small><span class="typ ha">HANDILY</span><span>3 lapsos</span></small></div><div class="tm"><b>36.95</b><small>TOTAL</small></div><span class="go"><svg><use href="#right"/></svg></span></div><div class="wi"><div class="day"><b>28</b><small>NOV</small></div><div class="mid"><b>6 furlongs · Arena · Pista auxiliar</b><small><span class="typ wo">WORK</span><span>6 lapsos</span><span><svg><use href="#img"/></svg>3</span></small></div><div class="tm"><b>1:13.40</b><small>TOTAL</small></div><span class="go"><svg><use href="#right"/></svg></span></div><div class="wi"><div class="day"><b>25</b><small>NOV</small></div><div class="mid"><b>2 furlongs · Arena</b><small><span class="typ br">BREEZING</span><span>2 lapsos</span></small></div><div class="tm"><b>23.10</b><small>TOTAL</small></div><span class="go"><svg><use href="#right"/></svg></span></div></div></div></div></div></div>
+<div class="ph"><div class="cap">4 · Sin trabajos (Owner y Trainer)<small>«Agregar trabajo» abre el cronómetro con este caballo ya elegido</small></div><div class="device"><div class="fp"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38"><svg class="s"><use href="#more"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div><div class="scr2"><div class="cover"><img class="sil" src="maqueta_assets/caballo_karelis.png" alt=""><div class="shade"></div><div class="topl"><span class="acc tr"><svg><use href="#whistle"/></svg>Trainer</span></div><div class="topr"><div class="glass"><svg><use href="#staro"/></svg></div></div><div class="tx"><b>Rayo del Bajío</b><small><span class="sex m">♂</span> Potro · 2 años · <i style="background:#A55231"></i> Alazán oscuro</small></div></div><div class="hc" style="margin:10px 14px 0"><div class="sc" style="--n:2;border-top:0;padding-top:10px"><div class="p"><i><img src="maqueta_assets/cronometro_karelis.png" alt=""></i>Cronómetro</div><div class=""><i><svg><use href="#pencil"/></svg></i>Editar</div></div></div><div class="stats"><div><b>0</b><small>TRABAJOS</small></div><div><b>—</b><small>ÚLTIMO TRABAJO</small></div><div><b>—</b><small>MEJOR 4 F</small></div></div><div class="tabs" style="margin-top:2px"><span class=""><img src="maqueta_assets/caballo_karelis.png" alt="">Datos</span><span class="on"><img src="maqueta_assets/cronometro_karelis.png" alt="">Trabajos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span></div><div class="emp"><img src="maqueta_assets/cronometro_karelis.png" alt=""><b>Todavía no tiene trabajos</b>Cronometra su primer trabajo y aparecerá aquí.<div class="btn p"><svg class="s"><use href="#plus"/></svg>Agregar trabajo</div></div></div></div></div></div>
+<div class="ph"><div class="cap">5 · Guest<small>Sin accesos directos ni botón de agregar. Ve desde la fecha en que se lo compartieron</small></div><div class="device" style="height:900px"><div class="fp"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="hdr"><div class="back"><svg class="s"><use href="#back"/></svg></div><span class="sp"></span><div class="q38"><svg class="s"><use href="#more"/></svg></div><div class="hlogo"><img src="maqueta_assets/logo_blue.png" alt=""></div></div><div class="scr2"><div class="cover"><img class="ph" src="maqueta_assets/bg_24.jpg" alt=""><div class="shade"></div><div class="topl"><span class="acc gu"><svg><use href="#eye"/></svg>Guest</span></div><div class="topr"><div class="glass"><svg><use href="#staro"/></svg></div></div><div class="tx"><b>Sombra Negra</b><small><span class="sex">⚲</span> Castrado · 5 años · <i style="background:#272726"></i> Negro</small></div></div><div class="stats"><div><b>2</b><small>TRABAJOS</small></div><div><b>7-dic</b><small>ÚLTIMO TRABAJO</small></div><div><b>47.80</b><small>MEJOR 4 F</small></div></div><div class="tabs" style="margin-top:2px"><span class=""><img src="maqueta_assets/caballo_karelis.png" alt="">Datos</span><span class="on"><img src="maqueta_assets/cronometro_karelis.png" alt="">Trabajos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span></div><div class="wtop"><span class="pill on">Todos · 2</span><span class="pill"><svg><use href="#img"/></svg>Con archivos · 2</span><span class="sp"></span></div><div class="since" style="margin:0 14px 8px"><svg><use href="#clock"/></svg>Ves los trabajos desde el 3-dic-2026, cuando te lo compartieron.</div><div class="wl"><div class="wi"><span class="nw"></span><div class="day"><b>07</b><small>DIC</small></div><div class="mid"><b>4 furlongs · Arena · Hipódromo Nacional</b><small><span class="typ br">BREEZING</span><span>4 lapsos</span><span><svg><use href="#img"/></svg>3</span><span><svg><use href="#play2"/></svg>1</span><span class="fav"><svg><use href="#star"/></svg></span></small></div><div class="tm"><b>47.80</b><small>TOTAL</small></div><span class="go"><svg><use href="#right"/></svg></span></div><div class="wi"><div class="day"><b>05</b><small>DIC</small></div><div class="mid"><b>5 furlongs · Arena</b><small><span class="typ ga">GALLOP</span><span>5 lapsos</span><span><svg><use href="#mic"/></svg>2</span></small></div><div class="tm"><b>1:04.12</b><small>TOTAL</small></div><span class="go"><svg><use href="#right"/></svg></span></div></div></div></div></div></div>
+  </div>
+  <section class="q">
+    <h2>Qué trae cada parte</h2>
+    <ul>
+      <li><b>Portada:</b> la foto del caballo a lo ancho (la misma de <code>HorseAvatar</code>). Sin foto, un degradado del color de su pelaje (<code>AppChronometerPalette.coat*</code>) con la silueta de Karelis. Encima: nombre, sexo con su símbolo y color (♂ azul, ♀ rosada, castrado gris, como eAuction), edad y pelaje; el nivel arriba a la izquierda y la estrella de favorito arriba a la derecha.</li>
+      <li><b>Tres cifras</b> (salen de los trabajos que ya están en el teléfono, sin pedir nada al API): cuántos trabajos, cuándo fue el último y el mejor tiempo en su distancia más trabajada. Tocar «Trabajos» o «Último» abre la pestaña Trabajos.</li>
+      <li><b>Datos en grupos:</b> Identidad (sexo, nacimiento con la edad, pelaje con su color, registro y raza), Pedigrí (padre y madre con su símbolo) y Medidas (peso y alzada). Lo vacío no se muestra; un grupo sin nada, tampoco.</li>
+      <li><b>Trabajos:</b> cada fila con el día, el tipo en su color, distancia, pista y pista o hipódromo, cuántos lapsos, sus archivos (fotos, videos y audios) y el tiempo total a la derecha. Punto dorado si es nuevo para ti; estrella si es favorito. Filtro «Todos / Con archivos», como la 2.3.1. Los agendados van arriba en un recuadro punteado.</li>
+      <li><b>Al tocar un trabajo:</b> el carrusel que ya existe, filtrado por este caballo y abierto en ese trabajo. Las flechas siguen sirviendo para pasar al anterior y al siguiente.</li>
+      <li><b>Sin trabajos:</b> Owner y Trainer ven «Agregar trabajo», que abre el cronómetro con el caballo ya elegido (lo mismo que el atajo del cronómetro). El Guest, solo el mensaje.</li>
+    </ul>
+  </section>
+  <section class="q">
+    <h2>Resuelto por precedente</h2>
+    <ul>
+      <li>Accesos directos, pestañas, permisos y el bloqueado: entrega 2, aprobada (doc 01, 8-Dic).</li>
+      <li>Qué dice cada fila: la tarjeta de <code>horseworkouts_page.dart</code> de la 2.3.1 (fecha, hora, tipo en pastilla, distancia · pista, tiempo total) y su filtro «Todos / Con archivos».</li>
+      <li>Abrir el carrusel filtrado: doc 01, 8-Dic («el historial del caballo es el mismo carrusel filtrado»).</li>
+      <li>Símbolos y colores del sexo: doc 01, 8-Dic (como eAuction).</li>
+    </ul>
+  </section>
+  <section class="q">
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>El texto del botón vacío.</b> Tú dijiste «Agregar trabajo»; el doc 01 (navegación v3) dice que todo botón que abre el cronómetro se llama «Cronómetro». Propongo <b>«Agregar trabajo»</b> aquí, con el ícono del cronómetro de Karelis, porque dice lo que el usuario quiere hacer, y dejar «Cronómetro» en los accesos directos.</li>
+      <li><b>La tercera cifra.</b> Propongo «Mejor tiempo en su distancia más trabajada» (ej. «47.80 · MEJOR 4 F»). Alternativa más simple: «Este mes» (cuántos trabajos en el mes).</li>
+      <li><b>¿Los agendados en la lista?</b> Propongo que sí, arriba y punteados, porque el carrusel también los muestra. Si prefieres, quedan solo en el Calendario.</li>
+    </ol>
+  </section>
+</div>
+<script>
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#theme button').forEach(x=>x.classList.toggle('on',x===b));
+  document.documentElement.dataset.theme=b.dataset.t==='dark'?'dark':''});
+</script>
+</body>
+</html>
