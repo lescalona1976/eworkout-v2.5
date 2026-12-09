@@ -172,17 +172,23 @@ String horseInitials(String name) {
 
 // El orden de la lista (Luis, 8-Dic), uno a la vez, como la hoja de orden de eAuction 2.0 (`openPedigreeSort`). El de entrada
 // es el nombre, como la 2.3.1; «Favoritos primero» se retiró (los favoritos y los nuevos tienen su píldora). Con Trabajos llega
-// «Último trabajo», que pasará a ser el de entrada. Lo que no tiene fecha va al final, y en un empate manda el nombre, para que
-// la lista no salte. Un valor guardado que ya no existe (`smart`) vuelve al nombre.
+// «Último trabajo», que es el de entrada desde el 9-Dic (Luis, 8-Dic: «con Trabajos llega Último trabajo y pasa a ser el de
+// entrada»). Lo que no tiene fecha va al final, y en un empate manda el nombre, para que la lista no salte. Un valor guardado
+// que ya no existe (`smart`) vuelve al de entrada.
 enum HorseSort {
+  lastWorkout,
   name,
   registered,
   birth;
 
-  static HorseSort parse(String? value) => values.firstWhere((sort) => sort.name == value, orElse: () => name);
+  static const standard = HorseSort.lastWorkout;
 
-  int compare(HorseItem a, HorseItem b) {
+  static HorseSort parse(String? value) => values.firstWhere((sort) => sort.name == value, orElse: () => standard);
+
+  // [lastWorkouts]: la hora exacta del último trabajo de cada caballo (por id), para «Último trabajo».
+  int compare(HorseItem a, HorseItem b, [Map<String, DateTime> lastWorkouts = const {}]) {
     final first = switch (this) {
+      HorseSort.lastWorkout => _newestFirst(lastWorkouts[a.id], lastWorkouts[b.id]),
       HorseSort.name => 0,
       HorseSort.registered => _newestFirst(a.registeredAt, b.registeredAt),
       HorseSort.birth => _newestFirst(a.dob, b.dob),

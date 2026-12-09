@@ -19,6 +19,7 @@ import '../../../design/widgets/app_swipe_delete.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_sheet.dart';
 import '../horse_actions.dart';
+import '../../workouts/workouts_providers.dart';
 import '../horse_models.dart';
 import '../horses_providers.dart';
 import '../widgets/horse_card.dart';
@@ -86,18 +87,21 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
   }
 
   static IconData _sortIcon(HorseSort sort) => switch (sort) {
+    HorseSort.lastWorkout => Icons.history_rounded,
     HorseSort.name => Icons.sort_by_alpha_rounded,
     HorseSort.registered => Icons.event_available_outlined,
     HorseSort.birth => Icons.cake_outlined,
   };
 
   static String _sortLabel(AppLocalizations l10n, HorseSort sort) => switch (sort) {
+    HorseSort.lastWorkout => l10n.horseSortLast,
     HorseSort.name => l10n.horseSortName,
     HorseSort.registered => l10n.horseSortRegistered,
     HorseSort.birth => l10n.horseSortBirth,
   };
 
   static String _sortHint(AppLocalizations l10n, HorseSort sort) => switch (sort) {
+    HorseSort.lastWorkout => l10n.horseSortLastHint,
     HorseSort.name => l10n.horseSortNameHint,
     HorseSort.registered => l10n.horseSortRegisteredHint,
     HorseSort.birth => l10n.horseSortBirthHint,
@@ -123,7 +127,12 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
               HorsesFilter.fresh => item.isNew,
             })
           item,
-    ]..sort(sort.compare);
+    ];
+    final lastWorkouts = {
+      for (final entry in ref.watch(lastWorkoutByHorseProvider).entries)
+        if (entry.value.instant != null) entry.key: entry.value.instant!,
+    };
+    shown.sort((a, b) => sort.compare(a, b, lastWorkouts));
 
     return Scaffold(
       backgroundColor: colors.screen,
@@ -231,7 +240,7 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
                           ],
                         ),
                         // Con otro orden que el de siempre, se dice a la vista: el usuario sabe por qué cambió la lista.
-                        if (sort != HorseSort.name) ...[
+                        if (sort != HorseSort.standard) ...[
                           const SizedBox(height: AppSpace.s),
                           Text(
                             l10n.horsesSortedBy(_sortLabel(l10n, sort)),

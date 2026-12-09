@@ -297,14 +297,15 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      // El de entrada es el nombre, aunque Rayo sea favorito, y no lleva la línea del orden.
+      // El de entrada es «Último trabajo» (9-Dic): sin trabajos empatan y manda el nombre, aunque Rayo sea favorito. No lleva la
+      // línea del orden.
       expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
       expect(find.textContaining('Orden:'), findsNothing);
       // Sin «Favoritos primero» en la hoja.
       await tester.tap(find.byTooltip(l10n.horsesSort));
       await tester.pumpAndSettle();
       expect(find.text('Favoritos primero'), findsNothing);
-      await tester.tap(find.text(l10n.horseSortName));
+      await tester.tap(find.text(l10n.horseSortLast));
       await tester.pumpAndSettle();
 
       // Los más recientes primero, con la línea del orden.
@@ -319,13 +320,17 @@ void main() {
 
       await choose(l10n.horseSortName);
       expect(names(), ['Canela Fina', 'Luna Tormenta', 'Rayo del Bajío']);
+      expect(find.text(l10n.horsesSortedBy(l10n.horseSortName)), findsOneWidget);
+
+      await choose(l10n.horseSortLast);
       expect(find.textContaining('Orden:'), findsNothing);
     },
   );
 
-  testWidgets('el orden «Favoritos primero» que quedó guardado vuelve al nombre', (tester) async {
-    expect(HorseSort.parse('smart'), HorseSort.name);
-    expect(HorseSort.parse(null), HorseSort.name);
+  testWidgets('el orden «Favoritos primero» que quedó guardado vuelve al de entrada, «Último trabajo»', (tester) async {
+    expect(HorseSort.parse('smart'), HorseSort.lastWorkout);
+    expect(HorseSort.parse(null), HorseSort.lastWorkout);
+    expect(HorseSort.parse('name'), HorseSort.name);
     expect(HorseSort.parse('birth'), HorseSort.birth);
   });
 

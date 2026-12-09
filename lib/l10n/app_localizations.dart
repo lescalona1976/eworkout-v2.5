@@ -3733,6 +3733,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{place}, hora del lugar ({here} aquí)'**
   String workoutPlaceAndHere(String place, String here);
+
+  /// No description provided for @horseSortLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último trabajo'**
+  String get horseSortLast;
+
+  /// No description provided for @horseSortLastHint.
+  ///
+  /// In es, this message translates to:
+  /// **'El más reciente primero; sin trabajos, al final'**
+  String get horseSortLastHint;
+
+  /// No description provided for @horseCardLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Último trabajo: {summary}'**
+  String horseCardLast(String summary);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

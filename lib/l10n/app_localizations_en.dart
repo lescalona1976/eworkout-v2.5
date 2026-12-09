@@ -2082,4 +2082,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String workoutPlaceAndHere(String place, String here) {
     return '$place local time ($here here)';
   }
+
+  @override
+  String get horseSortLast => 'Last workout';
+
+  @override
+  String get horseSortLastHint => 'Most recent first; without workouts, last';
+
+  @override
+  String horseCardLast(String summary) {
+    return 'Last workout: $summary';
+  }
 }

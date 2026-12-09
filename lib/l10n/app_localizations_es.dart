@@ -2076,4 +2076,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String workoutPlaceAndHere(String place, String here) {
     return '$place, hora del lugar ($here aquí)';
   }
+
+  @override
+  String get horseSortLast => 'Último trabajo';
+
+  @override
+  String get horseSortLastHint => 'El más reciente primero; sin trabajos, al final';
+
+  @override
+  String horseCardLast(String summary) {
+    return 'Último trabajo: $summary';
+  }
 }

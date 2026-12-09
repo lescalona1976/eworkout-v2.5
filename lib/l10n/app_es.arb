@@ -1232,5 +1232,15 @@
         "type": "String"
       }
     }
+  },
+  "horseSortLast": "Último trabajo",
+  "horseSortLastHint": "El más reciente primero; sin trabajos, al final",
+  "horseCardLast": "Último trabajo: {summary}",
+  "@horseCardLast": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
   }
 }

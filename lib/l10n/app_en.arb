@@ -621,5 +621,8 @@
   "horseWorkoutNew": "New",
   "horseWorkoutOpen": "Open the workout of {when}",
   "galleryAudio": "Audio",
-  "workoutPlaceAndHere": "{place} local time ({here} here)"
+  "workoutPlaceAndHere": "{place} local time ({here} here)",
+  "horseSortLast": "Last workout",
+  "horseSortLastHint": "Most recent first; without workouts, last",
+  "horseCardLast": "Last workout: {summary}"
 }

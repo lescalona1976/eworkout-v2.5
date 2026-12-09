@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -9,6 +10,9 @@ import '../../../design/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../horse_actions.dart';
 import '../horse_labels.dart';
+import '../../workouts/workout_labels.dart';
+import '../../workouts/workout_models.dart';
+import '../../workouts/workouts_providers.dart';
 import '../horse_models.dart';
 import 'horse_widgets.dart';
 
@@ -29,6 +33,7 @@ class HorseCard extends ConsumerWidget {
     final pedigreeText = blocked ? null : pedigree(l10n, item.horse.sire, item.horse.dame);
     final shortcuts = cardShortcuts(level);
     final offline = ref.watch(connectivityProvider).isDown;
+    final last = ref.watch(lastWorkoutByHorseProvider.select((map) => map[item.id]));
 
     return Material(
       color: colors.card,
@@ -69,6 +74,21 @@ class HorseCard extends ConsumerWidget {
                           ),
                         if (!blocked)
                           Text(horseSummary(context, item), style: AppText.small.copyWith(color: colors.muted)),
+                        // Su último trabajo, con lo más importante (Luis, 8-Dic: «con Trabajos llega Último trabajo»).
+                        if (!blocked && last != null)
+                          Text(
+                            l10n.horseCardLast(
+                              [
+                                if (last.date != null)
+                                  DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(last.date!),
+                                if (workoutStart(last).isNotEmpty) workoutStart(last),
+                                if (last.totalMs > 0) formatLapTime(last.totalMs),
+                              ].join(' · '),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.small.copyWith(color: colors.ink),
+                          ),
                         const SizedBox(height: AppSpace.xs),
                         Wrap(
                           spacing: AppSpace.xs,
