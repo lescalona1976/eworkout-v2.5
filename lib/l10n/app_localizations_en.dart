@@ -2565,4 +2565,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuHintMore => 'Profile, devices and settings';
+
+  @override
+  String get chronoWeatherLoading => 'Getting the weather…';
+
+  @override
+  String chronoWeatherLine(String temperature, String condition, String wind, String direction, String humidity) {
+    return '$temperature °F · $condition · wind $wind mph $direction · humidity $humidity %';
+  }
+
+  @override
+  String get chronoWeatherDenied => 'No weather: location permission is missing. Tap to allow it.';
+
+  @override
+  String get chronoWeatherServiceOff => 'No weather: the phone\'s location is off. Tap to turn it on.';
+
+  @override
+  String get chronoWeatherOffline => 'No connection: the weather is taken when the signal is back.';
+
+  @override
+  String get chronoWeatherUnavailable => 'Weather not available right now.';
+
+  @override
+  String get locationAskTitle => 'The weather of each workout';
+
+  @override
+  String get locationAskSubtitle => 'With your approximate location';
+
+  @override
+  String get locationAskBody =>
+      'To save the track\'s temperature, wind and humidity with each workout, the app needs to know roughly where you are (within 1 km). Your location is not saved: only the weather.';
+
+  @override
+  String get locationAskAllow => 'Allow location';
+
+  @override
+  String get locationAskLater => 'Not now';
+
+  @override
+  String get permGranted => 'Allowed';
+
+  @override
+  String get permDenied => 'Denied';
 }

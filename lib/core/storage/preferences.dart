@@ -31,6 +31,9 @@ class AppPreferences {
   // El trabajo del cronómetro a medias (paso 4, retomar; doc 01, 9-Dic, punto 5): uno por cuenta (Luis, 9-Dic), en
   // `ew2_chronoDraft_<idUser>`. Se escribe en cada lapso y se borra al guardar o descartar.
   static const _chronoDraftKey = 'ew2_chronoDraft';
+  // Si ya se mostró la hoja previa de la ubicación (clima, fase 2; doc 01, 9-Dic): sale una sola vez por teléfono, porque el
+  // permiso es del teléfono y no de la cuenta.
+  static const _locationAskedKey = 'ew2_locationAsked';
   static String _chronoDraftKeyOf(String? idUser) => idUser == null ? _chronoDraftKey : '${_chronoDraftKey}_$idUser';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
@@ -56,6 +59,9 @@ class AppPreferences {
 
   String? get helpJson => _prefs.getString(_helpKey);
   Future<void> setHelpJson(String value) => _prefs.setString(_helpKey, value);
+
+  bool get locationAsked => _prefs.getBool(_locationAskedKey) ?? false;
+  Future<void> setLocationAsked() => _prefs.setBool(_locationAskedKey, true);
 
   String? chronoDraftJson(String? idUser) => _prefs.getString(_chronoDraftKeyOf(idUser));
   Future<void> setChronoDraftJson(String? idUser, String? value) =>

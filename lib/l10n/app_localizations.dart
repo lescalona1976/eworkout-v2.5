@@ -4465,6 +4465,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Perfil, aparatos y ajustes'**
   String get menuHintMore;
+
+  /// No description provided for @chronoWeatherLoading.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando el clima…'**
+  String get chronoWeatherLoading;
+
+  /// El renglón del clima del cronómetro: se muestra en °F y mph (doc 01, 9-Dic).
+  ///
+  /// In es, this message translates to:
+  /// **'{temperature} °F · {condition} · viento {wind} mph {direction} · humedad {humidity} %'**
+  String chronoWeatherLine(String temperature, String condition, String wind, String direction, String humidity);
+
+  /// No description provided for @chronoWeatherDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin clima: falta el permiso de ubicación. Toca para darlo.'**
+  String get chronoWeatherDenied;
+
+  /// No description provided for @chronoWeatherServiceOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin clima: la ubicación del teléfono está apagada. Toca para encenderla.'**
+  String get chronoWeatherServiceOff;
+
+  /// No description provided for @chronoWeatherOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin red: el clima se toma al volver la señal.'**
+  String get chronoWeatherOffline;
+
+  /// No description provided for @chronoWeatherUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Clima no disponible por ahora.'**
+  String get chronoWeatherUnavailable;
+
+  /// No description provided for @locationAskTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'El clima de cada trabajo'**
+  String get locationAskTitle;
+
+  /// No description provided for @locationAskSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Con tu ubicación aproximada'**
+  String get locationAskSubtitle;
+
+  /// No description provided for @locationAskBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Para guardar con cada trabajo la temperatura, el viento y la humedad de la pista, la app necesita saber más o menos dónde estás (en un radio de 1 km). Tu ubicación no se guarda: solo el clima.'**
+  String get locationAskBody;
+
+  /// No description provided for @locationAskAllow.
+  ///
+  /// In es, this message translates to:
+  /// **'Permitir ubicación'**
+  String get locationAskAllow;
+
+  /// No description provided for @locationAskLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get locationAskLater;
+
+  /// No description provided for @permGranted.
+  ///
+  /// In es, this message translates to:
+  /// **'Permitido'**
+  String get permGranted;
+
+  /// No description provided for @permDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'Negado'**
+  String get permDenied;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

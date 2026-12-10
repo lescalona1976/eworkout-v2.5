@@ -2558,4 +2558,46 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get menuHintMore => 'Perfil, aparatos y ajustes';
+
+  @override
+  String get chronoWeatherLoading => 'Buscando el clima…';
+
+  @override
+  String chronoWeatherLine(String temperature, String condition, String wind, String direction, String humidity) {
+    return '$temperature °F · $condition · viento $wind mph $direction · humedad $humidity %';
+  }
+
+  @override
+  String get chronoWeatherDenied => 'Sin clima: falta el permiso de ubicación. Toca para darlo.';
+
+  @override
+  String get chronoWeatherServiceOff => 'Sin clima: la ubicación del teléfono está apagada. Toca para encenderla.';
+
+  @override
+  String get chronoWeatherOffline => 'Sin red: el clima se toma al volver la señal.';
+
+  @override
+  String get chronoWeatherUnavailable => 'Clima no disponible por ahora.';
+
+  @override
+  String get locationAskTitle => 'El clima de cada trabajo';
+
+  @override
+  String get locationAskSubtitle => 'Con tu ubicación aproximada';
+
+  @override
+  String get locationAskBody =>
+      'Para guardar con cada trabajo la temperatura, el viento y la humedad de la pista, la app necesita saber más o menos dónde estás (en un radio de 1 km). Tu ubicación no se guarda: solo el clima.';
+
+  @override
+  String get locationAskAllow => 'Permitir ubicación';
+
+  @override
+  String get locationAskLater => 'Ahora no';
+
+  @override
+  String get permGranted => 'Permitido';
+
+  @override
+  String get permDenied => 'Negado';
 }

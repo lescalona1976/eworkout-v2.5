@@ -10,6 +10,7 @@ import '../../../design/widgets/app_swatch.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../chronometer/chrono_weather.dart';
 import '../../horses/horse_labels.dart';
 import '../../horses/horse_models.dart';
 import '../../more/chronometer_preferences.dart';
@@ -181,7 +182,8 @@ class _WorkoutDataTabState extends ConsumerState<WorkoutDataTab> {
 }
 
 // El clima al tomarlo (cuadro 6), la cuadrícula de eAuction (`_WeatherGrid`): cada dato con su ícono y su color pastel. Los cuatro
-// de la maqueta: temperatura con el cielo, humedad, viento y la hora.
+// de la maqueta: temperatura con el cielo, humedad, viento y la hora. Se ve en °F y mph, como el renglón del cronómetro (doc 01,
+// 9-Dic, «El clima, fase 2»); la base lo guarda en °C y km/h.
 class WorkoutWeatherGrid extends StatelessWidget {
   const WorkoutWeatherGrid({super.key, required this.weather, required this.date});
 
@@ -203,10 +205,10 @@ class WorkoutWeatherGrid extends StatelessWidget {
         Icons.thermostat_rounded,
         tones.temperature,
         l10n.weatherTemperature,
-        '${number(data.temperature)} °C$condition',
+        '${number(data.temperature == null ? null : fahrenheit(data.temperature!))} °F$condition',
       ),
       (Icons.water_drop_outlined, tones.humidity, l10n.weatherHumidity, '${number(data.humidity)} %'),
-      (Icons.air_rounded, tones.wind, l10n.weatherWind, '${number(data.windSpeed)} km/h$direction'),
+      (Icons.air_rounded, tones.wind, l10n.weatherWind, '${number(data.windSpeed == null ? null : milesPerHour(data.windSpeed!))} mph$direction'),
       (Icons.schedule_rounded, tones.recorded, l10n.weatherTime, workoutTime(context, data.recordedAt ?? date)),
     ];
     return Container(

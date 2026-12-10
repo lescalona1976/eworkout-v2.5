@@ -11,6 +11,7 @@ import 'package:eworkout/core/storage/legacy_v231.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/features/audio/voice_recorder.dart';
 import 'package:eworkout/features/chronometer/chrono_services.dart';
+import 'package:eworkout/features/chronometer/chrono_weather.dart';
 import 'package:eworkout/features/more/chronometer_preferences.dart';
 
 // Dobles de prueba, los de eAuction (`test/helpers/fakes.dart`): el teléfono (almacenamiento, aparato, biometría) y el API, sin red
@@ -279,3 +280,37 @@ class FakeScreenAwake implements ScreenAwake {
     changes++;
   }
 }
+
+// La ubicación del teléfono (clima, fase 2): por defecto, con permiso y en Keeneland. [onRequest] es lo que contesta el sistema
+// cuando se pide el permiso.
+class FakeChronoLocation implements ChronoLocation {
+  LocationAccess access = LocationAccess.granted;
+  LocationAccess onRequest = LocationAccess.granted;
+  ({double lat, double lon})? point = (lat: 38.04573, lon: -84.60712);
+  int requests = 0;
+
+  @override
+  Future<LocationAccess> status() async => access;
+
+  @override
+  Future<LocationAccess> request() async {
+    requests++;
+    if (access == LocationAccess.denied) access = onRequest;
+    return access;
+  }
+
+  @override
+  Future<({double lat, double lon})?> current() async => point;
+}
+
+// El clima que devuelve `GET /weather`, con las 8 claves de `weatherData` (07-CLIMA): 24 °C y 9 km/h, que se ven 75 °F y 6 mph.
+Map<String, Object?> weatherJson({double temperature = 24, String recordedAt = '2026-12-09T06:41:00'}) => {
+  'temperature': temperature,
+  'humidity': 70,
+  'windSpeed': 9,
+  'windDirection': 'NE',
+  'condition': 'partlyCloudy',
+  'visibility': 10,
+  'pressure': 1015,
+  'recordedAt': recordedAt,
+};

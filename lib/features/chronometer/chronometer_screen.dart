@@ -11,6 +11,8 @@ import 'package:uuid/uuid.dart';
 import '../../app/router.dart';
 import '../../app/shell/app_menu_drawer.dart';
 import '../../app/shell/placeholder_screen.dart';
+import '../../core/network/connectivity_controller.dart';
+import '../../core/platform/app_settings.dart';
 import '../../core/session/session_controller.dart';
 import '../../core/storage/preferences.dart';
 import '../../design/tokens.dart';
@@ -20,6 +22,7 @@ import '../../design/widgets/app_nav_bar.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_pick_chip.dart';
 import '../../design/widgets/app_sheet.dart';
+import '../../design/widgets/app_spinner.dart';
 import '../../design/widgets/app_swatch.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
@@ -32,9 +35,11 @@ import '../horses/widgets/horse_widgets.dart';
 import '../more/chronometer_preferences.dart';
 import '../workouts/widgets/workout_sheets.dart';
 import '../workouts/workout_labels.dart';
+import '../workouts/workouts_api.dart';
 import '../workouts/workouts_providers.dart';
 import 'chrono_format.dart';
 import 'chrono_services.dart';
+import 'chrono_weather.dart';
 import 'chronometer_controller.dart';
 import 'track/horse_coat.dart';
 import 'track/track_model.dart';
@@ -72,6 +77,10 @@ class ChronometerScreen extends StatelessWidget {
 //   cancelar;
 // - el trabajo a medias se guarda en el teléfono en cada lapso, uno por cuenta; si la app se cerró, al abrir se ofrece retomarlo (dentro de
 //   10 minutos), guardar lo marcado o descartarlo.
+// Fase 2, el clima (maqueta del clima, entrega 1; doc 01, 9-Dic): un renglón bajo los botones de arriba (`chrono_weather.dart`).
+// - listo y a la vista, se busca, y otra vez pasados 10 minutos. La primera vez, antes, la hoja previa de la ubicación;
+// - al arrancar, el trabajo se queda con el clima de ese momento. Si no lo había, se reintenta hasta guardar (cada 30 s y al
+//   volver la red) y el primero que llega es el del trabajo. Todos los caballos llevan el mismo, y el borrador lo conserva.
 /// El reloj del cronómetro: en la app, un `Stopwatch` que empieza en [offset] (lo que ya llevaba un trabajo que se
 /// retoma); las pruebas lo cambian por uno falso.
 final chronoClockProvider = Provider<ChronoClock Function(Duration offset)>(
@@ -117,6 +126,21 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
 
   ChronometerPreferences get _prefs => ref.read(chronometerPreferencesProvider);
 
+  // El clima (fase 2). Se busca después de la hoja de retomar, para no encimar hojas.
+  late final ChronoWeather _weather = ChronoWeather(ref.read(chronoLocationProvider), ref.read(workoutsApiProvider))
+    ..addListener(_weatherChanged);
+  // El clima del trabajo en curso: el del arranque, o el primero que llegó después. Null con el cronómetro listo.
+  Map<String, Object?>? _workoutWeather;
+  bool _weatherArmed = false;
+  bool _askingLocation = false;
+  Timer? _weatherTimer;
+  late final ProviderSubscription<NetworkStatus> _networkHold = ref.listenManual(connectivityProvider, (previous, next) {
+    if (NetworkStatus.recovered(previous, next)) scheduleMicrotask(_weatherTick);
+  });
+  // Al volver de los ajustes del teléfono (el permiso o la ubicación), se vuelve a mirar.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(onResume: _weatherTick);
+  static const _weatherRetry = Duration(seconds: 30);
+
   @override
   void initState() {
     super.initState();
@@ -124,8 +148,15 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _surface = prefs.workoutSurface;
     _raceColor = prefs.workoutColor;
     _soundsHold;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_offerResume());
+    _networkHold;
+    _lifecycle;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      await _offerResume();
+      if (!mounted) return;
+      _weatherArmed = true;
+      _weatherTimer = Timer.periodic(_weatherRetry, (_) => _weatherTick());
+      _weatherTick();
     });
   }
 
@@ -134,15 +165,27 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     super.didChangeDependencies();
     final visible = TickerMode.getValuesNotifier(context);
     if (!identical(visible, _visible)) {
-      _visible?.removeListener(_syncAwake);
-      _visible = visible..addListener(_syncAwake);
+      _visible?.removeListener(_onVisibility);
+      _visible = visible..addListener(_onVisibility);
     }
     _syncAwake();
   }
 
+  // El aviso llega mientras se construye la pestaña: el clima se busca justo después, porque buscar repinta.
+  void _onVisibility() {
+    _syncAwake();
+    scheduleMicrotask(_weatherTick);
+  }
+
   @override
   void dispose() {
-    _visible?.removeListener(_syncAwake);
+    _visible?.removeListener(_onVisibility);
+    _weatherTimer?.cancel();
+    _networkHold.close();
+    _lifecycle.dispose();
+    _weather
+      ..removeListener(_weatherChanged)
+      ..dispose();
     _ticker.dispose();
     _sounds.silence();
     _soundsHold.close();
@@ -165,7 +208,99 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         ..removeListener(_changed)
         ..dispose();
       _chrono = next..addListener(_changed);
+      _workoutWeather = null;
     });
+  }
+
+  bool get _isVisible => _visible?.value.enabled ?? true;
+
+  // Decide si buscar el clima (cada 30 s, al verse, al volver la red o de los ajustes). Listo y a la vista: si está viejo o
+  // nunca se tuvo; la primera vez, antes, la hoja previa. Con un trabajo en curso sin clima: siempre, hasta guardarlo.
+  void _weatherTick() {
+    if (!mounted || !_weatherArmed || _weather.busy || _askingLocation) return;
+    if (_chrono.phase == ChronometerPhase.ready) {
+      if (!_isVisible) return;
+      if (!_store.locationAsked) {
+        unawaited(_askLocationOnce());
+        return;
+      }
+      final problem = _weather.result?.problem;
+      if (_weather.isStale || (problem != null && problem.canFix)) unawaited(_weather.refresh());
+      return;
+    }
+    if (_workoutWeather == null) unawaited(_weather.refresh());
+  }
+
+  // La hoja previa (maqueta del clima, cuadro 1): una sola vez por teléfono, con el cronómetro listo y a la vista, nunca
+  // corriendo. Si el permiso ya está dado, o no se puede pedir, no sale.
+  Future<void> _askLocationOnce() async {
+    _askingLocation = true;
+    try {
+      final access = await _weather.status();
+      if (!mounted) return;
+      final onTop = ModalRoute.of(context)?.isCurrent ?? true;
+      if (access != LocationAccess.denied) {
+        if (access == LocationAccess.granted) await _store.setLocationAsked();
+        unawaited(_weather.refresh());
+        return;
+      }
+      if (_chrono.phase != ChronometerPhase.ready || !_isVisible || !onTop) return;
+      await _store.setLocationAsked();
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      final allow = await showAppSheet<bool>(
+        context: context,
+        builder: (sheet) => AppSheetBody(
+          title: l10n.locationAskTitle,
+          message: l10n.locationAskSubtitle,
+          leading: const AppSheetIcon(Icons.place_outlined),
+          children: [
+            Text(l10n.locationAskBody, style: AppText.body.copyWith(color: sheet.colors.ink)),
+            const SizedBox(height: AppSpace.m),
+            AppButton(
+              label: l10n.locationAskAllow,
+              icon: Icons.place_outlined,
+              onPressed: () => Navigator.of(sheet).pop(true),
+            ),
+            const SizedBox(height: AppSpace.s),
+            AppButton(
+              label: l10n.locationAskLater,
+              icon: Icons.close_rounded,
+              variant: AppButtonVariant.outline,
+              onPressed: () => Navigator.of(sheet).pop(false),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (allow ?? false) {
+        await _weather.request();
+      } else {
+        await _weather.refresh();
+      }
+    } finally {
+      _askingLocation = false;
+    }
+  }
+
+  // Tocar el renglón sin clima: sin permiso, lo pide; negado para siempre o la ubicación apagada, abre los ajustes (al volver se
+  // mira otra vez).
+  Future<void> _fixWeather(WeatherProblem problem) async {
+    if (problem == WeatherProblem.denied) {
+      await _weather.request();
+    } else {
+      await ref.read(appSettingsProvider)();
+    }
+  }
+
+  void _weatherChanged() {
+    if (!mounted) return;
+    final data = _weather.result?.data;
+    if (_chrono.phase != ChronometerPhase.ready && _workoutWeather == null && data != null && !_weather.isStale) {
+      _workoutWeather = data;
+      _persist();
+    }
+    setState(() {});
   }
 
   // La pantalla encendida con el cronómetro a la vista o corriendo.
@@ -188,6 +323,9 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       case ChronometerEvent.started:
         _sounds.started(prefs);
         unawaited(_ticker.start());
+        // El clima del arranque; si no lo hay o está viejo, se sigue buscando hasta guardar.
+        _workoutWeather = _weather.isStale ? null : _weather.result?.data;
+        if (_workoutWeather == null) _weatherTick();
       case ChronometerEvent.stopped:
         _sounds.silence();
         _ticker.stop();
@@ -224,6 +362,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       surface: _surface,
       raceColor: _raceColor,
       owner: _owner,
+      weather: _workoutWeather,
     );
     unawaited(_store.setChronoDraftJson(_owner, draft.encode()));
   }
@@ -398,6 +537,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
           clock: clock(running ? DateTime.now().difference(snapshot.startedAt) : Duration.zero),
         ),
       );
+      _workoutWeather = draft.weather;
       if (running) unawaited(_ticker.start());
       _syncAwake();
       return;
@@ -410,6 +550,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       stoppedMs: snapshot.stoppedMs ?? snapshot.totalsMs.last,
     );
     _replaceChrono(ChronometerController.resume(stopped, clock: clock(Duration.zero)));
+    _workoutWeather = draft.weather;
     _act(_chrono.swipeDown);
   }
 
@@ -492,6 +633,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
               'isCalendar': 0,
               if (horses.length > 1) 'sessionId': const Uuid().v4(),
               'actualDistanceFurlongs': ?actual,
+              'weatherData': ?_workoutWeather,
             },
           );
       await _clearDraft();
@@ -608,6 +750,13 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                         ],
                       ),
                       const SizedBox(height: AppSpace.s),
+                      _WeatherRow(
+                        result: _weather.result,
+                        busy: _weather.busy,
+                        workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
+                        onFix: _fixWeather,
+                      ),
+                      const SizedBox(height: AppSpace.s),
                       ConstrainedBox(
                         constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.30),
                         child: TrackView(
@@ -664,6 +813,99 @@ String _surfaceName(AppLocalizations l10n, WorkoutSurface surface) => switch (su
   WorkoutSurface.turf => l10n.surfaceTurf,
   WorkoutSurface.artificial => l10n.surfaceArtificial,
 };
+
+/// El renglón del clima (maqueta del clima, cuadros 2 a 4). Con un trabajo en curso, el suyo y la hora en que se tomó; listo,
+/// el de ahora. Sin clima dice por qué; si se puede arreglar, tiene borde y se toca.
+class _WeatherRow extends StatelessWidget {
+  const _WeatherRow({required this.result, required this.busy, required this.workout, required this.onFix});
+
+  final WeatherResult? result;
+  // La ruedita solo mientras se busca: antes de la primera búsqueda (con la hoja de retomar abierta) queda quieta.
+  final bool busy;
+  final Map<String, Object?>? workout;
+  final Future<void> Function(WeatherProblem problem) onFix;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final style = AppText.label.copyWith(color: colors.muted);
+    final data = workout ?? result?.data;
+    if (data != null) {
+      String number(String key, [double Function(double)? convert]) => switch (data[key]) {
+        final num value => (convert == null ? value : convert(value.toDouble())).round().toString(),
+        _ => '—',
+      };
+      final recordedAt = DateTime.tryParse('${data['recordedAt'] ?? ''}');
+      return Row(
+        children: [
+          Icon(Icons.cloud_outlined, size: AppSize.iconM, color: colors.primary),
+          const SizedBox(width: AppSpace.s),
+          Expanded(
+            child: Text(
+              l10n.chronoWeatherLine(
+                number('temperature', fahrenheit),
+                l10n.chronoWeatherCondition('${data['condition'] ?? ''}'),
+                number('windSpeed', milesPerHour),
+                l10n.chronoWindDirection('${data['windDirection'] ?? ''}'),
+                number('humidity'),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style.copyWith(color: colors.ink),
+            ),
+          ),
+          if (workout != null && recordedAt != null) ...[
+            const SizedBox(width: AppSpace.s),
+            Text(workoutTime(context, recordedAt), style: style),
+          ],
+        ],
+      );
+    }
+    final problem = result?.problem;
+    if (problem == null) {
+      return Row(
+        children: [
+          if (busy)
+            const AppSpinner()
+          else
+            Icon(Icons.cloud_outlined, size: AppSize.iconM, color: colors.muted),
+          const SizedBox(width: AppSpace.s),
+          Text(l10n.chronoWeatherLoading, style: style),
+        ],
+      );
+    }
+    final text = switch (problem) {
+      WeatherProblem.denied || WeatherProblem.deniedForever => l10n.chronoWeatherDenied,
+      WeatherProblem.serviceOff => l10n.chronoWeatherServiceOff,
+      WeatherProblem.offline => l10n.chronoWeatherOffline,
+      WeatherProblem.unavailable => l10n.chronoWeatherUnavailable,
+    };
+    final row = Row(
+      children: [
+        Icon(Icons.cloud_off_outlined, size: AppSize.iconM, color: colors.muted),
+        const SizedBox(width: AppSpace.s),
+        Expanded(
+          child: Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: style),
+        ),
+        if (problem.canFix) Icon(Icons.chevron_right_rounded, size: AppSize.iconL, color: colors.muted),
+      ],
+    );
+    if (!problem.canFix) return row;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => unawaited(onFix(problem)),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: AppSpace.xs),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.s),
+          border: Border.all(color: colors.outline),
+        ),
+        child: row,
+      ),
+    );
+  }
+}
 
 /// La salida y lo que falta para la raya: «Salida: 5F · 5 lapsos hasta la raya», y a la derecha «hasta 8 lapsos». Antes de
 /// arrancar, debajo, cómo moverla.

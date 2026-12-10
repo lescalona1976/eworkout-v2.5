@@ -81,6 +81,15 @@ class WorkoutsApi {
     final json = await _api.post('/workouts/$id/share-links', body: options.toJson());
     return '${json['url'] ?? ''}';
   }
+
+  // 07-CLIMA: el clima de ahora en el punto, con las 8 claves de `weatherData`. El punto sale redondeado a 2 decimales (como
+  // 1 km): el API igual lo redondea, pero así tampoco queda exacto en el registro de nginx. Lanza ApiFailure (503
+  // `WEATHER_UNAVAILABLE` sin llave o con OpenWeatherMap caído).
+  Future<Map<String, Object?>> weather({required double lat, required double lon}) async {
+    String rounded(double value) => ((value * 100).round() / 100).toStringAsFixed(2);
+    final json = await _api.get('/weather', query: {'lat': rounded(lat), 'lon': rounded(lon)});
+    return json.cast<String, Object?>();
+  }
 }
 
 final workoutsApiProvider = Provider<WorkoutsApi>((ref) => WorkoutsApi(ref.watch(apiClientProvider)));

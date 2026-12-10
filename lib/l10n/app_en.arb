@@ -760,5 +760,18 @@
   "menuHintHorses": "Profiles and access",
   "menuHintTrends": "How your horses are doing",
   "menuHintCalendar": "What's scheduled",
-  "menuHintMore": "Profile, devices and settings"
+  "menuHintMore": "Profile, devices and settings",
+  "chronoWeatherLoading": "Getting the weather…",
+  "chronoWeatherLine": "{temperature} °F · {condition} · wind {wind} mph {direction} · humidity {humidity} %",
+  "chronoWeatherDenied": "No weather: location permission is missing. Tap to allow it.",
+  "chronoWeatherServiceOff": "No weather: the phone's location is off. Tap to turn it on.",
+  "chronoWeatherOffline": "No connection: the weather is taken when the signal is back.",
+  "chronoWeatherUnavailable": "Weather not available right now.",
+  "locationAskTitle": "The weather of each workout",
+  "locationAskSubtitle": "With your approximate location",
+  "locationAskBody": "To save the track's temperature, wind and humidity with each workout, the app needs to know roughly where you are (within 1 km). Your location is not saved: only the weather.",
+  "locationAskAllow": "Allow location",
+  "locationAskLater": "Not now",
+  "permGranted": "Allowed",
+  "permDenied": "Denied"
 }

@@ -6,6 +6,8 @@
     <!-- Grabar la nota de voz del trabajo (paquete record), como eAuction 2.0. La cámara y las fotos usan el selector del
          sistema y no piden permiso. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- La ubicación aproximada, solo mientras se cronometra: el clima de la pista (GET /v2/weather). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="Equitime Chronometer"
         android:name="${applicationName}"

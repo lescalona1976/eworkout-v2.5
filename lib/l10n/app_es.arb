@@ -1393,5 +1393,19 @@
   "menuHintHorses": "Fichas y accesos",
   "menuHintTrends": "Cómo van tus caballos",
   "menuHintCalendar": "Lo programado",
-  "menuHintMore": "Perfil, aparatos y ajustes"
+  "menuHintMore": "Perfil, aparatos y ajustes",
+  "chronoWeatherLoading": "Buscando el clima…",
+  "chronoWeatherLine": "{temperature} °F · {condition} · viento {wind} mph {direction} · humedad {humidity} %",
+  "chronoWeatherDenied": "Sin clima: falta el permiso de ubicación. Toca para darlo.",
+  "chronoWeatherServiceOff": "Sin clima: la ubicación del teléfono está apagada. Toca para encenderla.",
+  "chronoWeatherOffline": "Sin red: el clima se toma al volver la señal.",
+  "chronoWeatherUnavailable": "Clima no disponible por ahora.",
+  "locationAskTitle": "El clima de cada trabajo",
+  "locationAskSubtitle": "Con tu ubicación aproximada",
+  "locationAskBody": "Para guardar con cada trabajo la temperatura, el viento y la humedad de la pista, la app necesita saber más o menos dónde estás (en un radio de 1 km). Tu ubicación no se guarda: solo el clima.",
+  "locationAskAllow": "Permitir ubicación",
+  "locationAskLater": "Ahora no",
+  "permGranted": "Permitido",
+  "permDenied": "Negado",
+  "@chronoWeatherLine": {"description": "El renglón del clima del cronómetro: se muestra en °F y mph (doc 01, 9-Dic).", "placeholders": {"temperature": {"type": "String"}, "condition": {"type": "String"}, "wind": {"type": "String"}, "direction": {"type": "String"}, "humidity": {"type": "String"}}}
 }

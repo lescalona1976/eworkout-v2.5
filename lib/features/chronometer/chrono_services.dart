@@ -108,6 +108,7 @@ class ChronoDraft {
     required this.surface,
     required this.raceColor,
     required this.owner,
+    this.weather,
   });
 
   /// Lee el borrador guardado; si está dañado, null (no se ofrece algo que no se puede retomar).
@@ -121,6 +122,7 @@ class ChronoDraft {
         surface: WorkoutSurface.parse(json['surface']),
         raceColor: (json['raceColor'] as num?)?.toInt() ?? ChronometerPreferences.defaultInk,
         owner: json['owner'] as String?,
+        weather: (json['weather'] as Map?)?.cast<String, Object?>(),
       );
     } on Object {
       return null;
@@ -133,11 +135,15 @@ class ChronoDraft {
   final int raceColor;
   final String? owner;
 
+  /// El clima del trabajo (fase 2): el del arranque, o el primero que llegó después.
+  final Map<String, Object?>? weather;
+
   String encode() => jsonEncode({
     'snapshot': snapshot.toJson(),
     'horses': horses,
     'surface': surface.code,
     'raceColor': raceColor,
     'owner': owner,
+    'weather': ?weather,
   });
 }

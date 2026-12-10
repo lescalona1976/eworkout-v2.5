@@ -13,6 +13,7 @@ import 'package:eworkout/core/session/device_identity.dart';
 import 'package:eworkout/core/storage/preferences.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/features/chronometer/chrono_services.dart';
+import 'package:eworkout/features/chronometer/chrono_weather.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -30,6 +31,8 @@ class TestPhone {
     api.on('GET /me/preferences', [
       const FakeReply(200, {'chronometer': <String, Object>{}, 'updatedAt': null}),
     ]);
+    // El clima del cronómetro (fase 2): por defecto responde.
+    api.on('GET /weather', [FakeReply(200, weatherJson())]);
     // Y baja sus caballos (`/sync/changes`): por defecto, ninguno.
     api.on('GET /sync/changes', [
       const FakeReply(200, {'changes': <Object>[], 'nextCursor': '', 'hasMore': false, 'serverTime': null}),
@@ -48,6 +51,7 @@ class TestPhone {
   final FakeNetworkProbe network = FakeNetworkProbe();
   final FakeChronoSounds sounds = FakeChronoSounds();
   final FakeScreenAwake awake = FakeScreenAwake();
+  final FakeChronoLocation location = FakeChronoLocation();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
   late AppPreferences preferences;
 
@@ -68,6 +72,7 @@ class TestPhone {
       // El cronómetro no suena ni toca la pantalla del teléfono.
       chronoSoundsProvider.overrideWith((ref) => sounds),
       screenAwakeProvider.overrideWithValue(awake),
+      chronoLocationProvider.overrideWithValue(location),
       // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
       documentsDirectoryProvider.overrideWithValue(() async => documents),
       routerProvider.overrideWith((ref) {

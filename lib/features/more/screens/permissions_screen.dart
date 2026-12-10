@@ -4,17 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/app_settings.dart';
+import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../chronometer/chrono_weather.dart';
 
 // Los permisos del teléfono y para qué los usa la app (maqueta de Más, cuadro 9), la pantalla de eAuction 2.0
 // (`permissions_screen.dart`): de solo lectura, con «Abrir ajustes del teléfono». Cada permiso se pide la primera vez que hace
 // falta, nunca al arrancar (en la 2.3.1 eran interruptores que no se releían). Como eAuction, sin paquete de permisos: el estado
 // real llega con el tramo que usa cada uno (la cámara, el micrófono y la ubicación, con el cronómetro; los avisos, con su tramo).
-// Mientras, dicen «Se pide al usarlo».
+// Mientras, dicen «Se pide al usarlo». La ubicación ya dice su estado real (el clima del cronómetro, fase 2), como eAuction.
+final locationAccessProvider = FutureProvider.autoDispose<LocationAccess>(
+  (ref) => ref.read(chronoLocationProvider).status(),
+);
+
 class PermissionsScreen extends ConsumerWidget {
   const PermissionsScreen({super.key});
 
@@ -22,7 +28,17 @@ class PermissionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    Widget state() => Text(l10n.permOnUse, style: AppText.label.copyWith(color: colors.muted));
+    Widget state([String? text, bool ok = false]) =>
+        Text(text ?? l10n.permOnUse, style: AppText.label.copyWith(color: ok ? colors.primary : colors.muted));
+    // Negado: para siempre, o una vez después de la hoja previa. Sin preguntar todavía (o con la ubicación apagada), «Se pide al
+    // usarlo».
+    final asked = ref.watch(preferencesProvider).locationAsked;
+    final locationState = switch (ref.watch(locationAccessProvider).value) {
+      LocationAccess.granted => state(l10n.permGranted, true),
+      LocationAccess.deniedForever => state(l10n.permDenied),
+      LocationAccess.denied when asked => state(l10n.permDenied),
+      _ => state(),
+    };
     return AppFormPage(
       title: l10n.permissionsTitle,
       subtitle: l10n.permissionsSubtitle,
@@ -59,7 +75,7 @@ class PermissionsScreen extends ConsumerWidget {
               icon: Icons.place_outlined,
               label: l10n.permLocation,
               subtitle: l10n.permLocationWhy,
-              trailing: state(),
+              trailing: locationState,
             ),
             // Las alarmas exactas solo existen en Android (12 o más): en iOS la fila no aparece.
             if (Platform.isAndroid)

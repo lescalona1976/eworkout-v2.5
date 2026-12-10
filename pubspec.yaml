@@ -32,6 +32,11 @@ dependencies:
   flutter_svg: ^2.3.3
   freezed_annotation: ^3.1.0
   # La misma que resuelve eAuction 2.0. La 18.2.0 salió el 7-Dic y la 18.1.5 el 30-Nov: no pasan la regla de las dos semanas.
+  # La ubicación aproximada para el clima del cronómetro (GET /v2/weather), los paquetes de eAuction 2.0: sin el paraguas
+  # `geolocator`, cuyas piezas de Linux chocan con `connectivity_plus`. Solo Android e iOS, con su interfaz común.
+  geolocator_android: ^5.2.1
+  geolocator_apple: ^2.4.3
+  geolocator_platform_interface: ^4.4.1
   go_router: 18.1.4
   # La foto del perfil en Más: la cámara o las fotos (eAuction 2.0, la misma 1.2.4; 360 de Más, aprobado el 8-Dic).
   image_picker: ^1.2.4
