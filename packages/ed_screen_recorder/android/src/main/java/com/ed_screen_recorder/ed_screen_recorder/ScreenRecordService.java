@@ -15,6 +15,7 @@ import static com.ed_screen_recorder.ed_screen_recorder.Constants.ON_START;
 import static com.ed_screen_recorder.ed_screen_recorder.Constants.ON_START_KEY;
 import static com.ed_screen_recorder.ed_screen_recorder.Constants.SETTINGS_ERROR;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -24,6 +25,7 @@ import android.app.Service;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
@@ -40,6 +42,7 @@ import android.util.Log;
 
 import androidx.core.app.NotificationCompat;
 
+import java.io.File;
 import java.io.FileDescriptor;
 import java.sql.Date;
 import java.text.SimpleDateFormat;
@@ -82,6 +85,15 @@ public class ScreenRecordService extends Service {
     private int orientationHint;
 
     private MediaProjection.Callback mMediaProjectionCallback;
+
+    // eWorkout 2.5 (9-Dic-2026, `docs/sesiones/360_AUDIO_DEL_VIDEO_20261209.md`): sin micrófono y en Android 10 o más nuevo, el
+    // video lleva el sonido interno de la app. MediaRecorder graba solo la imagen en un temporal (en la caché: la carpeta del
+    // video la vigila el FileObserver, que avisa «terminado» con el primer archivo que se cierra), `AppAudioCapture` graba el
+    // sonido en otro, y al detener `VideoAudioMuxer` los une en el MP4 final. Con micrófono, como antes.
+    private boolean withAppAudio;
+    private String videoTempPath;
+    private String audioTempPath;
+    private AppAudioCapture appAudio;
 
     public final static String BUNDLED_LISTENER = "listener";
     private Uri returnedUri = null;
@@ -139,6 +151,11 @@ public class ScreenRecordService extends Service {
                 mScreenDensity = intent.getIntExtra("density", 1);
                 isVideoHD = intent.getBooleanExtra("quality", true);
                 isAudioEnabled = intent.getBooleanExtra("audio", true);
+                // El sonido de la app: sin micrófono, Android 10 o más nuevo y con RECORD_AUDIO (lo exige el sistema).
+                withAppAudio = !isAudioEnabled
+                        && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                        && intent.getStringExtra("mUri") == null
+                        && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
                 path = intent.getStringExtra("path");
                 name = intent.getStringExtra("fileName");
                 String audioSource = intent.getStringExtra("audioSource");
@@ -304,6 +321,7 @@ public class ScreenRecordService extends Service {
                 //Start Recording
                 try {
                     mMediaRecorder.start();
+                    startAppAudio();
                     ResultReceiver receiver = intent.getParcelableExtra(ScreenRecordService.BUNDLED_LISTENER);
                     Bundle bundle = new Bundle();
                     bundle.putInt(ON_START_KEY, ON_START);
@@ -525,6 +543,14 @@ public class ScreenRecordService extends Service {
                     receiver.send(Activity.RESULT_OK, bundle);
                 }
             }
+        } else if (withAppAudio) {
+            File temp = new File(getCacheDir(), "ed_screen_recorder");
+            if (!temp.exists()) temp.mkdirs();
+            videoTempPath = new File(temp, name + ".video.mp4").getPath();
+            audioTempPath = new File(temp, name + ".audio.m4a").getPath();
+            VideoAudioMuxer.delete(videoTempPath);
+            VideoAudioMuxer.delete(audioTempPath);
+            mMediaRecorder.setOutputFile(videoTempPath);
         } else {
             mMediaRecorder.setOutputFile(filePath);
         }
@@ -581,6 +607,41 @@ public class ScreenRecordService extends Service {
         }
     }
 
+    // El sonido de la app, junto con la imagen. Si no arranca, el video sigue sin sonido, como antes.
+    private void startAppAudio() {
+        if (!withAppAudio || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q || mMediaProjection == null) return;
+        try {
+            appAudio = new AppAudioCapture(mMediaProjection, new File(audioTempPath));
+            appAudio.start();
+        } catch (Exception e) {
+            Log.e(TAG, "startAppAudio", e);
+            appAudio = null;
+        }
+    }
+
+    // Al detener: cierra el sonido y une los dos temporales en el MP4 final, en otro hilo. El FileObserver avisa «terminado»
+    // cuando se cierra el final. Si no hay sonido o falla la unión, el final es el video sin sonido.
+    private void finishAppAudio() {
+        if (videoTempPath == null) return;
+        final String video = videoTempPath;
+        final String audio = audioTempPath;
+        final String output = filePath;
+        final AppAudioCapture capture = appAudio;
+        videoTempPath = null;
+        audioTempPath = null;
+        appAudio = null;
+        if (capture != null) capture.stop();
+        new Thread(() -> {
+            boolean muxed = capture != null && capture.hasAudio() && VideoAudioMuxer.mux(video, audio, output);
+            if (!muxed) {
+                VideoAudioMuxer.delete(output);
+                VideoAudioMuxer.copy(video, output);
+            }
+            VideoAudioMuxer.delete(video);
+            VideoAudioMuxer.delete(audio);
+        }, "ed_screen_recorder.mux").start();
+    }
+
     private void resetAll() {
         stopForeground(true);
         if (mVirtualDisplay != null) {
@@ -591,6 +652,7 @@ public class ScreenRecordService extends Service {
             mMediaRecorder.setOnErrorListener(null);
             mMediaRecorder.reset();
         }
+        finishAppAudio();
         if (mMediaProjection != null) {
             mMediaProjection.unregisterCallback(mMediaProjectionCallback);
             mMediaProjection.stop();

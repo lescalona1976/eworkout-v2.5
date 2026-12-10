@@ -4685,7 +4685,7 @@ abstract class AppLocalizations {
   /// No description provided for @chronoCameraIntroBody.
   ///
   /// In es, this message translates to:
-  /// **'Para fotografiar y filmar el trabajo con el cronómetro encima. A continuación el teléfono te pedirá permiso para usar la cámara.'**
+  /// **'Para fotografiar y filmar el trabajo con el cronómetro encima. A continuación el teléfono te pedirá permiso para usar la cámara y, en Android, el audio, para que los sonidos del cronómetro queden en el video.'**
   String get chronoCameraIntroBody;
 
   /// No description provided for @chronoCameraContinue.

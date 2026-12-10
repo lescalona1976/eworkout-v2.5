@@ -329,7 +329,7 @@ public class HBRecorder implements MyListener {
                 if (outputPath != null) {
                     File file = new File(outputPath);
                     String parent = file.getParent();
-                    observer = new FileObserver(parent, HBRecorder.this);
+                    observer = new FileObserver(parent, HBRecorder.this, fileName == null ? null : fileName + ".mp4");
                 } else {
                     observer = new FileObserver(String.valueOf(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM)), HBRecorder.this);
                 }

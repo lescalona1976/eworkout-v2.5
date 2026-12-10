@@ -1,6 +1,9 @@
 ## 0.0.13+eworkout25 (9-Dic-2026)
 * iOS: sin micrófono, el video lleva el sonido interno de la app (`.audioApp`); antes salía mudo. Con micrófono, como antes.
-  Ver `docs/sesiones/360_AUDIO_DEL_VIDEO_20261209.md` de eWorkout 2.5. Android, pendiente.
+  Ver `docs/sesiones/360_AUDIO_DEL_VIDEO_20261209.md` de eWorkout 2.5.
+* Android 10 o más nuevo: sin micrófono, el sonido de la app (`AppAudioCapture`, AudioPlaybackCapture) se une al video al
+  detener (`VideoAudioMuxer`), sin volver a codificar. Android 7 a 9, como antes.
+* Android: el aviso «terminado» solo lo da el archivo del video; antes, cualquier archivo cerrado en la carpeta.
 
 ## 0.0.13
 * Null Errors Fix

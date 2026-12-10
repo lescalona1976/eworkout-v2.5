@@ -797,7 +797,7 @@
   "chronoZoomPowerful": "Powerful",
   "chronoVideoSaving": "Saving the video…",
   "chronoCameraIntroTitle": "Use the camera",
-  "chronoCameraIntroBody": "To photograph and film the workout with the chronometer on top. Next, your phone will ask for permission to use the camera.",
+  "chronoCameraIntroBody": "To photograph and film the workout with the chronometer on top. Next, your phone will ask for permission to use the camera and, on Android, the audio, so the chronometer sounds are in the video.",
   "chronoCameraContinue": "Continue",
   "chronoCameraUnavailable": "The camera could not be opened.",
   "chronoCameraDeniedTitle": "No camera access",

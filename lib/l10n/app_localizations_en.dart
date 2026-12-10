@@ -2694,7 +2694,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chronoCameraIntroBody =>
-      'To photograph and film the workout with the chronometer on top. Next, your phone will ask for permission to use the camera.';
+      'To photograph and film the workout with the chronometer on top. Next, your phone will ask for permission to use the camera and, on Android, the audio, so the chronometer sounds are in the video.';
 
   @override
   String get chronoCameraContinue => 'Continue';

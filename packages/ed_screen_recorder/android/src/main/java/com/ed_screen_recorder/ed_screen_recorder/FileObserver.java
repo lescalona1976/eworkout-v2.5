@@ -15,12 +15,20 @@ class FileObserver extends android.os.FileObserver {
     private final String mPath;
     private final int mMask;
     private final MyListener ml;
+    // eWorkout 2.5 (9-Dic-2026): solo el video avisa «terminado». Antes, cualquier archivo que se cerrara en la carpeta (una
+    // foto, una nota, la base) lo daba por terminado y dejaba de vigilar: al detener de verdad, nunca avisaba. Nulo: cualquiera.
+    private final String expectedName;
 
     FileObserver(String path, MyListener ml) {
+        this(path, ml, null);
+    }
+
+    FileObserver(String path, MyListener ml, String expectedName) {
         super(path, ALL_EVENTS);
         mPath = path;
         mMask = ALL_EVENTS;
         this.ml = ml;
+        this.expectedName = expectedName;
     }
 
 
@@ -64,7 +72,8 @@ class FileObserver extends android.os.FileObserver {
 
     @Override
     public void onEvent(int event, final String path) {
-        if (event == android.os.FileObserver.CLOSE_WRITE) {
+        if (event == android.os.FileObserver.CLOSE_WRITE
+                && (expectedName == null || (path != null && path.endsWith("/" + expectedName)))) {
             new Handler(Looper.getMainLooper()).post(new Runnable() {
                 public void run() {
                     ml.onCompleteCallback();

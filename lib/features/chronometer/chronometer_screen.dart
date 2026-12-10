@@ -818,6 +818,19 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       await _store.setCameraIntroShown();
     }
     if (!mounted) return;
+    // Android: el sonido de la app entra al video sin micrófono solo con el permiso del micrófono (lo exige el sistema; 360 del
+    // audio del video, 9-Dic). Se pide aquí, antes de arrancar, y no en la salida. Si ya se dio (las notas), no pregunta.
+    if (Platform.isAndroid) {
+      final recorder = ref.read(voiceRecorderProvider)();
+      try {
+        await recorder.hasPermission();
+      } catch (error) {
+        debugPrint('ChronometerScreen.cameraAudioPermission => $error');
+      } finally {
+        await recorder.dispose();
+      }
+      if (!mounted) return;
+    }
     setState(() => _cameraOpen = true);
   }
 

@@ -1435,7 +1435,7 @@
   "chronoZoomPowerful": "Potente",
   "chronoVideoSaving": "Guardando el video…",
   "chronoCameraIntroTitle": "Usar la cámara",
-  "chronoCameraIntroBody": "Para fotografiar y filmar el trabajo con el cronómetro encima. A continuación el teléfono te pedirá permiso para usar la cámara.",
+  "chronoCameraIntroBody": "Para fotografiar y filmar el trabajo con el cronómetro encima. A continuación el teléfono te pedirá permiso para usar la cámara y, en Android, el audio, para que los sonidos del cronómetro queden en el video.",
   "chronoCameraContinue": "Continuar",
   "chronoCameraUnavailable": "No se pudo abrir la cámara.",
   "chronoCameraDeniedTitle": "Sin acceso a la cámara",
