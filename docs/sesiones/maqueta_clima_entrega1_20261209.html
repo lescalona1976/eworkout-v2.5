@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Cronómetro, clima (fase 2) · entrega 1 · 9-Dic-2026</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* El cronómetro, fase 2: el clima (360_CLIMA_20261209; doc 01, 9-Dic, punto 2). Nombres y cifras inventados. */
+.wxr{display:flex;align-items:center;gap:8px;background:var(--sMid);border-radius:12px;padding:6px 10px;font-size:12.5px;color:var(--ink);min-height:34px}
+.wxr svg{width:18px;height:18px;flex:none;color:var(--secondary)}
+.wxr b{white-space:nowrap}
+.wxr.no{color:var(--muted)} .wxr.no svg{color:var(--muted)}
+.wxr.tap{border:1.5px dashed var(--primary)}
+.wxr .sp{flex:1}
+.wxr small{font-size:11px;color:var(--muted);white-space:nowrap}
+.spin{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--primaryC);border-top-color:var(--primary);flex:none}
+.states{display:grid;gap:8px;margin-top:4px}
+.states .lbl{font-size:11px;font-weight:700;color:var(--muted);margin:2px 0 -4px}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wt{display:flex;gap:9px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px}
+.wt i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.wt i svg{width:19px;height:19px}
+.wt b{display:block;font-size:13.5px} .wt small{display:block;font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:6px;margin-top:2px}
+.tabs span{flex:1;text-align:center;font-size:12.5px;font-weight:700;padding:7px 0;border-radius:10px;background:var(--sMid);color:var(--muted)}
+.tabs span.on{background:var(--primary);color:var(--onPrimary)}
+.sysd{position:absolute;left:28px;right:28px;top:250px;z-index:5;background:#F2F2F7;color:#111;border-radius:16px;overflow:hidden;font-family:system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3);text-align:center}
+.sysd p{margin:0;padding:16px 16px 12px;font-size:13px} .sysd p b{display:block;font-size:15px;margin-bottom:6px}
+.sysd div{border-top:1px solid #ccc;padding:11px;font-size:15px;color:#0A7AFF}
+
+.device{height:780px}
+svg.s{width:20px;height:20px;display:block}
+.tagn{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+.tagk{background:var(--sHigh);color:var(--muted)}
+.tagr{background:var(--primary);color:var(--onPrimary)}
+.src{font-size:11px;color:var(--muted)} .src code{font-size:10.5px}
+
+/* Cabecera v3: ☰ con avisos, logo y título al centro, ayuda */
+.hdr2{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.mid{display:flex;align-items:center;justify-content:center;gap:7px}
+.mid .t{font-size:18px;font-weight:700}
+.mid img{width:32px;height:32px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
+.ham{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center;position:relative}
+.ham svg,.b38 svg{width:21px;height:21px}
+.b38{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--card);color:var(--ink);justify-self:end}
+.badge{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:10px;background:var(--error);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 5px;border:2px solid var(--card);font-style:normal}
+.off{opacity:.35}
+
+/* Cuerpo */
+.body{padding:8px 14px 0;gap:8px}
+.picks .pick svg{width:16px;height:16px;color:var(--muted)}
+.pick.hz img{width:22px;height:22px;border-radius:50%}
+.pick .cnt{background:var(--primary);color:var(--onPrimary);border-radius:99px;font-size:11px;padding:0 6px;font-weight:700}
+.pick.lock{opacity:.45}
+.wx svg{width:18px;height:18px;color:var(--secondary);flex:none}
+.wx .sp{flex:1}
+.wx.wait{color:var(--muted)}
+.startl b{font-weight:700}
+.startl small{font-size:12px;opacity:.85}
+.hint{font-size:12px;color:var(--muted);margin-top:-4px}
+.clock{font-size:46px}
+.clock .st{display:block;font-size:12.5px;color:var(--primary);font-weight:700;margin-top:5px}
+.laps td .tg{display:inline-block;border-radius:6px;font-size:10px;font-weight:800;padding:0 5px;margin-left:4px;vertical-align:1px}
+.laps td .tg.w{background:var(--poleR);color:#fff}
+.laps td .tg.a{background:#283583;color:#fff}
+.laps tr.wire td{background:var(--sMid)}
+.laps{font-size:12.5px} .laps td{padding:4px 6px}
+
+/* La franja de gestos (eAuction, «manitos»), sobre la barra */
+.strip{margin:auto 14px 8px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.strip div{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 6px;font-weight:700;font-size:13.5px;color:var(--ink)}
+.strip div+div{border-left:1px solid var(--line)}
+.strip svg{width:24px;height:24px;color:var(--primary);flex:none}
+.strip small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+
+/* Barra de herramientas v3: la misma caja que las pestañas */
+.tools{display:grid;grid-template-columns:repeat(5,1fr);align-items:start;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:7px 2px 14px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.tools>div{display:grid;justify-items:center;gap:2px;font-size:10px;font-weight:600;color:var(--muted)}
+.tools>div>span{width:42px;height:32px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}
+.tools>div>span svg{width:21px;height:21px}
+.tools .tw{color:var(--primary)} .tools .tw span{background:var(--primaryC);color:var(--primary)}
+
+/* Hojas modales */
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.5);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px 22px;display:grid;gap:10px;box-shadow:0 -6px 24px rgba(0,0,0,.2)}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+.sh{display:flex;gap:12px;align-items:center}
+.sh .ic{width:44px;height:44px;border-radius:12px;background:var(--primaryC);color:var(--onPrimaryC);display:grid;place-items:center;flex:none}
+.sh .ic.red{background:var(--errorC);color:var(--error)}
+.sh .ic svg{width:22px;height:22px}
+.sh b{display:block;font-size:17px} .sh small{display:block;font-size:12.5px;color:var(--muted)}
+.btn svg{width:20px;height:20px}
+.btn.do{border:1.5px solid var(--error);color:var(--error)}
+.msg{font-size:12.5px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;background:var(--sMid);border-radius:12px;padding:8px 10px}
+.msg svg{width:16px;height:16px;flex:none;margin-top:1px;color:var(--primary)}
+.srch{display:flex;align-items:center;gap:8px;height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;color:var(--muted);background:var(--card);font-size:13.5px}
+.srch svg{width:18px;height:18px}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mr{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--sMid);font-size:14px;font-weight:600}
+.mr:last-child{border-bottom:0}
+.mr .c{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;flex:none}
+.mr .c.q{background:var(--sHigh);color:var(--muted)}
+.mr .sp{flex:1}
+.mr small{display:block;font-size:11.5px;color:var(--muted);font-weight:500}
+.mr .cb{width:22px;height:22px;border-radius:6px;border:2px solid var(--outline);flex:none}
+.mr .cb.on{background:var(--primary);border-color:var(--primary);color:#fff;display:grid;place-items:center}
+.mr .cb.on svg{width:16px;height:16px}
+.mr .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--outline);flex:none}
+.mr .rd.on{border:7px solid var(--primary)}
+.mr .val{font-size:12px;color:var(--muted);font-weight:600}
+.toast{position:absolute;left:14px;right:14px;bottom:150px;z-index:4;display:flex;align-items:center;gap:10px;background:#2E2921;color:#fff;border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.toast svg{width:20px;height:20px;color:#B1CFA9;flex:none}
+.toast .sp{flex:1}
+.toast .go{color:#EAC16C;font-weight:800;border:1.5px solid #EAC16C;border-radius:10px;padding:5px 12px;display:flex;align-items:center;gap:5px}
+.toast .go svg{width:16px;height:16px;color:#EAC16C}
+.q h2{margin-bottom:4px}
+table.w{border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;font-size:13px;width:100%}
+table.w th,table.w td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.w th{background:var(--sMid);font-size:12px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="dleft" viewBox="0 0 24 24"><path d="M12 6l-6 6 6 6M18 6l-6 6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="cam" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M6 11a6 6 0 0 0 12 0M12 17v3.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="note" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="tap" viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3-2 5.5-5.5 5.5-2.4 0-3.8-1-5-2.8L5 15.4a1.5 1.5 0 0 1 2.5-1.7L9 15.5" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="chev" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M8 4v5h7V4M8 20v-6h8v6" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M14 4H5v16h9M10 12h10M17 8l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="restore" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4.5l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2L7 7M17 17l1.8 1.8M5.2 18.8L7 17M17 7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="mount" viewBox="0 0 24 24"><path d="M3 19l6-9 4 5 3-4 5 8z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="M8 12.5l3 3 5-6" stroke="#2E2921" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+    <symbol id="track" viewBox="0 0 320 196">
+      <!-- La pista de la 2.5 (TrackView), la aprobada en las maquetas del 7-Dic y del carrusel. -->
+      <g fill="none">
+        <path d="M225 35H310M10 155H95" stroke="var(--edge)" stroke-width="28"/>
+        <path d="M225 35H95A60 60 0 0 0 95 155H225A60 60 0 0 0 225 35Z" stroke="var(--edge)" stroke-width="28"/>
+        <path d="M225 35H308M12 155H95" stroke="var(--dirt)" stroke-width="24"/>
+        <path d="M225 35H95A60 60 0 0 0 95 155H225A60 60 0 0 0 225 35Z" stroke="var(--dirt)" stroke-width="24"/>
+      </g>
+      <path d="M225 49H95A46 46 0 0 0 95 141H225A46 46 0 0 0 225 49Z" fill="var(--infield)" stroke="var(--turf)" stroke-width="7"/>
+      <path d="M225 47.5H95A47.5 47.5 0 0 0 95 142.5H225A47.5 47.5 0 0 0 225 47.5Z" fill="none" stroke="var(--rail)" stroke-width="1.5"/>
+      <g stroke="var(--rail)" stroke-width="2"><path d="M300 26H310M300 35H310M300 44H310"/><path d="M10 146H20M10 155H20M10 164H20"/></g>
+      <g font-family="Poppins,system-ui,sans-serif" font-size="9.5" font-weight="700" fill="var(--ink)">
+        <text x="292" y="14" text-anchor="middle">Gate A</text><text x="28" y="188" text-anchor="middle">Gate B</text>
+      </g>
+      <g stroke="var(--rail)" stroke-width="1.5">
+        <circle cx="190" cy="49" r="4.5" fill="var(--poleG)"/><circle cx="130" cy="49" r="4.5" fill="var(--poleG)"/>
+        <circle cx="62.5" cy="62.5" r="4.5" fill="var(--poleG)"/><circle cx="62.5" cy="127.5" r="4.5" fill="var(--poleG)"/>
+        <circle cx="130" cy="141" r="4.5" fill="var(--poleG)"/><circle cx="190" cy="141" r="6" fill="var(--poleR)"/>
+        <circle cx="257.5" cy="127.5" r="4.5" fill="var(--poleG)"/><circle cx="257.5" cy="62.5" r="4.5" fill="var(--poleG)"/>
+      </g>
+      <g font-family="Poppins,system-ui,sans-serif" font-size="9.5" font-weight="700" fill="var(--trackInk)" text-anchor="middle">
+        <text x="190" y="66">5F</text><text x="130" y="66">4F</text><text x="84" y="74">3F</text><text x="84" y="122">2F</text>
+        <text x="130" y="131">1F</text><text x="190" y="129" fill="var(--poleR)" font-weight="800">RAYA</text>
+        <text x="234" y="122">+⅛</text><text x="234" y="74">+¼</text>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+  <symbol id="cloudoff" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5 4.25 4.25 0 0 0 7 18z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="therm" viewBox="0 0 24 24"><path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+  <symbol id="wind" viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="clockc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="nonet" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M6 12.5a9 9 0 0 1 12 0M9.5 16a4 4 0 0 1 5 0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <div>
+    <h1>Cronómetro · el clima (fase 2) · entrega 1</h1>
+    <p class="lead">El clima de cada trabajo, <b>tal cual eAuction 2.0</b> (doc 01, 9-Dic, punto 2): el teléfono manda su ubicación aproximada al API 2.0 (<code>GET /v2/weather</code>) y el API le pregunta a OpenWeatherMap con la llave guardada en el servidor, nunca en la app. Va un renglón bajo los botones de arriba, y en el carrusel, la cuadrícula del clima que ya está hecha. Si no hay clima, el cronómetro funciona igual. Cifras inventadas. 360: <code>sesiones/360_CLIMA_20261209.md</code>.</p>
+  </div>
+
+  <div class="bar"><b>Tema</b><div class="seg"><button class="on" onclick="theme('light',this)">Claro</button><button onclick="theme('dark',this)">Oscuro</button></div></div>
+
+  <div class="phones">
+
+    <!-- 1 · La primera vez: hoja previa -->
+    <div class="ph">
+      <div class="cap">1 · La primera vez: para qué es la ubicación <span class="tagn">NUEVO</span>
+        <small>Sale <b>una sola vez</b>, la primera vez que el cronómetro está a la vista y listo, nunca con el reloj corriendo (un permiso del sistema encima del reloj sería un lapso perdido). «Permitir ubicación» abre la pregunta del teléfono. Con «Ahora no» no se vuelve a preguntar solo: el renglón queda para tocarlo (cuadro 4). La 2.3.1 lo pedía al abrir la app, sin explicar.</small>
+        <span class="src">2.3.1 <code>main.dart:186</code>, <code>weather_service.dart:31-65</code> · eAuction <code>chrono_weather.dart</code> · Permisos de Más: «se pide la primera vez que hace falta»</span></div>
+      <div class="device">
+        <div class="status"><span>6:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick hz"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta<svg><use href="#chev"/></svg></span>
+            <span class="pick"><svg style="color:var(--primary)"><use href="#mount"/></svg>Dirt<svg><use href="#chev"/></svg></span>
+            <span class="pick"><i class="dot" style="background:#1F1B13"></i>Trazado<svg><use href="#chev"/></svg></span>
+          </div>
+          <div class="wxr no"><svg><use href="#cloud"/></svg><span class="sp">El clima del trabajo</span></div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/><image href="maqueta_assets/horse_running_unassigned_right.gif" x="172" y="14" width="38" height="38"/></svg>
+          <div class="startl"><span>Salida: <b>5F</b> · 5 lapsos hasta la raya</span><small>hasta 8 lapsos</small></div>
+          <div class="clock">0:00.00<small>0:00</small></div>
+        </div>
+        <div class="strip"><div><svg><use href="#tap"/></svg><span>Comenzar<small>toca la pantalla</small></span></div></div>
+        <div class="tools">
+          <div class="tw"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
+          <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
+          <div><span><svg><use href="#mic"/></svg></span>Nota</div>
+          <div class=""><span><svg><use href="#note"/></svg></span>Comentario</div>
+          <div class=""><span><svg><use href="#gear"/></svg></span>Ajustes</div>
+        </div>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sh"><div class="ic"><svg><use href="#pin"/></svg></div><div><b>El clima de cada trabajo</b><small>Con tu ubicación aproximada</small></div></div>
+          <div style="font-size:13.5px">Para guardar con cada trabajo la temperatura, el viento y la humedad de la pista, la app necesita saber más o menos dónde estás (en un radio de 1 km). Tu ubicación no se guarda: solo el clima.</div>
+          <div class="btn p"><svg><use href="#pin"/></svg>Permitir ubicación</div>
+          <div class="btn o"><svg><use href="#exit"/></svg>Ahora no</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · Listo, con el clima -->
+    <div class="ph">
+      <div class="cap">2 · Listo, con el clima <span class="tagn tagk">COMO EAUCTION</span>
+        <small>Se busca al tener el cronómetro a la vista, y otra vez si pasaron más de 10 minutos (el API guarda cada punto 10 minutos). Mientras busca: «Buscando el clima…» con la ruedita. Temperatura en °C y viento en km/h (doc 01, 9-Dic; ver «Para decidir» 1).</small>
+        <span class="src">eAuction <code>chronometer_screen.dart:776-840</code> (<code>_WeatherRow</code>) · API eAuction <code>shared/weather.ts</code></span></div>
+      <div class="device">
+        <div class="status"><span>6:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick hz"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta<svg><use href="#chev"/></svg></span>
+            <span class="pick"><svg style="color:var(--primary)"><use href="#mount"/></svg>Dirt<svg><use href="#chev"/></svg></span>
+            <span class="pick"><i class="dot" style="background:#1F1B13"></i>Trazado<svg><use href="#chev"/></svg></span>
+          </div>
+          <div class="wxr"><svg><use href="#cloud"/></svg><span class="sp"><b>24 °C</b> · parcialmente nublado · viento 9 km/h NE · humedad 70 %</span></div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/><image href="maqueta_assets/horse_running_unassigned_right.gif" x="172" y="14" width="38" height="38"/></svg>
+          <div class="startl"><span>Salida: <b>5F</b> · 5 lapsos hasta la raya</span><small>hasta 8 lapsos</small></div>
+          <div class="clock">0:00.00<small>0:00</small></div>
+        </div>
+        <div class="strip"><div><svg><use href="#tap"/></svg><span>Comenzar<small>toca la pantalla</small></span></div></div>
+        <div class="tools">
+          <div class="tw"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
+          <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
+          <div><span><svg><use href="#mic"/></svg></span>Nota</div>
+          <div class=""><span><svg><use href="#note"/></svg></span>Comentario</div>
+          <div class=""><span><svg><use href="#gear"/></svg></span>Ajustes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 · Corriendo: el clima del arranque -->
+    <div class="ph">
+      <div class="cap">3 · Corriendo: queda el del arranque <span class="tagn">MEJORA</span>
+        <small>Al arrancar, el trabajo se queda con el clima de ese momento y ya no cambia; el renglón dice a qué hora se tomó. Si al arrancar todavía no había clima (sin red, por ejemplo), <b>se sigue intentando hasta guardar</b>: la 2.3.1 lo intentaba una sola vez. Todos los caballos de una sesión llevan el mismo clima. Si la app se cierra, retomar lo conserva.</small>
+        <span class="src">2.3.1 <code>chronometer_provider.dart:360-363</code> (solo al iniciar, sin reintento) · inventario 02, fila «Clima automático»: «reintentar al volver la red»</span></div>
+      <div class="device">
+        <div class="status"><span>6:42</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham off"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick hz lock"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta</span>
+            <span class="pick lock"><svg style="color:var(--primary)"><use href="#mount"/></svg>Dirt</span>
+            <span class="pick lock"><i class="dot" style="background:#1F1B13"></i>Trazado</span>
+          </div>
+          <div class="wxr"><svg><use href="#cloud"/></svg><span class="sp"><b>24 °C</b> · parcialmente nublado · viento 9 km/h NE</span><small>6:42</small></div>
+          <svg class="track" viewBox="0 0 320 196"><use href="#track"/>
+            <path d="M190 35H95A60 60 0 0 0 40 120" fill="none" stroke="#1F1B13" stroke-width="3.5" stroke-linecap="round"/>
+            <image href="maqueta_assets/horse_running_unassigned_right.gif" x="22" y="110" width="38" height="38" transform="scale(-1,1) translate(-82,0)"/></svg>
+          <div class="clock">0:51.37<span class="st">Lapso 4 de 8</span></div>
+          <table class="laps">
+            <tr><th>Lapso</th><th>Parcial</th><th>Total</th><th>mph</th></tr>
+            <tr class="last"><td>4</td><td>11.90</td><td>48.60</td><td>37,6</td></tr>
+            <tr><td>3</td><td>12.20</td><td>36.70</td><td>36,7</td></tr>
+            <tr><td>2</td><td>12.10</td><td>24.50</td><td>37,0</td></tr>
+          </table>
+        </div>
+        <div class="strip"><div><svg><use href="#tap"/></svg><span>Lapso<small>toca</small></span></div><div><svg><use href="#up"/></svg><span>Detener<small>desliza arriba</small></span></div></div>
+        <div class="tools">
+          <div class="tw off"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
+          <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
+          <div><span><svg><use href="#mic"/></svg></span>Nota</div>
+          <div class="off"><span><svg><use href="#note"/></svg></span>Comentario</div>
+          <div class="off"><span><svg><use href="#gear"/></svg></span>Ajustes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 · Sin clima: por qué, y qué hacer -->
+    <div class="ph">
+      <div class="cap">4 · Sin clima: dice por qué <span class="tagn tagk">COMO EAUCTION</span><span class="tagn">MEJORA</span>
+        <small>El renglón dice la causa. Si se puede arreglar, tiene borde punteado y se toca: sin permiso, lo pide (o abre los ajustes del teléfono si se negó para siempre); con la ubicación apagada, abre los ajustes. Sin red o con el servicio caído, no se toca: se reintenta solo. <b>El trabajo se guarda igual, sin clima.</b></small>
+        <span class="src">eAuction <code>chrono_weather.dart</code> (<code>WeatherProblem</code>) · 2.3.1 <code>chronometer_weather_info.dart:36-126</code></span></div>
+      <div class="device">
+        <div class="status"><span>6:41</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="ham"><svg><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Cronómetro</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks">
+            <span class="pick hz"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta<svg><use href="#chev"/></svg></span>
+            <span class="pick"><svg style="color:var(--primary)"><use href="#mount"/></svg>Dirt<svg><use href="#chev"/></svg></span>
+            <span class="pick"><i class="dot" style="background:#1F1B13"></i>Trazado<svg><use href="#chev"/></svg></span>
+          </div>
+          <div class="states">
+            <div class="lbl">BUSCANDO</div>
+            <div class="wxr no"><i class="spin"></i><span class="sp">Buscando el clima…</span></div>
+            <div class="lbl">SIN PERMISO («Ahora no» o negado)</div>
+            <div class="wxr no tap"><svg><use href="#cloudoff"/></svg><span class="sp">Sin clima: falta el permiso de ubicación. Toca para darlo.</span></div>
+            <div class="lbl">UBICACIÓN DEL TELÉFONO APAGADA</div>
+            <div class="wxr no tap"><svg><use href="#cloudoff"/></svg><span class="sp">Sin clima: la ubicación del teléfono está apagada. Toca para encenderla.</span></div>
+            <div class="lbl">SIN RED</div>
+            <div class="wxr no"><svg><use href="#nonet"/></svg><span class="sp">Sin red: el clima se toma al volver la señal.</span></div>
+            <div class="lbl">EL SERVICIO DEL CLIMA NO RESPONDE</div>
+            <div class="wxr no"><svg><use href="#cloudoff"/></svg><span class="sp">Clima no disponible por ahora.</span></div>
+          </div>
+          <div class="startl" style="margin-top:6px"><span>Salida: <b>5F</b> · 5 lapsos hasta la raya</span><small>hasta 8 lapsos</small></div>
+        </div>
+        <div class="strip"><div><svg><use href="#tap"/></svg><span>Comenzar<small>toca la pantalla</small></span></div></div>
+        <div class="tools">
+          <div class="tw"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
+          <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
+          <div><span><svg><use href="#mic"/></svg></span>Nota</div>
+          <div class=""><span><svg><use href="#note"/></svg></span>Comentario</div>
+          <div class=""><span><svg><use href="#gear"/></svg></span>Ajustes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 · El carrusel: ya hecho -->
+    <div class="ph">
+      <div class="cap">5 · En el trabajo guardado <span class="tagn tagk">YA ESTÁ</span>
+        <small>La pestaña «Datos» del carrusel ya muestra el clima con la cuadrícula de eAuction (tramo de Trabajos), en las mismas unidades del renglón. Sin clima dice «Este trabajo no tiene datos del clima». Los 649 trabajos de la 2.3.1 que tienen clima se ven igual.</small>
+        <span class="src">2.5 <code>workout_data_tab.dart:183-240</code> · producción: 649 trabajos con <code>weatherData</code> (360 del cronómetro, § 1)</span></div>
+      <div class="device">
+        <div class="status"><span>6:45</span><span>5G ▮▮▮</span></div>
+        <div class="hdr2"><div class="b38" style="justify-self:start"><svg style="transform:rotate(90deg)"><use href="#chev"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt=""><span class="t">Trabajo</span></div><div class="b38"><svg><use href="#help"/></svg></div></div>
+        <div class="body">
+          <div class="picks"><span class="pick hz"><img src="maqueta_assets/caballo_karelis.png" alt="">Luna Tormenta</span><span class="pick">Mar 9 dic · 6:42 a. m.</span></div>
+          <div class="tabs"><span>Trabajo</span><span>Galería · 2</span><span class="on">Datos</span></div>
+          <div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:4px">CLIMA</div>
+          <div class="grid4">
+            <div class="wt"><i style="background:#FBE3D3;color:#B5541B"><svg><use href="#therm"/></svg></i><div><small>Temperatura</small><b>24 °C · parcialmente nublado</b></div></div>
+            <div class="wt"><i style="background:#D7E8F5;color:#2D6A99"><svg><use href="#drop"/></svg></i><div><small>Humedad</small><b>70 %</b></div></div>
+            <div class="wt"><i style="background:#DDEFD9;color:#3E7B35"><svg><use href="#wind"/></svg></i><div><small>Viento</small><b>9 km/h NE</b></div></div>
+            <div class="wt"><i style="background:#EDE3F6;color:#6C4A92"><svg><use href="#clockc"/></svg></i><div><small>Hora</small><b>6:42 a. m.</b></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="q">
+    <h2>Resuelto por precedente</h2>
+    <ol>
+      <li><b>El API, copia de eAuction 2.0</b> (<code>modules/weather</code> y <code>shared/weather.ts</code>): <code>GET /v2/weather?lat=&amp;lon=</code> con sesión; redondea el punto a unos 1,1 km y no lo guarda ni lo escribe en el registro; 10 minutos de caché por punto; si OpenWeatherMap no responde en 10 s o falta la llave, <code>503 WEATHER_UNAVAILABLE</code>. Devuelve las claves que ya guardan los 649 trabajos de la 2.3.1 (temperatura °C, humedad, viento km/h y rumbo de 8 puntos, condición, visibilidad, presión y la hora local). Se documenta, se certifica con cifras y va a Postman, como los demás.</li>
+      <li><b>Quién lo puede pedir:</b> cualquier cuenta con sesión. eAuction lo ata a un permiso de grupo; eWorkout no tiene grupos, y cronometrar sin caballo lo puede hacer cualquiera.</li>
+      <li><b>Ubicación aproximada</b> (doc 01, 8-Dic, punto 2): en Android solo <code>ACCESS_COARSE_LOCATION</code>; en iOS, «mientras se usa». Los paquetes, los de eAuction (<code>geolocator_android</code>, <code>geolocator_apple</code> y su interfaz, sin el paraguas <code>geolocator</code>).</li>
+      <li><b>Sin red, el trabajo se guarda igual</b> (local primero). Lo que no se tomó antes de guardar no se inventa después: el clima de las 6:42 ya pasó (360, § 4).</li>
+      <li><b>Más → Permisos</b> pasa a mostrar el estado real de la ubicación, que hoy dice «Se pide al usarlo».</li>
+    </ol>
+  </div>
+
+  <div class="q">
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>°C o °F.</b> El doc 01 (9-Dic) dice «°C y km/h, como hoy». Al revisar la 2.3.1, <b>la pantalla mostraba la temperatura en °F</b> y el viento en km/h (defecto D20, unidades mezcladas); en la base siempre se guardó en °C. Tus usuarios están acostumbrados a ver °F. Opciones: (a) °C, como se decidió; (b) °F y mph, todo en el sistema de EE. UU., como la velocidad del caballo que ya va en mph; (c) una preferencia en el cronómetro. <b>Recomiendo (b)</b>: coincide con lo que ya veían y con las mph de la tabla; se guarda en °C y km/h, así que solo cambia cómo se muestra.</li>
+      <li><b>Preguntar por la ubicación una vez, sola</b> (cuadro 1), la primera vez que el cronómetro está listo, o <b>solo cuando se toca</b> el renglón. Recomiendo una vez, sola: si no, casi nadie lo toca y los trabajos quedan sin clima.</li>
+      <li><b>Seguir intentando hasta guardar</b> (cuadro 3), no solo al arrancar. Recomiendo que sí: el clima de unos minutos después del arranque sigue siendo el del trabajo.</li>
+      <li><b>¿Cambias algo de los textos o del lugar del renglón?</b></li>
+    </ol>
+  </div>
+
+  <div class="q">
+    <h2>Lo que necesito de ti</h2>
+    <ol>
+      <li><b>La llave de OpenWeatherMap en el <code>.env</code> del API 2.0</b> (<code>OPENWEATHER_API_KEY</code>). eAuction 2.0 ya tiene una, en tu Mac y en el droplet; la de eWorkout 1 vive dentro de la app 2.3.1 y no la copio. Tú la pones en <code>~/Development/APIs/api_echronometer_v2/.env</code> para la prueba en tu teléfono; en el droplet, al desplegar. Sin llave todo funciona y el renglón dice «Clima no disponible por ahora».</li>
+    </ol>
+  </div>
+
+  <div class="q">
+    <h2>Orden de programación, si apruebas</h2>
+    <table class="w">
+      <tr><th>Paso</th><th>Qué</th></tr>
+      <tr><td>1</td><td>API: el módulo <code>weather</code> copiado de eAuction, sus pruebas, el doc <code>api_v2/07-CLIMA.md</code>, la certificación con cifras y Postman.</td></tr>
+      <tr><td>2</td><td>App: los paquetes de ubicación, los permisos de Android e iOS, el proveedor del clima con la ubicación falsa en las pruebas.</td></tr>
+      <tr><td>3</td><td>App: el renglón (cuadros 2 a 4), la hoja previa (cuadro 1), el clima en el trabajo guardado y en el borrador de retomar, y Más → Permisos con el estado real.</td></tr>
+      <tr><td>4</td><td>Pruebas por estado (con permiso, sin permiso, apagada, sin red, sin llave), analyze limpio y bitácora. Luego, tu prueba conjunta en el teléfono de las fases 1 y 2.</td></tr>
+    </table>
+  </div>
+</div>
+<script>
+function theme(t,b){document.documentElement.dataset.theme=t==='dark'?'dark':'';document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b))}
+</script>
+</body>
+</html>
