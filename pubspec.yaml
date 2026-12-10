@@ -10,6 +10,8 @@ environment:
 
 # La pila de eAuction 2.0, con sus mismas versiones (doc 01, «Resuelto por precedente»), más drift para la base local.
 dependencies:
+  # Los sonidos del cronómetro (paso 4): el pitido, la campana del paddock y el galope. La misma 6.8.1 de eAuction 2.0.
+  audioplayers: ^6.8.1
   connectivity_plus: ^7.3.2
   # El aparato en el login (marca, modelo y sistema), como eAuction 2.0.
   device_info_plus: ^13.3.0
@@ -52,6 +54,8 @@ dependencies:
   uuid: ^4.6.0
   # Los 7 videos de la bienvenida (maqueta 5).
   video_player: ^2.14.1
+  # La pantalla encendida con el cronómetro a la vista (paso 4), como eAuction 2.0 (la misma 1.8.2) y la 2.3.1.
+  wakelock_plus: ^1.8.2
   # La miniatura de un video en la galería: el cuadro del segundo 3, sin reproducirlo (plugin propio de eAuction 2.0,
   # copiado tal cual el 9-Dic, Luis: «búscalo como se solventó en eAuction»).
   video_frame:

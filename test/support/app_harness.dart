@@ -12,6 +12,7 @@ import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
 import 'package:eworkout/core/storage/preferences.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
+import 'package:eworkout/features/chronometer/chrono_services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -45,6 +46,8 @@ class TestPhone {
   final FakeBiometrics biometrics;
   final FakeApi api = FakeApi();
   final FakeNetworkProbe network = FakeNetworkProbe();
+  final FakeChronoSounds sounds = FakeChronoSounds();
+  final FakeScreenAwake awake = FakeScreenAwake();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
   late AppPreferences preferences;
 
@@ -62,6 +65,9 @@ class TestPhone {
       dioProvider.overrideWithValue(api.dio()),
       networkProbeProvider.overrideWithValue(network),
       appDatabaseProvider.overrideWithValue(database),
+      // El cronómetro no suena ni toca la pantalla del teléfono.
+      chronoSoundsProvider.overrideWith((ref) => sounds),
+      screenAwakeProvider.overrideWithValue(awake),
       // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
       documentsDirectoryProvider.overrideWithValue(() async => documents),
       routerProvider.overrideWith((ref) {

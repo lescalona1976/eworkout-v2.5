@@ -10,6 +10,8 @@ import 'package:eworkout/core/session/device_identity.dart';
 import 'package:eworkout/core/storage/legacy_v231.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/features/audio/voice_recorder.dart';
+import 'package:eworkout/features/chronometer/chrono_services.dart';
+import 'package:eworkout/features/more/chronometer_preferences.dart';
 
 // Dobles de prueba, los de eAuction (`test/helpers/fakes.dart`): el teléfono (almacenamiento, aparato, biometría) y el API, sin red
 // ni plugins.
@@ -239,5 +241,41 @@ class FakeVoiceRecorder implements VoiceRecorder {
   Future<void> dispose() async {
     disposed = true;
     if (broken) throw Exception('MissingPluginException');
+  }
+}
+
+// Los sonidos del cronómetro, anotados en vez de sonar (paso 4).
+class FakeChronoSounds implements ChronoSounds {
+  final List<String> calls = [];
+
+  @override
+  void started(ChronometerPreferences prefs) =>
+      calls.add('started${prefs.isPaddock ? '+paddock' : ''}${prefs.isHorseRunning ? '+gallop' : ''}');
+
+  @override
+  void lap(ChronometerPreferences prefs, {required bool more}) => calls.add(more ? 'lap' : 'lap(last)');
+
+  @override
+  void silence() => calls.add('silence');
+
+  @override
+  Future<void> dispose() async {}
+}
+
+// La pantalla encendida: solo se anota si quedó encendida.
+class FakeScreenAwake implements ScreenAwake {
+  bool on = false;
+  int changes = 0;
+
+  @override
+  Future<void> enable() async {
+    on = true;
+    changes++;
+  }
+
+  @override
+  Future<void> disable() async {
+    on = false;
+    changes++;
   }
 }

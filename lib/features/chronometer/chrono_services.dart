@@ -1,0 +1,143 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../more/chronometer_preferences.dart';
+import 'chronometer_controller.dart';
+
+// Lo que el cronómetro usa del teléfono (paso 4), como eAuction 2.0 (`chrono_services.dart`): los sonidos y la pantalla
+// encendida. Cada uno va detrás de un provider: las pruebas los cambian por uno falso.
+
+/// Los sonidos de la 2.3.1 (inventario 02_cronometro): la campana del paddock al arrancar (`isPaddock`), el pitido en cada
+/// lapso (siempre) y el galope (`isHorseRunning`) 2 s después de arrancar y 1 s después de cada lapso, mientras quepan más.
+abstract class ChronoSounds {
+  void started(ChronometerPreferences prefs);
+
+  /// Un lapso nuevo. [more]: si caben más lapsos y el caballo sigue corriendo; si no, no hay galope.
+  void lap(ChronometerPreferences prefs, {required bool more});
+
+  /// El trabajo se detuvo, terminó o se sale: se calla el galope.
+  void silence();
+  Future<void> dispose();
+}
+
+class AudioChronoSounds implements ChronoSounds {
+  AudioChronoSounds() {
+    // Los sonidos se mezclan con lo que suene (música, una grabación): no le quitan el audio a nadie (eAuction).
+    unawaited(
+      AudioPlayer.global.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build()),
+    );
+    // El pitido, precargado: tiene que sonar en el instante del toque.
+    _beep = AudioPool.createFromAsset(path: 'chronometer/lap_beep.wav', maxPlayers: 3);
+  }
+
+  late final Future<AudioPool> _beep;
+  final _paddock = AudioPlayer();
+  final _gallop = AudioPlayer();
+  Timer? _gallopTimer;
+
+  @override
+  void started(ChronometerPreferences prefs) {
+    if (prefs.isPaddock) unawaited(_paddock.play(AssetSource('chronometer/paddock.wav')));
+    _scheduleGallop(prefs, const Duration(seconds: 2));
+  }
+
+  @override
+  void lap(ChronometerPreferences prefs, {required bool more}) {
+    unawaited(_beep.then((pool) => pool.start()));
+    if (more) {
+      _scheduleGallop(prefs, const Duration(seconds: 1));
+    } else {
+      silence();
+    }
+  }
+
+  void _scheduleGallop(ChronometerPreferences prefs, Duration delay) {
+    _gallopTimer?.cancel();
+    if (!prefs.isHorseRunning) return;
+    _gallopTimer = Timer(delay, () => unawaited(_gallop.play(AssetSource('chronometer/horse_running.m4a'))));
+  }
+
+  @override
+  void silence() {
+    _gallopTimer?.cancel();
+    unawaited(_gallop.stop());
+  }
+
+  @override
+  Future<void> dispose() async {
+    silence();
+    await _paddock.dispose();
+    await _gallop.dispose();
+    await (await _beep).dispose();
+  }
+}
+
+/// La pantalla encendida con el cronómetro a la vista o corriendo (la 2.3.1 la tenía encendida con la página abierta).
+abstract class ScreenAwake {
+  Future<void> enable();
+  Future<void> disable();
+}
+
+class WakelockScreenAwake implements ScreenAwake {
+  @override
+  Future<void> enable() => WakelockPlus.enable();
+
+  @override
+  Future<void> disable() => WakelockPlus.disable();
+}
+
+final chronoSoundsProvider = Provider.autoDispose<ChronoSounds>((ref) {
+  final sounds = AudioChronoSounds();
+  ref.onDispose(sounds.dispose);
+  return sounds;
+});
+
+final screenAwakeProvider = Provider<ScreenAwake>((ref) => WakelockScreenAwake());
+
+/// El trabajo a medias, guardado en el teléfono para retomarlo si el sistema cerró la app (maqueta del cronómetro, cuadro 8;
+/// doc 01, 9-Dic, punto 5): la foto del reloj y lo elegido para el trabajo. [owner] es la cuenta que cronometraba: con otra
+/// cuenta no se ofrece, y queda guardado para su dueño.
+class ChronoDraft {
+  const ChronoDraft({
+    required this.snapshot,
+    required this.horses,
+    required this.surface,
+    required this.raceColor,
+    required this.owner,
+  });
+
+  /// Lee el borrador guardado; si está dañado, null (no se ofrece algo que no se puede retomar).
+  static ChronoDraft? tryParse(String? text) {
+    if (text == null || text.isEmpty) return null;
+    try {
+      final json = jsonDecode(text) as Map<String, dynamic>;
+      return ChronoDraft(
+        snapshot: ChronoSnapshot.fromJson(json['snapshot'] as Map<String, dynamic>),
+        horses: [for (final id in json['horses'] as List? ?? const []) '$id'],
+        surface: WorkoutSurface.parse(json['surface']),
+        raceColor: (json['raceColor'] as num?)?.toInt() ?? ChronometerPreferences.defaultInk,
+        owner: json['owner'] as String?,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  final ChronoSnapshot snapshot;
+  final List<String> horses;
+  final WorkoutSurface surface;
+  final int raceColor;
+  final String? owner;
+
+  String encode() => jsonEncode({
+    'snapshot': snapshot.toJson(),
+    'horses': horses,
+    'surface': surface.code,
+    'raceColor': raceColor,
+    'owner': owner,
+  });
+}

@@ -1605,6 +1605,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chronoView => 'View';
 
   @override
+  String get chronoExitTitle => 'Save the workout?';
+
+  @override
+  String get chronoExitBody => 'If you leave without saving, these times are lost.';
+
+  @override
+  String get chronoExitSave => 'Save and leave';
+
+  @override
+  String get chronoExitDiscard => 'Leave without saving';
+
+  @override
+  String chronoLapsN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count laps', one: '1 lap');
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoResumeTitle => 'A workout was left running';
+
+  @override
+  String chronoResumeStartedAt(String time) {
+    return 'started at $time';
+  }
+
+  @override
+  String get chronoResumeBody => 'The app closed while you were timing. The laps you marked are safe.';
+
+  @override
+  String get chronoResumeLate =>
+      'More than 10 minutes have passed: it can no longer be resumed, but you can save what you marked.';
+
+  @override
+  String get chronoResume => 'Resume';
+
+  @override
+  String chronoResumeSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Save the $count laps',
+      one: 'Save the lap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoResumeDiscard => 'Discard';
+
+  @override
+  String get chronoResumeDiscarded => 'Workout discarded';
+
+  @override
   String get chronoStartAtWire => 'At the finish';
 
   @override

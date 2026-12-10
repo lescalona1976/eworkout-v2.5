@@ -1,9 +1,10 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 9-Dic-2026, 11:38 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 9-Dic-2026, 18:22 (Costa Rica).
 
 ## Dónde estamos
 
+- **Cronómetro, fase 1 (9-Dic, 18:22):** pasos 1 a 4 hechos — la pantalla y los gestos, guardar local (un trabajo por caballo, la distancia), los sonidos, la pantalla encendida, la hoja de salir y retomar (bitácora `TRABAJO_20261209.md`). Falta la prueba de Luis en el teléfono y el paso 5 (pruebas por estado y perfil); luego las fases 2 a 7.
 - **Meta (Luis, 7-Dic):** API 2.0 y 2.5 en la primera semana de enero de 2027. No se parcha más el API 1.
 - **Método (como eAuction):** tramos verticales: documento → base de prueba → endpoints del API 2.0 con Postman → pantallas → prueba de Luis.
 - **La app** (`lescalona1976/eworkout-v2.5`) tiene:

@@ -26,7 +26,7 @@ void main() {
       preferenceValues: {
         if (autosave) 'ew2_chronometer': jsonEncode({'isSaveOnStop': true}),
       },
-      extraOverrides: [chronoClockProvider.overrideWithValue(() => clock)],
+      extraOverrides: [chronoClockProvider.overrideWithValue((_) => clock)],
     );
     await tester.pumpAndSettle();
   }

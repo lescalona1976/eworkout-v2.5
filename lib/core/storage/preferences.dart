@@ -28,6 +28,9 @@ class AppPreferences {
   static const _chronometerOwnerKey = 'ew2_chronometerOwner';
   // La lista de la ayuda «?» (06-AYUDA): la última que bajó de `/help`, para abrir la ayuda sin red.
   static const _helpKey = 'ew2_help';
+  // El trabajo del cronómetro a medias (paso 4, retomar; doc 01, 9-Dic, punto 5): se escribe en cada lapso y se borra al
+  // guardar o descartar.
+  static const _chronoDraftKey = 'ew2_chronoDraft';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
   bool get onboardingEnabled => _prefs.getBool(_onboardingKey) ?? true;
@@ -52,6 +55,10 @@ class AppPreferences {
 
   String? get helpJson => _prefs.getString(_helpKey);
   Future<void> setHelpJson(String value) => _prefs.setString(_helpKey, value);
+
+  String? get chronoDraftJson => _prefs.getString(_chronoDraftKey);
+  Future<void> setChronoDraftJson(String? value) =>
+      value == null ? _prefs.remove(_chronoDraftKey) : _prefs.setString(_chronoDraftKey, value);
 
   String? get chronometerJson => _prefs.getString(_chronometerKey);
   DateTime? get chronometerUpdatedAt => DateTime.tryParse(_prefs.getString(_chronometerUpdatedAtKey) ?? '');

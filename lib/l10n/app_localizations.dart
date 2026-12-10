@@ -2906,6 +2906,84 @@ abstract class AppLocalizations {
   /// **'Ver'**
   String get chronoView;
 
+  /// No description provided for @chronoExitTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Guardar el trabajo?'**
+  String get chronoExitTitle;
+
+  /// No description provided for @chronoExitBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si sales sin guardar, estos tiempos se pierden.'**
+  String get chronoExitBody;
+
+  /// No description provided for @chronoExitSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y salir'**
+  String get chronoExitSave;
+
+  /// No description provided for @chronoExitDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Salir sin guardar'**
+  String get chronoExitDiscard;
+
+  /// No description provided for @chronoLapsN.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 lapso} other{{count} lapsos}}'**
+  String chronoLapsN(int count);
+
+  /// No description provided for @chronoResumeTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedó un trabajo corriendo'**
+  String get chronoResumeTitle;
+
+  /// No description provided for @chronoResumeStartedAt.
+  ///
+  /// In es, this message translates to:
+  /// **'arrancó a las {time}'**
+  String chronoResumeStartedAt(String time);
+
+  /// No description provided for @chronoResumeBody.
+  ///
+  /// In es, this message translates to:
+  /// **'La app se cerró mientras cronometrabas. Los lapsos que marcaste están a salvo.'**
+  String get chronoResumeBody;
+
+  /// No description provided for @chronoResumeLate.
+  ///
+  /// In es, this message translates to:
+  /// **'Pasaron más de 10 minutos: ya no se puede retomar, pero puedes guardar lo que marcaste.'**
+  String get chronoResumeLate;
+
+  /// No description provided for @chronoResume.
+  ///
+  /// In es, this message translates to:
+  /// **'Retomar'**
+  String get chronoResume;
+
+  /// No description provided for @chronoResumeSave.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Guardar el lapso} other{Guardar los {count} lapsos}}'**
+  String chronoResumeSave(int count);
+
+  /// No description provided for @chronoResumeDiscard.
+  ///
+  /// In es, this message translates to:
+  /// **'Descartar'**
+  String get chronoResumeDiscard;
+
+  /// No description provided for @chronoResumeDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo descartado'**
+  String get chronoResumeDiscarded;
+
   /// No description provided for @chronoStartAtWire.
   ///
   /// In es, this message translates to:

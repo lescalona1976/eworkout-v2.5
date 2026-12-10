@@ -39,7 +39,7 @@ void main() {
     await phone.pump(
       tester,
       preferenceValues: {'ew2_onboarding': false},
-      extraOverrides: [chronoClockProvider.overrideWithValue(() => clock)],
+      extraOverrides: [chronoClockProvider.overrideWithValue((_) => clock)],
     );
     await tester.pump(AppDuration.splashMinimum);
     await tester.pumpAndSettle();

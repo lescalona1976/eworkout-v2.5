@@ -1599,6 +1599,59 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoView => 'Ver';
 
   @override
+  String get chronoExitTitle => '¿Guardar el trabajo?';
+
+  @override
+  String get chronoExitBody => 'Si sales sin guardar, estos tiempos se pierden.';
+
+  @override
+  String get chronoExitSave => 'Guardar y salir';
+
+  @override
+  String get chronoExitDiscard => 'Salir sin guardar';
+
+  @override
+  String chronoLapsN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count lapsos', one: '1 lapso');
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoResumeTitle => 'Quedó un trabajo corriendo';
+
+  @override
+  String chronoResumeStartedAt(String time) {
+    return 'arrancó a las $time';
+  }
+
+  @override
+  String get chronoResumeBody => 'La app se cerró mientras cronometrabas. Los lapsos que marcaste están a salvo.';
+
+  @override
+  String get chronoResumeLate =>
+      'Pasaron más de 10 minutos: ya no se puede retomar, pero puedes guardar lo que marcaste.';
+
+  @override
+  String get chronoResume => 'Retomar';
+
+  @override
+  String chronoResumeSave(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Guardar los $count lapsos',
+      one: 'Guardar el lapso',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoResumeDiscard => 'Descartar';
+
+  @override
+  String get chronoResumeDiscarded => 'Trabajo descartado';
+
+  @override
   String get chronoStartAtWire => 'En la raya';
 
   @override

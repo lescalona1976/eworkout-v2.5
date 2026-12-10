@@ -16,6 +16,7 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
     required this.helpLabel,
     required this.onHelp,
     this.menuEnabled = true,
+    this.beforeMenu,
   });
 
   final String title;
@@ -24,6 +25,15 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback onHelp;
   // Apagado con el trabajo corriendo (navegación v3).
   final bool menuEnabled;
+  // Antes de abrir el menú: el cronómetro pregunta si guardar los lapsos (maqueta del cronómetro, cuadro 7). Si devuelve
+  // false, el menú no se abre.
+  final Future<bool> Function()? beforeMenu;
+
+  Future<void> _openMenu(BuildContext context) async {
+    final ask = beforeMenu;
+    if (ask != null && !await ask()) return;
+    if (context.mounted) Scaffold.of(context).openDrawer();
+  }
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -42,10 +52,8 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsetsDirectional.only(start: AppSpace.l),
         child: Center(
           child: Builder(
-            builder: (context) => AppMenuButton(
-              semanticLabel: menuLabel,
-              onPressed: menuEnabled ? () => Scaffold.of(context).openDrawer() : null,
-            ),
+            builder: (context) =>
+                AppMenuButton(semanticLabel: menuLabel, onPressed: menuEnabled ? () => _openMenu(context) : null),
           ),
         ),
       ),
