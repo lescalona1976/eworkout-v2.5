@@ -1,8 +1,12 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 9-Dic-2026, 22:11 (Costa Rica). Último commit: `c79ac10`, en `origin/main`.
+**Para retomar, empieza aquí.** Actualizado: 10-Dic-2026, 13:51 (Costa Rica).
 
-## Para mañana (10-Dic)
+## 10-Dic: Android probado
+
+Luis probó en un Samsung A34: el audio del video y lo demás, **bien**. Falla el trazado en negro con la preferencia en rojo: diagnóstico y propuesta en `sesiones/TRABAJO_20261210.md`, pendiente del sí de Luis.
+
+## Lo que quedó para el 10-Dic
 
 1. **Luis prueba en un Android** el sonido de la app en el video:
    - con el micrófono apagado (debe oírse el cronómetro);
