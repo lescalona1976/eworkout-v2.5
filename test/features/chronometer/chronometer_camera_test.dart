@@ -407,4 +407,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining(l10n.chronoBigFileHint), findsOneWidget);
   });
+
+  testWidgets('grabando, el zoom sigue a la vista (Luis, 9-Dic)', (tester) async {
+    final phone = await open(tester, preferences: {'ew2_cameraRecordTip': 3});
+    await openCamera(tester);
+    expect(find.text(l10n.chronoZoomPowerful), findsOneWidget);
+    await tapPreview(tester);
+    await settle(tester, 5);
+    expect(phone.recorder.recording, isTrue);
+    expect(find.text(l10n.chronoZoomPowerful), findsOneWidget);
+  });
 }

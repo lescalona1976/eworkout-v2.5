@@ -79,6 +79,7 @@
 | 9-Dic-2026 | **Preferencia «Videos grandes con datos móviles»** (extensión de eWorkout; eAuction no la tiene): en Preferencias del cronómetro, grupo Videos, en su hoja: **Preguntar** (de entrada, como eAuction), **Subir siempre** o **Solo con Wi-Fi**. Es **solo de este teléfono** (no sube a la cuenta), porque el plan de datos es de cada teléfono. La hoja «Archivo grande» dice dónde cambiarlo | Luis: «Sí, agrega la preferencia con "Preguntar" de entrada» |
 | 9-Dic-2026 | **El audio del video** (`sesiones/360_AUDIO_DEL_VIDEO_20261209.md`): el micrófono es solo para la voz; con micrófono, como hoy. **Sin micrófono, el video lleva el sonido interno de la app** (los sonidos del cronómetro), sin ecos ni mezclas. iOS y Android, primero el iPhone; Android 7 a 9 no lo permite y queda como hoy. Los textos del botón: «Con tu voz» y «Sin tu voz». Se retira el silencio en bucle | Luis: «cuando no está habilitado el micrófono… meter el sonido interno de la aplicación»; «vamos con este plan» |
 | 9-Dic-2026 | **Al terminar el trabajo con la cámara abierta,** la grabación se detiene y la cámara se cierra: se vuelve al cronómetro para guardar deslizando hacia abajo, o solo si está encendido | Luis, primera prueba de la cámara |
+| 9-Dic-2026 | **Zoom a la vista mientras graba (opción B):** las píldoras del zoom no se ocultan al grabar y el pellizco sigue habilitado. Salen chicas en el video, porque se graba la pantalla | Luis: «Sí, la B, el zoom visible al grabar» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 

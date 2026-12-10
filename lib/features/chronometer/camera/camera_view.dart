@@ -76,7 +76,8 @@ class ChronoCameraView extends ConsumerStatefulWidget {
   /// No se pudo abrir: la pantalla avisa y cierra la cámara.
   final void Function(ChronoCameraProblem problem) onProblem;
 
-  /// La grabación de la pantalla. Mientras graba se ocultan el zoom y la botonera: quedan detener y cerrar.
+  /// La grabación de la pantalla. Mientras graba se oculta la botonera (quedan detener y cerrar); el zoom sigue a la vista
+  /// (Luis, 9-Dic), además del pellizco.
   final bool recording;
 
   /// Cerrando y guardando el video: la ruedita sobre la imagen.
@@ -355,8 +356,9 @@ class _ChronoCameraViewState extends ConsumerState<ChronoCameraView> with Widget
               top: top,
               child: _RecCounter(since: widget.recordStart!),
             ),
-          // El zoom: abajo a la izquierda en horizontal; en vertical, su propia fila sobre la franja de gestos.
-          if (_ready && !widget.recording)
+          // El zoom: abajo a la izquierda en horizontal; en vertical, su propia fila sobre la franja de gestos. También grabando
+          // (Luis, 9-Dic: pellizcar es incómodo): sale en el video, chico. El pellizco funciona siempre.
+          if (_ready)
             Positioned(
               left: left,
               right: landscape ? null : right,
