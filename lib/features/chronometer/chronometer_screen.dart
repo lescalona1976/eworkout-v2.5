@@ -236,12 +236,14 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     }
     _syncAwake();
     _syncVolumeKeys();
+    _syncOrientation();
   }
 
   // El aviso llega mientras se construye la pestaña: el clima se busca justo después, porque buscar repinta.
   void _onVisibility() {
     _syncAwake();
     _syncVolumeKeys();
+    _syncOrientation();
     scheduleMicrotask(_weatherTick);
     // En otra pestaña o bajo otra pantalla, la cámara no sigue abierta.
     if (!_isVisible && _cameraOpen) scheduleMicrotask(() => unawaited(_closeCamera()));
@@ -252,6 +254,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     // Una grabación a medias se detiene; la orientación vuelve a quedar libre.
     if (_recording == _Recording.recording) {
       unawaited(_screenRecorder.stop().then((_) {}, onError: (_) {}));
+    }
+    if (_recording == _Recording.recording || (_orientation?.isNotEmpty ?? false)) {
       unawaited(SystemChrome.setPreferredOrientations(const []));
     }
     // Una nota a medias se cierra para soltar el micrófono.
@@ -334,6 +338,19 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   }
 
   bool? _volumeWantedLogged;
+
+  // Vertical sin la cámara (Luis, 10-Dic, opción A: en horizontal el cuerpo no cabe y desplazar chocaría con los gestos). Con la
+  // cámara abierta gira libre (pantalla completa); grabando, la orientación la fija la grabación; en otra pestaña o bajo otra
+  // pantalla, queda libre para el resto de la app.
+  List<DeviceOrientation>? _orientation;
+
+  void _syncOrientation() {
+    if (_recording != _Recording.idle) return;
+    final wanted = _isVisible && !_cameraOpen ? const [DeviceOrientation.portraitUp] : const <DeviceOrientation>[];
+    if (listEquals(wanted, _orientation)) return;
+    _orientation = wanted;
+    unawaited(SystemChrome.setPreferredOrientations(wanted));
+  }
 
   void _onVolumeKey(VolumeKey key) {
     if (!mounted) return;
@@ -915,6 +932,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     }
     setState(() => _cameraOpen = true);
     _syncVolumeKeys();
+    _syncOrientation();
   }
 
   Future<void> _closeCamera() async {
@@ -924,6 +942,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _hideRecordTip();
     setState(() => _cameraOpen = false);
     _syncVolumeKeys();
+    _syncOrientation();
   }
 
   // La ayuda «Para no perder la salida» (maqueta de la cámara, entrega 2; doc 01, 9-Dic): al arrancar con la cámara abierta
@@ -965,6 +984,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     int even(double value) => (value * scale).round() ~/ 2 * 2;
     debugPrint('ChronometerScreen => grabar: pide permiso');
     setState(() => _recording = _Recording.starting);
+    _orientation = null;
     await SystemChrome.setPreferredOrientations(
       landscape
           ? const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
@@ -991,6 +1011,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       await SystemChrome.setPreferredOrientations(const []);
       if (!mounted) return;
       setState(() => _recording = _Recording.idle);
+      _syncOrientation();
       final declined = error is ScreenRecordException && error.problem == ScreenRecordProblem.declined;
       showAppToast(
         context,
@@ -1046,6 +1067,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
             _recording = _Recording.idle;
             _recordStart = null;
           });
+          _syncOrientation();
           if (message case final text?) showAppToast(context, text);
         }
       }

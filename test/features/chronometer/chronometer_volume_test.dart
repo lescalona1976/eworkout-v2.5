@@ -8,6 +8,7 @@ import 'package:eworkout/features/chronometer/chronometer_screen.dart';
 import 'package:eworkout/features/chronometer/widgets/laps_table.dart';
 import 'package:eworkout/features/more/chronometer_preferences.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -217,5 +218,34 @@ void main() {
     await tester.pump();
     expect(phone.volume.hasListener, isFalse);
     expect(find.text(l10n.chronoGestureVolumeUp), findsNothing);
+    // El cambio sube a la cuenta: se deja terminar.
+    await drain(tester);
+  });
+
+  // El desborde en horizontal (Luis, 10-Dic, opción A): sin la cámara, el cronómetro queda en vertical; con la cámara gira libre; en
+  // otra pestaña, libre para el resto de la app.
+  testWidgets('vertical sin la cámara; libre con la cámara y en otra pestaña', (tester) async {
+    final orientations = <List<Object?>>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemChrome.setPreferredOrientations') orientations.add(call.arguments as List<Object?>);
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await open(tester);
+    expect(orientations.last, ['DeviceOrientation.portraitUp']);
+
+    await tester.tap(find.descendant(of: find.byType(AppNavBar), matching: find.text(l10n.chronometerToolCamera)));
+    await tester.pumpAndSettle();
+    await settle(tester, 5);
+    expect(orientations.last, isEmpty, reason: 'con la cámara, gira libre');
+
+    await tester.tap(find.bySemanticsLabel(l10n.chronoCameraClose));
+    await tester.pumpAndSettle();
+    await settle(tester, 5);
+    expect(orientations.last, ['DeviceOrientation.portraitUp']);
+
+    GoRouter.of(tester.element(find.byType(ChronometerHomeScreen))).go(AppRoutes.horses);
+    await tester.pumpAndSettle();
+    expect(orientations.last, isEmpty, reason: 'el resto de la app, como hasta hoy');
   });
 }
