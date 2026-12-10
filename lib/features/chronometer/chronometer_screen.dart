@@ -317,14 +317,27 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         ..reset()
         ..start();
       _volume = ref.read(volumePressesProvider)().listen(_onVolumeKey);
+      debugPrint('Chronometer => volumen: escucha');
     } else if (!wanted && _volume != null) {
       unawaited(_volume!.cancel());
       _volume = null;
+      debugPrint('Chronometer => volumen: deja de escuchar');
+    }
+    // Diagnóstico de la fase 3 (Luis, 10-Dic: en Android no arrancaba): por qué escucha o no.
+    if (kDebugMode && wanted != _volumeWantedLogged) {
+      _volumeWantedLogged = wanted;
+      debugPrint(
+        'Chronometer => volumen ${wanted ? 'sí' : 'no'} (preferencia ${_prefs.useVolumeButtons}, fase ${_chrono.phase.name}, '
+        'cámara $_cameraOpen, a la vista $_isVisible, primer plano $_foreground)',
+      );
     }
   }
 
+  bool? _volumeWantedLogged;
+
   void _onVolumeKey(VolumeKey key) {
     if (!mounted) return;
+    debugPrint('Chronometer => volumen ${key.name} (${_chrono.phase.name}, ${_volumeSince.elapsedMilliseconds} ms)');
     if (_volumeSince.elapsed < _volumeSettle) {
       debugPrint('Chronometer => volumen ${key.name} ignorado (${_volumeSince.elapsedMilliseconds} ms tras escuchar)');
       return;
