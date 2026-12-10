@@ -208,7 +208,12 @@ class WorkoutWeatherGrid extends StatelessWidget {
         '${number(data.temperature == null ? null : fahrenheit(data.temperature!))} °F$condition',
       ),
       (Icons.water_drop_outlined, tones.humidity, l10n.weatherHumidity, '${number(data.humidity)} %'),
-      (Icons.air_rounded, tones.wind, l10n.weatherWind, '${number(data.windSpeed == null ? null : milesPerHour(data.windSpeed!))} mph$direction'),
+      (
+        Icons.air_rounded,
+        tones.wind,
+        l10n.weatherWind,
+        '${number(data.windSpeed == null ? null : milesPerHour(data.windSpeed!))} mph$direction',
+      ),
       (Icons.schedule_rounded, tones.recorded, l10n.weatherTime, workoutTime(context, data.recordedAt ?? date)),
     ];
     return Container(

@@ -188,3 +188,40 @@ class _CommentSheetState extends State<_CommentSheet> {
     );
   }
 }
+
+/// «Archivo grande» (maqueta del cronómetro, entrega 2; como eAuction `confirmBigUpload`): el video pasa de 25 MB y no hay
+/// Wi-Fi. True: subir con datos móviles. «Dejar sin subir» no lo pierde: queda con el trabajo y sube solo con Wi-Fi.
+Future<bool> confirmChronoBigUpload(BuildContext context, int size) async {
+  final l10n = AppLocalizations.of(context);
+  final decimal = Localizations.localeOf(context).languageCode == 'es' ? ',' : '.';
+  final answer = await showAppSheet<bool>(
+    context: context,
+    builder: (sheet) => AppSheetBody(
+      title: l10n.chronoBigFileTitle,
+      message: l10n.chronoBigFileBody(fileSizeLabel(size, decimalSeparator: decimal)),
+      leading: const AppSheetIcon(Icons.insert_drive_file_outlined),
+      children: [
+        AppButton(
+          label: l10n.chronoBigFileUpload,
+          icon: Icons.cloud_upload_outlined,
+          onPressed: () => Navigator.of(sheet).pop(true),
+        ),
+        const SizedBox(height: AppSpace.s),
+        AppButton(
+          label: l10n.chronoBigFileLater,
+          icon: Icons.close_rounded,
+          variant: AppButtonVariant.outline,
+          onPressed: () => Navigator.of(sheet).pop(false),
+        ),
+      ],
+    ),
+  );
+  return answer == true;
+}
+
+/// El tamaño para leer: en MB hasta 1 GB, luego en GB con un decimal (eAuction `fileSizeLabel`).
+String fileSizeLabel(int bytes, {required String decimalSeparator}) {
+  final mb = bytes / (1024 * 1024);
+  if (mb < 1024) return '${mb.round()} MB';
+  return '${(mb / 1024).toStringAsFixed(1).replaceAll('.', decimalSeparator)} GB';
+}

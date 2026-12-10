@@ -177,7 +177,10 @@ void main() {
   testWidgets('el trabajo guarda el clima del arranque, en °C y km/h, igual en cada caballo', (tester) async {
     final phone = await open(
       tester,
-      horses: [horseChange(id: 'h1', name: 'Luna Tormenta'), horseChange(id: 'h2', name: 'Rayo del Bajío')],
+      horses: [
+        horseChange(id: 'h1', name: 'Luna Tormenta'),
+        horseChange(id: 'h2', name: 'Rayo del Bajío'),
+      ],
     );
     await tester.tap(find.text(l10n.workoutNoHorse));
     await tester.pumpAndSettle();

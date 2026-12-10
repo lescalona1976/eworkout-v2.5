@@ -38,10 +38,9 @@ class HorseChangePreview {
     return HorseChangePreview(
       count: (losing['count'] as num?)?.toInt() ?? 0,
       names: users is List
-          ? [
-              for (final user in users.whereType<Map>())
-                '${user['firstName'] ?? ''} ${user['lastName'] ?? ''}'.trim(),
-            ].where((name) => name.isNotEmpty).toList()
+          ? [for (final user in users.whereType<Map>()) '${user['firstName'] ?? ''} ${user['lastName'] ?? ''}'.trim()]
+                .where((name) => name.isNotEmpty)
+                .toList()
           : null,
     );
   }

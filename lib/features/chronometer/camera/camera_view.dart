@@ -491,7 +491,10 @@ class _RecordTip extends StatelessWidget {
                 height: CameraOverlaySize.tipBar,
                 color: scheme.surfaceContainerHighest,
                 alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(widthFactor: value, child: ColoredBox(color: scheme.primary)),
+                child: FractionallySizedBox(
+                  widthFactor: value,
+                  child: ColoredBox(color: scheme.primary),
+                ),
               ),
             ),
           ],

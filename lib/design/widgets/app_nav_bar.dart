@@ -21,8 +21,7 @@ class AppNavItem {
     this.emphasized = false,
     this.badge = 0,
     this.alert = false,
-  })
-    : assert(image != null || icon != null, 'AppNavItem lleva imagen de Karelis o ícono');
+  }) : assert(image != null || icon != null, 'AppNavItem lleva imagen de Karelis o ícono');
 
   // La ruta del PNG de Karelis (`AppNavIcons`), o un ícono de Material (las herramientas del cronómetro: Cámara, Nota…).
   final String? image;

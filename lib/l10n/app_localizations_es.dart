@@ -2718,10 +2718,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoPhotoFailed => 'No se pudo tomar la foto.';
 
   @override
-  String get chronoPhotoKept => 'Foto lista: se guarda con el trabajo.';
+  String get chronoPhotoKept => 'Foto guardada en tu teléfono y con el trabajo.';
 
   @override
-  String get chronoVideoKept => 'Video listo: se guarda con el trabajo.';
+  String get chronoVideoKept => 'Video guardado en tu teléfono y con el trabajo.';
 
   @override
   String get chronoRecordTipTitle => 'Para no perder la salida';
@@ -2737,6 +2737,23 @@ class AppLocalizationsEs extends AppLocalizations {
   String chronoRecordTipCount(int shown, int times) {
     return '$shown de $times';
   }
+
+  @override
+  String get chronoPhoneCopyFailed => 'Quedó con el trabajo, pero no se pudo guardar en las fotos del teléfono.';
+
+  @override
+  String get chronoBigFileTitle => 'Archivo grande';
+
+  @override
+  String chronoBigFileBody(String size) {
+    return 'Este video pesa $size y estás con datos móviles. Subirlo puede tardar varios minutos y fallar si la señal es débil. Con Wi-Fi sube solo.';
+  }
+
+  @override
+  String get chronoBigFileUpload => 'Subir ahora';
+
+  @override
+  String get chronoBigFileLater => 'Dejar sin subir';
 
   @override
   String chronoCameraCaption(String horse, String start) {

@@ -250,7 +250,7 @@ class FileUploads {
   Future<int> queueChronoMedia({
     required String idUser,
     required List<String> idWorkouts,
-    required List<({String path, String contentType})> media,
+    required List<({String path, String contentType, bool cellular})> media,
   }) async {
     var queued = 0;
     for (final item in media) {
@@ -258,7 +258,7 @@ class FileUploads {
       if (!await held.exists() || await held.length() == 0) continue;
       final extension = item.path.substring(item.path.lastIndexOf('.') + 1);
       for (final idWorkout in idWorkouts) {
-        await addFile(
+        final row = await addFile(
           idUser: idUser,
           idWorkout: idWorkout,
           source: held,
@@ -266,6 +266,8 @@ class FileUploads {
           extension: extension,
           audience: 'public',
         );
+        // El video grande que se aprobó subir con datos («Subir ahora» al terminar de grabar).
+        if (item.cellular) await allowCellular(row.id);
       }
       await held.delete();
       queued++;

@@ -23,8 +23,14 @@ void main() {
   setUp(() => video = FakeVideoPlatform()..let((it) => VideoPlayerPlatform.instance = it));
 
   Map<String, Object?> row(int id, int position, String file, String titleEs) => {
-    'id': id, 'position': position, 'titleEs': titleEs, 'titleEn': titleEs, 'descriptionEs': '', 'descriptionEn': '',
-    'fileEs': '${file}_es.mp4', 'fileEn': '${file}_en.mp4',
+    'id': id,
+    'position': position,
+    'titleEs': titleEs,
+    'titleEn': titleEs,
+    'descriptionEs': '',
+    'descriptionEn': '',
+    'fileEs': '${file}_es.mp4',
+    'fileEn': '${file}_en.mp4',
   };
 
   // Las de producción, en su orden (con la fila 12 ya fuera, como la manda el API).
@@ -48,11 +54,7 @@ void main() {
   Future<TestPhone> openLoginHelp(WidgetTester tester, {List<FakeReply>? replies, String? saved}) async {
     final phone = TestPhone();
     phone.api.on('GET /help', replies ?? [FakeReply(200, help)]);
-    await phone.pump(
-      tester,
-      initialLocation: AppRoutes.login,
-      preferenceValues: {'ew2_help': ?saved},
-    );
+    await phone.pump(tester, initialLocation: AppRoutes.login, preferenceValues: {'ew2_help': ?saved});
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.help_outline_rounded));
     await tester.pumpAndSettle();

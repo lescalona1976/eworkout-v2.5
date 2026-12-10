@@ -2724,10 +2724,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chronoPhotoFailed => 'The photo could not be taken.';
 
   @override
-  String get chronoPhotoKept => 'Photo ready: it is saved with the workout.';
+  String get chronoPhotoKept => 'Photo saved to your phone and with the workout.';
 
   @override
-  String get chronoVideoKept => 'Video ready: it is saved with the workout.';
+  String get chronoVideoKept => 'Video saved to your phone and with the workout.';
 
   @override
   String get chronoRecordTipTitle => 'Don\'t miss the start';
@@ -2743,6 +2743,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String chronoRecordTipCount(int shown, int times) {
     return '$shown of $times';
   }
+
+  @override
+  String get chronoPhoneCopyFailed => 'It stays with the workout, but it could not be saved to the phone\'s photos.';
+
+  @override
+  String get chronoBigFileTitle => 'Large file';
+
+  @override
+  String chronoBigFileBody(String size) {
+    return 'This video is $size and you are on mobile data. Uploading it may take several minutes and fail if the signal is weak. On Wi-Fi it uploads by itself.';
+  }
+
+  @override
+  String get chronoBigFileUpload => 'Upload now';
+
+  @override
+  String get chronoBigFileLater => 'Leave for later';
 
   @override
   String chronoCameraCaption(String horse, String start) {

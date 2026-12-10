@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- La red: sin este permiso, la versión release no tendría internet (solo el manifiesto de debug lo traía). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Face ID o la huella para abrir la sesión guardada (local_auth, como eAuction). -->
@@ -11,6 +12,11 @@
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+    <!-- Guardar la foto y el video del cronómetro en las fotos del teléfono (gal), como eAuction 2.0: desde Android 10 no hace
+         falta permiso; en el 9 o anterior, este. `tools:replace`: camera_android_camerax lo declara hasta el 28 y la fusión
+         fallaba en eAuction (17-Nov); manda el 29, que cubre los dos. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"
+        tools:replace="android:maxSdkVersion"/>
     <!-- La ubicación aproximada, solo mientras se cronometra: el clima de la pista (GET /v2/weather). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application

@@ -278,7 +278,10 @@ void main() {
   );
 
   testWidgets('editando, la foto que termina de subir se ve sin salir (Luis, 9-Dic, en el iPhone)', (tester) async {
-    final phone = await openHorses(tester, horses: [horseChange(id: 'h1', name: 'Luna Tormenta', accessType: 'Owner')]);
+    final phone = await openHorses(
+      tester,
+      horses: [horseChange(id: 'h1', name: 'Luna Tormenta', accessType: 'Owner')],
+    );
     GoRouter.of(tester.element(find.byType(Scaffold).last)).push(AppRoutes.horseEdit('h1'));
     await tester.pumpAndSettle();
     String? shown() => tester.widgetList<AppInitialsCircle>(find.byType(AppInitialsCircle)).first.photoUrl;

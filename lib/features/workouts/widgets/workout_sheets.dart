@@ -718,9 +718,9 @@ class _AssignSheetState extends ConsumerState<_AssignSheet> {
                     icon: Icons.circle,
                     glyph: HorseAvatar(item: horse, size: AppSize.iconXl),
                     label: horseName(l10n, horse.name),
-                    onTap: () => Navigator.of(context).pop(
-                      _AssignPick(_HorseTarget(id: horse.id, name: horse.name, onServer: horse.horse.version > 0)),
-                    ),
+                    onTap: () => Navigator.of(
+                      context,
+                    ).pop(_AssignPick(_HorseTarget(id: horse.id, name: horse.name, onServer: horse.horse.version > 0))),
                   ),
             ],
           ),

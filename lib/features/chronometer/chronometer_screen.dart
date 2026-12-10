@@ -14,6 +14,7 @@ import '../../app/router.dart';
 import '../../app/shell/app_menu_drawer.dart';
 import '../../app/shell/placeholder_screen.dart';
 import '../../core/files/file_uploads.dart';
+import '../../core/files/photo_library.dart';
 import '../../core/network/connectivity_controller.dart';
 import '../../core/platform/app_settings.dart';
 import '../../core/session/session_controller.dart';
@@ -176,7 +177,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   Future<void>? _noteStopping;
 
   // La cámara (fase 5): las fotos y los videos esperan con el cronómetro, como las notas.
-  List<({String path, String contentType})> _media = const [];
+  List<({String path, String contentType, bool cellular})> _media = const [];
   bool _cameraOpen = false;
   _Recording _recording = _Recording.idle;
   late final ScreenRecorder _screenRecorder = ref.read(screenRecorderProvider);
@@ -919,10 +920,21 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         final relative = File(path).parent.path == folder.path
             ? queue.chronoRelative(name)
             : await queue.holdChronoFile(path, extension: 'mp4', move: true);
+        final held = File('${folder.path}/${relative.split('/').last}');
+        // Una vez en las fotos del teléfono (maqueta del cronómetro, entrega 2; como eAuction).
+        final copied = await ref.read(photoLibraryProvider).saveFile(held.path, video: true);
+        // Grande y con datos móviles: se pregunta una vez, como eAuction (la 1.0, «Archivo grande»). Con Wi-Fi sube solo;
+        // «Dejar sin subir» no lo pierde: espera al Wi-Fi.
+        var cellular = false;
+        final size = await held.length();
+        if (size > bigFileBytes && !await ref.read(networkProbeProvider).onWifi() && mounted) {
+          cellular = await confirmChronoBigUpload(context, size);
+        }
         if (mounted) {
-          setState(() => _media = [..._media, (path: relative, contentType: 'video/mp4')]);
+          setState(() => _media = [..._media, (path: relative, contentType: 'video/mp4', cellular: cellular)]);
           _persist();
-          message = AppLocalizations.of(context).chronoVideoKept;
+          final l10n = AppLocalizations.of(context);
+          message = copied ? l10n.chronoVideoKept : l10n.chronoPhoneCopyFailed;
         }
       } catch (error) {
         debugPrint('ChronometerScreen.stopRecording => $error');
@@ -983,11 +995,17 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       final head = await file.openRead(0, 16).fold<List<int>>([], (all, chunk) => all..addAll(chunk));
       final kind = sniffMedia(head);
       if (kind == null || !kind.contentType.startsWith('image/')) throw StateError('no es foto');
+      // Una vez en las fotos del teléfono, antes de pasarla a la espera (como eAuction).
+      final copied = await ref.read(photoLibraryProvider).saveFile(path, video: false);
       final relative = await ref.read(fileUploadsProvider).holdChronoFile(path, extension: kind.extension);
       if (!mounted) return;
-      setState(() => _media = [..._media, (path: relative, contentType: kind.contentType)]);
+      setState(() => _media = [..._media, (path: relative, contentType: kind.contentType, cellular: false)]);
       _persist();
-      showAppToast(context, l10n.chronoPhotoKept, icon: Icons.check_circle_outline_rounded);
+      showAppToast(
+        context,
+        copied ? l10n.chronoPhotoKept : l10n.chronoPhoneCopyFailed,
+        icon: copied ? Icons.check_circle_outline_rounded : Icons.info_outline_rounded,
+      );
     } catch (error) {
       debugPrint('ChronometerScreen.photo => $error');
       if (mounted) showAppToast(context, l10n.chronoPhotoFailed, icon: Icons.error_outline_rounded);

@@ -10,6 +10,7 @@ import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
 import 'package:eworkout/core/storage/legacy_v231.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
+import 'package:eworkout/core/files/photo_library.dart';
 import 'package:eworkout/features/audio/voice_recorder.dart';
 import 'package:eworkout/features/chronometer/camera/chrono_camera.dart';
 import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
@@ -369,6 +370,8 @@ class FakeScreenRecorder implements ScreenRecorder {
   FakeScreenRecorder({this.problem});
 
   ScreenRecordProblem? problem;
+  // El tamaño del video al detener (un archivo disperso: no ocupa disco). Por defecto, unos bytes.
+  int? videoBytes;
   final List<({String folder, String name, bool audio, int width, int height})> starts = [];
   int stops = 0;
 
@@ -390,7 +393,47 @@ class FakeScreenRecorder implements ScreenRecorder {
   Future<String> stop() async {
     final last = starts[stops++];
     final file = File('${last.folder}/${last.name}.mp4')
-      ..writeAsBytesSync([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x70, 0x34, 0x32, 0, 0, 0, 0, 0x69, 0x73, 0x6F, 0x6D]);
+      ..writeAsBytesSync([
+        0,
+        0,
+        0,
+        24,
+        0x66,
+        0x74,
+        0x79,
+        0x70,
+        0x6D,
+        0x70,
+        0x34,
+        0x32,
+        0,
+        0,
+        0,
+        0,
+        0x69,
+        0x73,
+        0x6F,
+        0x6D,
+      ]);
+    if (videoBytes case final bytes?) {
+      final raf = file.openSync(mode: FileMode.append);
+      raf
+        ..truncateSync(bytes)
+        ..closeSync();
+    }
     return file.path;
+  }
+}
+
+// Las fotos del teléfono (gal): solo anota lo guardado.
+class FakePhotoLibrary implements PhotoLibrary {
+  bool works = true;
+  final List<({String path, bool video})> saved = [];
+
+  @override
+  Future<bool> saveFile(String path, {required bool video}) async {
+    if (!works) return false;
+    saved.add((path: path, video: video));
+    return true;
   }
 }

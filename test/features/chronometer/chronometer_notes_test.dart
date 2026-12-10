@@ -135,7 +135,9 @@ void main() {
     expect(await queued(tester, phone), isEmpty);
   });
 
-  testWidgets('corriendo, la nota se graba sin hoja: «Detener nota», la franja roja, y se guarda al tocar', (tester) async {
+  testWidgets('corriendo, la nota se graba sin hoja: «Detener nota», la franja roja, y se guarda al tocar', (
+    tester,
+  ) async {
     final phone = await open(tester);
     await laps(tester, 2);
     await tester.tap(find.text(l10n.chronometerToolNote));
@@ -181,7 +183,10 @@ void main() {
   testWidgets('el comentario: insignia, apagado corriendo, y va dentro de cada trabajo de la sesión', (tester) async {
     final phone = await open(
       tester,
-      horses: [horseChange(id: 'h1', name: 'Luna Tormenta'), horseChange(id: 'h2', name: 'Rayo del Bajío')],
+      horses: [
+        horseChange(id: 'h1', name: 'Luna Tormenta'),
+        horseChange(id: 'h2', name: 'Rayo del Bajío'),
+      ],
     );
     await tester.tap(find.text(l10n.workoutNoHorse));
     await tester.pumpAndSettle();
@@ -239,7 +244,10 @@ void main() {
   testWidgets('las notas de dos caballos: una en la cola de cada trabajo', (tester) async {
     final phone = await open(
       tester,
-      horses: [horseChange(id: 'h1', name: 'Luna Tormenta'), horseChange(id: 'h2', name: 'Rayo del Bajío')],
+      horses: [
+        horseChange(id: 'h1', name: 'Luna Tormenta'),
+        horseChange(id: 'h2', name: 'Rayo del Bajío'),
+      ],
     );
     await tester.tap(find.text(l10n.workoutNoHorse));
     await tester.pumpAndSettle();
@@ -278,8 +286,9 @@ void main() {
     final phone = await open(
       tester,
       preferences: {'ew2_chronoDraft_user-1': draft},
-      setUp: (phone) => (File('${phone.documents.path}/cronometro/a.m4a')..createSync(recursive: true))
-          .writeAsBytesSync(List.filled(10, 1)),
+      setUp: (phone) => (File(
+        '${phone.documents.path}/cronometro/a.m4a',
+      )..createSync(recursive: true)).writeAsBytesSync(List.filled(10, 1)),
     );
     await settle(tester, 5);
     await tester.pumpAndSettle();

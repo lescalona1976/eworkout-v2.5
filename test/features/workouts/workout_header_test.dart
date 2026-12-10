@@ -63,7 +63,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('el tiempo total al centro de la pista, en centésimas con minutos y en quintos (Luis, 9-Dic)', (tester) async {
+  testWidgets('el tiempo total al centro de la pista, en centésimas con minutos y en quintos (Luis, 9-Dic)', (
+    tester,
+  ) async {
     await start(tester);
     routerOf(tester).push(AppRoutes.workoutsOf(id: 'w1'));
     await tester.pumpAndSettle();

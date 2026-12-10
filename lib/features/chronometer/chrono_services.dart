@@ -154,7 +154,8 @@ class ChronoDraft {
         comment: ChronoComment.tryParse(json['comment']),
         media: [
           for (final item in json['media'] as List? ?? const [])
-            if (item is Map) (path: '${item['path']}', contentType: '${item['contentType']}'),
+            if (item is Map)
+              (path: '${item['path']}', contentType: '${item['contentType']}', cellular: item['cellular'] == true),
         ],
       );
     } on Object {
@@ -176,8 +177,9 @@ class ChronoDraft {
   final List<String> notes;
   final ChronoComment? comment;
 
-  /// Las fotos y los videos de la cámara (fase 5), con su ruta relativa en la espera del cronómetro.
-  final List<({String path, String contentType})> media;
+  /// Las fotos y los videos de la cámara (fase 5), con su ruta relativa en la espera del cronómetro. `cellular`: el video
+  /// grande que se aprobó subir con datos móviles.
+  final List<({String path, String contentType, bool cellular})> media;
 
   String encode() => jsonEncode({
     'snapshot': snapshot?.toJson(),
@@ -190,7 +192,8 @@ class ChronoDraft {
     'comment': ?comment?.toJson(),
     if (media.isNotEmpty)
       'media': [
-        for (final item in media) {'path': item.path, 'contentType': item.contentType},
+        for (final item in media)
+          {'path': item.path, 'contentType': item.contentType, if (item.cellular) 'cellular': true},
       ],
   });
 }

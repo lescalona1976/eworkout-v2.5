@@ -141,10 +141,7 @@ void main() {
     expect(phone.api.calls('PUT /workouts/w1'), isEmpty);
   });
 
-  for (final (who, access, createdBy) in [
-    ('el Trainer en uno ajeno', 'Trainer', 'u9'),
-    ('el Guest', 'Guest', 'u9'),
-  ]) {
+  for (final (who, access, createdBy) in [('el Trainer en uno ajeno', 'Trainer', 'u9'), ('el Guest', 'Guest', 'u9')]) {
     testWidgets('$who ve el caballo sin poder cambiarlo', (tester) async {
       await openData(tester, access: access, createdBy: createdBy);
       expect(find.text(from), findsWidgets);

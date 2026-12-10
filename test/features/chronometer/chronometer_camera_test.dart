@@ -272,4 +272,94 @@ void main() {
     expect(phone.preferences.cameraRecordTipShown, 0);
     semantics.dispose();
   });
+
+  // Las fotos del teléfono y el archivo grande (maqueta del cronómetro, entrega 2; Luis, 9-Dic), como eAuction.
+  Future<void> recordAndStop(WidgetTester tester, {bool open = true}) async {
+    if (open) await openCamera(tester);
+    await tapPreview(tester);
+    await settle(tester, 5);
+    for (var i = 0; i < 4; i++) {
+      clock.advance(12000);
+      await tapPreview(tester);
+    }
+    clock.advance(12000);
+    await tester.fling(find.byType(ChronoCameraView), const Offset(0, -400), 1500);
+    await tester.pump();
+    await settle(tester);
+  }
+
+  testWidgets('la foto y el video se guardan una vez en las fotos del teléfono', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final phone = await open(tester, preferences: {'ew2_cameraRecordTip': 3});
+    await openCamera(tester);
+    await tester.tap(button(l10n.chronoCameraPhoto));
+    await tester.pump();
+    await settle(tester);
+    expect(phone.photos.saved.single.video, isFalse);
+    await tester.pump(const Duration(seconds: 6));
+    await recordAndStop(tester, open: false);
+    expect(phone.photos.saved, hasLength(2));
+    expect(phone.photos.saved.last.video, isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('si no se pudo guardar en el teléfono, igual queda con el trabajo y lo dice', (tester) async {
+    final phone = await open(tester, setUp: (phone) => phone.photos.works = false);
+    await recordAndStop(tester);
+    expect(find.text(l10n.chronoPhoneCopyFailed), findsOneWidget);
+    expect(draftOf(phone)!['media']! as List, hasLength(1));
+  });
+
+  testWidgets('video grande con datos: «Subir ahora» lo deja subir con datos al guardar', (tester) async {
+    final phone = await open(
+      tester,
+      preferences: {'ew2_cameraRecordTip': 3},
+      setUp: (phone) {
+        phone.recorder.videoBytes = 30 * 1024 * 1024;
+        phone.network.wifi = false;
+      },
+    );
+    await recordAndStop(tester);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.text(l10n.chronoBigFileTitle), findsOneWidget);
+    expect(find.text(l10n.chronoBigFileBody('30 MB')), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, l10n.chronoBigFileUpload));
+    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
+    await tester.pumpAndSettle();
+    expect(((draftOf(phone)!['media']! as List).single as Map)['cellular'], isTrue);
+    await tester.fling(find.byType(GestureStrip), const Offset(0, 400), 1500);
+    await tester.pump();
+    await settle(tester);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+    expect((await queued(tester, phone)).single.allowCellular, isTrue);
+  });
+
+  testWidgets('video grande: «Dejar sin subir» espera al Wi-Fi', (tester) async {
+    final phone = await open(
+      tester,
+      preferences: {'ew2_cameraRecordTip': 3},
+      setUp: (phone) {
+        phone.recorder.videoBytes = 30 * 1024 * 1024;
+        phone.network.wifi = false;
+      },
+    );
+    await recordAndStop(tester);
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.tap(find.widgetWithText(AppButton, l10n.chronoBigFileLater));
+    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
+    expect(((draftOf(phone)!['media']! as List).single as Map)['cellular'], isNull);
+  });
+
+  testWidgets('video grande con Wi-Fi: no pregunta', (tester) async {
+    await open(
+      tester,
+      preferences: {'ew2_cameraRecordTip': 3},
+      setUp: (phone) => phone.recorder.videoBytes = 30 * 1024 * 1024,
+    );
+    await recordAndStop(tester);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.chronoBigFileTitle), findsNothing);
+  });
 }

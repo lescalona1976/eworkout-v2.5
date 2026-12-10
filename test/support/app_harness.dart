@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:eworkout/core/api/api_client.dart';
 import 'package:eworkout/core/db/app_database.dart';
 import 'package:eworkout/core/files/file_uploads.dart';
+import 'package:eworkout/core/files/photo_library.dart';
 import 'package:eworkout/core/network/connectivity_controller.dart';
 import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
@@ -56,6 +57,7 @@ class TestPhone {
   final FakeChronoLocation location = FakeChronoLocation();
   final FakeChronoCamera camera = FakeChronoCamera();
   final FakeScreenRecorder recorder = FakeScreenRecorder();
+  final FakePhotoLibrary photos = FakePhotoLibrary();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
   late AppPreferences preferences;
 
@@ -80,6 +82,7 @@ class TestPhone {
       // Ni cámara ni grabación de pantalla: los dobles.
       chronoCameraProvider.overrideWithValue(() => camera),
       screenRecorderProvider.overrideWithValue(recorder),
+      photoLibraryProvider.overrideWithValue(photos),
       // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
       documentsDirectoryProvider.overrideWithValue(() async => documents),
       routerProvider.overrideWith((ref) {

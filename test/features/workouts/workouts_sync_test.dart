@@ -297,7 +297,9 @@ void main() {
   test('quien deja de verlo por el cambio recibe la baja y el trabajo se va de su teléfono', () async {
     await seed([workoutChange(createdBy: 'u9')], access: 'Trainer');
     expect(await visible(), hasLength(1));
-    api.on('GET /sync/changes', [FakeReply(200, changesPage([workoutRemoved('w1')]))]);
+    api.on('GET /sync/changes', [
+      FakeReply(200, changesPage([workoutRemoved('w1')])),
+    ]);
     await engine.pull('u1');
     expect(await workouts.workoutRow('w1'), isNull);
     expect(await visible(), isEmpty);

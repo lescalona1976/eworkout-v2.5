@@ -4745,13 +4745,13 @@ abstract class AppLocalizations {
   /// No description provided for @chronoPhotoKept.
   ///
   /// In es, this message translates to:
-  /// **'Foto lista: se guarda con el trabajo.'**
+  /// **'Foto guardada en tu teléfono y con el trabajo.'**
   String get chronoPhotoKept;
 
   /// No description provided for @chronoVideoKept.
   ///
   /// In es, this message translates to:
-  /// **'Video listo: se guarda con el trabajo.'**
+  /// **'Video guardado en tu teléfono y con el trabajo.'**
   String get chronoVideoKept;
 
   /// No description provided for @chronoRecordTipTitle.
@@ -4777,6 +4777,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{shown} de {times}'**
   String chronoRecordTipCount(int shown, int times);
+
+  /// No description provided for @chronoPhoneCopyFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'Quedó con el trabajo, pero no se pudo guardar en las fotos del teléfono.'**
+  String get chronoPhoneCopyFailed;
+
+  /// No description provided for @chronoBigFileTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivo grande'**
+  String get chronoBigFileTitle;
+
+  /// No description provided for @chronoBigFileBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Este video pesa {size} y estás con datos móviles. Subirlo puede tardar varios minutos y fallar si la señal es débil. Con Wi-Fi sube solo.'**
+  String chronoBigFileBody(String size);
+
+  /// No description provided for @chronoBigFileUpload.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir ahora'**
+  String get chronoBigFileUpload;
+
+  /// No description provided for @chronoBigFileLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar sin subir'**
+  String get chronoBigFileLater;
 
   /// No description provided for @chronoCameraCaption.
   ///
