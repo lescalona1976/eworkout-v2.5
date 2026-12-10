@@ -84,7 +84,7 @@
 | 10-Dic-2026 | **El arreglo del audio del video no se lleva desde eWorkout a eAuction 2.0:** se le deja un documento a su sesión (`eauction/docs/HANDOFF_AUDIO_DEL_VIDEO_20261210.md`) | Luis: «hacer un documento… para que la sesión de Claude allí lo lea» |
 | 10-Dic-2026 | **Fase 3, los botones de volumen** (maqueta `sesiones/maqueta_volumen_entrega1_20261210.html`): el plugin de eAuction 2.0. Subir es tocar y bajar es deslizar, con una sola pulsación. **La franja lo dice (propuesta B)**, solo con la preferencia encendida, **con cada dibujo alineado a su texto**. **Con la cámara abierta, no escuchan.** Tampoco en otra pestaña, con una hoja encima o en segundo plano. El primer segundo no cuenta | Luis: «Sí, la B y apagados con la cámara, implementa… los textos tienen que estar muy alineados» |
 | 10-Dic-2026 | **El cronómetro, en vertical sin la cámara** (opción A): en horizontal el cuerpo no cabía, y desplazar chocaría con los gestos de detener y guardar. Con la cámara abierta gira libre, a pantalla completa, como hoy. El resto de la app no cambia | Luis: «La A, en vertical sin cámara» |
-| 10-Dic-2026 | **Ranuras: Luis y Karelis, 2 aparatos; los demás, 1** (Iván deja la excepción). Para probar en dos teléfonos a la vez. | Luis: «Para Karelis y para mí son 2 y del resto es 1» |
+| 10-Dic-2026 | **Ranuras: Luis y Karelis, 2 aparatos; los demás, 1** (Iván, 3, también el 10-Dic). Para probar en dos teléfonos a la vez. | Luis: «Para Karelis y para mí son 2 y del resto es 1» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 
