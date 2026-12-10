@@ -870,6 +870,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     final physical = view.physicalSize;
     final scale = math.min(1.0, 1920 / math.max(physical.width, physical.height));
     int even(double value) => (value * scale).round() ~/ 2 * 2;
+    debugPrint('ChronometerScreen => grabar: pide permiso');
     setState(() => _recording = _Recording.starting);
     await SystemChrome.setPreferredOrientations(
       landscape
@@ -886,6 +887,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         height: even(physical.height),
       );
       if (!mounted) return;
+      debugPrint('ChronometerScreen => grabar: grabando');
       setState(() {
         _recording = _Recording.recording;
         _recordStart = DateTime.now();

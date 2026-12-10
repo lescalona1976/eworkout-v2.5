@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -29,6 +30,9 @@ abstract class ChronoSounds {
 
 class AudioChronoSounds implements ChronoSounds {
   AudioChronoSounds() {
+    // Diagnóstico de los sonidos con la cámara grabando en el iPhone (prueba de Luis, 9-Dic): en modo depuración, la consola
+    // muestra cada sonido y lo que diga el reproductor (también sus errores al encender la sesión de audio).
+    if (kDebugMode) AudioLogger.logLevel = AudioLogLevel.info;
     // Los sonidos se mezclan con lo que suene (música, una grabación): no le quitan el audio a nadie (eAuction).
     unawaited(
       AudioPlayer.global.setAudioContext(AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers).build()),
@@ -48,15 +52,22 @@ class AudioChronoSounds implements ChronoSounds {
   bool _holding = false;
   Timer? _gallopTimer;
 
+  // Cada sonido, con su error si no suena: antes se perdía en silencio.
+  void _play(String what, Future<void> Function() play) {
+    debugPrint('ChronoSounds => $what');
+    unawaited(play().catchError((Object error) => debugPrint('ChronoSounds.$what => $error')));
+  }
+
   @override
   void started(ChronometerPreferences prefs) {
-    if (prefs.isPaddock) unawaited(_paddock.play(AssetSource('chronometer/paddock.wav')));
+    debugPrint('ChronoSounds => arranque (paddock ${prefs.isPaddock}, galope ${prefs.isHorseRunning})');
+    if (prefs.isPaddock) _play('paddock', () => _paddock.play(AssetSource('chronometer/paddock.wav')));
     _scheduleGallop(prefs, const Duration(seconds: 2));
   }
 
   @override
   void lap(ChronometerPreferences prefs, {required bool more}) {
-    unawaited(_beep.then((pool) => pool.start()));
+    _play('pitido', () => _beep.then((pool) => pool.start()));
     if (more) {
       _scheduleGallop(prefs, const Duration(seconds: 1));
     } else {
@@ -67,7 +78,10 @@ class AudioChronoSounds implements ChronoSounds {
   void _scheduleGallop(ChronometerPreferences prefs, Duration delay) {
     _gallopTimer?.cancel();
     if (!prefs.isHorseRunning) return;
-    _gallopTimer = Timer(delay, () => unawaited(_gallop.play(AssetSource('chronometer/horse_running.m4a'))));
+    _gallopTimer = Timer(
+      delay,
+      () => _play('galope', () => _gallop.play(AssetSource('chronometer/horse_running.m4a'))),
+    );
   }
 
   @override
@@ -80,6 +94,7 @@ class AudioChronoSounds implements ChronoSounds {
   void hold(bool on) {
     if (on == _holding) return;
     _holding = on;
+    debugPrint('ChronoSounds => sostener la sesión de audio: $on');
     if (on) {
       unawaited(_hold.setReleaseMode(ReleaseMode.loop).then((_) => _hold.play(AssetSource('chronometer/silence.wav'))));
     } else {
