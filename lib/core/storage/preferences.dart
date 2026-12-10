@@ -36,6 +36,10 @@ class AppPreferences {
   static const _locationAskedKey = 'ew2_locationAsked';
   // Si ya se mostró la hoja previa de la cámara del cronómetro (fase 5, como eAuction): una vez por teléfono.
   static const _cameraIntroKey = 'ew2_cameraIntroShown';
+  // Cuántas veces salió la ayuda «grabar antes de la salida» (doc 01, 9-Dic): sale al arrancar con la cámara abierta sin
+  // estar grabando, 3 veces como mucho; «Entendido» la da por vista para siempre.
+  static const _cameraRecordTipKey = 'ew2_cameraRecordTip';
+  static const cameraRecordTipTimes = 3;
   static String _chronoDraftKeyOf(String? idUser) => idUser == null ? _chronoDraftKey : '${_chronoDraftKey}_$idUser';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
@@ -67,6 +71,12 @@ class AppPreferences {
 
   bool get cameraIntroShown => _prefs.getBool(_cameraIntroKey) ?? false;
   Future<void> setCameraIntroShown() => _prefs.setBool(_cameraIntroKey, true);
+
+  int get cameraRecordTipShown => _prefs.getInt(_cameraRecordTipKey) ?? 0;
+  bool get cameraRecordTipDue => cameraRecordTipShown < cameraRecordTipTimes;
+  Future<void> setCameraRecordTipShown(int times) => _prefs.setInt(_cameraRecordTipKey, times);
+  // «Entendido»: no vuelve a salir.
+  Future<void> dismissCameraRecordTip() => setCameraRecordTipShown(cameraRecordTipTimes);
 
   String? chronoDraftJson(String? idUser) => _prefs.getString(_chronoDraftKeyOf(idUser));
   Future<void> setChronoDraftJson(String? idUser, String? value) =>

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
 import '../../../design/track_tokens.dart';
 import '../../../design/widgets/app_spinner.dart';
@@ -50,6 +51,8 @@ class ChronoCameraView extends ConsumerStatefulWidget {
     this.onStopRecord,
     this.onToggleAudio,
     this.onBackground,
+    this.recordTip,
+    this.onRecordTipDone,
   });
 
   final ChronometerController chrono;
@@ -88,6 +91,12 @@ class ChronoCameraView extends ConsumerStatefulWidget {
 
   /// La app pasó a segundo plano: se guarda lo grabado hasta ahí.
   final VoidCallback? onBackground;
+
+  /// La ayuda «grabar antes de la salida» (doc 01, 9-Dic): la vez que sale (1 a 3), o nula si no sale. Se va sola.
+  final int? recordTip;
+
+  /// «Entendido»: no vuelve a salir.
+  final VoidCallback? onRecordTipDone;
 
   @override
   ConsumerState<ChronoCameraView> createState() => _ChronoCameraViewState();
@@ -372,6 +381,15 @@ class _ChronoCameraViewState extends ConsumerState<ChronoCameraView> with Widget
               child: _Gestures(chrono: chrono, autosave: widget.autosave),
             ),
           ),
+          if (widget.recordTip case final shown?)
+            Positioned(
+              left: landscape ? null : left + CameraOverlaySize.buttons,
+              right: landscape ? right + CameraOverlaySize.buttons : right,
+              top: landscape ? null : top + CameraOverlaySize.tipTop,
+              bottom: landscape ? bottom + CameraOverlaySize.zoomLift : null,
+              width: landscape ? CameraOverlaySize.tipWidth : null,
+              child: _RecordTip(key: ValueKey(shown), shown: shown, onDone: widget.onRecordTipDone),
+            ),
           if (widget.savingVideo)
             Positioned.fill(
               child: Center(
@@ -392,6 +410,92 @@ class _ChronoCameraViewState extends ConsumerState<ChronoCameraView> with Widget
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+// La ayuda chica «Para no perder la salida»: no tapa el reloj ni la pista, no detiene nada y se va sola (la rayita
+// cuenta el tiempo). Tocarla no marca lapso.
+class _RecordTip extends StatelessWidget {
+  const _RecordTip({super.key, required this.shown, this.onDone});
+
+  final int shown;
+  final VoidCallback? onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final ink = ChronoText.cameraNote.copyWith(color: CameraOverlayColors.pillInk);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {},
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: CameraOverlayColors.pill,
+          borderRadius: BorderRadius.circular(AppRadius.field),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.m, AppSpace.s),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: CameraOverlaySize.tipIcon,
+                    height: CameraOverlaySize.tipIcon,
+                    decoration: BoxDecoration(color: scheme.primaryContainer, shape: BoxShape.circle),
+                    child: Icon(
+                      Icons.lightbulb_outline_rounded,
+                      size: CameraOverlaySize.statusIcon,
+                      color: scheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.s),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.chronoRecordTipTitle, style: ink.copyWith(fontWeight: FontWeight.w700)),
+                        Text(l10n.chronoRecordTipBody, style: ink),
+                        const SizedBox(height: AppSpace.xs),
+                        Row(
+                          children: [
+                            TextButton.icon(
+                              onPressed: onDone,
+                              icon: const Icon(Icons.check_rounded),
+                              label: Text(l10n.chronoRecordTipOk),
+                            ),
+                            const SizedBox(width: AppSpace.s),
+                            Text(
+                              l10n.chronoRecordTipCount(shown, AppPreferences.cameraRecordTipTimes),
+                              style: ink.copyWith(color: scheme.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // El tiempo que le queda.
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 1, end: 0),
+              duration: AppDuration.toastLong,
+              builder: (context, value, _) => Container(
+                height: CameraOverlaySize.tipBar,
+                color: scheme.surfaceContainerHighest,
+                alignment: Alignment.centerLeft,
+                child: FractionallySizedBox(widthFactor: value, child: ColoredBox(color: scheme.primary)),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

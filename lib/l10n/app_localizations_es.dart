@@ -2724,6 +2724,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoVideoKept => 'Video listo: se guarda con el trabajo.';
 
   @override
+  String get chronoRecordTipTitle => 'Para no perder la salida';
+
+  @override
+  String get chronoRecordTipBody =>
+      'La próxima vez toca Grabar antes de que salga el caballo: el video empieza y el reloj espera tu toque.';
+
+  @override
+  String get chronoRecordTipOk => 'Entendido';
+
+  @override
+  String chronoRecordTipCount(int shown, int times) {
+    return '$shown de $times';
+  }
+
+  @override
   String chronoCameraCaption(String horse, String start) {
     return '$horse · $start';
   }

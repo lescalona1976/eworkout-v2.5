@@ -184,6 +184,9 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   bool _recordAudio = false;
   // El video que se está cerrando: guardar lo espera.
   Future<void>? _videoStopping;
+  // La ayuda «grabar antes de la salida» que se ve ahora (la vez, de 1 a 3), y su reloj para irse sola.
+  int? _recordTip;
+  Timer? _recordTipTimer;
 
   @override
   void initState() {
@@ -248,6 +251,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       ..dispose();
     _ticker.dispose();
     if (_cameraOpen) _sounds.hold(false);
+    _recordTipTimer?.cancel();
     _sounds.silence();
     _soundsHold.close();
     if (_awakeOn) unawaited(_awake.disable());
@@ -389,7 +393,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         if (_workoutWeather == null) _weatherTick();
         // Con la cámara abierta y sin grabar, arrancar el trabajo arranca la grabación (eAuction). El cronómetro ya corre:
         // nunca espera a la grabación ni al aviso del sistema.
-        if (_cameraOpen && _recording == _Recording.idle) unawaited(_startRecording());
+        // Si no estaba grabando, al terminar el aviso del sistema sale la ayuda para grabar antes (doc 01, 9-Dic).
+        if (_cameraOpen && _recording == _Recording.idle) unawaited(_startRecording().whenComplete(_offerRecordTip));
       case ChronometerEvent.stopped:
         _sounds.silence();
         _ticker.stop();
@@ -823,7 +828,35 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     await _stopRecording();
     if (!mounted) return;
     _sounds.hold(false);
+    _hideRecordTip();
     setState(() => _cameraOpen = false);
+  }
+
+  // La ayuda «Para no perder la salida» (maqueta de la cámara, entrega 2; doc 01, 9-Dic): al arrancar con la cámara abierta
+  // sin estar grabando, 3 veces como mucho o hasta «Entendido». No detiene nada y se va sola.
+  void _offerRecordTip() {
+    if (!mounted || !_cameraOpen || !_store.cameraRecordTipDue) return;
+    final shown = _store.cameraRecordTipShown + 1;
+    unawaited(_store.setCameraRecordTipShown(shown));
+    _recordTipTimer?.cancel();
+    _recordTipTimer = Timer(AppDuration.toastLong, _hideRecordTip);
+    setState(() => _recordTip = shown);
+  }
+
+  void _hideRecordTip() {
+    _recordTipTimer?.cancel();
+    _recordTipTimer = null;
+    if (_recordTip == null) return;
+    if (mounted) {
+      setState(() => _recordTip = null);
+    } else {
+      _recordTip = null;
+    }
+  }
+
+  void _dismissRecordTip() {
+    unawaited(_store.dismissCameraRecordTip());
+    _hideRecordTip();
   }
 
   // Grabar la pantalla: en la espera del cronómetro, en píxeles reales con el lado largo a lo sumo de 1920 (1080p), y con la
@@ -1172,6 +1205,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                 onStopRecord: () => unawaited(_stopRecording()),
                 onToggleAudio: () => setState(() => _recordAudio = !_recordAudio),
                 onBackground: () => unawaited(_stopRecording()),
+                recordTip: _recordTip,
+                onRecordTipDone: _dismissRecordTip,
               )
             : GestureDetector(
                 behavior: HitTestBehavior.opaque,

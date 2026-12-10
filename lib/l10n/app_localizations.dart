@@ -4754,6 +4754,30 @@ abstract class AppLocalizations {
   /// **'Video listo: se guarda con el trabajo.'**
   String get chronoVideoKept;
 
+  /// No description provided for @chronoRecordTipTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Para no perder la salida'**
+  String get chronoRecordTipTitle;
+
+  /// No description provided for @chronoRecordTipBody.
+  ///
+  /// In es, this message translates to:
+  /// **'La próxima vez toca Grabar antes de que salga el caballo: el video empieza y el reloj espera tu toque.'**
+  String get chronoRecordTipBody;
+
+  /// No description provided for @chronoRecordTipOk.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get chronoRecordTipOk;
+
+  /// No description provided for @chronoRecordTipCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{shown} de {times}'**
+  String chronoRecordTipCount(int shown, int times);
+
   /// No description provided for @chronoCameraCaption.
   ///
   /// In es, this message translates to:

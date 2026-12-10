@@ -809,5 +809,9 @@
   "chronoPhotoFailed": "The photo could not be taken.",
   "chronoPhotoKept": "Photo ready: it is saved with the workout.",
   "chronoVideoKept": "Video ready: it is saved with the workout.",
+  "chronoRecordTipTitle": "Don't miss the start",
+  "chronoRecordTipBody": "Next time, tap Record before the horse breaks: the video starts and the clock waits for your tap.",
+  "chronoRecordTipOk": "Got it",
+  "chronoRecordTipCount": "{shown} of {times}",
   "chronoCameraCaption": "{horse} · {start}"
 }

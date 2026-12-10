@@ -24,7 +24,12 @@ void main() {
   final l10n = AppLocalizationsEs();
   late FakeClock clock;
 
-  Future<TestPhone> open(WidgetTester tester, {bool introShown = true, void Function(TestPhone phone)? setUp}) async {
+  Future<TestPhone> open(
+    WidgetTester tester, {
+    bool introShown = true,
+    Map<String, Object> preferences = const {},
+    void Function(TestPhone phone)? setUp,
+  }) async {
     clock = FakeClock();
     final user = authResultJson()['user']!;
     final phone = TestPhone(
@@ -34,7 +39,7 @@ void main() {
     setUp?.call(phone);
     await phone.pump(
       tester,
-      preferenceValues: {'ew2_onboarding': false, if (introShown) 'ew2_cameraIntroShown': true},
+      preferenceValues: {'ew2_onboarding': false, if (introShown) 'ew2_cameraIntroShown': true, ...preferences},
       extraOverrides: [chronoClockProvider.overrideWithValue((offset) => clock = FakeClock(offset))],
     );
     await tester.pump(AppDuration.splashMinimum);
@@ -209,5 +214,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ChronoCameraView), findsNothing);
     expect(find.byType(ChronometerHomeScreen), findsOneWidget);
+  });
+
+  // La ayuda «Para no perder la salida» (maqueta de la cámara, entrega 2; doc 01, 9-Dic).
+  testWidgets('arrancar sin grabar muestra la ayuda: no marca lapso, se va sola y cuenta sus veces', (tester) async {
+    final phone = await open(tester);
+    await openCamera(tester);
+    await tapPreview(tester);
+    await settle(tester, 5);
+    expect(find.text(l10n.chronoRecordTipTitle), findsOneWidget);
+    expect(find.text(l10n.chronoRecordTipCount(1, 3)), findsOneWidget);
+    expect(phone.preferences.cameraRecordTipShown, 1);
+    // Tocarla no marca lapso.
+    clock.advance(12000);
+    await tester.tap(find.text(l10n.chronoRecordTipBody));
+    await tester.pump();
+    expect(phone.sounds.calls.where((call) => call.startsWith('lap')), isEmpty);
+    // Se va sola.
+    await tester.pump(AppDuration.toastLong);
+    await tester.pump();
+    expect(find.text(l10n.chronoRecordTipTitle), findsNothing);
+  });
+
+  testWidgets('«Entendido» la quita y no vuelve a salir', (tester) async {
+    final phone = await open(tester);
+    await openCamera(tester);
+    await tapPreview(tester);
+    await settle(tester, 5);
+    await tester.tap(find.text(l10n.chronoRecordTipOk));
+    await tester.pump();
+    await settle(tester, 3);
+    expect(find.text(l10n.chronoRecordTipTitle), findsNothing);
+    expect(phone.preferences.cameraRecordTipShown, 3);
+    expect(phone.preferences.cameraRecordTipDue, isFalse);
+  });
+
+  testWidgets('después de 3 veces ya no sale', (tester) async {
+    final phone = await open(tester, preferences: {'ew2_cameraRecordTip': 3});
+    await openCamera(tester);
+    await tapPreview(tester);
+    await settle(tester, 5);
+    expect(phone.recorder.starts, hasLength(1));
+    expect(find.text(l10n.chronoRecordTipTitle), findsNothing);
+  });
+
+  testWidgets('si ya estaba grabando antes de arrancar, no sale', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final phone = await open(tester);
+    await openCamera(tester);
+    await tester.tap(button(l10n.chronoRecord));
+    await tester.pump();
+    await settle(tester, 5);
+    expect(phone.recorder.starts, hasLength(1));
+    await tapPreview(tester);
+    await settle(tester, 5);
+    expect(find.text(l10n.chronoRecordTipTitle), findsNothing);
+    expect(phone.preferences.cameraRecordTipShown, 0);
+    semantics.dispose();
   });
 }

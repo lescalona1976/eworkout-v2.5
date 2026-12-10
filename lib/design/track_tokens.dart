@@ -259,6 +259,11 @@ abstract final class CameraOverlaySize {
   static const tightGap = 3.0;
   // El velo de cada pieza.
   static const scrimPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 6);
+  // La ayuda «grabar antes de la salida»: en vertical, bajo el reloj; en horizontal, abajo a la derecha y de este ancho.
+  static const tipTop = 120.0;
+  static const tipWidth = 300.0;
+  static const tipIcon = 30.0;
+  static const tipBar = 3.0;
 }
 
 /// Un par de colores del clima: el fondo pastel del recuadro y el ícono, del mismo tono e intenso.
