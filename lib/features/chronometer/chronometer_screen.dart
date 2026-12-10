@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
+import 'package:volume_keys/volume_keys.dart';
 
 import '../../app/router.dart';
 import '../../app/shell/app_menu_drawer.dart';
@@ -164,7 +165,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     if (NetworkStatus.recovered(previous, next)) scheduleMicrotask(_weatherTick);
   });
   // Al volver de los ajustes del teléfono (el permiso o la ubicación), se vuelve a mirar.
-  late final AppLifecycleListener _lifecycle = AppLifecycleListener(onResume: _weatherTick);
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(onResume: _weatherTick, onStateChange: _onAppState);
   static const _weatherRetry = Duration(seconds: 30);
 
   // La nota y el comentario del trabajo (fase 4): rutas relativas en la espera del cronómetro.
@@ -189,6 +190,22 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   int? _recordTip;
   Timer? _recordTipTimer;
 
+  // Los botones de volumen (fase 3; el plugin y la regla de eAuction 2.0): subir es tocar; bajar, deslizar. Escuchan solo con
+  // la preferencia encendida, el trabajo sin terminar, la cámara cerrada (Luis, 10-Dic; en iOS, devolver el volumen corta la
+  // grabación) y el cronómetro a la vista con la app en primer plano: la pestaña vive siempre y, sin esto, subir el volumen en
+  // Caballos arrancaría un trabajo. Con una hoja encima, la pulsación no cuenta.
+  //
+  // El primer segundo tras empezar a escuchar no cuenta (eAuction, 14-Nov): en iOS el plugin mueve el volumen a su punto de
+  // partida, y ese movimiento, si llega tarde, se leería como «subir» y arrancaría el trabajo.
+  static const _volumeSettle = Duration(seconds: 1);
+  final _volumeSince = Stopwatch();
+  StreamSubscription<VolumeKey>? _volume;
+  bool _foreground = true;
+  late final ProviderSubscription<bool> _volumePrefHold = ref.listenManual(
+    chronometerPreferencesProvider.select((prefs) => prefs.useVolumeButtons),
+    (_, _) => _syncVolumeKeys(),
+  );
+
   @override
   void initState() {
     super.initState();
@@ -198,6 +215,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _soundsHold;
     _networkHold;
     _lifecycle;
+    _volumePrefHold;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await _offerResume();
@@ -217,11 +235,13 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _visible = visible..addListener(_onVisibility);
     }
     _syncAwake();
+    _syncVolumeKeys();
   }
 
   // El aviso llega mientras se construye la pestaña: el clima se busca justo después, porque buscar repinta.
   void _onVisibility() {
     _syncAwake();
+    _syncVolumeKeys();
     scheduleMicrotask(_weatherTick);
     // En otra pestaña o bajo otra pantalla, la cámara no sigue abierta.
     if (!_isVisible && _cameraOpen) scheduleMicrotask(() => unawaited(_closeCamera()));
@@ -247,6 +267,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _weatherTimer?.cancel();
     _networkHold.close();
     _lifecycle.dispose();
+    _volumePrefHold.close();
+    unawaited(_volume?.cancel());
     _weather
       ..removeListener(_weatherChanged)
       ..dispose();
@@ -275,6 +297,52 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _chrono = next..addListener(_changed);
       _workoutWeather = null;
     });
+    _syncVolumeKeys();
+  }
+
+  void _onAppState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    _syncVolumeKeys();
+  }
+
+  void _syncVolumeKeys() {
+    final wanted =
+        _prefs.useVolumeButtons &&
+        _chrono.phase != ChronometerPhase.finished &&
+        !_cameraOpen &&
+        _isVisible &&
+        _foreground;
+    if (wanted && _volume == null) {
+      _volumeSince
+        ..reset()
+        ..start();
+      _volume = ref.read(volumePressesProvider)().listen(_onVolumeKey);
+    } else if (!wanted && _volume != null) {
+      unawaited(_volume!.cancel());
+      _volume = null;
+    }
+  }
+
+  void _onVolumeKey(VolumeKey key) {
+    if (!mounted) return;
+    if (_volumeSince.elapsed < _volumeSettle) {
+      debugPrint('Chronometer => volumen ${key.name} ignorado (${_volumeSince.elapsedMilliseconds} ms tras escuchar)');
+      return;
+    }
+    if (!_onTop) return;
+    _act(key == VolumeKey.up ? _chrono.tap : () => _chrono.volumeDown(autosave: _prefs.isSaveOnStop));
+  }
+
+  // Sin nada encima: ni una hoja ni otra pantalla, en ninguno de los navegadores (las hojas van en el de la raíz).
+  bool get _onTop {
+    var route = ModalRoute.of(context);
+    var navigator = Navigator.maybeOf(context);
+    while (true) {
+      if (route != null && !route.isCurrent) return false;
+      if (navigator == null) return true;
+      route = ModalRoute.of(navigator.context);
+      navigator = navigator.context.findAncestorStateOfType<NavigatorState>();
+    }
   }
 
   bool get _isVisible => _visible?.value.enabled ?? true;
@@ -414,6 +482,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     }
     _persist();
     _syncAwake();
+    _syncVolumeKeys();
     if (event == ChronometerEvent.finished) _saveRun = _save();
   }
 
@@ -832,6 +901,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       if (!mounted) return;
     }
     setState(() => _cameraOpen = true);
+    _syncVolumeKeys();
   }
 
   Future<void> _closeCamera() async {
@@ -840,6 +910,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     if (!mounted) return;
     _hideRecordTip();
     setState(() => _cameraOpen = false);
+    _syncVolumeKeys();
   }
 
   // La ayuda «Para no perder la salida» (maqueta de la cámara, entrega 2; doc 01, 9-Dic): al arrancar con la cámara abierta
@@ -1339,7 +1410,12 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                                 ),
                               ),
                             ),
-                            GestureStrip(phase: chrono.phase, isFull: chrono.isFull, autosave: prefs.isSaveOnStop),
+                            GestureStrip(
+                              phase: chrono.phase,
+                              isFull: chrono.isFull,
+                              autosave: prefs.isSaveOnStop,
+                              volumeKeys: prefs.useVolumeButtons,
+                            ),
                           ],
                         ),
                       ),

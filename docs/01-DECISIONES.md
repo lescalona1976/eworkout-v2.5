@@ -82,6 +82,7 @@
 | 9-Dic-2026 | **Zoom a la vista mientras graba (opción B):** las píldoras del zoom no se ocultan al grabar y el pellizco sigue habilitado. Salen chicas en el video, porque se graba la pantalla | Luis: «Sí, la B, el zoom visible al grabar» |
 | 10-Dic-2026 | **El trazado en negro en un teléfono recién instalado se deja así** (detalle menor): el cronómetro toma la preferencia al crear su pestaña; en un teléfono nuevo llega de la cuenta después. Se corrige al cerrar y abrir la app | Luis: «vamos a dejar el tema del trazado así… es un detalle menor» |
 | 10-Dic-2026 | **El arreglo del audio del video no se lleva desde eWorkout a eAuction 2.0:** se le deja un documento a su sesión (`eauction/docs/HANDOFF_AUDIO_DEL_VIDEO_20261210.md`) | Luis: «hacer un documento… para que la sesión de Claude allí lo lea» |
+| 10-Dic-2026 | **Fase 3, los botones de volumen** (maqueta `sesiones/maqueta_volumen_entrega1_20261210.html`): el plugin de eAuction 2.0. Subir es tocar y bajar es deslizar, con una sola pulsación. **La franja lo dice (propuesta B)**, solo con la preferencia encendida, **con cada dibujo alineado a su texto**. **Con la cámara abierta, no escuchan.** Tampoco en otra pestaña, con una hoja encima o en segundo plano. El primer segundo no cuenta | Luis: «Sí, la B y apagados con la cámara, implementa… los textos tienen que estar muy alineados» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 

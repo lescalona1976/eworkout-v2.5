@@ -846,6 +846,8 @@
   "chronoGestureTap": "toca la pantalla",
   "chronoGestureSwipeUp": "desliza arriba",
   "chronoGestureSwipeDown": "desliza abajo",
+  "chronoGestureVolumeUp": "o sube el volumen",
+  "chronoGestureVolumeDown": "o baja el volumen",
   "chronoLapsToWire": "{laps, plural, =0{en la raya} =1{1 lapso hasta la raya} other{{laps} lapsos hasta la raya}}",
   "@chronoLapsToWire": {"placeholders": {"laps": {"type": "int"}}},
   "chronoLapsMax": "hasta {laps} lapsos",

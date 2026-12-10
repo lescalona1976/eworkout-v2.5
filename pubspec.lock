@@ -1664,6 +1664,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "15.4.0"
+  volume_keys:
+    dependency: "direct main"
+    description:
+      path: "packages/volume_keys"
+      relative: true
+    source: path
+    version: "1.0.0"
   wakelock_plus:
     dependency: "direct main"
     description:

@@ -1502,6 +1502,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoGestureSwipeDown => 'desliza abajo';
 
   @override
+  String get chronoGestureVolumeUp => 'o sube el volumen';
+
+  @override
+  String get chronoGestureVolumeDown => 'o baja el volumen';
+
+  @override
   String chronoLapsToWire(int laps) {
     String _temp0 = intl.Intl.pluralLogic(
       laps,

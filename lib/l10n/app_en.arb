@@ -458,6 +458,8 @@
   "chronoGestureTap": "tap the screen",
   "chronoGestureSwipeUp": "swipe up",
   "chronoGestureSwipeDown": "swipe down",
+  "chronoGestureVolumeUp": "or press volume up",
+  "chronoGestureVolumeDown": "or press volume down",
   "chronoLapsToWire": "{laps, plural, =0{at the finish} =1{1 lap to the finish} other{{laps} laps to the finish}}",
   "@chronoLapsToWire": {"placeholders": {"laps": {"type": "int"}}},
   "chronoLapsMax": "up to {laps} laps",

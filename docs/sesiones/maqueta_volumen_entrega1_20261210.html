@@ -222,6 +222,20 @@ table.w th{background:var(--sMid);font-size:12px}
 .vol svg{width:13px;height:13px}
 .alt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
 .alt .strip{margin:0}
+.strip.v2 .sc{display:grid;gap:5px;justify-content:center;align-content:start;padding:8px 6px 9px;font-weight:400}
+.strip.v2 .sc+.sc{border-left:1px solid var(--line)}
+.strip.v2 .sc b{font-size:14px;font-weight:700;color:var(--ink);padding-left:30px}
+.strip.v2 .r{display:grid;grid-template-columns:24px 1fr;column-gap:6px;align-items:center;font-size:12px;line-height:1.2;color:var(--muted)}
+.strip.v2 .r em{font-style:normal}
+.strip.v2 .r .hand{width:24px;height:24px}
+.strip.v2 .r .vi{width:22px;height:22px;justify-self:center;color:var(--primary)}
+.guide .strip.v2 .sc b,.guide .strip.v2 .r em{box-shadow:-1px 0 0 0 #e53935}
+.big .lbl{font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.big{max-width:560px;margin:8px auto 0}
+.big .strip.v2 .sc b{font-size:17px;padding-left:36px}
+.big .strip.v2 .r{grid-template-columns:30px 1fr;font-size:14.5px}
+.big .strip.v2 .r .hand{width:30px;height:30px}
+.big .strip.v2 .r .vi{width:27px;height:27px}
 .alt .lbl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -260,7 +274,7 @@ table.w th{background:var(--sMid);font-size:12px}
           <div class="hint">Toca la pista para mover la salida</div>
           <div class="clock">0:00.00<small>0:00</small></div>
         </div>
-        <div class="strip"><div><i class="hand tap"></i><span>Comenzar<small>toca la pantalla <span class="vol"><svg><use href="#volup"/></svg>o sube el volumen</span></small></span></div></div>
+        <div class="strip v2"><div class="sc"><b>Comenzar</b><span class="r"><i class="hand tap"></i><em>toca la pantalla</em></span><span class="r"><svg class="vi"><use href="#volup"/></svg><em>o sube el volumen</em></span></div></div>
         <div class="tools">
           <div class="tw"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
           <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
@@ -295,7 +309,7 @@ table.w th{background:var(--sMid);font-size:12px}
             <tr><td>2</td><td>12.10</td><td>24.50</td><td>37,0</td></tr>
           </table>
         </div>
-        <div class="strip"><div><i class="hand tap"></i><span>Lapso<small>toca <span class="vol"><svg><use href="#volup"/></svg>o sube</span></small></span></div><div><i class="hand up"></i><span>Detener<small>desliza arriba <span class="vol"><svg><use href="#voldn"/></svg>o baja</span></small></span></div></div>
+        <div class="strip v2"><div class="sc"><b>Lapso</b><span class="r"><i class="hand tap"></i><em>toca la pantalla</em></span><span class="r"><svg class="vi"><use href="#volup"/></svg><em>o sube el volumen</em></span></div><div class="sc"><b>Detener</b><span class="r"><i class="hand up"></i><em>desliza arriba</em></span><span class="r"><svg class="vi"><use href="#voldn"/></svg><em>o baja el volumen</em></span></div></div>
         <div class="tools">
           <div class="tw off"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
           <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
@@ -329,7 +343,7 @@ table.w th{background:var(--sMid);font-size:12px}
             <tr class="wire"><td>5 <span class="tg w">RAYA</span></td><td>11.90</td><td>1:00.50</td><td>37,6</td></tr>
           </table>
         </div>
-        <div class="strip"><div><i class="hand down"></i><span>Guardar<small>desliza abajo <span class="vol"><svg><use href="#voldn"/></svg>o baja el volumen</span></small></span></div></div>
+        <div class="strip v2"><div class="sc"><b>Guardar</b><span class="r"><i class="hand down"></i><em>desliza abajo</em></span><span class="r"><svg class="vi"><use href="#voldn"/></svg><em>o baja el volumen</em></span></div></div>
         <div class="tools">
           <div class="tw"><span><svg><use href="#dleft"/></svg></span>Trabajos</div>
           <div><span><svg><use href="#cam"/></svg></span>Cámara</div>
@@ -342,10 +356,19 @@ table.w th{background:var(--sMid);font-size:12px}
   </div>
 
   <div class="q">
-    <h2>La franja: A o B</h2>
+    <h2>La franja de cerca · entrega 1, corregida</h2>
+    <p class="src">Cada renglón lleva <b>su dibujo a la izquierda y su texto al lado</b>: la manito con el gesto y la bocina con el botón. Los dibujos van en una misma columna; los textos y el título empiezan en la misma línea (la guía roja, solo en esta vista). Arriba: subir (bocina con dos ondas). Abajo: bajar (bocina con una onda).</p>
+    <div class="big guide"><div class="lbl">Listo</div><div class="strip v2"><div class="sc"><b>Comenzar</b><span class="r"><i class="hand tap"></i><em>toca la pantalla</em></span><span class="r"><svg class="vi"><use href="#volup"/></svg><em>o sube el volumen</em></span></div></div></div>
+    <div class="big guide"><div class="lbl">Corriendo</div><div class="strip v2"><div class="sc"><b>Lapso</b><span class="r"><i class="hand tap"></i><em>toca la pantalla</em></span><span class="r"><svg class="vi"><use href="#volup"/></svg><em>o sube el volumen</em></span></div><div class="sc"><b>Detener</b><span class="r"><i class="hand up"></i><em>desliza arriba</em></span><span class="r"><svg class="vi"><use href="#voldn"/></svg><em>o baja el volumen</em></span></div></div></div>
+    <div class="big guide"><div class="lbl">Detenido</div><div class="strip v2"><div class="sc"><b>Guardar</b><span class="r"><i class="hand down"></i><em>desliza abajo</em></span><span class="r"><svg class="vi"><use href="#voldn"/></svg><em>o baja el volumen</em></span></div></div></div>
+    <div class="big"><div class="lbl">Sin la preferencia: solo el renglón de la manito</div><div class="strip v2"><div class="sc"><b>Comenzar</b><span class="r"><i class="hand tap"></i><em>toca la pantalla</em></span></div></div></div>
+  </div>
+
+  <div class="q">
+    <h2>La franja: A o B · <span style="color:var(--primary)">B, aprobada por Luis</span></h2>
     <div class="alt">
-      <div><div class="lbl">A · Como eAuction: la franja no lo dice</div><div class="strip"><div><i class="hand tap"></i><span>Lapso<small>toca</small></span></div><div><i class="hand up"></i><span>Detener<small>desliza arriba</small></span></div></div></div>
-      <div><div class="lbl">B · Lo dice, solo con la preferencia encendida (recomendada)</div><div class="strip"><div><i class="hand tap"></i><span>Lapso<small>toca <span class="vol"><svg><use href="#volup"/></svg>o sube</span></small></span></div><div><i class="hand up"></i><span>Detener<small>desliza arriba <span class="vol"><svg><use href="#voldn"/></svg>o baja</span></small></span></div></div></div>
+      <div><div class="lbl">A · Como eAuction: la franja no lo dice</div><div class="strip v2"><div class="sc"><b>Lapso</b><span class="r"><i class="hand tap"></i><em>toca la pantalla</em></span></div><div class="sc"><b>Detener</b><span class="r"><i class="hand up"></i><em>desliza arriba</em></span></div></div></div>
+      <div><div class="lbl">B · Lo dice, solo con la preferencia encendida (recomendada)</div><div class="strip v2"><div class="sc"><b>Lapso</b><span class="r"><i class="hand tap"></i><em>toca la pantalla</em></span><span class="r"><svg class="vi"><use href="#volup"/></svg><em>o sube el volumen</em></span></div><div class="sc"><b>Detener</b><span class="r"><i class="hand up"></i><em>desliza arriba</em></span><span class="r"><svg class="vi"><use href="#voldn"/></svg><em>o baja el volumen</em></span></div></div></div>
     </div>
     <p class="src" style="margin-top:8px">Recomiendo la B: los usuarios son mayores y una función que no se ve no se usa. La 2.3.1 lo decía en la pantalla vacía desde la v2.2.8.</p>
   </div>
@@ -364,10 +387,10 @@ table.w th{background:var(--sMid);font-size:12px}
       <li><b>Solo escucha con el cronómetro a la vista:</b> no en otra pestaña (Caballos, Trabajos, Más), no con una hoja abierta (caballos, salir, nota), no con la app en segundo plano y no ya guardado mientras se limpia. En eAuction el cronómetro es una pantalla que se cierra; aquí es una pestaña que sigue viva, y sin esto subir el volumen en «Caballos» arrancaría un trabajo.</li>
       <li><b>Mientras escucha, los botones no sirven para subir o bajar el sonido del teléfono.</b> Para eso, apagar la preferencia o ir a otra pestaña.</li>
     </ul>
-    <h2>Para decidir</h2>
+    <h2>Decidido (Luis, 10-Dic)</h2>
     <ol>
-      <li><b>La franja:</b> A (como eAuction) o B (lo dice, recomendada).</li>
-      <li><b>Con la cámara abierta:</b> sin botones de volumen, como eAuction y la 2.3.1 (recomendado).</li>
+      <li><b>La franja:</b> B, con los dibujos y los textos alineados.</li>
+      <li><b>Con la cámara abierta:</b> sin botones de volumen.</li>
     </ol>
   </div>
 </div>

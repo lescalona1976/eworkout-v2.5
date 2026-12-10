@@ -1,0 +1,26 @@
+name: volume_keys
+description: Botones de volumen del teléfono para el cronómetro de eAuction 2.0, sin cambiar el volumen.
+version: 1.0.0
+publish_to: none
+
+# Plugin propio (Luis, 13-Nov-2026; doc 01, cronómetro, punto 13). Reemplaza a volume_listener y a
+# flutter_volume_controller de la 1.0. Android no necesita código nativo: Flutter recibe las teclas de volumen y, si se dan
+# por atendidas, el sistema no cambia el volumen. iOS no las entrega como teclas: se observa el volumen y se devuelve.
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: VolumeKeysPlugin

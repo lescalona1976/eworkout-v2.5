@@ -2786,6 +2786,18 @@ abstract class AppLocalizations {
   /// **'desliza abajo'**
   String get chronoGestureSwipeDown;
 
+  /// No description provided for @chronoGestureVolumeUp.
+  ///
+  /// In es, this message translates to:
+  /// **'o sube el volumen'**
+  String get chronoGestureVolumeUp;
+
+  /// No description provided for @chronoGestureVolumeDown.
+  ///
+  /// In es, this message translates to:
+  /// **'o baja el volumen'**
+  String get chronoGestureVolumeDown;
+
   /// No description provided for @chronoLapsToWire.
   ///
   /// In es, this message translates to:

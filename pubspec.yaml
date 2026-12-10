@@ -74,6 +74,9 @@ dependencies:
   # copiado tal cual el 9-Dic, Luis: «búscalo como se solventó en eAuction»).
   video_frame:
     path: packages/video_frame
+  # Los botones de volumen del cronómetro (fase 3): el plugin propio de eAuction 2.0, copiado tal cual.
+  volume_keys:
+    path: packages/volume_keys
 
 dev_dependencies:
   flutter_test:

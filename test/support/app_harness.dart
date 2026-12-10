@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:eworkout/app/app.dart';
@@ -22,6 +23,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:volume_keys/volume_keys.dart';
 
 import 'fakes.dart';
 
@@ -58,6 +60,8 @@ class TestPhone {
   final FakeChronoCamera camera = FakeChronoCamera();
   final FakeScreenRecorder recorder = FakeScreenRecorder();
   final FakePhotoLibrary photos = FakePhotoLibrary();
+  // Los botones de volumen (fase 3): la prueba pulsa con `volume.add`; `volume.hasListener` dice si el cronómetro escucha.
+  final StreamController<VolumeKey> volume = StreamController<VolumeKey>.broadcast();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
   late AppPreferences preferences;
 
@@ -83,6 +87,7 @@ class TestPhone {
       chronoCameraProvider.overrideWithValue(() => camera),
       screenRecorderProvider.overrideWithValue(recorder),
       photoLibraryProvider.overrideWithValue(photos),
+      volumePressesProvider.overrideWithValue(() => volume.stream),
       // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
       documentsDirectoryProvider.overrideWithValue(() async => documents),
       routerProvider.overrideWith((ref) {

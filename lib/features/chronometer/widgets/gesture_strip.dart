@@ -43,16 +43,26 @@ class GestureIcon extends StatelessWidget {
 }
 
 class GestureStrip extends StatelessWidget {
-  const GestureStrip({super.key, required this.phase, required this.isFull, required this.autosave});
+  const GestureStrip({
+    super.key,
+    required this.phase,
+    required this.isFull,
+    required this.autosave,
+    this.volumeKeys = false,
+  });
 
   final ChronometerPhase phase;
   final bool isFull;
   final bool autosave;
 
+  /// Con los botones de volumen encendidos, cada gesto dice también su botón (fase 3, propuesta B; Luis, 10-Dic).
+  final bool volumeKeys;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    // Cada gesto con su botón de volumen: tocar es subir; deslizar, bajar.
     final items = switch (phase) {
       ChronometerPhase.ready => [(ChronoGesture.tap, l10n.chronoGestureStart, l10n.chronoGestureTap)],
       ChronometerPhase.running => [
@@ -72,47 +82,84 @@ class GestureStrip extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: IntrinsicHeight(
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final (index, (gesture, label, hint)) in items.indexed) ...[
               if (index > 0) VerticalDivider(width: AppSize.hairline, thickness: AppSize.hairline, color: colors.line),
               Expanded(
-                child: Semantics(
-                  label: '$label, $hint',
-                  excludeSemantics: true,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: AppSpace.s),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        GestureIcon(gesture),
-                        const SizedBox(width: AppSpace.s),
-                        Flexible(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: ChronoText.gesture.copyWith(color: colors.ink),
-                              ),
-                              Text(
-                                hint,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: ChronoText.gestureHint.copyWith(color: colors.muted),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: _GestureCell(
+                  gesture: gesture,
+                  label: label,
+                  hint: hint,
+                  volume: !volumeKeys
+                      ? null
+                      : gesture == ChronoGesture.tap
+                      ? (Icons.volume_up_rounded, l10n.chronoGestureVolumeUp)
+                      : (Icons.volume_down_rounded, l10n.chronoGestureVolumeDown),
                 ),
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// Una celda de la franja (maqueta del volumen, entrega 1 corregida): el título arriba y, debajo, un renglón por manera de
+// hacerlo, cada uno con su dibujo a la izquierda. Los dibujos van en una misma columna, y el título y los textos empiezan en
+// la misma línea.
+class _GestureCell extends StatelessWidget {
+  const _GestureCell({required this.gesture, required this.label, required this.hint, this.volume});
+
+  final ChronoGesture gesture;
+  final String label;
+  final String hint;
+  final (IconData, String)? volume;
+
+  static const _iconColumn = AppSize.iconXl;
+  static const _gap = AppSpace.sm;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final hintStyle = ChronoText.gestureHint.copyWith(color: colors.muted);
+    Widget row(Widget icon, String text) => Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(width: _iconColumn, height: _iconColumn, child: Center(child: icon)),
+        const SizedBox(width: _gap),
+        Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: hintStyle)),
+      ],
+    );
+    final volume = this.volume;
+    return Semantics(
+      label: [label, hint, ?volume?.$2].join(', '),
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: AppSpace.s),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: _iconColumn + _gap),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: ChronoText.gesture.copyWith(color: colors.ink),
+                ),
+              ),
+              const SizedBox(height: AppSpace.xxs),
+              row(GestureIcon(gesture, size: _iconColumn), hint),
+              if (volume != null) ...[
+                const SizedBox(height: AppSpace.xxs),
+                row(Icon(volume.$1, size: AppSize.iconSmall, color: colors.primary), volume.$2),
+              ],
+            ],
+          ),
         ),
       ),
     );

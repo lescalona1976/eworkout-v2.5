@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:volume_keys/volume_keys.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../more/chronometer_preferences.dart';
@@ -111,6 +112,10 @@ final chronoSoundsProvider = Provider.autoDispose<ChronoSounds>((ref) {
 });
 
 final screenAwakeProvider = Provider<ScreenAwake>((ref) => WakelockScreenAwake());
+
+/// Las pulsaciones de los botones de volumen (fase 3; el plugin propio de eAuction 2.0, `packages/volume_keys`). Cada llamada da
+/// un flujo nuevo; mientras se escucha, los botones no cambian el volumen del teléfono.
+final volumePressesProvider = Provider<Stream<VolumeKey> Function()>((ref) => VolumeKeys.presses);
 
 /// El trabajo a medias, guardado en el teléfono para retomarlo si el sistema cerró la app (maqueta del cronómetro, cuadro 8;
 /// doc 01, 9-Dic, punto 5): la foto del reloj y lo elegido para el trabajo. Hay uno por cuenta (Luis, 9-Dic): otra cuenta en el
