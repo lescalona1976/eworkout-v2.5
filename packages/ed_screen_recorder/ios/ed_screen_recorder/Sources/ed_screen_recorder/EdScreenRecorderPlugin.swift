@@ -11,6 +11,9 @@
 // - Detener antes del primer cuadro ya no cierra la app: se cancela la escritura y se responde con error.
 // - Sin `!` forzados sobre lo que manda Dart, la clave `addtimecode` bien escrita y la pausa responde «no implementado».
 // - El audio del micrófono solo se escribe con la sesión del escritor abierta (lo de eWorkout 2.2.6, 6-Feb-2026).
+// eWorkout 2.5 (9-Dic-2026, `docs/sesiones/360_AUDIO_DEL_VIDEO_20261209.md`): sin micrófono, el video lleva el sonido interno
+// de la app (`.audioApp`: los sonidos del cronómetro), que antes se descartaba y dejaba el video mudo. Con micrófono, como
+// antes: solo el micrófono, que es la voz de quien graba (y oye el parlante).
 // Todo lo del escritor corre en una sola cola, para que los cuadros, el audio y el cierre no se pisen.
 import AVFoundation
 import Flutter
@@ -116,19 +119,21 @@ public class EdScreenRecorderPlugin: NSObject, FlutterPlugin {
             video.expectsMediaDataInRealTime = true
             guard writer.canAdd(video) else { throw NSError(domain: "ed_screen_recorder", code: 1) }
             writer.add(video)
+            // Siempre una pista de audio: con micrófono, la voz (mono); sin micrófono, el sonido de la app (estéreo).
             var audio: AVAssetWriterInput?
-            if audioEnabled {
-                let input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
-                    AVFormatIDKey: kAudioFormatMPEG4AAC,
-                    AVNumberOfChannelsKey: 1,
-                    AVSampleRateKey: 44_100,
-                    AVEncoderBitRateKey: 64_000,
-                ])
-                input.expectsMediaDataInRealTime = true
-                if writer.canAdd(input) {
-                    writer.add(input)
-                    audio = input
-                }
+            var layout = AudioChannelLayout()
+            layout.mChannelLayoutTag = audioEnabled ? kAudioChannelLayoutTag_Mono : kAudioChannelLayoutTag_Stereo
+            let input = AVAssetWriterInput(mediaType: .audio, outputSettings: [
+                AVFormatIDKey: kAudioFormatMPEG4AAC,
+                AVNumberOfChannelsKey: audioEnabled ? 1 : 2,
+                AVSampleRateKey: 44_100,
+                AVEncoderBitRateKey: audioEnabled ? 64_000 : 128_000,
+                AVChannelLayoutKey: Data(bytes: &layout, count: MemoryLayout<AudioChannelLayout>.size),
+            ])
+            input.expectsMediaDataInRealTime = true
+            if writer.canAdd(input) {
+                writer.add(input)
+                audio = input
             }
             queue.sync {
                 self.writer = writer
@@ -189,6 +194,11 @@ public class EdScreenRecorderPlugin: NSObject, FlutterPlugin {
             }
         case .audioMic:
             if audioEnabled, sessionStarted, writer.status == .writing, audioInput?.isReadyForMoreMediaData == true {
+                audioInput?.append(sample)
+            }
+        case .audioApp:
+            // Sin micrófono, lo que suena en la app. Con micrófono no: el micrófono ya lo oye por el parlante.
+            if !audioEnabled, sessionStarted, writer.status == .writing, audioInput?.isReadyForMoreMediaData == true {
                 audioInput?.append(sample)
             }
         default:

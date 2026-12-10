@@ -161,10 +161,9 @@ void main() {
     await settle(tester);
     expect(phone.recorder.recording, isFalse);
     expect(find.text(l10n.chronoVideoKept), findsOneWidget);
-    // Terminado, la cámara se cierra sola y vuelve el cronómetro (Luis, 9-Dic); la sesión de audio se suelta.
+    // Terminado, la cámara se cierra sola y vuelve el cronómetro (Luis, 9-Dic).
     expect(find.byType(ChronoCameraView), findsNothing);
     expect(find.byType(AppNavBar), findsOneWidget);
-    expect(phone.sounds.calls, containsAllInOrder(['hold', 'started', 'release']));
     final media = draftOf(phone)!['media']! as List;
     expect((media.single as Map)['contentType'], 'video/mp4');
 

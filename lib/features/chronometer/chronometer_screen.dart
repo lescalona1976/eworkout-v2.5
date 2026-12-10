@@ -251,7 +251,6 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       ..removeListener(_weatherChanged)
       ..dispose();
     _ticker.dispose();
-    if (_cameraOpen) _sounds.hold(false);
     _recordTipTimer?.cancel();
     _sounds.silence();
     _soundsHold.close();
@@ -819,8 +818,6 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       await _store.setCameraIntroShown();
     }
     if (!mounted) return;
-    // La sesión de audio, sostenida mientras la cámara está abierta: así los sonidos siguen con ReplayKit grabando.
-    _sounds.hold(true);
     setState(() => _cameraOpen = true);
   }
 
@@ -828,7 +825,6 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     if (!_cameraOpen) return;
     await _stopRecording();
     if (!mounted) return;
-    _sounds.hold(false);
     _hideRecordTip();
     setState(() => _cameraOpen = false);
   }

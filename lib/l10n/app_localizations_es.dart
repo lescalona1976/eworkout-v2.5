@@ -2668,10 +2668,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoCameraPhoto => 'Tomar foto';
 
   @override
-  String get chronoRecordAudioOn => 'Video con sonido';
+  String get chronoRecordAudioOn => 'Con tu voz';
 
   @override
-  String get chronoRecordAudioOff => 'Video sin sonido';
+  String get chronoRecordAudioOff => 'Sin tu voz';
 
   @override
   String get chronoZoomPrecise => 'Preciso';

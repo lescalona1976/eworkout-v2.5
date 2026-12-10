@@ -4649,13 +4649,13 @@ abstract class AppLocalizations {
   /// No description provided for @chronoRecordAudioOn.
   ///
   /// In es, this message translates to:
-  /// **'Video con sonido'**
+  /// **'Con tu voz'**
   String get chronoRecordAudioOn;
 
   /// No description provided for @chronoRecordAudioOff.
   ///
   /// In es, this message translates to:
-  /// **'Video sin sonido'**
+  /// **'Sin tu voz'**
   String get chronoRecordAudioOff;
 
   /// No description provided for @chronoZoomPrecise.
