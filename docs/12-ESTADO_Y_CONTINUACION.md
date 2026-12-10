@@ -4,7 +4,7 @@
 
 ## 10-Dic: Android probado
 
-Luis probó en un Samsung A34: el audio del video y lo demás, **bien**. Falla el trazado en negro con la preferencia en rojo: diagnóstico y propuesta en `sesiones/TRABAJO_20261210.md`, pendiente del sí de Luis.
+Luis probó en un Samsung A34: el audio del video y lo demás, **bien**. Falla el trazado en negro con la preferencia en rojo: diagnóstico y propuesta en `sesiones/TRABAJO_20261210.md`, Luis decidió dejarlo así (detalle menor; se corrige al reabrir la app). El audio para eAuction va en su `docs/HANDOFF_AUDIO_DEL_VIDEO_20261210.md`. **Sigue la fase 3 (volumen) con su maqueta**, y quitar el registro de diagnóstico de los sonidos.
 
 ## Lo que quedó para el 10-Dic
 

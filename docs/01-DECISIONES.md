@@ -80,6 +80,8 @@
 | 9-Dic-2026 | **El audio del video** (`sesiones/360_AUDIO_DEL_VIDEO_20261209.md`): el micrófono es solo para la voz; con micrófono, como hoy. **Sin micrófono, el video lleva el sonido interno de la app** (los sonidos del cronómetro), sin ecos ni mezclas. iOS y Android, primero el iPhone; Android 7 a 9 no lo permite y queda como hoy. Los textos del botón: «Con tu voz» y «Sin tu voz». Se retira el silencio en bucle | Luis: «cuando no está habilitado el micrófono… meter el sonido interno de la aplicación»; «vamos con este plan» |
 | 9-Dic-2026 | **Al terminar el trabajo con la cámara abierta,** la grabación se detiene y la cámara se cierra: se vuelve al cronómetro para guardar deslizando hacia abajo, o solo si está encendido | Luis, primera prueba de la cámara |
 | 9-Dic-2026 | **Zoom a la vista mientras graba (opción B):** las píldoras del zoom no se ocultan al grabar y el pellizco sigue habilitado. Salen chicas en el video, porque se graba la pantalla | Luis: «Sí, la B, el zoom visible al grabar» |
+| 10-Dic-2026 | **El trazado en negro en un teléfono recién instalado se deja así** (detalle menor): el cronómetro toma la preferencia al crear su pestaña; en un teléfono nuevo llega de la cuenta después. Se corrige al cerrar y abrir la app | Luis: «vamos a dejar el tema del trazado así… es un detalle menor» |
+| 10-Dic-2026 | **El arreglo del audio del video no se lleva desde eWorkout a eAuction 2.0:** se le deja un documento a su sesión (`eauction/docs/HANDOFF_AUDIO_DEL_VIDEO_20261210.md`) | Luis: «hacer un documento… para que la sesión de Claude allí lo lea» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 
