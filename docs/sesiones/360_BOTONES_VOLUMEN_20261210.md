@@ -39,7 +39,7 @@
 | Fuente | Qué hace |
 |---|---|
 | **La 2.3.1** | `volume_listener` y `flutter_volume_controller`: fija el volumen al 50 % y no lo restaura, y los botones mueren a los 5-10 minutos y después de grabar. En Android hizo falta `onKeyDown` en la `MainActivity`. Bajar pedía dos pulsaciones sin autoguardado. Encendidos de entrada. |
-| **eAuction 2.0** | El plugin propio `volume_keys` (13-Nov): en Android, por `HardwareKeyboard`, sin código nativo; en iOS, observa el volumen y lo devuelve. El primer segundo no cuenta (14-Nov). Apagados con la cámara. **Apagados de entrada, y Luis los tenía apagados: el plugin nunca se probó en un teléfono real.** |
+| **eAuction 2.0** | El plugin propio `volume_keys` (13-Nov): en Android, por `HardwareKeyboard`, sin código nativo; en iOS, observa el volumen y lo devuelve. El primer segundo no cuenta (14-Nov). Apagados con la cámara. Apagados de entrada. **Luis los probó en eAuction en sus teléfonos físicos, Samsung A34 (Android) e iPhone 16e: «funciona perfecto»** (lo informó el 10-Dic; las bitácoras de eAuction no lo registraban). |
 | **El droplet / API** | No interviene: es un gesto local. La preferencia `useVolumeButtons` ya sube a la cuenta con las demás. |
 
 ## Aguas arriba
@@ -88,8 +88,8 @@
 
 ## Android e iOS
 
-- **Android:** no lleva código nativo; la `MainActivity` sigue siendo `FlutterFragmentActivity`. **Nunca se ha probado en un teléfono real**, ni en eAuction.
-- **iOS:** usa el plugin nativo con Swift Package Manager (`Package.swift`). Tampoco se ha probado en un teléfono real; en el simulador no hay botones.
+- **Android:** no lleva código nativo; la `MainActivity` sigue siendo `FlutterFragmentActivity`. **Probado por Luis en eAuction, en el Samsung A34.**
+- **iOS:** usa el plugin nativo con Swift Package Manager (`Package.swift`). **Probado por Luis en eAuction, en el iPhone 16e.** En el simulador no hay botones.
 
 ## Resuelto por precedente
 
@@ -100,6 +100,7 @@
 ## Lo empírico
 
 - **Hecho aquí:** 304 de 304 pruebas, con 14 nuevas, y analyze limpio.
+- **El plugin ya está probado en los dos teléfonos (eAuction).** Lo que falta es lo propio de eWorkout (la pestaña que vive siempre, encendidos de entrada, la nota de voz corriendo).
 - **Falta, y solo se puede en el teléfono:** la prueba de Luis en el iPhone y en el Samsung A34:
   1. un trabajo completo solo con los botones: subir arranca, subir marca, bajar detiene, bajar guarda;
   2. con «Guardar al detener»: bajar guarda de una vez;
