@@ -4543,6 +4543,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Negado'**
   String get permDenied;
+
+  /// No description provided for @chronoNoteStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Detener nota'**
+  String get chronoNoteStop;
+
+  /// No description provided for @chronoNoteRecording.
+  ///
+  /// In es, this message translates to:
+  /// **'Grabando nota · {time}'**
+  String chronoNoteRecording(String time);
+
+  /// No description provided for @chronoNoteKept.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota lista: se guarda con el trabajo.'**
+  String get chronoNoteKept;
+
+  /// No description provided for @chronoNoteDiscarded.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota descartada.'**
+  String get chronoNoteDiscarded;
+
+  /// No description provided for @chronoNoteMicMissing.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta el permiso del micrófono.'**
+  String get chronoNoteMicMissing;
+
+  /// No description provided for @chronoCommentWith.
+  ///
+  /// In es, this message translates to:
+  /// **'{horses} · se guarda con el trabajo'**
+  String chronoCommentWith(String horses);
+
+  /// No description provided for @chronoCommentSave.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar comentario'**
+  String get chronoCommentSave;
+
+  /// No description provided for @chronoCommentRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar comentario'**
+  String get chronoCommentRemove;
+
+  /// No description provided for @chronoCommentKept.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario listo: se guarda con el trabajo.'**
+  String get chronoCommentKept;
+
+  /// No description provided for @chronoCommentRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario quitado.'**
+  String get chronoCommentRemoved;
+
+  /// No description provided for @chronoNotesN.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 nota} other{{count} notas}}'**
+  String chronoNotesN(int count);
+
+  /// No description provided for @chronoWithComment.
+  ///
+  /// In es, this message translates to:
+  /// **'con comentario'**
+  String get chronoWithComment;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -216,6 +216,55 @@ class FileUploads {
     return '${dir.path}/${_newId()}.m4a';
   }
 
+  // Las notas de voz del cronómetro (fase 4) esperan aquí hasta que se guarda el trabajo: todavía no hay trabajo al que
+  // ponerlas en la cola. El borrador guarda su ruta relativa (la carpeta de documentos cambia de ruta al actualizar en iOS).
+  static const chronoFolder = 'cronometro';
+
+  // Pasa la nota recién grabada a la espera del cronómetro. Devuelve su ruta relativa.
+  Future<String> holdChronoNote(String recorded) async {
+    final relative = '$chronoFolder/${_newId()}.m4a';
+    final target = File(await _absolute(relative));
+    await target.parent.create(recursive: true);
+    await File(recorded).rename(target.path);
+    return relative;
+  }
+
+  // Al guardar: cada nota va a la cola de cada trabajo de la sesión, como «durante» (la 2.3.1 las guardaba como `team`; el
+  // API 2.0 hace esa equivalencia). Después se borran de la espera. Lo que ya no está en el teléfono se salta.
+  Future<int> queueChronoNotes({
+    required String idUser,
+    required List<String> idWorkouts,
+    required List<String> notes,
+  }) async {
+    var queued = 0;
+    for (final relative in notes) {
+      final held = File(await _absolute(relative));
+      if (!await held.exists() || await held.length() == 0) continue;
+      for (final idWorkout in idWorkouts) {
+        await addFile(
+          idUser: idUser,
+          idWorkout: idWorkout,
+          source: held,
+          contentType: 'audio/mp4',
+          extension: 'm4a',
+          audience: 'team',
+          moment: 'during',
+        );
+      }
+      await held.delete();
+      queued++;
+    }
+    return queued;
+  }
+
+  // Descartar el trabajo: sus notas se borran.
+  Future<void> dropChronoNotes(List<String> notes) async {
+    for (final relative in notes) {
+      final held = File(await _absolute(relative));
+      if (await held.exists()) await held.delete();
+    }
+  }
+
   // Quitar un archivo del trabajo: lo que espera se olvida con su archivo; lo que ya está en la nube espera la red para
   // quitarse allá (`ref`: su clave o su URL).
   Future<void> removeWorkoutFile({

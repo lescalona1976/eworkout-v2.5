@@ -6,6 +6,7 @@
 
 - **Cronómetro, fase 1 completa (9-Dic, 18:29):** la pantalla y los gestos, guardar local (un trabajo por caballo, la distancia), los sonidos, la pantalla encendida, la hoja de salir, retomar (un borrador por cuenta) y las pruebas por perfil y escenario (bitácora `TRABAJO_20261209.md`). **Luis la probó en el teléfono el 9-Dic, 19:46: los sonidos y lo demás, bien.** Siguen las fases 2 a 7 (clima, volumen, nota y comentario, cámara, programado, transmisión), cada una con su maqueta.
 - **Cronómetro, fase 2, el clima (9-Dic):** maqueta aprobada; API `GET /v2/weather` hecho y certificado 24/24 (`api_v2/07-CLIMA.md`). **La app, hecha (19:56, 261/261):** el renglón en °F y mph, la hoja previa una vez, reintentar hasta guardar, el borrador y Permisos. Postman 71/71 y publicada (20:03). Falta la prueba de Luis en el teléfono (reiniciar `dev.sh` antes). **Siguen las fases 4 y 5 (Luis, 20:03), antes de la 3.**
+- **Cronómetro, fase 4, la nota de voz y el comentario (9-Dic, 20:14, 270/270):** con la maqueta 2 ya aprobada. La nota antes, durante (sin hoja, «Detener nota») y después; el comentario; las insignias; el borrador; a cada trabajo de la sesión. Falta la prueba de Luis en el teléfono. Sigue la fase 5 (cámara).
 - **Meta (Luis, 7-Dic):** API 2.0 y 2.5 en la primera semana de enero de 2027. No se parcha más el API 1.
 - **Método (como eAuction):** tramos verticales: documento → base de prueba → endpoints del API 2.0 con Postman → pantallas → prueba de Luis.
 - **La app** (`lescalona1976/eworkout-v2.5`) tiene:

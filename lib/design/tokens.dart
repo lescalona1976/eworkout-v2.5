@@ -379,6 +379,8 @@ abstract final class AppText {
     fontWeight: FontWeight.w600,
     fontSize: 11 * AppFonts.bodyScale,
   );
+  // El número de la insignia de la barra (maqueta 2: 10 px, 800).
+  static const navBadge = TextStyle(fontFamily: AppFonts.body, fontSize: 10, fontWeight: FontWeight.w800, height: 1.2);
 }
 
 // La escala única de espacios, la de eAuction (auditoría de la interfaz, 14-Nov). Fuera de lib/design no se escriben números
@@ -470,6 +472,10 @@ abstract final class AppSize {
   // de Karelis.
   static const navBar = 66.0;
   static const navPill = Size(44, 34);
+  // La insignia con el número de una herramienta del cronómetro (maqueta 2: 18).
+  static const navBadge = 18.0;
+  // El aro de la insignia, del color de la tarjeta, para separarla del ícono (maqueta 2: 2).
+  static const navBadgeRing = 2.0;
   static const navIcon = 28.0;
   // Los PNG de Karelis miden 1080 × 1080: se decodifican a este ancho para no cargar la imagen entera en memoria.
   static const navIconCache = 96;

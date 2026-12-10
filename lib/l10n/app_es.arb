@@ -1407,5 +1407,20 @@
   "locationAskLater": "Ahora no",
   "permGranted": "Permitido",
   "permDenied": "Negado",
-  "@chronoWeatherLine": {"description": "El renglón del clima del cronómetro: se muestra en °F y mph (doc 01, 9-Dic).", "placeholders": {"temperature": {"type": "String"}, "condition": {"type": "String"}, "wind": {"type": "String"}, "direction": {"type": "String"}, "humidity": {"type": "String"}}}
+  "@chronoWeatherLine": {"description": "El renglón del clima del cronómetro: se muestra en °F y mph (doc 01, 9-Dic).", "placeholders": {"temperature": {"type": "String"}, "condition": {"type": "String"}, "wind": {"type": "String"}, "direction": {"type": "String"}, "humidity": {"type": "String"}}},
+  "chronoNoteStop": "Detener nota",
+  "chronoNoteRecording": "Grabando nota · {time}",
+  "chronoNoteKept": "Nota lista: se guarda con el trabajo.",
+  "chronoNoteDiscarded": "Nota descartada.",
+  "chronoNoteMicMissing": "Falta el permiso del micrófono.",
+  "chronoCommentWith": "{horses} · se guarda con el trabajo",
+  "chronoCommentSave": "Guardar comentario",
+  "chronoCommentRemove": "Quitar comentario",
+  "chronoCommentKept": "Comentario listo: se guarda con el trabajo.",
+  "chronoCommentRemoved": "Comentario quitado.",
+  "chronoNotesN": "{count, plural, =1{1 nota} other{{count} notas}}",
+  "chronoWithComment": "con comentario",
+  "@chronoNoteRecording": {"placeholders": {"time": {"type": "String"}}},
+  "@chronoCommentWith": {"placeholders": {"horses": {"type": "String"}}},
+  "@chronoNotesN": {"placeholders": {"count": {"type": "int"}}}
 }

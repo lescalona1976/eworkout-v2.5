@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import 'package:uuid/uuid.dart';
 import '../../app/router.dart';
 import '../../app/shell/app_menu_drawer.dart';
 import '../../app/shell/placeholder_screen.dart';
+import '../../core/files/file_uploads.dart';
 import '../../core/network/connectivity_controller.dart';
 import '../../core/platform/app_settings.dart';
 import '../../core/session/session_controller.dart';
@@ -21,11 +23,13 @@ import '../../design/widgets/app_menu_bar.dart';
 import '../../design/widgets/app_nav_bar.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_pick_chip.dart';
+import '../../design/widgets/app_record.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_spinner.dart';
 import '../../design/widgets/app_swatch.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
+import '../audio/voice_recorder.dart';
 import '../help/help_models.dart';
 import '../help/help_viewer.dart';
 import '../horses/horse_labels.dart';
@@ -44,6 +48,7 @@ import 'chronometer_controller.dart';
 import 'track/horse_coat.dart';
 import 'track/track_model.dart';
 import 'track/track_view.dart';
+import 'widgets/chrono_note_sheets.dart';
 import 'widgets/chrono_sheets.dart';
 import 'widgets/fifths_text.dart';
 import 'widgets/gesture_strip.dart';
@@ -81,6 +86,11 @@ class ChronometerScreen extends StatelessWidget {
 // - listo y a la vista, se busca, y otra vez pasados 10 minutos. La primera vez, antes, la hoja previa de la ubicación;
 // - al arrancar, el trabajo se queda con el clima de ese momento. Si no lo había, se reintenta hasta guardar (cada 30 s y al
 //   volver la red) y el primero que llega es el del trabajo. Todos los caballos llevan el mismo, y el borrador lo conserva.
+// Fase 4, la nota de voz y el comentario (maqueta 2, cuadros 2, 3, 6, 7 y 8): esperan con el cronómetro, con su insignia, y van
+// a cada trabajo de la sesión al guardar (las notas por la cola de archivos, como «durante»). Sin el reloj corriendo, la nota
+// se graba en su hoja; corriendo, sin hoja: el botón pasa a «Detener nota» y una franja roja muestra el tiempo; al detener el
+// trabajo termina sola. El comentario no se abre corriendo. El borrador los guarda aunque el reloj no haya arrancado, y
+// descartar el trabajo los descarta.
 /// El reloj del cronómetro: en la app, un `Stopwatch` que empieza en [offset] (lo que ya llevaba un trabajo que se
 /// retoma); las pruebas lo cambian por uno falso.
 final chronoClockProvider = Provider<ChronoClock Function(Duration offset)>(
@@ -141,6 +151,15 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   late final AppLifecycleListener _lifecycle = AppLifecycleListener(onResume: _weatherTick);
   static const _weatherRetry = Duration(seconds: 30);
 
+  // La nota y el comentario del trabajo (fase 4): rutas relativas en la espera del cronómetro.
+  List<String> _notes = const [];
+  ChronoComment? _comment;
+  // La nota que se graba con el reloj corriendo, sin hoja (cuadro 8).
+  ({VoiceRecorder recorder, String path})? _inlineNote;
+  bool _noteStarting = false;
+  // La nota que se está cerrando: guardar y grabar otra la esperan.
+  Future<void>? _noteStopping;
+
   @override
   void initState() {
     super.initState();
@@ -179,6 +198,15 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
 
   @override
   void dispose() {
+    // Una nota a medias se cierra para soltar el micrófono.
+    if (_inlineNote case final note?) {
+      unawaited(() async {
+        try {
+          await note.recorder.stop();
+        } catch (_) {}
+        await releaseRecorder(note.recorder);
+      }());
+    }
     _visible?.removeListener(_onVisibility);
     _weatherTimer?.cancel();
     _networkHold.close();
@@ -329,9 +357,11 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       case ChronometerEvent.stopped:
         _sounds.silence();
         _ticker.stop();
+        if (_inlineNote != null) unawaited(_stopInlineNote());
       case ChronometerEvent.finished:
         _sounds.silence();
         _ticker.stop();
+        if (_inlineNote != null) unawaited(_stopInlineNote());
       case ChronometerEvent.lap:
         break;
     }
@@ -355,7 +385,11 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                 stoppedMs: chrono.totals.last,
               )
             : null);
-    if (snapshot == null) return;
+    // Sin reloj, el borrador solo hace falta para las notas y el comentario.
+    if (snapshot == null && _notes.isEmpty && _comment == null) {
+      if (chrono.phase == ChronometerPhase.ready) unawaited(_clearDraft());
+      return;
+    }
     final draft = ChronoDraft(
       snapshot: snapshot,
       horses: _horses,
@@ -363,6 +397,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       raceColor: _raceColor,
       owner: _owner,
       weather: _workoutWeather,
+      notes: _notes,
+      comment: _comment,
     );
     unawaited(_store.setChronoDraftJson(_owner, draft.encode()));
   }
@@ -372,10 +408,17 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
 
   Future<void> _clearDraft() => _store.setChronoDraftJson(_owner, null);
 
-  // Lo marcado se pierde: el cronómetro queda limpio, con la misma salida.
+  // Lo marcado se pierde, con sus notas y su comentario: el cronómetro queda limpio, con la misma salida.
   Future<void> _discard() async {
     _sounds.silence();
     _ticker.stop();
+    await _cancelInlineNote();
+    await _noteStopping;
+    final notes = _notes;
+    _notes = const [];
+    _comment = null;
+    await ref.read(fileUploadsProvider).dropChronoNotes(notes);
+    if (!mounted) return;
     _replaceChrono(_newChrono(_chrono.start));
     _syncAwake();
     await _clearDraft();
@@ -456,11 +499,21 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     final draft = ChronoDraft.tryParse(_store.chronoDraftJson(_owner));
     if (draft == null || _chrono.phase != ChronometerPhase.ready) return;
     if (draft.owner != _owner) return;
+    // Las notas y el comentario vuelven siempre, con lo elegido: nunca se pierden en silencio.
+    setState(() {
+      _notes = draft.notes;
+      _comment = draft.comment;
+      _horses = draft.horses;
+      _surface = draft.surface;
+      _raceColor = draft.raceColor;
+    });
     final snapshot = draft.snapshot;
+    if (snapshot == null) return;
     final laps = snapshot.totalsMs.length;
     final late = DateTime.now().difference(snapshot.startedAt) > ChronometerController.resumeWindow;
     if (late && laps == 0) {
-      await _clearDraft();
+      // No hay tiempos que ofrecer; si quedaron notas o comentario, el borrador sigue solo con ellos.
+      _persist();
       return;
     }
     List<HorseItem> all;
@@ -477,6 +530,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _horsesLabel(l10n, draft.horses, all),
       l10n.chronoResumeStartedAt(time),
       l10n.chronoLapsN(laps),
+      if (draft.notes.isNotEmpty) l10n.chronoNotesN(draft.notes.length),
+      if (draft.comment != null) l10n.chronoWithComment,
     ].join(' · ');
     final choice = await showAppSheet<_ResumeChoice>(
       context: context,
@@ -522,12 +577,6 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       await _discard();
       return;
     }
-    // Se retoma con lo elegido entonces: los caballos, la superficie y el color.
-    setState(() {
-      _horses = draft.horses;
-      _surface = draft.surface;
-      _raceColor = draft.raceColor;
-    });
     final clock = ref.read(chronoClockProvider);
     if (choice == _ResumeChoice.resume) {
       final running = snapshot.wasRunning;
@@ -552,6 +601,141 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _replaceChrono(ChronometerController.resume(stopped, clock: clock(Duration.zero)));
     _workoutWeather = draft.weather;
     _act(_chrono.swipeDown);
+  }
+
+  // «Nota» (cuadros 7 y 8): grabando, la detiene; con el reloj corriendo, graba sin hoja; si no, abre la hoja de grabar.
+  Future<void> _onNoteTool() async {
+    if (_inlineNote != null) {
+      await _stopInlineNote();
+      return;
+    }
+    // La anterior todavía se está guardando: la carpeta de grabar es una sola.
+    await _noteStopping;
+    if (!mounted) return;
+    if (_chrono.isRunning) {
+      await _startInlineNote();
+      return;
+    }
+    final l10n = AppLocalizations.of(context);
+    final all = ref.read(horsesProvider).value ?? const <HorseItem>[];
+    await showChronoNoteSheet(
+      context,
+      subtitle: _horsesLabel(l10n, _horses, all),
+      onNote: (path, {required reachedLimit}) => unawaited(_keepNote(path, reachedLimit: reachedLimit)),
+    );
+  }
+
+  Future<void> _startInlineNote() async {
+    if (_noteStarting) return;
+    _noteStarting = true;
+    final l10n = AppLocalizations.of(context);
+    final queue = ref.read(fileUploadsProvider);
+    final recorder = ref.read(voiceRecorderProvider)();
+    try {
+      if (!await recorder.hasPermission()) {
+        await releaseRecorder(recorder);
+        if (mounted) {
+          showAppToast(
+            context,
+            l10n.chronoNoteMicMissing,
+            icon: Icons.mic_off_outlined,
+            actionLabel: l10n.voiceOpenSettings,
+            onAction: () => ref.read(appSettingsProvider)(),
+          );
+        }
+        return;
+      }
+      final path = await queue.newRecordingPath();
+      await recorder.start(path);
+      if (!mounted) {
+        await recorder.cancel();
+        await releaseRecorder(recorder);
+        return;
+      }
+      setState(() => _inlineNote = (recorder: recorder, path: path));
+      // Si el trabajo se detuvo mientras arrancaba, la nota termina ya.
+      if (!_chrono.isRunning) unawaited(_stopInlineNote());
+    } catch (error) {
+      debugPrint('chronometer.inlineNote => $error');
+      await releaseRecorder(recorder);
+      if (mounted) showAppToast(context, l10n.voiceStartFailed, icon: Icons.error_outline_rounded);
+    } finally {
+      _noteStarting = false;
+    }
+  }
+
+  // Termina la nota sin hoja y la deja con el trabajo.
+  Future<void> _stopInlineNote({bool reachedLimit = false}) {
+    final note = _inlineNote;
+    if (note == null) return _noteStopping ?? Future.value();
+    setState(() => _inlineNote = null);
+    return _noteStopping = () async {
+      String? path;
+      try {
+        path = await note.recorder.stop();
+      } catch (error) {
+        debugPrint('chronometer.inlineNote.stop => $error');
+      }
+      await releaseRecorder(note.recorder);
+      await _keepNote(path ?? note.path, reachedLimit: reachedLimit);
+    }();
+  }
+
+  Future<void> _cancelInlineNote() async {
+    final note = _inlineNote;
+    if (note == null) return;
+    setState(() => _inlineNote = null);
+    try {
+      await note.recorder.cancel();
+    } catch (error) {
+      debugPrint('chronometer.inlineNote.cancel => $error');
+    }
+    await releaseRecorder(note.recorder);
+  }
+
+  // Lo grabado pasa a la espera del cronómetro y cuenta en la insignia. Vacío o descartado, no entra.
+  Future<void> _keepNote(String? path, {required bool reachedLimit}) async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    if (path == null) {
+      if (mounted) showAppToast(context, l10n.chronoNoteDiscarded, icon: Icons.delete_outline_rounded);
+      return;
+    }
+    try {
+      final file = File(path);
+      if (!await file.exists() || await file.length() == 0) return;
+      final held = await ref.read(fileUploadsProvider).holdChronoNote(path);
+      if (!mounted) return;
+      setState(() => _notes = [..._notes, held]);
+      _persist();
+      showAppToast(
+        context,
+        reachedLimit ? l10n.voiceLimitReached : l10n.chronoNoteKept,
+        icon: Icons.check_circle_outline_rounded,
+        long: reachedLimit,
+      );
+    } catch (error) {
+      debugPrint('chronometer.keepNote => $error');
+    }
+  }
+
+  // «Comentario» (cuadro 6): la hoja de la ficha; queda con el trabajo hasta guardar.
+  Future<void> _onCommentTool() async {
+    final l10n = AppLocalizations.of(context);
+    final all = ref.read(horsesProvider).value ?? const <HorseItem>[];
+    final choice = await showChronoCommentSheet(
+      context,
+      subtitle: _horsesLabel(l10n, _horses, all),
+      current: _comment,
+    );
+    if (choice == null || !mounted) return;
+    setState(() => _comment = choice.comment);
+    _persist();
+    showAppToast(
+      context,
+      choice.comment == null ? l10n.chronoCommentRemoved : l10n.chronoCommentKept,
+      icon: choice.comment == null ? Icons.delete_outline_rounded : Icons.check_circle_outline_rounded,
+    );
   }
 
   void _onVerticalDragEnd(DragEndDetails details) {
@@ -600,6 +784,9 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     if (_saving) return;
     _saving = true;
     try {
+      // La nota que se cerraba al detener entra en este trabajo.
+      await _noteStopping;
+      if (!mounted) return;
       final chrono = _chrono;
       final start = chrono.start;
       final startedAt = chrono.startedAt;
@@ -618,6 +805,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         for (final id in _horses)
           if (allowed.contains(id)) id,
       ];
+      // El comentario va dentro de cada trabajo nuevo, como el del dueño en la ficha (`comments` e `isVisibleComments`).
+      final comment = _comment;
       final ids = await ref
           .read(workoutsActionsProvider)
           .createTimed(
@@ -634,8 +823,18 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
               if (horses.length > 1) 'sessionId': const Uuid().v4(),
               'actualDistanceFurlongs': ?actual,
               'weatherData': ?_workoutWeather,
+              if (comment != null) ...{'comments': comment.text.trim(), 'isVisibleComments': comment.visible},
             },
           );
+      // Las notas, a cada trabajo de la sesión por la cola de archivos, que espera a que el trabajo exista en la nube.
+      final notes = _notes;
+      final idUser = _owner;
+      if (notes.isNotEmpty && idUser != null) {
+        await ref.read(fileUploadsProvider).queueChronoNotes(idUser: idUser, idWorkouts: ids, notes: notes);
+        ref.read(fileUploadControllerProvider.notifier).kick();
+      }
+      _notes = const [];
+      _comment = null;
       await _clearDraft();
       if (!mounted) return;
       _replaceChrono(_newChrono(start));
@@ -676,10 +875,23 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         },
       ),
       (AppNavItem(icon: Icons.photo_camera_outlined, label: l10n.chronometerToolCamera), soon),
-      (AppNavItem(icon: Icons.mic_none_rounded, label: l10n.chronometerToolNote), soon),
       (
-        AppNavItem(icon: Icons.chat_bubble_outline_rounded, label: l10n.chronometerToolComment, enabled: !running),
-        soon,
+        AppNavItem(
+          icon: _inlineNote == null ? Icons.mic_none_rounded : Icons.stop_rounded,
+          label: _inlineNote == null ? l10n.chronometerToolNote : l10n.chronoNoteStop,
+          badge: _notes.length,
+          alert: _inlineNote != null,
+        ),
+        () => unawaited(_onNoteTool()),
+      ),
+      (
+        AppNavItem(
+          icon: Icons.chat_bubble_outline_rounded,
+          label: l10n.chronometerToolComment,
+          enabled: !running,
+          badge: _comment == null ? 0 : 1,
+        ),
+        () => unawaited(_onCommentTool()),
       ),
       (
         AppNavItem(icon: Icons.settings_outlined, label: l10n.chronometerToolSettings, enabled: !running),
@@ -756,6 +968,15 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                         workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
                         onFix: _fixWeather,
                       ),
+                      if (_inlineNote case final note?) ...[
+                        const SizedBox(height: AppSpace.s),
+                        _NoteStrip(
+                          key: ValueKey(note.path),
+                          recorder: note.recorder,
+                          onLimit: () => unawaited(_stopInlineNote(reachedLimit: true)),
+                          onInterrupted: () => unawaited(_stopInlineNote()),
+                        ),
+                      ],
                       const SizedBox(height: AppSpace.s),
                       ConstrainedBox(
                         constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.30),
@@ -902,6 +1123,90 @@ class _WeatherRow extends StatelessWidget {
           border: Border.all(color: colors.outline),
         ),
         child: row,
+      ),
+    );
+  }
+}
+
+/// La franja roja de la nota que se graba con el reloj corriendo (maqueta 2, cuadros 2 y 8): el punto, «Grabando nota · 0:14»
+/// y el nivel de la voz. Lleva su propio reloj; al tope de 10 minutos, o si el sistema corta (una llamada), avisa.
+class _NoteStrip extends StatefulWidget {
+  const _NoteStrip({super.key, required this.recorder, required this.onLimit, required this.onInterrupted});
+
+  final VoiceRecorder recorder;
+  final VoidCallback onLimit;
+  final VoidCallback onInterrupted;
+
+  @override
+  State<_NoteStrip> createState() => _NoteStripState();
+}
+
+class _NoteStripState extends State<_NoteStrip> {
+  static const _tick = Duration(milliseconds: 200);
+
+  Duration _elapsed = Duration.zero;
+  List<double> _levels = const [];
+  Timer? _ticker;
+  StreamSubscription<double>? _levelsSub;
+  StreamSubscription<void>? _interruptionsSub;
+  bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _ticker = Timer.periodic(_tick, (timer) {
+      if (!mounted) return;
+      setState(() => _elapsed = _tick * timer.tick);
+      if (_elapsed >= AppDuration.voiceNoteMax && !_done) {
+        _done = true;
+        widget.onLimit();
+      }
+    });
+    _levelsSub = widget.recorder.levels().listen((level) {
+      if (!mounted) return;
+      final kept = _levels.length >= 8 ? _levels.sublist(_levels.length - 7) : _levels;
+      setState(() => _levels = [...kept, level]);
+    });
+    _interruptionsSub = widget.recorder.interruptions().listen((_) {
+      if (_done) return;
+      _done = true;
+      widget.onInterrupted();
+    });
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    unawaited(_levelsSub?.cancel());
+    unawaited(_interruptionsSub?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final seconds = _elapsed.inSeconds;
+    final time = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
+      decoration: BoxDecoration(color: colors.errorContainer, borderRadius: BorderRadius.circular(AppRadius.field)),
+      child: Row(
+        children: [
+          Container(
+            width: AppSpace.s,
+            height: AppSpace.s,
+            decoration: BoxDecoration(color: colors.error, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: AppSpace.s),
+          Expanded(
+            child: Text(
+              l10n.chronoNoteRecording(time),
+              style: AppText.small.copyWith(color: colors.error, fontWeight: FontWeight.w700),
+            ),
+          ),
+          AppLevelMeter(levels: _levels, bars: 8),
+        ],
       ),
     );
   }

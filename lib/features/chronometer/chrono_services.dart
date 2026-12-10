@@ -103,12 +103,14 @@ final screenAwakeProvider = Provider<ScreenAwake>((ref) => WakelockScreenAwake()
 /// teléfono no lo ve ni lo reemplaza. [owner] repite la cuenta como resguardo.
 class ChronoDraft {
   const ChronoDraft({
-    required this.snapshot,
+    this.snapshot,
     required this.horses,
     required this.surface,
     required this.raceColor,
     required this.owner,
     this.weather,
+    this.notes = const [],
+    this.comment,
   });
 
   /// Lee el borrador guardado; si está dañado, null (no se ofrece algo que no se puede retomar).
@@ -117,19 +119,25 @@ class ChronoDraft {
     try {
       final json = jsonDecode(text) as Map<String, dynamic>;
       return ChronoDraft(
-        snapshot: ChronoSnapshot.fromJson(json['snapshot'] as Map<String, dynamic>),
+        snapshot: switch (json['snapshot']) {
+          final Map<String, dynamic> snapshot => ChronoSnapshot.fromJson(snapshot),
+          _ => null,
+        },
         horses: [for (final id in json['horses'] as List? ?? const []) '$id'],
         surface: WorkoutSurface.parse(json['surface']),
         raceColor: (json['raceColor'] as num?)?.toInt() ?? ChronometerPreferences.defaultInk,
         owner: json['owner'] as String?,
         weather: (json['weather'] as Map?)?.cast<String, Object?>(),
+        notes: [for (final note in json['notes'] as List? ?? const []) '$note'],
+        comment: ChronoComment.tryParse(json['comment']),
       );
     } on Object {
       return null;
     }
   }
 
-  final ChronoSnapshot snapshot;
+  /// Null si el reloj no ha arrancado: el borrador guarda solo las notas y el comentario.
+  final ChronoSnapshot? snapshot;
   final List<String> horses;
   final WorkoutSurface surface;
   final int raceColor;
@@ -138,12 +146,35 @@ class ChronoDraft {
   /// El clima del trabajo (fase 2): el del arranque, o el primero que llegó después.
   final Map<String, Object?>? weather;
 
+  /// Las notas de voz grabadas (fase 4), con su ruta relativa en la espera del cronómetro.
+  final List<String> notes;
+  final ChronoComment? comment;
+
   String encode() => jsonEncode({
-    'snapshot': snapshot.toJson(),
+    'snapshot': snapshot?.toJson(),
     'horses': horses,
     'surface': surface.code,
     'raceColor': raceColor,
     'owner': owner,
     'weather': ?weather,
+    if (notes.isNotEmpty) 'notes': notes,
+    'comment': ?comment?.toJson(),
   });
+}
+
+/// El comentario del trabajo escrito en el cronómetro (fase 4; maqueta 2, cuadro 6): va a cada trabajo al guardar.
+class ChronoComment {
+  const ChronoComment({required this.text, required this.visible});
+
+  static ChronoComment? tryParse(Object? json) {
+    if (json is! Map) return null;
+    final text = '${json['text'] ?? ''}';
+    if (text.trim().isEmpty) return null;
+    return ChronoComment(text: text, visible: json['visible'] == true);
+  }
+
+  final String text;
+  final bool visible;
+
+  Map<String, Object?> toJson() => {'text': text, 'visible': visible};
 }

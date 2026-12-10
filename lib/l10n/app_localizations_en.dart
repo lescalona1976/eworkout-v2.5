@@ -2607,4 +2607,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get permDenied => 'Denied';
+
+  @override
+  String get chronoNoteStop => 'Stop note';
+
+  @override
+  String chronoNoteRecording(String time) {
+    return 'Recording note · $time';
+  }
+
+  @override
+  String get chronoNoteKept => 'Note ready: it is saved with the workout.';
+
+  @override
+  String get chronoNoteDiscarded => 'Note discarded.';
+
+  @override
+  String get chronoNoteMicMissing => 'Microphone permission is missing.';
+
+  @override
+  String chronoCommentWith(String horses) {
+    return '$horses · saved with the workout';
+  }
+
+  @override
+  String get chronoCommentSave => 'Save comment';
+
+  @override
+  String get chronoCommentRemove => 'Remove comment';
+
+  @override
+  String get chronoCommentKept => 'Comment ready: it is saved with the workout.';
+
+  @override
+  String get chronoCommentRemoved => 'Comment removed.';
+
+  @override
+  String chronoNotesN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count notes', one: '1 note');
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoWithComment => 'with comment';
 }

@@ -773,5 +773,17 @@
   "locationAskAllow": "Allow location",
   "locationAskLater": "Not now",
   "permGranted": "Allowed",
-  "permDenied": "Denied"
+  "permDenied": "Denied",
+  "chronoNoteStop": "Stop note",
+  "chronoNoteRecording": "Recording note · {time}",
+  "chronoNoteKept": "Note ready: it is saved with the workout.",
+  "chronoNoteDiscarded": "Note discarded.",
+  "chronoNoteMicMissing": "Microphone permission is missing.",
+  "chronoCommentWith": "{horses} · saved with the workout",
+  "chronoCommentSave": "Save comment",
+  "chronoCommentRemove": "Remove comment",
+  "chronoCommentKept": "Comment ready: it is saved with the workout.",
+  "chronoCommentRemoved": "Comment removed.",
+  "chronoNotesN": "{count, plural, =1{1 note} other{{count} notes}}",
+  "chronoWithComment": "with comment"
 }

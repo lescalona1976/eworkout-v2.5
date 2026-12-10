@@ -13,7 +13,15 @@ abstract final class AppNavIcons {
 }
 
 class AppNavItem {
-  const AppNavItem({this.image, this.icon, required this.label, this.enabled = true, this.emphasized = false})
+  const AppNavItem({
+    this.image,
+    this.icon,
+    required this.label,
+    this.enabled = true,
+    this.emphasized = false,
+    this.badge = 0,
+    this.alert = false,
+  })
     : assert(image != null || icon != null, 'AppNavItem lleva imagen de Karelis o ícono');
 
   // La ruta del PNG de Karelis (`AppNavIcons`), o un ícono de Material (las herramientas del cronómetro: Cámara, Nota…).
@@ -24,6 +32,10 @@ class AppNavItem {
   final bool enabled;
   // Con la pastilla crema siempre, aunque no sea la pestaña activa: «⇇ Trabajos» en el cronómetro (maqueta v3, cuadro 3).
   final bool emphasized;
+  // Cuántas cosas lleva (las notas y el comentario del trabajo en el cronómetro, maqueta 2, cuadro 3). Con 0 no se muestra.
+  final int badge;
+  // En rojo: algo que se está grabando y se detiene con este botón («Detener nota», maqueta 2, cuadro 8).
+  final bool alert;
 }
 
 // La barra de abajo de 5 botones, como la 2.3.1 (doc 01, 7-Dic), con el dibujo de la maqueta de la entrega 2: la pastilla crema
@@ -79,7 +91,9 @@ class _NavButton extends StatelessWidget {
     final colors = context.colors;
     final enabled = onTap != null;
     final lit = active || (item.emphasized && enabled);
-    final color = !enabled ? colors.outline : (lit ? colors.primary : colors.muted);
+    final alert = item.alert && enabled;
+    final color = !enabled ? colors.outline : (alert ? colors.error : (lit ? colors.primary : colors.muted));
+    final iconColor = alert ? colors.onError : (lit ? colors.primary : colors.ink);
     return Semantics(
       container: true,
       button: true,
@@ -101,14 +115,28 @@ class _NavButton extends StatelessWidget {
               height: AppSize.navPill.height,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: lit ? colors.primaryContainer : colors.primaryContainer.withValues(alpha: 0),
+                color: alert
+                    ? colors.error
+                    : (lit ? colors.primaryContainer : colors.primaryContainer.withValues(alpha: 0)),
                 borderRadius: BorderRadius.circular(AppRadius.field),
               ),
-              child: Opacity(
-                opacity: enabled ? 1 : 0.6,
-                child: item.image != null
-                    ? AppKarelisIcon(item.image!)
-                    : Icon(item.icon, size: AppSize.iconXl, color: lit ? colors.primary : colors.ink),
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.center,
+                children: [
+                  Opacity(
+                    opacity: enabled ? 1 : 0.6,
+                    child: item.image != null
+                        ? AppKarelisIcon(item.image!)
+                        : Icon(item.icon, size: AppSize.iconXl, color: iconColor),
+                  ),
+                  if (item.badge > 0)
+                    Positioned(
+                      top: -AppSpace.xs,
+                      right: -AppSpace.xxs,
+                      child: _Badge(count: item.badge),
+                    ),
+                ],
               ),
             ),
             const SizedBox(height: AppSpace.xxs),
@@ -126,6 +154,29 @@ class _NavButton extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+// El número sobre el ícono: en el color principal, con el borde de la tarjeta (maqueta 2, `.cnt2`).
+class _Badge extends StatelessWidget {
+  const _Badge({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      constraints: const BoxConstraints(minWidth: AppSize.navBadge, minHeight: AppSize.navBadge),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colors.primary,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
+        border: Border.all(color: colors.card, width: AppSize.navBadgeRing),
+      ),
+      child: Text('$count', style: AppText.navBadge.copyWith(color: colors.onPrimary)),
     );
   }
 }

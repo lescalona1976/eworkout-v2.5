@@ -2600,4 +2600,47 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get permDenied => 'Negado';
+
+  @override
+  String get chronoNoteStop => 'Detener nota';
+
+  @override
+  String chronoNoteRecording(String time) {
+    return 'Grabando nota · $time';
+  }
+
+  @override
+  String get chronoNoteKept => 'Nota lista: se guarda con el trabajo.';
+
+  @override
+  String get chronoNoteDiscarded => 'Nota descartada.';
+
+  @override
+  String get chronoNoteMicMissing => 'Falta el permiso del micrófono.';
+
+  @override
+  String chronoCommentWith(String horses) {
+    return '$horses · se guarda con el trabajo';
+  }
+
+  @override
+  String get chronoCommentSave => 'Guardar comentario';
+
+  @override
+  String get chronoCommentRemove => 'Quitar comentario';
+
+  @override
+  String get chronoCommentKept => 'Comentario listo: se guarda con el trabajo.';
+
+  @override
+  String get chronoCommentRemoved => 'Comentario quitado.';
+
+  @override
+  String chronoNotesN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count notas', one: '1 nota');
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoWithComment => 'con comentario';
 }
