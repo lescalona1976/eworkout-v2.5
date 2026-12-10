@@ -10,6 +10,7 @@ import 'package:eworkout/features/chronometer/camera/camera_view.dart';
 import 'package:eworkout/features/chronometer/camera/chrono_camera.dart';
 import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
 import 'package:eworkout/features/chronometer/chronometer_screen.dart';
+import 'package:eworkout/features/chronometer/widgets/gesture_strip.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,11 +24,7 @@ void main() {
   final l10n = AppLocalizationsEs();
   late FakeClock clock;
 
-  Future<TestPhone> open(
-    WidgetTester tester, {
-    bool introShown = true,
-    void Function(TestPhone phone)? setUp,
-  }) async {
+  Future<TestPhone> open(WidgetTester tester, {bool introShown = true, void Function(TestPhone phone)? setUp}) async {
     clock = FakeClock();
     final user = authResultJson()['user']!;
     final phone = TestPhone(
@@ -159,11 +156,15 @@ void main() {
     await settle(tester);
     expect(phone.recorder.recording, isFalse);
     expect(find.text(l10n.chronoVideoKept), findsOneWidget);
+    // Terminado, la cámara se cierra sola y vuelve el cronómetro (Luis, 9-Dic); la sesión de audio se suelta.
+    expect(find.byType(ChronoCameraView), findsNothing);
+    expect(find.byType(AppNavBar), findsOneWidget);
+    expect(phone.sounds.calls, containsAllInOrder(['hold', 'started', 'release']));
     final media = draftOf(phone)!['media']! as List;
     expect((media.single as Map)['contentType'], 'video/mp4');
 
-    // Guardar (deslizar hacia abajo): el video sale de la espera a la cola, público, a este trabajo.
-    await tester.fling(find.byType(ChronoCameraView), const Offset(0, 400), 1500);
+    // Guardar (deslizar hacia abajo, ya en el cronómetro): el video sale de la espera a la cola, público, a este trabajo.
+    await tester.fling(find.byType(GestureStrip), const Offset(0, 400), 1500);
     await tester.pump();
     await settle(tester);
     await tester.pumpAndSettle(const Duration(seconds: 10));

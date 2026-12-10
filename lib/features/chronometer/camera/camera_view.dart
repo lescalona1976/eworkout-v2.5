@@ -382,7 +382,10 @@ class _ChronoCameraViewState extends ConsumerState<ChronoCameraView> with Widget
                     children: [
                       const AppSpinner(color: CameraOverlayColors.ink),
                       const SizedBox(width: AppSpace.s),
-                      Text(l10n.chronoVideoSaving, style: ChronoText.cameraNote.copyWith(color: CameraOverlayColors.ink)),
+                      Text(
+                        l10n.chronoVideoSaving,
+                        style: ChronoText.cameraNote.copyWith(color: CameraOverlayColors.ink),
+                      ),
                     ],
                   ),
                 ),
@@ -647,10 +650,7 @@ class _Pill extends StatelessWidget {
     behavior: HitTestBehavior.opaque,
     onTap: onTap,
     child: Container(
-      constraints: const BoxConstraints(
-        minHeight: CameraOverlaySize.pillHeight,
-        minWidth: CameraOverlaySize.pillWidth,
-      ),
+      constraints: const BoxConstraints(minHeight: CameraOverlaySize.pillHeight, minWidth: CameraOverlaySize.pillWidth),
       alignment: Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.s),
       decoration: BoxDecoration(
@@ -705,7 +705,9 @@ class _Gestures extends StatelessWidget {
             const SizedBox(width: CameraOverlaySize.tightGap),
             Text(
               label,
-              style: ChronoText.cameraGesture.copyWith(color: on ? CameraOverlayColors.ink : CameraOverlayColors.inkDim),
+              style: ChronoText.cameraGesture.copyWith(
+                color: on ? CameraOverlayColors.ink : CameraOverlayColors.inkDim,
+              ),
             ),
           ],
         ],

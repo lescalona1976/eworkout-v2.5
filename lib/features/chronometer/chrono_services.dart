@@ -21,6 +21,9 @@ abstract class ChronoSounds {
 
   /// El trabajo se detuvo, terminó o se sale: se calla el galope.
   void silence();
+
+  /// Con la cámara abierta, la sesión de audio se sostiene encendida (`true`) hasta cerrarla (`false`).
+  void hold(bool on);
   Future<void> dispose();
 }
 
@@ -37,6 +40,12 @@ class AudioChronoSounds implements ChronoSounds {
   late final Future<AudioPool> _beep;
   final _paddock = AudioPlayer();
   final _gallop = AudioPlayer();
+  // Un silencio en bucle mientras la cámara está abierta. En iOS, audioplayers apaga la sesión de audio cada vez que
+  // termina un sonido (`setActive(false)`); con ReplayKit grabando la pantalla, al volver a encenderla ya no suena nada
+  // (prueba de Luis en el iPhone 16e, 9-Dic). Con un reproductor siempre sonando, la sesión no se apaga. eAuction no lo
+  // sufre porque `volume_keys` sostiene la sesión.
+  final _hold = AudioPlayer();
+  bool _holding = false;
   Timer? _gallopTimer;
 
   @override
@@ -68,8 +77,20 @@ class AudioChronoSounds implements ChronoSounds {
   }
 
   @override
+  void hold(bool on) {
+    if (on == _holding) return;
+    _holding = on;
+    if (on) {
+      unawaited(_hold.setReleaseMode(ReleaseMode.loop).then((_) => _hold.play(AssetSource('chronometer/silence.wav'))));
+    } else {
+      unawaited(_hold.stop());
+    }
+  }
+
+  @override
   Future<void> dispose() async {
     silence();
+    await _hold.dispose();
     await _paddock.dispose();
     await _gallop.dispose();
     await (await _beep).dispose();
@@ -167,7 +188,10 @@ class ChronoDraft {
     'weather': ?weather,
     if (notes.isNotEmpty) 'notes': notes,
     'comment': ?comment?.toJson(),
-    if (media.isNotEmpty) 'media': [for (final item in media) {'path': item.path, 'contentType': item.contentType}],
+    if (media.isNotEmpty)
+      'media': [
+        for (final item in media) {'path': item.path, 'contentType': item.contentType},
+      ],
   });
 }
 

@@ -247,6 +247,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       ..removeListener(_weatherChanged)
       ..dispose();
     _ticker.dispose();
+    if (_cameraOpen) _sounds.hold(false);
     _sounds.silence();
     _soundsHold.close();
     if (_awakeOn) unawaited(_awake.disable());
@@ -393,12 +394,16 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         _sounds.silence();
         _ticker.stop();
         if (_inlineNote != null) unawaited(_stopInlineNote());
-        unawaited(_stopRecording());
+        // Terminado el trabajo, la grabación se detiene y la cámara se cierra: vuelve el cronómetro, donde se guarda
+        // deslizando hacia abajo o solo, si está encendido (Luis, 9-Dic).
+        unawaited(_closeCamera());
       case ChronometerEvent.finished:
         _sounds.silence();
         _ticker.stop();
         if (_inlineNote != null) unawaited(_stopInlineNote());
-        unawaited(_stopRecording());
+        // Terminado el trabajo, la grabación se detiene y la cámara se cierra: vuelve el cronómetro, donde se guarda
+        // deslizando hacia abajo o solo, si está encendido (Luis, 9-Dic).
+        unawaited(_closeCamera());
       case ChronometerEvent.lap:
         break;
     }
@@ -808,6 +813,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       await _store.setCameraIntroShown();
     }
     if (!mounted) return;
+    // La sesión de audio, sostenida mientras la cámara está abierta: así los sonidos siguen con ReplayKit grabando.
+    _sounds.hold(true);
     setState(() => _cameraOpen = true);
   }
 
@@ -815,6 +822,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     if (!_cameraOpen) return;
     await _stopRecording();
     if (!mounted) return;
+    _sounds.hold(false);
     setState(() => _cameraOpen = false);
   }
 

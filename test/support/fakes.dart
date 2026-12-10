@@ -263,6 +263,9 @@ class FakeChronoSounds implements ChronoSounds {
   void silence() => calls.add('silence');
 
   @override
+  void hold(bool on) => calls.add(on ? 'hold' : 'release');
+
+  @override
   Future<void> dispose() async {}
 }
 
