@@ -53,31 +53,37 @@ void main() {
     });
 
     test('el tope es 8 − startIn: la raya y 3 más, sin pasar de 8 (canAddLap)', () {
-      expect({for (final start in TrackStart.values) start: start.lapsMax}, {
-        TrackStart.wire: 3,
-        TrackStart.gateB: 8,
-        TrackStart.gateA: 8,
-        TrackStart.f6: 8,
-        TrackStart.f5: 8,
-        TrackStart.f4: 7,
-        TrackStart.f3: 6,
-        TrackStart.f2: 5,
-        TrackStart.f1: 4,
-      });
+      expect(
+        {for (final start in TrackStart.values) start: start.lapsMax},
+        {
+          TrackStart.wire: 3,
+          TrackStart.gateB: 8,
+          TrackStart.gateA: 8,
+          TrackStart.f6: 8,
+          TrackStart.f5: 8,
+          TrackStart.f4: 7,
+          TrackStart.f3: 6,
+          TrackStart.f2: 5,
+          TrackStart.f1: 4,
+        },
+      );
     });
 
     test('los furlongs que se esperan son los de getStartIn', () {
-      expect({for (final start in TrackStart.values) start: start.expectedFurlongs}, {
-        TrackStart.wire: 2,
-        TrackStart.gateB: 2,
-        TrackStart.gateA: 2,
-        TrackStart.f6: 6,
-        TrackStart.f5: 5,
-        TrackStart.f4: 4,
-        TrackStart.f3: 3,
-        TrackStart.f2: 2,
-        TrackStart.f1: 1,
-      });
+      expect(
+        {for (final start in TrackStart.values) start: start.expectedFurlongs},
+        {
+          TrackStart.wire: 2,
+          TrackStart.gateB: 2,
+          TrackStart.gateA: 2,
+          TrackStart.f6: 6,
+          TrackStart.f5: 5,
+          TrackStart.f4: 4,
+          TrackStart.f3: 3,
+          TrackStart.f2: 2,
+          TrackStart.f1: 1,
+        },
+      );
     });
 
     test('la distancia guardada es el texto de la 2.3.1', () {

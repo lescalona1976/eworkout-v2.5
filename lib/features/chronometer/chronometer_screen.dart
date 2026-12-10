@@ -70,7 +70,7 @@ class ChronometerScreen extends StatelessWidget {
 // - la pantalla encendida mientras el cronómetro está a la vista, y siempre mientras corre;
 // - con lapsos sin guardar, ☰, «Trabajos» y el botón atrás preguntan antes de salir: guardar y salir, salir sin guardar o
 //   cancelar;
-// - el trabajo a medias se guarda en el teléfono en cada lapso; si la app se cerró, al abrir se ofrece retomarlo (dentro de
+// - el trabajo a medias se guarda en el teléfono en cada lapso, uno por cuenta; si la app se cerró, al abrir se ofrece retomarlo (dentro de
 //   10 minutos), guardar lo marcado o descartarlo.
 /// El reloj del cronómetro: en la app, un `Stopwatch` que empieza en [offset] (lo que ya llevaba un trabajo que se
 /// retoma); las pruebas lo cambian por uno falso.
@@ -223,12 +223,15 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       horses: _horses,
       surface: _surface,
       raceColor: _raceColor,
-      owner: ref.read(sessionProvider).user?.id,
+      owner: _owner,
     );
-    unawaited(_store.setChronoDraftJson(draft.encode()));
+    unawaited(_store.setChronoDraftJson(_owner, draft.encode()));
   }
 
-  Future<void> _clearDraft() => _store.setChronoDraftJson(null);
+  // La cuenta que cronometra: cada una tiene su borrador.
+  String? get _owner => ref.read(sessionProvider).user?.id;
+
+  Future<void> _clearDraft() => _store.setChronoDraftJson(_owner, null);
 
   // Lo marcado se pierde: el cronómetro queda limpio, con la misma salida.
   Future<void> _discard() async {
@@ -311,9 +314,9 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   // Al abrir: si quedó un trabajo a medias de esta cuenta, se ofrece retomarlo (maqueta, cuadro 8). Pasados 10 minutos
   // solo se guarda lo marcado o se descarta; sin lapsos y pasado el plazo, no hay nada que ofrecer.
   Future<void> _offerResume() async {
-    final draft = ChronoDraft.tryParse(_store.chronoDraftJson);
+    final draft = ChronoDraft.tryParse(_store.chronoDraftJson(_owner));
     if (draft == null || _chrono.phase != ChronometerPhase.ready) return;
-    if (draft.owner != ref.read(sessionProvider).user?.id) return;
+    if (draft.owner != _owner) return;
     final snapshot = draft.snapshot;
     final laps = snapshot.totalsMs.length;
     final late = DateTime.now().difference(snapshot.startedAt) > ChronometerController.resumeWindow;

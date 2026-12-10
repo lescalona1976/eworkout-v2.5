@@ -57,11 +57,7 @@ class GestureStrip extends StatelessWidget {
       ChronometerPhase.ready => [(ChronoGesture.tap, l10n.chronoGestureStart, l10n.chronoGestureTap)],
       ChronometerPhase.running => [
         if (!isFull) (ChronoGesture.tap, l10n.chronoGestureLap, l10n.chronoGestureTap),
-        (
-          ChronoGesture.swipeUp,
-          autosave ? l10n.chronoGestureSave : l10n.chronoGestureStop,
-          l10n.chronoGestureSwipeUp,
-        ),
+        (ChronoGesture.swipeUp, autosave ? l10n.chronoGestureSave : l10n.chronoGestureStop, l10n.chronoGestureSwipeUp),
       ],
       ChronometerPhase.stopped => [(ChronoGesture.swipeDown, l10n.chronoGestureSave, l10n.chronoGestureSwipeDown)],
       ChronometerPhase.finished => <(ChronoGesture, String, String)>[],

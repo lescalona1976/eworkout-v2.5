@@ -99,8 +99,8 @@ final chronoSoundsProvider = Provider.autoDispose<ChronoSounds>((ref) {
 final screenAwakeProvider = Provider<ScreenAwake>((ref) => WakelockScreenAwake());
 
 /// El trabajo a medias, guardado en el teléfono para retomarlo si el sistema cerró la app (maqueta del cronómetro, cuadro 8;
-/// doc 01, 9-Dic, punto 5): la foto del reloj y lo elegido para el trabajo. [owner] es la cuenta que cronometraba: con otra
-/// cuenta no se ofrece, y queda guardado para su dueño.
+/// doc 01, 9-Dic, punto 5): la foto del reloj y lo elegido para el trabajo. Hay uno por cuenta (Luis, 9-Dic): otra cuenta en el
+/// teléfono no lo ve ni lo reemplaza. [owner] repite la cuenta como resguardo.
 class ChronoDraft {
   const ChronoDraft({
     required this.snapshot,

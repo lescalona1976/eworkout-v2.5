@@ -8,7 +8,6 @@ import 'package:eworkout/features/chronometer/chronometer_screen.dart';
 import 'package:eworkout/features/chronometer/widgets/gesture_strip.dart';
 import 'package:eworkout/features/chronometer/widgets/laps_table.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';
@@ -73,7 +72,7 @@ void main() {
       (await tester.runAsync(() => phone.database.select(phone.database.workoutTable).get()))!.length;
 
   Map<String, Object?>? draftOf(TestPhone phone) {
-    final text = phone.preferences.chronoDraftJson;
+    final text = phone.preferences.chronoDraftJson('user-1');
     return text == null ? null : jsonDecode(text) as Map<String, Object?>;
   }
 
@@ -170,7 +169,7 @@ void main() {
     final phone = await open(
       tester,
       preferences: {
-        'ew2_chronoDraft': draft(ago: const Duration(minutes: 1), totals: [12000, 24000]),
+        'ew2_chronoDraft_user-1': draft(ago: const Duration(minutes: 1), totals: [12000, 24000]),
       },
     );
     await settle(tester, 5);
@@ -200,7 +199,7 @@ void main() {
     final phone = await open(
       tester,
       preferences: {
-        'ew2_chronoDraft': draft(ago: const Duration(minutes: 30), totals: [12000, 24000, 36000, 48000, 60000]),
+        'ew2_chronoDraft_user-1': draft(ago: const Duration(minutes: 30), totals: [12000, 24000, 36000, 48000, 60000]),
       },
     );
     await settle(tester, 5);
@@ -215,11 +214,11 @@ void main() {
     expect(find.text('0:00.00'), findsOneWidget);
   });
 
-  testWidgets('«Descartar» borra el borrador; el de otra cuenta no se ofrece y se conserva', (tester) async {
-    var phone = await open(
+  testWidgets('«Descartar» borra el borrador', (tester) async {
+    final phone = await open(
       tester,
       preferences: {
-        'ew2_chronoDraft': draft(ago: const Duration(minutes: 2), totals: [12000]),
+        'ew2_chronoDraft_user-1': draft(ago: const Duration(minutes: 2), totals: [12000]),
       },
     );
     await settle(tester, 5);
@@ -228,17 +227,17 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 10));
     expect(draftOf(phone), isNull);
     expect(await savedCount(tester, phone), 0);
+  });
 
-    await tester.pumpWidget(const SizedBox());
-    phone = await open(
-      tester,
-      preferences: {
-        'ew2_chronoDraft': draft(ago: const Duration(minutes: 2), totals: [12000], owner: 'user-2'),
-      },
-    );
+  testWidgets('uno por cuenta: el de otra cuenta no se ofrece ni se reemplaza al cronometrar', (tester) async {
+    final other = draft(ago: const Duration(minutes: 2), totals: [12000], owner: 'user-2');
+    final phone = await open(tester, preferences: {'ew2_chronoDraft_user-2': other});
     await settle(tester, 5);
     await tester.pumpAndSettle();
     expect(find.text(l10n.chronoResumeTitle), findsNothing);
+
+    await laps(tester, 1);
     expect(draftOf(phone), isNotNull);
+    expect(phone.preferences.chronoDraftJson('user-2'), other);
   });
 }

@@ -73,12 +73,13 @@ void main() {
     await tester.pump();
   }
 
-  Future<List<Map<String, Object?>>> rows(WidgetTester tester, TestPhone phone) async =>
-      (await tester.runAsync(() async => [
-        for (final row in await phone.database.select(phone.database.workoutTable).get()) row.toJson(),
-      ]))!;
+  Future<List<Map<String, Object?>>> rows(WidgetTester tester, TestPhone phone) async => (await tester.runAsync(
+    () async => [for (final row in await phone.database.select(phone.database.workoutTable).get()) row.toJson()],
+  ))!;
 
-  testWidgets('dos caballos: un trabajo por caballo, con la misma sesión, y el cronómetro queda limpio', (tester) async {
+  testWidgets('dos caballos: un trabajo por caballo, con la misma sesión, y el cronómetro queda limpio', (
+    tester,
+  ) async {
     final phone = await open(tester);
     expect(find.text(l10n.workoutNoHorse), findsOneWidget);
 
