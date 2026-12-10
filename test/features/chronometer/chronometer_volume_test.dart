@@ -6,8 +6,10 @@ import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_nav_bar.dart';
 import 'package:eworkout/features/chronometer/chronometer_screen.dart';
 import 'package:eworkout/features/chronometer/widgets/laps_table.dart';
+import 'package:eworkout/features/more/chronometer_preferences.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:volume_keys/volume_keys.dart';
@@ -56,6 +58,14 @@ void main() {
     // El flujo entrega la pulsación en una microtarea: un cuadro la recibe y el siguiente la pinta.
     await tester.pump();
     await tester.pump();
+  }
+
+  // Al final: el aviso de guardado y la sincronía al volver dejan relojes y trabajo pendiente; se dejan terminar.
+  Future<void> drain(WidgetTester tester) async {
+    for (var i = 0; i < 3; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pump(const Duration(seconds: 10));
+    }
   }
 
   Future<void> settle(WidgetTester tester, [int steps = 20]) async {
@@ -154,5 +164,58 @@ void main() {
     await tester.pumpAndSettle();
     await press(tester, phone, VolumeKey.up);
     expect(phone.sounds.calls, isNot(contains('started')));
+  });
+
+  // 360 (10-Dic): lo que el trabajo con los botones toca alrededor.
+
+  testWidgets('guardado sin preguntar, queda limpio y vuelve a escuchar para el siguiente', (tester) async {
+    final phone = await open(tester);
+    await pastSettle(tester);
+    // Salida 5F: arranca y marca hasta la raya (5 lapsos); bajar marca el sexto y detiene; bajar otra vez guarda.
+    await press(tester, phone, VolumeKey.up);
+    for (var lap = 0; lap < 5; lap++) {
+      clock.advance(12000);
+      await press(tester, phone, VolumeKey.up);
+    }
+    clock.advance(12000);
+    await press(tester, phone, VolumeKey.down);
+    await press(tester, phone, VolumeKey.down);
+    await settle(tester, 40);
+    expect(find.text(l10n.chronoDistanceTitle), findsNothing);
+    expect(find.text('0:00.00'), findsOneWidget, reason: 'limpio para el siguiente');
+    expect(phone.volume.hasListener, isTrue, reason: 'vuelve a escuchar');
+
+    // Y el primer segundo del siguiente tampoco cuenta.
+    await press(tester, phone, VolumeKey.up);
+    expect(find.text('0:00.00'), findsOneWidget);
+    await drain(tester);
+  });
+
+  testWidgets('en segundo plano no escucha; al volver, sí', (tester) async {
+    final phone = await open(tester);
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+    expect(phone.volume.hasListener, isFalse);
+    for (final state in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump();
+    expect(phone.volume.hasListener, isTrue);
+    await drain(tester);
+  });
+
+  testWidgets('apagar la preferencia con el cronómetro abierto deja de escuchar al instante', (tester) async {
+    final phone = await open(tester);
+    expect(phone.volume.hasListener, isTrue);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ChronometerHomeScreen)));
+    final prefs = container.read(chronometerPreferencesProvider);
+    await tester.runAsync(
+      () => container.read(chronometerPreferencesProvider.notifier).change(prefs.copyWith(useVolumeButtons: false)),
+    );
+    await tester.pump();
+    expect(phone.volume.hasListener, isFalse);
+    expect(find.text(l10n.chronoGestureVolumeUp), findsNothing);
   });
 }
