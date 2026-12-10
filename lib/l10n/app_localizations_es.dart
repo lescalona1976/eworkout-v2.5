@@ -2643,4 +2643,88 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chronoWithComment => 'con comentario';
+
+  @override
+  String chronoMediaN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos y videos',
+      one: '1 foto o video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoRecordStop => 'Detener la grabación';
+
+  @override
+  String get chronoCameraClose => 'Cerrar la cámara';
+
+  @override
+  String get chronoRecord => 'Grabar video';
+
+  @override
+  String get chronoCameraPhoto => 'Tomar foto';
+
+  @override
+  String get chronoRecordAudioOn => 'Video con sonido';
+
+  @override
+  String get chronoRecordAudioOff => 'Video sin sonido';
+
+  @override
+  String get chronoZoomPrecise => 'Preciso';
+
+  @override
+  String get chronoZoomPowerful => 'Potente';
+
+  @override
+  String get chronoVideoSaving => 'Guardando el video…';
+
+  @override
+  String get chronoCameraIntroTitle => 'Usar la cámara';
+
+  @override
+  String get chronoCameraIntroBody =>
+      'Para fotografiar y filmar el trabajo con el cronómetro encima. A continuación el teléfono te pedirá permiso para usar la cámara.';
+
+  @override
+  String get chronoCameraContinue => 'Continuar';
+
+  @override
+  String get chronoCameraUnavailable => 'No se pudo abrir la cámara.';
+
+  @override
+  String get chronoCameraDeniedTitle => 'Sin acceso a la cámara';
+
+  @override
+  String get chronoCameraDeniedBody =>
+      'Para usarla, permite la cámara a Equitime Chronometer en los ajustes del teléfono.';
+
+  @override
+  String get chronoCameraOpenSettings => 'Abrir ajustes';
+
+  @override
+  String get chronoRecordDeclined => 'No se grabó: no se aceptó el permiso para grabar la pantalla.';
+
+  @override
+  String get chronoRecordFailed => 'No se pudo grabar la pantalla.';
+
+  @override
+  String get chronoVideoFailed => 'No se pudo guardar el video.';
+
+  @override
+  String get chronoPhotoFailed => 'No se pudo tomar la foto.';
+
+  @override
+  String get chronoPhotoKept => 'Foto lista: se guarda con el trabajo.';
+
+  @override
+  String get chronoVideoKept => 'Video listo: se guarda con el trabajo.';
+
+  @override
+  String chronoCameraCaption(String horse, String start) {
+    return '$horse · $start';
+  }
 }

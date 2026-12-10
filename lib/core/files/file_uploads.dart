@@ -221,12 +221,56 @@ class FileUploads {
   static const chronoFolder = 'cronometro';
 
   // Pasa la nota recién grabada a la espera del cronómetro. Devuelve su ruta relativa.
-  Future<String> holdChronoNote(String recorded) async {
-    final relative = '$chronoFolder/${_newId()}.m4a';
+  Future<String> holdChronoNote(String recorded) => holdChronoFile(recorded, extension: 'm4a', move: true);
+
+  // Un archivo del cronómetro a la espera (la nota, la foto de la cámara; fase 5): se mueve si ya es de la app, si no se copia.
+  Future<String> holdChronoFile(String source, {required String extension, bool move = false}) async {
+    final relative = '$chronoFolder/${_newId()}.$extension';
     final target = File(await _absolute(relative));
     await target.parent.create(recursive: true);
-    await File(recorded).rename(target.path);
+    if (move) {
+      await File(source).rename(target.path);
+    } else {
+      await File(source).copy(target.path);
+    }
     return relative;
+  }
+
+  // La carpeta de la espera, completa: el video de la cámara se graba directo ahí. [chronoRelative] da la ruta que se guarda.
+  Future<Directory> chronoDirectory() async {
+    final dir = Directory(await _absolute(chronoFolder));
+    await dir.create(recursive: true);
+    return dir;
+  }
+
+  String chronoRelative(String fileName) => '$chronoFolder/$fileName';
+
+  // Al guardar (fase 5): cada foto y video del cronómetro va a la cola de cada trabajo de la sesión, públicos como en la
+  // 2.3.1 (inventario 02: fotos y videos `public`). Después se borran de la espera.
+  Future<int> queueChronoMedia({
+    required String idUser,
+    required List<String> idWorkouts,
+    required List<({String path, String contentType})> media,
+  }) async {
+    var queued = 0;
+    for (final item in media) {
+      final held = File(await _absolute(item.path));
+      if (!await held.exists() || await held.length() == 0) continue;
+      final extension = item.path.substring(item.path.lastIndexOf('.') + 1);
+      for (final idWorkout in idWorkouts) {
+        await addFile(
+          idUser: idUser,
+          idWorkout: idWorkout,
+          source: held,
+          contentType: item.contentType,
+          extension: extension,
+          audience: 'public',
+        );
+      }
+      await held.delete();
+      queued++;
+    }
+    return queued;
   }
 
   // Al guardar: cada nota va a la cola de cada trabajo de la sesión, como «durante» (la 2.3.1 las guardaba como `team`; el
@@ -257,9 +301,9 @@ class FileUploads {
     return queued;
   }
 
-  // Descartar el trabajo: sus notas se borran.
-  Future<void> dropChronoNotes(List<String> notes) async {
-    for (final relative in notes) {
+  // Descartar el trabajo: sus notas, fotos y videos se borran.
+  Future<void> dropChronoFiles(List<String> files) async {
+    for (final relative in files) {
       final held = File(await _absolute(relative));
       if (await held.exists()) await held.delete();
     }

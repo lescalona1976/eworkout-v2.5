@@ -12,6 +12,8 @@ import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
 import 'package:eworkout/core/storage/preferences.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
+import 'package:eworkout/features/chronometer/camera/chrono_camera.dart';
+import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
 import 'package:eworkout/features/chronometer/chrono_services.dart';
 import 'package:eworkout/features/chronometer/chrono_weather.dart';
 import 'package:flutter/material.dart';
@@ -52,6 +54,8 @@ class TestPhone {
   final FakeChronoSounds sounds = FakeChronoSounds();
   final FakeScreenAwake awake = FakeScreenAwake();
   final FakeChronoLocation location = FakeChronoLocation();
+  final FakeChronoCamera camera = FakeChronoCamera();
+  final FakeScreenRecorder recorder = FakeScreenRecorder();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
   late AppPreferences preferences;
 
@@ -73,6 +77,9 @@ class TestPhone {
       chronoSoundsProvider.overrideWith((ref) => sounds),
       screenAwakeProvider.overrideWithValue(awake),
       chronoLocationProvider.overrideWithValue(location),
+      // Ni cámara ni grabación de pantalla: los dobles.
+      chronoCameraProvider.overrideWithValue(() => camera),
+      screenRecorderProvider.overrideWithValue(recorder),
       // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
       documentsDirectoryProvider.overrideWithValue(() async => documents),
       routerProvider.overrideWith((ref) {

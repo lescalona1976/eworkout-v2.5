@@ -111,6 +111,7 @@ class ChronoDraft {
     this.weather,
     this.notes = const [],
     this.comment,
+    this.media = const [],
   });
 
   /// Lee el borrador guardado; si está dañado, null (no se ofrece algo que no se puede retomar).
@@ -130,6 +131,10 @@ class ChronoDraft {
         weather: (json['weather'] as Map?)?.cast<String, Object?>(),
         notes: [for (final note in json['notes'] as List? ?? const []) '$note'],
         comment: ChronoComment.tryParse(json['comment']),
+        media: [
+          for (final item in json['media'] as List? ?? const [])
+            if (item is Map) (path: '${item['path']}', contentType: '${item['contentType']}'),
+        ],
       );
     } on Object {
       return null;
@@ -150,6 +155,9 @@ class ChronoDraft {
   final List<String> notes;
   final ChronoComment? comment;
 
+  /// Las fotos y los videos de la cámara (fase 5), con su ruta relativa en la espera del cronómetro.
+  final List<({String path, String contentType})> media;
+
   String encode() => jsonEncode({
     'snapshot': snapshot?.toJson(),
     'horses': horses,
@@ -159,6 +167,7 @@ class ChronoDraft {
     'weather': ?weather,
     if (notes.isNotEmpty) 'notes': notes,
     'comment': ?comment?.toJson(),
+    if (media.isNotEmpty) 'media': [for (final item in media) {'path': item.path, 'contentType': item.contentType}],
   });
 }
 

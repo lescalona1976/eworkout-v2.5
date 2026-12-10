@@ -1,0 +1,212 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:eworkout/core/db/app_database.dart';
+import 'package:eworkout/core/storage/secure_store.dart';
+import 'package:eworkout/design/tokens.dart';
+import 'package:eworkout/design/widgets/app_button.dart';
+import 'package:eworkout/design/widgets/app_nav_bar.dart';
+import 'package:eworkout/features/chronometer/camera/camera_view.dart';
+import 'package:eworkout/features/chronometer/camera/chrono_camera.dart';
+import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
+import 'package:eworkout/features/chronometer/chronometer_screen.dart';
+import 'package:eworkout/l10n/app_localizations_es.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/app_harness.dart';
+import '../../support/fakes.dart';
+import 'chronometer_controller_test.dart' show FakeClock;
+
+// La fase 5 del cronómetro (maqueta 2, cuadros 4 y 5): la cámara de eAuction 2.0, su hoja de la primera vez, la foto, grabar
+// la pantalla al arrancar con la cámara abierta, el video con el trabajo (público, como la 2.3.1), sin permiso y atrás.
+void main() {
+  final l10n = AppLocalizationsEs();
+  late FakeClock clock;
+
+  Future<TestPhone> open(
+    WidgetTester tester, {
+    bool introShown = true,
+    void Function(TestPhone phone)? setUp,
+  }) async {
+    clock = FakeClock();
+    final user = authResultJson()['user']!;
+    final phone = TestPhone(
+      secure: {SecureStore.refreshTokenKey: 'refresh-token-0123456789', SecureStore.userKey: jsonEncode(user)},
+    );
+    phone.api.on('POST /auth/refresh', [FakeReply(200, authResultJson())]);
+    setUp?.call(phone);
+    await phone.pump(
+      tester,
+      preferenceValues: {'ew2_onboarding': false, if (introShown) 'ew2_cameraIntroShown': true},
+      extraOverrides: [chronoClockProvider.overrideWithValue((offset) => clock = FakeClock(offset))],
+    );
+    await tester.pump(AppDuration.splashMinimum);
+    await tester.pumpAndSettle();
+    return phone;
+  }
+
+  // Mover archivos y escribir en drift es real: necesita vueltas fuera del reloj falso.
+  Future<void> settle(WidgetTester tester, [int steps = 20]) async {
+    for (var i = 0; i < steps; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await tester.pump();
+    }
+  }
+
+  Future<void> openCamera(WidgetTester tester) async {
+    await tester.tap(find.descendant(of: find.byType(AppNavBar), matching: find.text(l10n.chronometerToolCamera)));
+    await tester.pumpAndSettle();
+    await settle(tester, 5);
+  }
+
+  Finder button(String label) => find.bySemanticsLabel(label);
+
+  Future<void> tapPreview(WidgetTester tester) async {
+    await tester.tap(find.byKey(FakeChronoCamera.previewKey), warnIfMissed: false);
+    await tester.pump();
+  }
+
+  Map<String, Object?>? draftOf(TestPhone phone) {
+    final text = phone.preferences.chronoDraftJson('user-1');
+    return text == null ? null : jsonDecode(text) as Map<String, Object?>;
+  }
+
+  Future<List<FileUploadRow>> queued(WidgetTester tester, TestPhone phone) async =>
+      (await tester.runAsync(() => phone.database.select(phone.database.fileUploadTable).get()))!;
+
+  Future<List<WorkoutRow>> saved(WidgetTester tester, TestPhone phone) async =>
+      (await tester.runAsync(() => phone.database.select(phone.database.workoutTable).get()))!;
+
+  // El aviso corto se va solo.
+  Future<void> hideToast(WidgetTester tester) async {
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pump();
+  }
+
+  testWidgets('la primera vez, la hoja dice para qué es; después abre directo, sin la barra de abajo', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final phone = await open(tester, introShown: false);
+    await openCamera(tester);
+    expect(find.text(l10n.chronoCameraIntroTitle), findsOneWidget);
+    expect(phone.camera.opened, isFalse);
+    await tester.tap(find.widgetWithText(AppButton, l10n.chronoCameraContinue));
+    await tester.pumpAndSettle();
+    await settle(tester, 5);
+    expect(find.byType(ChronoCameraView), findsOneWidget);
+    expect(phone.camera.opened, isTrue);
+    expect(find.byType(AppNavBar), findsNothing);
+    expect(phone.preferences.cameraIntroShown, isTrue);
+
+    await tester.tap(button(l10n.chronoCameraClose).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(ChronoCameraView), findsNothing);
+    expect(find.byType(AppNavBar), findsOneWidget);
+    expect(phone.camera.closed, isTrue);
+
+    // La segunda vez, sin hoja.
+    await openCamera(tester);
+    expect(find.text(l10n.chronoCameraIntroTitle), findsNothing);
+    expect(find.byType(ChronoCameraView), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('la foto queda con el trabajo: aviso, borrador e insignia en Cámara', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final phone = await open(tester);
+    await openCamera(tester);
+    await tester.tap(button(l10n.chronoCameraPhoto));
+    await tester.pump();
+    await settle(tester);
+    expect(find.text(l10n.chronoPhotoKept), findsOneWidget);
+    final media = draftOf(phone)!['media']! as List;
+    expect(media, hasLength(1));
+    final item = media.single as Map<String, Object?>;
+    expect(item['contentType'], 'image/jpeg');
+    expect(File('${phone.documents.path}/${item['path']}').existsSync(), isTrue);
+    // Todavía no hay trabajo: nada en la cola.
+    expect(await queued(tester, phone), isEmpty);
+
+    await hideToast(tester);
+    await tester.tap(button(l10n.chronoCameraClose).first);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(AppNavBar), matching: find.text('1')), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('arrancar con la cámara abierta graba la pantalla; detener la detiene y el video va público al trabajo', (
+    tester,
+  ) async {
+    final phone = await open(tester);
+    await openCamera(tester);
+    // Arranca: el reloj corre y la grabación empieza sola, en 1080p como mucho y en píxeles pares.
+    await tapPreview(tester);
+    await settle(tester, 5);
+    expect(phone.recorder.starts, hasLength(1));
+    final start = phone.recorder.starts.single;
+    expect(start.audio, isFalse);
+    expect(start.height, 1920);
+    expect(start.width.isEven, isTrue);
+    expect(start.folder, '${phone.documents.path}/cronometro');
+
+    for (var i = 0; i < 4; i++) {
+      clock.advance(12000);
+      await tapPreview(tester);
+    }
+    // Detener (deslizar hacia arriba) detiene la grabación.
+    clock.advance(12000);
+    await tester.fling(find.byType(ChronoCameraView), const Offset(0, -400), 1500);
+    await tester.pump();
+    await settle(tester);
+    expect(phone.recorder.recording, isFalse);
+    expect(find.text(l10n.chronoVideoKept), findsOneWidget);
+    final media = draftOf(phone)!['media']! as List;
+    expect((media.single as Map)['contentType'], 'video/mp4');
+
+    // Guardar (deslizar hacia abajo): el video sale de la espera a la cola, público, a este trabajo.
+    await tester.fling(find.byType(ChronoCameraView), const Offset(0, 400), 1500);
+    await tester.pump();
+    await settle(tester);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+    final workout = (await saved(tester, phone)).single;
+    final row = (await queued(tester, phone)).single;
+    expect(row.target, workout.id);
+    expect(row.contentType, 'video/mp4');
+    expect(row.audience, 'public');
+    expect(File('${phone.documents.path}/${row.path}').existsSync(), isTrue);
+    expect(Directory('${phone.documents.path}/cronometro').listSync(), isEmpty);
+    expect(draftOf(phone), isNull);
+  });
+
+  testWidgets('si no se acepta grabar la pantalla, el reloj sigue y se avisa', (tester) async {
+    final phone = await open(tester, setUp: (phone) => phone.recorder.problem = ScreenRecordProblem.declined);
+    await openCamera(tester);
+    await tapPreview(tester);
+    await settle(tester, 5);
+    expect(find.text(l10n.chronoRecordDeclined), findsOneWidget);
+    expect(phone.recorder.starts, isEmpty);
+    // El cronómetro corre igual.
+    expect(phone.sounds.calls, contains(startsWith('started')));
+  });
+
+  testWidgets('sin permiso de cámara, la hoja ofrece los ajustes y la cámara se cierra', (tester) async {
+    await open(tester, setUp: (phone) => phone.camera.problem = ChronoCameraProblem.denied);
+    await openCamera(tester);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.chronoCameraDeniedTitle), findsOneWidget);
+    expect(find.widgetWithText(AppButton, l10n.chronoCameraOpenSettings), findsOneWidget);
+    await tester.tap(find.widgetWithText(AppButton, l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChronoCameraView), findsNothing);
+    expect(find.byType(AppNavBar), findsOneWidget);
+  });
+
+  testWidgets('atrás cierra la cámara antes que nada', (tester) async {
+    await open(tester);
+    await openCamera(tester);
+    expect(find.byType(ChronoCameraView), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(ChronoCameraView), findsNothing);
+    expect(find.byType(ChronometerHomeScreen), findsOneWidget);
+  });
+}

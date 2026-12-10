@@ -3,9 +3,14 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Face ID o la huella para abrir la sesión guardada (local_auth, como eAuction). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
-    <!-- Grabar la nota de voz del trabajo (paquete record), como eAuction 2.0. La cámara y las fotos usan el selector del
-         sistema y no piden permiso. -->
+    <!-- Grabar la nota de voz del trabajo (paquete record), como eAuction 2.0. La galería toma fotos y videos con el
+         selector del sistema; la cámara del cronómetro sí pide permiso (abajo). -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- La cámara del cronómetro (fase 5), como eAuction 2.0: la vista, la foto y el video. Grabar la pantalla usa el servicio
+         de MediaProjection del paquete ed_screen_recorder, que corre en primer plano mientras graba. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
     <!-- La ubicación aproximada, solo mientras se cronometra: el clima de la pista (GET /v2/weather). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application

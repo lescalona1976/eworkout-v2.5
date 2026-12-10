@@ -1,0 +1,35 @@
+// Copia local de ed_screen_recorder (abandonado en pub.dev), traída de eWorkout 2.0 el 13-Nov-2026 (doc 01, cronómetro,
+// punto 13). Al día con la app 2.0: el AGP lo pone la app (settings.gradle.kts), SDK 36, Java 17 y sin `buildscript`.
+// Se quitaron la desugarización y commons-lang3, que el código no usa. El 2-Dic-2026 (Luis) también salió HBRecorder 3.0.9 de JitPack:
+// el plugin trae su propia copia del grabador y no importa `com.hbisoft`, y la librería solo agregaba al manifiesto
+// FOREGROUND_SERVICE_MICROPHONE, un servicio y un receptor que nunca se usan. Con ella se fue el repositorio de JitPack. Lo que el
+// código usa de AndroidX (core y annotation) le llegaba por la `appcompat` de HBRecorder: ahora va declarado abajo.
+group 'com.ed_screen_recorder.ed_screen_recorder'
+version '1.0'
+
+apply plugin: 'com.android.library'
+
+android {
+    namespace 'com.ed_screen_recorder.ed_screen_recorder'
+    compileSdk 36
+
+    defaultConfig {
+        minSdk 24
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        disable 'InvalidPackage'
+    }
+}
+
+dependencies {
+    // ActivityCompat, ContextCompat, NotificationCompat y las anotaciones. Versiones que ya usan otros paquetes de la app: Gradle
+    // resuelve la más alta de todo el árbol, así que la versión final no cambia.
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.annotation:annotation:1.9.1'
+}

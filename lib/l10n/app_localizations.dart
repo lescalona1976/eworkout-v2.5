@@ -4615,6 +4615,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'con comentario'**
   String get chronoWithComment;
+
+  /// No description provided for @chronoMediaN.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 foto o video} other{{count} fotos y videos}}'**
+  String chronoMediaN(int count);
+
+  /// No description provided for @chronoRecordStop.
+  ///
+  /// In es, this message translates to:
+  /// **'Detener la grabación'**
+  String get chronoRecordStop;
+
+  /// No description provided for @chronoCameraClose.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar la cámara'**
+  String get chronoCameraClose;
+
+  /// No description provided for @chronoRecord.
+  ///
+  /// In es, this message translates to:
+  /// **'Grabar video'**
+  String get chronoRecord;
+
+  /// No description provided for @chronoCameraPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get chronoCameraPhoto;
+
+  /// No description provided for @chronoRecordAudioOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Video con sonido'**
+  String get chronoRecordAudioOn;
+
+  /// No description provided for @chronoRecordAudioOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Video sin sonido'**
+  String get chronoRecordAudioOff;
+
+  /// No description provided for @chronoZoomPrecise.
+  ///
+  /// In es, this message translates to:
+  /// **'Preciso'**
+  String get chronoZoomPrecise;
+
+  /// No description provided for @chronoZoomPowerful.
+  ///
+  /// In es, this message translates to:
+  /// **'Potente'**
+  String get chronoZoomPowerful;
+
+  /// No description provided for @chronoVideoSaving.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardando el video…'**
+  String get chronoVideoSaving;
+
+  /// No description provided for @chronoCameraIntroTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar la cámara'**
+  String get chronoCameraIntroTitle;
+
+  /// No description provided for @chronoCameraIntroBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Para fotografiar y filmar el trabajo con el cronómetro encima. A continuación el teléfono te pedirá permiso para usar la cámara.'**
+  String get chronoCameraIntroBody;
+
+  /// No description provided for @chronoCameraContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get chronoCameraContinue;
+
+  /// No description provided for @chronoCameraUnavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la cámara.'**
+  String get chronoCameraUnavailable;
+
+  /// No description provided for @chronoCameraDeniedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin acceso a la cámara'**
+  String get chronoCameraDeniedTitle;
+
+  /// No description provided for @chronoCameraDeniedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Para usarla, permite la cámara a Equitime Chronometer en los ajustes del teléfono.'**
+  String get chronoCameraDeniedBody;
+
+  /// No description provided for @chronoCameraOpenSettings.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir ajustes'**
+  String get chronoCameraOpenSettings;
+
+  /// No description provided for @chronoRecordDeclined.
+  ///
+  /// In es, this message translates to:
+  /// **'No se grabó: no se aceptó el permiso para grabar la pantalla.'**
+  String get chronoRecordDeclined;
+
+  /// No description provided for @chronoRecordFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo grabar la pantalla.'**
+  String get chronoRecordFailed;
+
+  /// No description provided for @chronoVideoFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo guardar el video.'**
+  String get chronoVideoFailed;
+
+  /// No description provided for @chronoPhotoFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo tomar la foto.'**
+  String get chronoPhotoFailed;
+
+  /// No description provided for @chronoPhotoKept.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto lista: se guarda con el trabajo.'**
+  String get chronoPhotoKept;
+
+  /// No description provided for @chronoVideoKept.
+  ///
+  /// In es, this message translates to:
+  /// **'Video listo: se guarda con el trabajo.'**
+  String get chronoVideoKept;
+
+  /// No description provided for @chronoCameraCaption.
+  ///
+  /// In es, this message translates to:
+  /// **'{horse} · {start}'**
+  String chronoCameraCaption(String horse, String start);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -12,6 +12,8 @@ environment:
 dependencies:
   # Los sonidos del cronómetro (paso 4): el pitido, la campana del paddock y el galope. La misma 6.8.1 de eAuction 2.0.
   audioplayers: ^6.8.1
+  # La cámara del cronómetro (fase 5), la de eAuction 2.0: solo la trasera, la vista y la foto.
+  camera: ^0.12.2
   connectivity_plus: ^7.3.2
   # El aparato en el login (marca, modelo y sistema), como eAuction 2.0.
   device_info_plus: ^13.3.0
@@ -22,6 +24,10 @@ dependencies:
   # Las fotos del bucket guardadas en el teléfono: la segunda vez no se bajan, también sin señal (eAuction 2.0, la misma 4.0.6).
   cached_network_image: 4.0.6
   drift_flutter: ^0.3.1
+  # Grabar la pantalla del cronómetro con la cámara y los tiempos encima: la copia parcheada de eAuction 2.0 (que vino de
+  # eWorkout 2.0), en packages/.
+  ed_screen_recorder:
+    path: packages/ed_screen_recorder
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -82,6 +88,9 @@ dev_dependencies:
 # Las piezas de `record` por sistema, fijadas como eAuction 2.0 (regla de las dos semanas): las que acompañan a `record`
 # 7.1.2. Revisar al subir `record`.
 dependency_overrides:
+  # La pieza Android de `camera`: la 0.7.6+3 y la +4 tienen menos de dos semanas (9-Dic). Se fija la 0.7.6+2, del 20-Nov.
+  # Revisar al subir `camera`.
+  camera_android_camerax: 0.7.6+2
   record_android: 2.2.0
   record_platform_interface: 2.1.0
   record_linux: 2.1.3

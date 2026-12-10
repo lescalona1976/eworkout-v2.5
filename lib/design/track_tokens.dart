@@ -226,6 +226,41 @@ abstract final class CameraOverlayColors {
   static const record = Color(0xFFD92D20);
 }
 
+/// Las medidas de lo que va encima de la cámara (fase 5), las de eAuction 2.0 (`camera_view.dart`): chico, para que se vea
+/// el trabajo.
+abstract final class CameraOverlaySize {
+  /// El ancho de la columna de botones redondos, y el botón (su ancho menos el aire).
+  static const buttons = 52.0;
+  static const button = 44.0;
+  // Los botones en vertical: bajo el logo y el reloj.
+  static const buttonsTop = 56.0;
+  // La pista con sus lapsos: más ancha en horizontal.
+  static const trackLandscape = 190.0;
+  static const trackPortrait = 170.0;
+  // En vertical, cuánto sube la pista desde abajo: la franja de gestos (40) y la fila del zoom (unos 46), más aire.
+  static const portraitTrackLift = 96.0;
+  // La fila del zoom en vertical, sobre la franja de gestos.
+  static const zoomLift = 40.0;
+  // «REC 0:42» en horizontal: a la izquierda de la pista.
+  static const recLandscapeGap = 200.0;
+  // Las columnas de los lapsos.
+  static const lapColumn = 50.0;
+  static const timeColumn = 44.0;
+  static const totalColumn = 54.0;
+  // Las pastillas del zoom.
+  static const pillHeight = 30.0;
+  static const pillWidth = 34.0;
+  // El logo, los íconos chicos y el punto de «REC».
+  static const logo = 18.0;
+  static const statusIcon = 16.0;
+  static const gestureIcon = 14.0;
+  static const recDot = 10.0;
+  // El aire chico entre un ícono y su texto, y bajo el reloj.
+  static const tightGap = 3.0;
+  // El velo de cada pieza.
+  static const scrimPadding = EdgeInsets.symmetric(horizontal: 8, vertical: 6);
+}
+
 /// Un par de colores del clima: el fondo pastel del recuadro y el ícono, del mismo tono e intenso.
 typedef WeatherTone = ({Color background, Color icon});
 

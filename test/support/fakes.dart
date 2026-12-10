@@ -4,12 +4,15 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:eworkout/core/network/connectivity_controller.dart';
 import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
 import 'package:eworkout/core/storage/legacy_v231.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/features/audio/voice_recorder.dart';
+import 'package:eworkout/features/chronometer/camera/chrono_camera.dart';
+import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
 import 'package:eworkout/features/chronometer/chrono_services.dart';
 import 'package:eworkout/features/chronometer/chrono_weather.dart';
 import 'package:eworkout/features/more/chronometer_preferences.dart';
@@ -314,3 +317,77 @@ Map<String, Object?> weatherJson({double temperature = 24, String recordedAt = '
   'pressure': 1015,
   'recordedAt': recordedAt,
 };
+
+// La cámara del cronómetro (fase 5): sin cámara de verdad. La foto es un JPEG mínimo en una carpeta temporal; se escribe
+// sin esperar, porque el reloj de las pruebas es falso.
+class FakeChronoCamera implements ChronoCamera {
+  FakeChronoCamera({this.problem});
+
+  ChronoCameraProblem? problem;
+  bool opened = false;
+  bool closed = false;
+  int photos = 0;
+  final Directory folder = Directory.systemTemp.createTempSync('eworkout_camera_');
+
+  static const previewKey = ValueKey('fake-camera-preview');
+
+  @override
+  Future<void> open() async {
+    if (problem case final problem?) throw ChronoCameraException(problem);
+    opened = true;
+  }
+
+  @override
+  double get minZoom => 1;
+
+  @override
+  double get maxZoom => 4;
+
+  @override
+  Future<void> setZoom(double level) async {}
+
+  @override
+  Future<String> takePicture() async {
+    photos++;
+    final file = File('${folder.path}/foto_$photos.jpg')
+      ..writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xE0, 0, 16, 0x4A, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1, 0xFF, 0xD9]);
+    return file.path;
+  }
+
+  @override
+  Widget preview() => const SizedBox.expand(key: previewKey);
+
+  @override
+  Future<void> close() async => closed = true;
+}
+
+// Grabar la pantalla (fase 5): sin plugin. Detener deja un MP4 mínimo donde se pidió.
+class FakeScreenRecorder implements ScreenRecorder {
+  FakeScreenRecorder({this.problem});
+
+  ScreenRecordProblem? problem;
+  final List<({String folder, String name, bool audio, int width, int height})> starts = [];
+  int stops = 0;
+
+  bool get recording => starts.length > stops;
+
+  @override
+  Future<void> start({
+    required String folder,
+    required String name,
+    required bool audio,
+    required int width,
+    required int height,
+  }) async {
+    if (problem case final problem?) throw ScreenRecordException(problem);
+    starts.add((folder: folder, name: name, audio: audio, width: width, height: height));
+  }
+
+  @override
+  Future<String> stop() async {
+    final last = starts[stops++];
+    final file = File('${last.folder}/${last.name}.mp4')
+      ..writeAsBytesSync([0, 0, 0, 24, 0x66, 0x74, 0x79, 0x70, 0x6D, 0x70, 0x34, 0x32, 0, 0, 0, 0, 0x69, 0x73, 0x6F, 0x6D]);
+    return file.path;
+  }
+}

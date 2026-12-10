@@ -34,6 +34,8 @@ class AppPreferences {
   // Si ya se mostró la hoja previa de la ubicación (clima, fase 2; doc 01, 9-Dic): sale una sola vez por teléfono, porque el
   // permiso es del teléfono y no de la cuenta.
   static const _locationAskedKey = 'ew2_locationAsked';
+  // Si ya se mostró la hoja previa de la cámara del cronómetro (fase 5, como eAuction): una vez por teléfono.
+  static const _cameraIntroKey = 'ew2_cameraIntroShown';
   static String _chronoDraftKeyOf(String? idUser) => idUser == null ? _chronoDraftKey : '${_chronoDraftKey}_$idUser';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
@@ -62,6 +64,9 @@ class AppPreferences {
 
   bool get locationAsked => _prefs.getBool(_locationAskedKey) ?? false;
   Future<void> setLocationAsked() => _prefs.setBool(_locationAskedKey, true);
+
+  bool get cameraIntroShown => _prefs.getBool(_cameraIntroKey) ?? false;
+  Future<void> setCameraIntroShown() => _prefs.setBool(_cameraIntroKey, true);
 
   String? chronoDraftJson(String? idUser) => _prefs.getString(_chronoDraftKeyOf(idUser));
   Future<void> setChronoDraftJson(String? idUser, String? value) =>

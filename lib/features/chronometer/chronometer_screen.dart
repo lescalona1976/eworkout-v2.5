@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,7 @@ import '../../design/track_tokens.dart';
 import '../../design/widgets/app_menu_bar.dart';
 import '../../design/widgets/app_nav_bar.dart';
 import '../../design/widgets/app_button.dart';
+import '../workouts/workout_files.dart';
 import '../../design/widgets/app_pick_chip.dart';
 import '../../design/widgets/app_record.dart';
 import '../../design/widgets/app_sheet.dart';
@@ -41,6 +43,9 @@ import '../workouts/widgets/workout_sheets.dart';
 import '../workouts/workout_labels.dart';
 import '../workouts/workouts_api.dart';
 import '../workouts/workouts_providers.dart';
+import 'camera/camera_view.dart';
+import 'camera/chrono_camera.dart';
+import 'camera/screen_recorder.dart';
 import 'chrono_format.dart';
 import 'chrono_services.dart';
 import 'chrono_weather.dart';
@@ -91,6 +96,11 @@ class ChronometerScreen extends StatelessWidget {
 // se graba en su hoja; corriendo, sin hoja: el botón pasa a «Detener nota» y una franja roja muestra el tiempo; al detener el
 // trabajo termina sola. El comentario no se abre corriendo. El borrador los guarda aunque el reloj no haya arrancado, y
 // descartar el trabajo los descarta.
+// Fase 5, la cámara (maqueta 2, cuadros 4 y 5; doc 01, 9-Dic, maqueta 2, punto 6), la de eAuction 2.0 (`camera/`): en
+// vertical, bajo la cabecera y sin la barra de abajo; en horizontal, a pantalla completa. Arrancar con la cámara abierta empieza
+// a grabar la pantalla, y detener el trabajo detiene la grabación; el cronómetro nunca espera al video. Las fotos y los videos
+// esperan con el cronómetro, como las notas, y van públicos a cada trabajo de la sesión al guardar (la 2.3.1, inventario 02).
+// La cámara se cierra al dejar de verse la pestaña; el botón atrás la cierra antes que nada.
 /// El reloj del cronómetro: en la app, un `Stopwatch` que empieza en [offset] (lo que ya llevaba un trabajo que se
 /// retoma); las pruebas lo cambian por uno falso.
 final chronoClockProvider = Provider<ChronoClock Function(Duration offset)>(
@@ -101,6 +111,8 @@ final chronoClockProvider = Provider<ChronoClock Function(Duration offset)>(
 enum _ExitChoice { save, discard }
 
 enum _ResumeChoice { resume, save, discard }
+
+enum _Recording { idle, starting, recording, saving }
 
 class ChronometerHomeScreen extends ConsumerStatefulWidget {
   const ChronometerHomeScreen({super.key});
@@ -144,7 +156,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   bool _weatherArmed = false;
   bool _askingLocation = false;
   Timer? _weatherTimer;
-  late final ProviderSubscription<NetworkStatus> _networkHold = ref.listenManual(connectivityProvider, (previous, next) {
+  late final ProviderSubscription<NetworkStatus> _networkHold = ref.listenManual(connectivityProvider, (
+    previous,
+    next,
+  ) {
     if (NetworkStatus.recovered(previous, next)) scheduleMicrotask(_weatherTick);
   });
   // Al volver de los ajustes del teléfono (el permiso o la ubicación), se vuelve a mirar.
@@ -159,6 +174,16 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   bool _noteStarting = false;
   // La nota que se está cerrando: guardar y grabar otra la esperan.
   Future<void>? _noteStopping;
+
+  // La cámara (fase 5): las fotos y los videos esperan con el cronómetro, como las notas.
+  List<({String path, String contentType})> _media = const [];
+  bool _cameraOpen = false;
+  _Recording _recording = _Recording.idle;
+  late final ScreenRecorder _screenRecorder = ref.read(screenRecorderProvider);
+  DateTime? _recordStart;
+  bool _recordAudio = false;
+  // El video que se está cerrando: guardar lo espera.
+  Future<void>? _videoStopping;
 
   @override
   void initState() {
@@ -194,10 +219,17 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   void _onVisibility() {
     _syncAwake();
     scheduleMicrotask(_weatherTick);
+    // En otra pestaña o bajo otra pantalla, la cámara no sigue abierta.
+    if (!_isVisible && _cameraOpen) scheduleMicrotask(() => unawaited(_closeCamera()));
   }
 
   @override
   void dispose() {
+    // Una grabación a medias se detiene; la orientación vuelve a quedar libre.
+    if (_recording == _Recording.recording) {
+      unawaited(_screenRecorder.stop().then((_) {}, onError: (_) {}));
+      unawaited(SystemChrome.setPreferredOrientations(const []));
+    }
     // Una nota a medias se cierra para soltar el micrófono.
     if (_inlineNote case final note?) {
       unawaited(() async {
@@ -354,14 +386,19 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         // El clima del arranque; si no lo hay o está viejo, se sigue buscando hasta guardar.
         _workoutWeather = _weather.isStale ? null : _weather.result?.data;
         if (_workoutWeather == null) _weatherTick();
+        // Con la cámara abierta y sin grabar, arrancar el trabajo arranca la grabación (eAuction). El cronómetro ya corre:
+        // nunca espera a la grabación ni al aviso del sistema.
+        if (_cameraOpen && _recording == _Recording.idle) unawaited(_startRecording());
       case ChronometerEvent.stopped:
         _sounds.silence();
         _ticker.stop();
         if (_inlineNote != null) unawaited(_stopInlineNote());
+        unawaited(_stopRecording());
       case ChronometerEvent.finished:
         _sounds.silence();
         _ticker.stop();
         if (_inlineNote != null) unawaited(_stopInlineNote());
+        unawaited(_stopRecording());
       case ChronometerEvent.lap:
         break;
     }
@@ -385,8 +422,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                 stoppedMs: chrono.totals.last,
               )
             : null);
-    // Sin reloj, el borrador solo hace falta para las notas y el comentario.
-    if (snapshot == null && _notes.isEmpty && _comment == null) {
+    // Sin reloj, el borrador solo hace falta para las notas, el comentario, las fotos y los videos.
+    if (snapshot == null && _notes.isEmpty && _comment == null && _media.isEmpty) {
       if (chrono.phase == ChronometerPhase.ready) unawaited(_clearDraft());
       return;
     }
@@ -399,6 +436,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       weather: _workoutWeather,
       notes: _notes,
       comment: _comment,
+      media: _media,
     );
     unawaited(_store.setChronoDraftJson(_owner, draft.encode()));
   }
@@ -414,10 +452,13 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _ticker.stop();
     await _cancelInlineNote();
     await _noteStopping;
-    final notes = _notes;
+    await _stopRecording();
+    await _videoStopping;
+    final files = [..._notes, for (final item in _media) item.path];
     _notes = const [];
     _comment = null;
-    await ref.read(fileUploadsProvider).dropChronoNotes(notes);
+    _media = const [];
+    await ref.read(fileUploadsProvider).dropChronoFiles(files);
     if (!mounted) return;
     _replaceChrono(_newChrono(_chrono.start));
     _syncAwake();
@@ -503,6 +544,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     setState(() {
       _notes = draft.notes;
       _comment = draft.comment;
+      _media = draft.media;
       _horses = draft.horses;
       _surface = draft.surface;
       _raceColor = draft.raceColor;
@@ -531,6 +573,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       l10n.chronoResumeStartedAt(time),
       l10n.chronoLapsN(laps),
       if (draft.notes.isNotEmpty) l10n.chronoNotesN(draft.notes.length),
+      if (draft.media.isNotEmpty) l10n.chronoMediaN(draft.media.length),
       if (draft.comment != null) l10n.chronoWithComment,
     ].join(' · ');
     final choice = await showAppSheet<_ResumeChoice>(
@@ -723,11 +766,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   Future<void> _onCommentTool() async {
     final l10n = AppLocalizations.of(context);
     final all = ref.read(horsesProvider).value ?? const <HorseItem>[];
-    final choice = await showChronoCommentSheet(
-      context,
-      subtitle: _horsesLabel(l10n, _horses, all),
-      current: _comment,
-    );
+    final choice = await showChronoCommentSheet(context, subtitle: _horsesLabel(l10n, _horses, all), current: _comment);
     if (choice == null || !mounted) return;
     setState(() => _comment = choice.comment);
     _persist();
@@ -738,10 +777,180 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     );
   }
 
-  void _onVerticalDragEnd(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
+  void _onVerticalDragEnd(DragEndDetails details) => _onSwipe(details.primaryVelocity ?? 0);
+
+  void _onSwipe(double velocity) {
     if (velocity < _swipeUpVelocity) _act(() => _chrono.swipeUp(autosave: _prefs.isSaveOnStop));
     if (velocity > _swipeDownVelocity) _act(_chrono.swipeDown);
+  }
+
+  // Abrir la cámara (cuadro 4). La primera vez, antes del aviso del sistema, la hoja dice para qué es (eAuction, como pide
+  // Apple: un solo botón, Continuar).
+  Future<void> _openCamera() async {
+    if (!_store.cameraIntroShown) {
+      final l10n = AppLocalizations.of(context);
+      final go = await showAppSheet<bool>(
+        context: context,
+        builder: (sheet) => AppSheetBody(
+          title: l10n.chronoCameraIntroTitle,
+          message: l10n.chronoCameraIntroBody,
+          leading: const AppSheetIcon(Icons.videocam_outlined),
+          children: [
+            AppButton(
+              label: l10n.chronoCameraContinue,
+              icon: Icons.arrow_forward_rounded,
+              onPressed: () => Navigator.of(sheet).pop(true),
+            ),
+          ],
+        ),
+      );
+      if (go != true || !mounted) return;
+      await _store.setCameraIntroShown();
+    }
+    if (!mounted) return;
+    setState(() => _cameraOpen = true);
+  }
+
+  Future<void> _closeCamera() async {
+    if (!_cameraOpen) return;
+    await _stopRecording();
+    if (!mounted) return;
+    setState(() => _cameraOpen = false);
+  }
+
+  // Grabar la pantalla: en la espera del cronómetro, en píxeles reales con el lado largo a lo sumo de 1920 (1080p), y con la
+  // orientación fija mientras graba (el video no puede cambiar de forma a medias), como eAuction.
+  Future<void> _startRecording() async {
+    if (_recording != _Recording.idle) return;
+    final l10n = AppLocalizations.of(context);
+    final view = View.of(context);
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final physical = view.physicalSize;
+    final scale = math.min(1.0, 1920 / math.max(physical.width, physical.height));
+    int even(double value) => (value * scale).round() ~/ 2 * 2;
+    setState(() => _recording = _Recording.starting);
+    await SystemChrome.setPreferredOrientations(
+      landscape
+          ? const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]
+          : const [DeviceOrientation.portraitUp],
+    );
+    try {
+      final folder = await ref.read(fileUploadsProvider).chronoDirectory();
+      await _screenRecorder.start(
+        folder: folder.path,
+        name: '${DateTime.now().microsecondsSinceEpoch}_${math.Random().nextInt(1 << 32)}',
+        audio: _recordAudio,
+        width: even(physical.width),
+        height: even(physical.height),
+      );
+      if (!mounted) return;
+      setState(() {
+        _recording = _Recording.recording;
+        _recordStart = DateTime.now();
+      });
+    } catch (error) {
+      // Cualquier falla (también la carpeta) deja la grabación libre para intentarlo otra vez.
+      debugPrint('ChronometerScreen.startRecording => $error');
+      await SystemChrome.setPreferredOrientations(const []);
+      if (!mounted) return;
+      setState(() => _recording = _Recording.idle);
+      final declined = error is ScreenRecordException && error.problem == ScreenRecordProblem.declined;
+      showAppToast(
+        context,
+        declined ? l10n.chronoRecordDeclined : l10n.chronoRecordFailed,
+        icon: Icons.error_outline_rounded,
+      );
+    }
+  }
+
+  // Detener y guardar el video: queda con el trabajo, como las notas.
+  Future<void> _stopRecording() {
+    if (_recording != _Recording.recording) return _videoStopping ?? Future.value();
+    setState(() => _recording = _Recording.saving);
+    return _videoStopping = () async {
+      String? message;
+      try {
+        final path = await _screenRecorder.stop();
+        final name = File(path).uri.pathSegments.last;
+        final queue = ref.read(fileUploadsProvider);
+        final folder = await queue.chronoDirectory();
+        // El paquete graba donde se le pidió; si lo dejó en otra carpeta, se trae a la espera.
+        final relative = File(path).parent.path == folder.path
+            ? queue.chronoRelative(name)
+            : await queue.holdChronoFile(path, extension: 'mp4', move: true);
+        if (mounted) {
+          setState(() => _media = [..._media, (path: relative, contentType: 'video/mp4')]);
+          _persist();
+          message = AppLocalizations.of(context).chronoVideoKept;
+        }
+      } catch (error) {
+        debugPrint('ChronometerScreen.stopRecording => $error');
+        if (mounted) message = AppLocalizations.of(context).chronoVideoFailed;
+      } finally {
+        await SystemChrome.setPreferredOrientations(const []);
+        if (mounted) {
+          setState(() {
+            _recording = _Recording.idle;
+            _recordStart = null;
+          });
+          if (message case final text?) showAppToast(context, text);
+        }
+      }
+    }();
+  }
+
+  // No se abrió: sin permiso, la hoja ofrece los ajustes del teléfono; si falló, se avisa.
+  Future<void> _onCameraProblem(ChronoCameraProblem problem) async {
+    await _closeCamera();
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    if (problem == ChronoCameraProblem.unavailable) {
+      showAppToast(context, l10n.chronoCameraUnavailable, icon: Icons.error_outline_rounded);
+      return;
+    }
+    final open = await showAppSheet<bool>(
+      context: context,
+      builder: (sheet) => AppSheetBody(
+        title: l10n.chronoCameraDeniedTitle,
+        message: l10n.chronoCameraDeniedBody,
+        leading: const AppSheetIcon(Icons.no_photography_outlined, destructive: true),
+        children: [
+          AppButton(
+            label: l10n.chronoCameraOpenSettings,
+            icon: Icons.settings_outlined,
+            onPressed: () => Navigator.of(sheet).pop(true),
+          ),
+          const SizedBox(height: AppSpace.s),
+          AppButton(
+            label: l10n.cancel,
+            icon: Icons.close_rounded,
+            variant: AppButtonVariant.outline,
+            onPressed: () => Navigator.of(sheet).pop(false),
+          ),
+        ],
+      ),
+    );
+    if (open == true) await ref.read(appSettingsProvider)();
+  }
+
+  // La foto: queda con el trabajo, en JPEG o PNG según sus bytes.
+  Future<void> _onPhoto(String path) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      if (path.isEmpty) throw StateError('sin foto');
+      final file = File(path);
+      final head = await file.openRead(0, 16).fold<List<int>>([], (all, chunk) => all..addAll(chunk));
+      final kind = sniffMedia(head);
+      if (kind == null || !kind.contentType.startsWith('image/')) throw StateError('no es foto');
+      final relative = await ref.read(fileUploadsProvider).holdChronoFile(path, extension: kind.extension);
+      if (!mounted) return;
+      setState(() => _media = [..._media, (path: relative, contentType: kind.contentType)]);
+      _persist();
+      showAppToast(context, l10n.chronoPhotoKept, icon: Icons.check_circle_outline_rounded);
+    } catch (error) {
+      debugPrint('ChronometerScreen.photo => $error');
+      if (mounted) showAppToast(context, l10n.chronoPhotoFailed, icon: Icons.error_outline_rounded);
+    }
   }
 
   // Los botones de arriba se usan antes de arrancar y detenido, hasta guardar.
@@ -784,8 +993,9 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     if (_saving) return;
     _saving = true;
     try {
-      // La nota que se cerraba al detener entra en este trabajo.
+      // La nota y el video que se cerraban al detener entran en este trabajo.
       await _noteStopping;
+      await _videoStopping;
       if (!mounted) return;
       final chrono = _chrono;
       final start = chrono.start;
@@ -829,12 +1039,16 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       // Las notas, a cada trabajo de la sesión por la cola de archivos, que espera a que el trabajo exista en la nube.
       final notes = _notes;
       final idUser = _owner;
-      if (notes.isNotEmpty && idUser != null) {
-        await ref.read(fileUploadsProvider).queueChronoNotes(idUser: idUser, idWorkouts: ids, notes: notes);
+      final media = _media;
+      if (idUser != null && (notes.isNotEmpty || media.isNotEmpty)) {
+        final queue = ref.read(fileUploadsProvider);
+        await queue.queueChronoNotes(idUser: idUser, idWorkouts: ids, notes: notes);
+        await queue.queueChronoMedia(idUser: idUser, idWorkouts: ids, media: media);
         ref.read(fileUploadControllerProvider.notifier).kick();
       }
       _notes = const [];
       _comment = null;
+      _media = const [];
       await _clearDraft();
       if (!mounted) return;
       _replaceChrono(_newChrono(start));
@@ -861,7 +1075,6 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     final allHorses = ref.watch(horsesProvider).value ?? const <HorseItem>[];
     final picked = [for (final id in _horses) ?allHorses.where((horse) => horse.id == id).firstOrNull];
     final first = picked.firstOrNull;
-    void soon() => showAppToast(context, l10n.chronometerToolSoon, icon: Icons.info_outline_rounded);
     final tools = <(AppNavItem, VoidCallback)>[
       (
         AppNavItem(
@@ -874,7 +1087,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
           if (await _confirmExit() && context.mounted) unawaited(context.push(AppRoutes.workouts));
         },
       ),
-      (AppNavItem(icon: Icons.photo_camera_outlined, label: l10n.chronometerToolCamera), soon),
+      (
+        AppNavItem(icon: Icons.photo_camera_outlined, label: l10n.chronometerToolCamera, badge: _media.length),
+        () => unawaited(_openCamera()),
+      ),
       (
         AppNavItem(
           icon: _inlineNote == null ? Icons.mic_none_rounded : Icons.stop_rounded,
@@ -899,10 +1115,17 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       ),
     ];
     final unsaved = chrono.hasUnsavedLaps || running;
+    final cameraFull = _cameraOpen && MediaQuery.orientationOf(context) == Orientation.landscape;
     return PopScope(
-      canPop: !unsaved,
+      // Con la cámara abierta, atrás la cierra; si no, pregunta si hay lapsos sin guardar.
+      canPop: !unsaved && !_cameraOpen,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_onBack());
+        if (didPop) return;
+        if (_cameraOpen) {
+          unawaited(_closeCamera());
+          return;
+        }
+        unawaited(_onBack());
       },
       child: Scaffold(
         backgroundColor: colors.screen,
@@ -910,120 +1133,147 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         // Corriendo, el menú no se abre deslizando desde el borde: ese gesto sería un lapso perdido. Con lapsos sin guardar,
         // tampoco: se abre con ☰, que antes pregunta.
         drawerEnableOpenDragGesture: !unsaved,
-        appBar: AppMenuBar(
-          title: l10n.navChronometer,
-          menuLabel: l10n.menuOpen,
-          helpLabel: l10n.help,
-          onHelp: () => openHelp(context, HelpTopic.chronometer),
-          menuEnabled: !running,
-          beforeMenu: _confirmExit,
-        ),
-        body: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => _act(chrono.tap),
-          onVerticalDragEnd: _onVerticalDragEnd,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.s),
-                // Los 8 lapsos se ven sin desplazar (eAuction, Luis, 13-Nov): la pista toma a lo sumo el 30 % del alto, y el
-                // reloj con la tabla se encoge en proporción si en un teléfono chico no cabe.
-                child: LayoutBuilder(
-                  builder: (context, constraints) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Wrap(
-                        spacing: AppSpace.s,
-                        runSpacing: AppSpace.xs,
-                        children: [
-                          AppPickChip(
-                            leading: first == null
-                                ? Image.asset(AppNavIcons.horse, width: AppSize.iconM, height: AppSize.iconM)
-                                : HorseAvatar(item: first, size: AppSize.iconM),
-                            label: first == null
-                                ? l10n.workoutNoHorse
-                                : [
-                                    horseName(l10n, first.name),
-                                    if (picked.length > 1) '+${picked.length - 1}',
-                                  ].join(' '),
-                            onTap: _canPick ? _pickHorses : null,
-                          ),
-                          AppPickChip(
-                            leading: Icon(Icons.landscape_outlined, size: AppSize.iconM, color: colors.primary),
-                            label: _surfaceName(l10n, _surface),
-                            onTap: _canPick ? _pickSurface : null,
-                          ),
-                          AppPickChip(
-                            leading: AppSwatch(color: AppChronometerPalette.fromArgb(_raceColor), size: AppSize.iconM),
-                            label: l10n.chronoTraceLabel,
-                            onTap: _canPick ? _pickColor : null,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: AppSpace.s),
-                      _WeatherRow(
-                        result: _weather.result,
-                        busy: _weather.busy,
-                        workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
-                        onFix: _fixWeather,
-                      ),
-                      if (_inlineNote case final note?) ...[
-                        const SizedBox(height: AppSpace.s),
-                        _NoteStrip(
-                          key: ValueKey(note.path),
-                          recorder: note.recorder,
-                          onLimit: () => unawaited(_stopInlineNote(reachedLimit: true)),
-                          onInterrupted: () => unawaited(_stopInlineNote()),
-                        ),
-                      ],
-                      const SizedBox(height: AppSpace.s),
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.30),
-                        child: TrackView(
-                          start: chrono.start,
-                          laps: chrono.laps,
-                          progress: chrono.progress,
-                          running: running,
-                          coat: HorseCoat.fromCoat(first?.coat ?? prefs.unassignedHorseColor),
-                          surface: trackSurface(_surface.code),
-                          raceColor: AppChronometerPalette.fromArgb(_raceColor),
-                          onStartTap: chrono.canChangeStart ? chrono.nextStart : null,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpace.xs),
-                      _StartLine(chrono: chrono),
-                      const SizedBox(height: AppSpace.s),
-                      Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.topCenter,
-                          child: SizedBox(
-                            width: constraints.maxWidth,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
+        appBar: cameraFull
+            ? null
+            : AppMenuBar(
+                title: l10n.navChronometer,
+                menuLabel: l10n.menuOpen,
+                helpLabel: l10n.help,
+                onHelp: () => openHelp(context, HelpTopic.chronometer),
+                menuEnabled: !running,
+                beforeMenu: _confirmExit,
+              ),
+        body: _cameraOpen
+            ? ChronoCameraView(
+                chrono: chrono,
+                caption: first == null ? l10n.workoutNoHorse : horseName(l10n, first.name),
+                coat: HorseCoat.fromCoat(first?.coat ?? prefs.unassignedHorseColor),
+                surface: trackSurface(_surface.code),
+                raceColor: AppChronometerPalette.fromArgb(_raceColor),
+                autosave: prefs.isSaveOnStop,
+                onTap: () => _act(chrono.tap),
+                onSwipe: _onSwipe,
+                onPhoto: _onPhoto,
+                onClose: () => unawaited(_closeCamera()),
+                onProblem: (problem) => unawaited(_onCameraProblem(problem)),
+                recording: _recording == _Recording.recording,
+                savingVideo: _recording == _Recording.saving,
+                recordStart: _recordStart,
+                audio: _recordAudio,
+                onRecord: _recording == _Recording.idle ? () => unawaited(_startRecording()) : null,
+                onStopRecord: () => unawaited(_stopRecording()),
+                onToggleAudio: () => setState(() => _recordAudio = !_recordAudio),
+                onBackground: () => unawaited(_stopRecording()),
+              )
+            : GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _act(chrono.tap),
+                onVerticalDragEnd: _onVerticalDragEnd,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.s),
+                      // Los 8 lapsos se ven sin desplazar (eAuction, Luis, 13-Nov): la pista toma a lo sumo el 30 % del alto, y el
+                      // reloj con la tabla se encoge en proporción si en un teléfono chico no cabe.
+                      child: LayoutBuilder(
+                        builder: (context, constraints) => Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Wrap(
+                              spacing: AppSpace.s,
+                              runSpacing: AppSpace.xs,
                               children: [
-                                _Clock(chrono: chrono),
-                                const SizedBox(height: AppSpace.s),
-                                LapsTable(rows: chrono.rows, prefs: prefs, highlightNewest: running),
+                                AppPickChip(
+                                  leading: first == null
+                                      ? Image.asset(AppNavIcons.horse, width: AppSize.iconM, height: AppSize.iconM)
+                                      : HorseAvatar(item: first, size: AppSize.iconM),
+                                  label: first == null
+                                      ? l10n.workoutNoHorse
+                                      : [
+                                          horseName(l10n, first.name),
+                                          if (picked.length > 1) '+${picked.length - 1}',
+                                        ].join(' '),
+                                  onTap: _canPick ? _pickHorses : null,
+                                ),
+                                AppPickChip(
+                                  leading: Icon(Icons.landscape_outlined, size: AppSize.iconM, color: colors.primary),
+                                  label: _surfaceName(l10n, _surface),
+                                  onTap: _canPick ? _pickSurface : null,
+                                ),
+                                AppPickChip(
+                                  leading: AppSwatch(
+                                    color: AppChronometerPalette.fromArgb(_raceColor),
+                                    size: AppSize.iconM,
+                                  ),
+                                  label: l10n.chronoTraceLabel,
+                                  onTap: _canPick ? _pickColor : null,
+                                ),
                               ],
                             ),
-                          ),
+                            const SizedBox(height: AppSpace.s),
+                            _WeatherRow(
+                              result: _weather.result,
+                              busy: _weather.busy,
+                              workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
+                              onFix: _fixWeather,
+                            ),
+                            if (_inlineNote case final note?) ...[
+                              const SizedBox(height: AppSpace.s),
+                              _NoteStrip(
+                                key: ValueKey(note.path),
+                                recorder: note.recorder,
+                                onLimit: () => unawaited(_stopInlineNote(reachedLimit: true)),
+                                onInterrupted: () => unawaited(_stopInlineNote()),
+                              ),
+                            ],
+                            const SizedBox(height: AppSpace.s),
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.30),
+                              child: TrackView(
+                                start: chrono.start,
+                                laps: chrono.laps,
+                                progress: chrono.progress,
+                                running: running,
+                                coat: HorseCoat.fromCoat(first?.coat ?? prefs.unassignedHorseColor),
+                                surface: trackSurface(_surface.code),
+                                raceColor: AppChronometerPalette.fromArgb(_raceColor),
+                                onStartTap: chrono.canChangeStart ? chrono.nextStart : null,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpace.xs),
+                            _StartLine(chrono: chrono),
+                            const SizedBox(height: AppSpace.s),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.topCenter,
+                                child: SizedBox(
+                                  width: constraints.maxWidth,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      _Clock(chrono: chrono),
+                                      const SizedBox(height: AppSpace.s),
+                                      LapsTable(rows: chrono.rows, prefs: prefs, highlightNewest: running),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            GestureStrip(phase: chrono.phase, isFull: chrono.isFull, autosave: prefs.isSaveOnStop),
+                          ],
                         ),
                       ),
-                      GestureStrip(phase: chrono.phase, isFull: chrono.isFull, autosave: prefs.isSaveOnStop),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ),
-        bottomNavigationBar: AppNavBar(
-          items: [for (final (item, _) in tools) item],
-          onTap: (index) => tools[index].$2(),
-        ),
+        // Con la cámara abierta, la barra de abajo se oculta, como el pie de la 2.3.1.
+        bottomNavigationBar: _cameraOpen
+            ? null
+            : AppNavBar(items: [for (final (item, _) in tools) item], onTap: (index) => tools[index].$2()),
       ),
     );
   }
@@ -1087,10 +1337,7 @@ class _WeatherRow extends StatelessWidget {
     if (problem == null) {
       return Row(
         children: [
-          if (busy)
-            const AppSpinner()
-          else
-            Icon(Icons.cloud_outlined, size: AppSize.iconM, color: colors.muted),
+          if (busy) const AppSpinner() else Icon(Icons.cloud_outlined, size: AppSize.iconM, color: colors.muted),
           const SizedBox(width: AppSpace.s),
           Text(l10n.chronoWeatherLoading, style: style),
         ],

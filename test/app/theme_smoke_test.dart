@@ -87,15 +87,14 @@ void main() {
     }
     expect(find.descendant(of: find.byType(AppNavBar), matching: find.text('Horses')), findsNothing);
 
-    // Cámara todavía no: lo dice con el aviso corto.
+    // Cámara (fase 5): la primera vez, la hoja dice para qué es antes del aviso del sistema; cerrarla no abre la cámara.
     await tester.tap(find.descendant(of: find.byType(AppNavBar), matching: find.text('Camera')));
-    await tester.pump();
-    expect(find.text('Comes with the chronometer'), findsOneWidget);
-    // Se va solo: el reloj corre cuando terminó de entrar.
     await tester.pumpAndSettle();
-    await tester.pump(AppDuration.toast);
+    expect(find.text('Use the camera'), findsOneWidget);
+    await tester.tapAt(const Offset(10, 10));
     await tester.pumpAndSettle();
-    expect(find.text('Comes with the chronometer'), findsNothing);
+    expect(find.text('Use the camera'), findsNothing);
+    expect(find.byType(AppNavBar), findsOneWidget);
 
     // El ☰ abre el menú (propuesta A, 9-Dic): la marca, tu perfil, los dos grupos y los seis destinos con su línea, el
     // cronómetro marcado y la versión al pie.

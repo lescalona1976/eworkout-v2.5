@@ -2650,4 +2650,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chronoWithComment => 'with comment';
+
+  @override
+  String chronoMediaN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos and videos',
+      one: '1 photo or video',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chronoRecordStop => 'Stop recording';
+
+  @override
+  String get chronoCameraClose => 'Close the camera';
+
+  @override
+  String get chronoRecord => 'Record video';
+
+  @override
+  String get chronoCameraPhoto => 'Take photo';
+
+  @override
+  String get chronoRecordAudioOn => 'Video with sound';
+
+  @override
+  String get chronoRecordAudioOff => 'Video without sound';
+
+  @override
+  String get chronoZoomPrecise => 'Precise';
+
+  @override
+  String get chronoZoomPowerful => 'Powerful';
+
+  @override
+  String get chronoVideoSaving => 'Saving the video…';
+
+  @override
+  String get chronoCameraIntroTitle => 'Use the camera';
+
+  @override
+  String get chronoCameraIntroBody =>
+      'To photograph and film the workout with the chronometer on top. Next, your phone will ask for permission to use the camera.';
+
+  @override
+  String get chronoCameraContinue => 'Continue';
+
+  @override
+  String get chronoCameraUnavailable => 'The camera could not be opened.';
+
+  @override
+  String get chronoCameraDeniedTitle => 'No camera access';
+
+  @override
+  String get chronoCameraDeniedBody => 'To use it, allow the camera for Equitime Chronometer in your phone settings.';
+
+  @override
+  String get chronoCameraOpenSettings => 'Open settings';
+
+  @override
+  String get chronoRecordDeclined => 'Not recorded: permission to record the screen was not given.';
+
+  @override
+  String get chronoRecordFailed => 'The screen could not be recorded.';
+
+  @override
+  String get chronoVideoFailed => 'The video could not be saved.';
+
+  @override
+  String get chronoPhotoFailed => 'The photo could not be taken.';
+
+  @override
+  String get chronoPhotoKept => 'Photo ready: it is saved with the workout.';
+
+  @override
+  String get chronoVideoKept => 'Video ready: it is saved with the workout.';
+
+  @override
+  String chronoCameraCaption(String horse, String start) {
+    return '$horse · $start';
+  }
 }
