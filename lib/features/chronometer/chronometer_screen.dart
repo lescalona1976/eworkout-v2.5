@@ -927,8 +927,13 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         // «Dejar sin subir» no lo pierde: espera al Wi-Fi.
         var cellular = false;
         final size = await held.length();
+        // La preferencia de este teléfono (doc 01, 9-Dic) decide si se pregunta.
         if (size > bigFileBytes && !await ref.read(networkProbeProvider).onWifi() && mounted) {
-          cellular = await confirmChronoBigUpload(context, size);
+          cellular = switch (ref.read(bigVideoUploadProvider)) {
+            BigVideoUpload.ask => await confirmChronoBigUpload(context, size),
+            BigVideoUpload.always => true,
+            BigVideoUpload.wifiOnly => false,
+          };
         }
         if (mounted) {
           setState(() => _media = [..._media, (path: relative, contentType: 'video/mp4', cellular: cellular)]);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/connectivity_controller.dart';
+import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_menu.dart';
@@ -91,6 +92,39 @@ class ChronometerPreferencesScreen extends ConsumerWidget {
     showAppToast(context, ref.read(connectivityProvider).isDown ? l10n.prefPending : l10n.prefSaved);
   }
 
+  static String bigVideoLabel(AppLocalizations l10n, BigVideoUpload value) => switch (value) {
+    BigVideoUpload.ask => l10n.prefBigVideoAsk,
+    BigVideoUpload.always => l10n.prefBigVideoAlways,
+    BigVideoUpload.wifiOnly => l10n.prefBigVideoWifi,
+  };
+
+  // Los videos grandes con datos móviles (doc 01, 9-Dic), en su hoja: solo de este teléfono, no sube a la cuenta.
+  Future<void> _pickBigVideo(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final picked = await showAppSheet<BigVideoUpload>(
+      context: context,
+      builder: (sheetContext) => AppSheetBody(
+        title: l10n.prefBigVideo,
+        leading: const AppSheetIcon(Icons.cloud_upload_outlined),
+        message: l10n.prefBigVideoHint,
+        children: [
+          AppSegmented<BigVideoUpload>(
+            options: [
+              (BigVideoUpload.ask, Icons.help_outline_rounded, l10n.prefBigVideoAsk),
+              (BigVideoUpload.always, Icons.signal_cellular_alt_rounded, l10n.prefBigVideoAlways),
+              (BigVideoUpload.wifiOnly, Icons.wifi_rounded, l10n.prefBigVideoWifi),
+            ],
+            value: ref.read(bigVideoUploadProvider),
+            onChanged: (value) => Navigator.of(sheetContext).pop(value),
+          ),
+        ],
+      ),
+    );
+    if (picked == null || picked == ref.read(bigVideoUploadProvider) || !context.mounted) return;
+    await ref.read(bigVideoUploadProvider.notifier).select(picked);
+    if (context.mounted) showAppToast(context, l10n.prefSavedPhone);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -164,6 +198,19 @@ class ChronometerPreferencesScreen extends ConsumerWidget {
               prefs.useVolumeButtons,
               (value) => prefs.copyWith(useVolumeButtons: value),
               subtitle: l10n.prefVolumeButtonsHint,
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpace.l),
+        AppMenuGroup(
+          title: l10n.prefVideos,
+          children: [
+            AppMenuRow(
+              icon: Icons.cloud_upload_outlined,
+              label: l10n.prefBigVideo,
+              subtitle: l10n.prefBigVideoSubtitle,
+              value: bigVideoLabel(l10n, ref.watch(bigVideoUploadProvider)),
+              onTap: () => _pickBigVideo(context, ref),
             ),
           ],
         ),

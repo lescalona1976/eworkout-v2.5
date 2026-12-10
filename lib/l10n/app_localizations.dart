@@ -4808,6 +4808,60 @@ abstract class AppLocalizations {
   /// **'Dejar sin subir'**
   String get chronoBigFileLater;
 
+  /// No description provided for @chronoBigFileHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes cambiarlo en Más → Preferencias del cronómetro.'**
+  String get chronoBigFileHint;
+
+  /// No description provided for @prefVideos.
+  ///
+  /// In es, this message translates to:
+  /// **'Videos'**
+  String get prefVideos;
+
+  /// No description provided for @prefBigVideo.
+  ///
+  /// In es, this message translates to:
+  /// **'Videos grandes con datos móviles'**
+  String get prefBigVideo;
+
+  /// No description provided for @prefBigVideoSubtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Más de 25 MB, sin Wi-Fi. Solo en este teléfono'**
+  String get prefBigVideoSubtitle;
+
+  /// No description provided for @prefBigVideoHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué hacer con un video de más de 25 MB cuando no hay Wi-Fi. Vale solo para este teléfono, porque el plan de datos es de cada teléfono.'**
+  String get prefBigVideoHint;
+
+  /// No description provided for @prefBigVideoAsk.
+  ///
+  /// In es, this message translates to:
+  /// **'Preguntar'**
+  String get prefBigVideoAsk;
+
+  /// No description provided for @prefBigVideoAlways.
+  ///
+  /// In es, this message translates to:
+  /// **'Subir siempre'**
+  String get prefBigVideoAlways;
+
+  /// No description provided for @prefBigVideoWifi.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo con Wi-Fi'**
+  String get prefBigVideoWifi;
+
+  /// No description provided for @prefSavedPhone.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardado en este teléfono.'**
+  String get prefSavedPhone;
+
   /// No description provided for @chronoCameraCaption.
   ///
   /// In es, this message translates to:

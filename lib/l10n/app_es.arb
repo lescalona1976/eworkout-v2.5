@@ -1458,6 +1458,15 @@
   "chronoBigFileUpload": "Subir ahora",
   "chronoBigFileLater": "Dejar sin subir",
   "@chronoBigFileBody": {"placeholders": {"size": {"type": "String"}}},
+  "chronoBigFileHint": "Puedes cambiarlo en Más → Preferencias del cronómetro.",
+  "prefVideos": "Videos",
+  "prefBigVideo": "Videos grandes con datos móviles",
+  "prefBigVideoSubtitle": "Más de 25 MB, sin Wi-Fi. Solo en este teléfono",
+  "prefBigVideoHint": "Qué hacer con un video de más de 25 MB cuando no hay Wi-Fi. Vale solo para este teléfono, porque el plan de datos es de cada teléfono.",
+  "prefBigVideoAsk": "Preguntar",
+  "prefBigVideoAlways": "Subir siempre",
+  "prefBigVideoWifi": "Solo con Wi-Fi",
+  "prefSavedPhone": "Guardado en este teléfono.",
   "chronoCameraCaption": "{horse} · {start}",
   "@chronoCameraCaption": {"placeholders": {"horse": {"type": "String"}, "start": {"type": "String"}}}
 }

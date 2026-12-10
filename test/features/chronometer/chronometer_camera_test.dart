@@ -322,7 +322,7 @@ void main() {
     await recordAndStop(tester);
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text(l10n.chronoBigFileTitle), findsOneWidget);
-    expect(find.text(l10n.chronoBigFileBody('30 MB')), findsOneWidget);
+    expect(find.textContaining(l10n.chronoBigFileBody('30 MB')), findsOneWidget);
     await tester.tap(find.widgetWithText(AppButton, l10n.chronoBigFileUpload));
     await tester.pump(const Duration(milliseconds: 600));
     await settle(tester);
@@ -361,5 +361,51 @@ void main() {
     await recordAndStop(tester);
     await tester.pumpAndSettle();
     expect(find.text(l10n.chronoBigFileTitle), findsNothing);
+  });
+
+  testWidgets('con «Subir siempre» no pregunta y sube con datos', (tester) async {
+    final phone = await open(
+      tester,
+      preferences: {'ew2_cameraRecordTip': 3, 'ew2_bigVideoUpload': 'always'},
+      setUp: (phone) {
+        phone.recorder.videoBytes = 30 * 1024 * 1024;
+        phone.network.wifi = false;
+      },
+    );
+    await recordAndStop(tester);
+    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
+    expect(find.text(l10n.chronoBigFileTitle), findsNothing);
+    expect(((draftOf(phone)!['media']! as List).single as Map)['cellular'], isTrue);
+  });
+
+  testWidgets('con «Solo con Wi-Fi» no pregunta y el video espera al Wi-Fi', (tester) async {
+    final phone = await open(
+      tester,
+      preferences: {'ew2_cameraRecordTip': 3, 'ew2_bigVideoUpload': 'wifiOnly'},
+      setUp: (phone) {
+        phone.recorder.videoBytes = 30 * 1024 * 1024;
+        phone.network.wifi = false;
+      },
+    );
+    await recordAndStop(tester);
+    await tester.pump(const Duration(milliseconds: 600));
+    await settle(tester);
+    expect(find.text(l10n.chronoBigFileTitle), findsNothing);
+    expect(((draftOf(phone)!['media']! as List).single as Map)['cellular'], isNull);
+  });
+
+  testWidgets('la hoja «Archivo grande» dice dónde cambiarlo', (tester) async {
+    await open(
+      tester,
+      preferences: {'ew2_cameraRecordTip': 3},
+      setUp: (phone) {
+        phone.recorder.videoBytes = 30 * 1024 * 1024;
+        phone.network.wifi = false;
+      },
+    );
+    await recordAndStop(tester);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(find.textContaining(l10n.chronoBigFileHint), findsOneWidget);
   });
 }

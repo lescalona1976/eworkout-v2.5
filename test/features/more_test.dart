@@ -318,6 +318,24 @@ void main() {
     expect(bodyOf(phone, 'PUT /me/preferences')['chronometer']['workoutSurface'], 'Turf');
   });
 
+  testWidgets('videos grandes con datos: «Preguntar» de entrada; se cambia en su hoja y queda solo en el teléfono', (
+    tester,
+  ) async {
+    final (phone, _) = await openMore(tester);
+    await tapVisible(tester, find.text(l10n.moreChronometer));
+    await reveal(tester, find.text(l10n.prefBigVideo));
+    expect(find.text(l10n.prefBigVideoAsk), findsOneWidget);
+    await tapVisible(tester, find.text(l10n.prefBigVideo));
+    expect(find.text(l10n.prefBigVideoHint), findsOneWidget);
+    await tester.tap(find.text(l10n.prefBigVideoWifi));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.prefSavedPhone), findsOneWidget);
+    expect(phone.preferences.bigVideoUpload, 'wifiOnly');
+    expect(find.text(l10n.prefBigVideoWifi), findsOneWidget);
+    // Es del teléfono: no sube a la cuenta.
+    expect(phone.api.calls('PUT /me/preferences'), isEmpty);
+  });
+
   testWidgets('sin red, el cambio queda en el teléfono; cerrar sesión avisa y Cancelar no sale', (tester) async {
     final (phone, container) = await openMore(tester);
     phone.network

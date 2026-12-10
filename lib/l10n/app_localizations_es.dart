@@ -2756,6 +2756,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoBigFileLater => 'Dejar sin subir';
 
   @override
+  String get chronoBigFileHint => 'Puedes cambiarlo en Más → Preferencias del cronómetro.';
+
+  @override
+  String get prefVideos => 'Videos';
+
+  @override
+  String get prefBigVideo => 'Videos grandes con datos móviles';
+
+  @override
+  String get prefBigVideoSubtitle => 'Más de 25 MB, sin Wi-Fi. Solo en este teléfono';
+
+  @override
+  String get prefBigVideoHint =>
+      'Qué hacer con un video de más de 25 MB cuando no hay Wi-Fi. Vale solo para este teléfono, porque el plan de datos es de cada teléfono.';
+
+  @override
+  String get prefBigVideoAsk => 'Preguntar';
+
+  @override
+  String get prefBigVideoAlways => 'Subir siempre';
+
+  @override
+  String get prefBigVideoWifi => 'Solo con Wi-Fi';
+
+  @override
+  String get prefSavedPhone => 'Guardado en este teléfono.';
+
+  @override
   String chronoCameraCaption(String horse, String start) {
     return '$horse · $start';
   }

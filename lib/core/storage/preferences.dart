@@ -40,6 +40,9 @@ class AppPreferences {
   // estar grabando, 3 veces como mucho; «Entendido» la da por vista para siempre.
   static const _cameraRecordTipKey = 'ew2_cameraRecordTip';
   static const cameraRecordTipTimes = 3;
+  // Los videos grandes (más de 25 MB) sin Wi-Fi: preguntar, subir siempre con datos o solo con Wi-Fi (doc 01, 9-Dic). Es de
+  // este teléfono, no de la cuenta: el plan de datos es de cada teléfono.
+  static const _bigVideoUploadKey = 'ew2_bigVideoUpload';
   static String _chronoDraftKeyOf(String? idUser) => idUser == null ? _chronoDraftKey : '${_chronoDraftKey}_$idUser';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
@@ -77,6 +80,9 @@ class AppPreferences {
   Future<void> setCameraRecordTipShown(int times) => _prefs.setInt(_cameraRecordTipKey, times);
   // «Entendido»: no vuelve a salir.
   Future<void> dismissCameraRecordTip() => setCameraRecordTipShown(cameraRecordTipTimes);
+
+  String? get bigVideoUpload => _prefs.getString(_bigVideoUploadKey);
+  Future<void> setBigVideoUpload(String value) => _prefs.setString(_bigVideoUploadKey, value);
 
   String? chronoDraftJson(String? idUser) => _prefs.getString(_chronoDraftKeyOf(idUser));
   Future<void> setChronoDraftJson(String? idUser, String? value) =>
@@ -168,3 +174,21 @@ class ThemeModeController extends Notifier<ThemeMode> {
 }
 
 final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(ThemeModeController.new);
+
+/// Los videos de más de 25 MB sin Wi-Fi (doc 01, 9-Dic): «Preguntar» de entrada, como eAuction.
+enum BigVideoUpload { ask, always, wifiOnly }
+
+class BigVideoUploadController extends Notifier<BigVideoUpload> {
+  @override
+  BigVideoUpload build() {
+    final saved = ref.watch(preferencesProvider).bigVideoUpload;
+    return BigVideoUpload.values.firstWhere((value) => value.name == saved, orElse: () => BigVideoUpload.ask);
+  }
+
+  Future<void> select(BigVideoUpload value) async {
+    state = value;
+    await ref.read(preferencesProvider).setBigVideoUpload(value.name);
+  }
+}
+
+final bigVideoUploadProvider = NotifierProvider<BigVideoUploadController, BigVideoUpload>(BigVideoUploadController.new);

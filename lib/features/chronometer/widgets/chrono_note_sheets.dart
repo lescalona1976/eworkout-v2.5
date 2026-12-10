@@ -198,7 +198,8 @@ Future<bool> confirmChronoBigUpload(BuildContext context, int size) async {
     context: context,
     builder: (sheet) => AppSheetBody(
       title: l10n.chronoBigFileTitle,
-      message: l10n.chronoBigFileBody(fileSizeLabel(size, decimalSeparator: decimal)),
+      // Con la línea que dice dónde cambiarlo, para no preguntar cada vez.
+      message: '${l10n.chronoBigFileBody(fileSizeLabel(size, decimalSeparator: decimal))}\n\n${l10n.chronoBigFileHint}',
       leading: const AppSheetIcon(Icons.insert_drive_file_outlined),
       children: [
         AppButton(
