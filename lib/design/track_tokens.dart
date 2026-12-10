@@ -114,7 +114,18 @@ abstract final class ChronoText {
     fontFamily: AppFonts.body,
     fontWeight: FontWeight.w700,
     fontSize: 30 * AppFonts.displayScale,
+    height: 1.1,
     color: TrackColors.rail,
+    fontFeatures: _tabular,
+  );
+  // Debajo, el mismo tiempo en quintos, como el reloj del cronómetro (Luis, 9-Dic: «debería estar expresado en los dos»).
+  static const workoutTotalFifths = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w600,
+    fontSize: 16 * AppFonts.bodyScale,
+    height: 1.1,
+    color: TrackColors.rail,
+    fontFeatures: _tabular,
   );
   static const clock = TextStyle(
     fontFamily: AppFonts.body,

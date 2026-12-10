@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:eworkout/app/router.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/design/tokens.dart';
+import 'package:eworkout/features/chronometer/track/track_view.dart';
 import 'package:eworkout/features/horses/screens/horse_detail_screen.dart';
 import 'package:eworkout/features/workouts/screens/workouts_screen.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
@@ -59,6 +60,17 @@ void main() {
     expect(find.byType(HorseDetailScreen), findsOneWidget);
     expect(find.byType(WorkoutsScreen), findsNothing);
     expect(routerOf(tester).routerDelegate.currentConfiguration.uri.path, '/horses/h1');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('el tiempo total al centro de la pista, en centésimas con minutos y en quintos (Luis, 9-Dic)', (tester) async {
+    await start(tester);
+    routerOf(tester).push(AppRoutes.workoutsOf(id: 'w1'));
+    await tester.pumpAndSettle();
+    // 24,40 s: «0:24.40» y, debajo, «0:24 2⁄5», como el reloj del cronómetro.
+    final plate = find.descendant(of: find.byType(TrackView), matching: find.byType(Column));
+    expect(find.descendant(of: plate, matching: find.text('0:24.40')), findsOneWidget);
+    expect(find.descendant(of: plate, matching: find.text('0:24 2⁄5', findRichText: true)), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

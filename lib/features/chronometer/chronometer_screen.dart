@@ -33,6 +33,7 @@ import 'track/horse_coat.dart';
 import 'track/track_model.dart';
 import 'track/track_view.dart';
 import 'widgets/chrono_sheets.dart';
+import 'widgets/fifths_text.dart';
 import 'widgets/gesture_strip.dart';
 import 'widgets/laps_table.dart';
 
@@ -408,21 +409,11 @@ class _Clock extends StatelessWidget {
       ChronometerPhase.stopped => l10n.chronoStoppedAt(clockText(elapsed)),
       ChronometerPhase.finished => l10n.chronoFinishedIn(clockText(elapsed)),
     };
-    final fifths = fifthsText(elapsed);
-    final split = fifths.indexOf(' ');
     return Column(
       children: [
         Text(clockText(elapsed), style: ChronoText.clock.copyWith(color: colors.ink)),
         // «1:16 2⁄5»: la fracción va aparte, con la función `frac` de la fuente.
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(text: split < 0 ? fifths : fifths.substring(0, split + 1)),
-              if (split >= 0) TextSpan(text: fifths.substring(split + 1), style: ChronoText.fifthsFraction),
-            ],
-          ),
-          style: ChronoText.fifths.copyWith(color: colors.muted),
-        ),
+        FifthsText(elapsed, style: ChronoText.fifths.copyWith(color: colors.muted)),
         if (status != null) Text(status, style: AppText.label.copyWith(color: colors.primary)),
       ],
     );

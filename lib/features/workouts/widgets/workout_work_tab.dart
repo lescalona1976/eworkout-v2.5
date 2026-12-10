@@ -4,9 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../design/tokens.dart';
 import '../../../design/track_tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../chronometer/chrono_format.dart';
 import '../../chronometer/chronometer_controller.dart';
 import '../../chronometer/track/horse_coat.dart';
 import '../../chronometer/track/track_view.dart';
+import '../../chronometer/widgets/fifths_text.dart';
 import '../../chronometer/widgets/laps_table.dart';
 import '../../horses/horse_models.dart';
 import '../../more/chronometer_preferences.dart';
@@ -54,7 +56,16 @@ class WorkoutWorkTab extends ConsumerWidget {
                 heightFactor: 1,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
-                  child: Text(item.totalMs == 0 ? '—' : formatLapTime(item.totalMs), style: ChronoText.workoutTotal),
+                  // En los dos, como el reloj del cronómetro: centésimas con minutos y, debajo, quintos (Luis, 9-Dic).
+                  child: item.totalMs == 0
+                      ? const Text('—', style: ChronoText.workoutTotal)
+                      : Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(clockText(item.totalMs), style: ChronoText.workoutTotal),
+                            FifthsText(item.totalMs, style: ChronoText.workoutTotalFifths),
+                          ],
+                        ),
                 ),
               ),
             ),
