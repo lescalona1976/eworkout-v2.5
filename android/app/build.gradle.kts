@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.stelliscorp.eworkout"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37 // flutter_local_notifications 23 lo exige (su README); targetSdk sigue el de Flutter
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
