@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Borrar desde «Agendados de hoy»</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Fase 6, el trabajo programado (360_TRABAJO_PROGRAMADO_20261210; Luis aprobó los 7 puntos el 10-Dic). Nombres inventados. */
+.device{height:800px}
+svg.s{width:20px;height:20px;display:block}
+.new{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+.cap small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.scr{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+/* Cabecera con volver, como la ficha del caballo */
+.hdr{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.hdr .t{text-align:center;font-weight:700;font-size:17px}
+.b38{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--card);color:var(--ink)}
+.b38.r{justify-self:end}
+.b38.g{background:var(--primaryC);color:var(--primary);border:0}
+/* La ficha */
+.cover{height:150px;margin:10px 14px 0;border-radius:18px;overflow:hidden;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .sh{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--veilBot))}
+.cover b{position:absolute;left:14px;bottom:24px;color:#fff;font-size:19px}
+.cover small{position:absolute;left:14px;bottom:8px;color:#ffffffd0;font-size:12px}
+.tabs{display:flex;gap:6px;margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;padding:7px 0;border-radius:10px;color:var(--muted)}
+.tabs span.on{background:var(--primary);color:var(--onPrimary)}
+.tabs img{width:18px;height:18px}
+.list{padding:10px 14px;display:grid;gap:8px}
+.sec{font-size:11.5px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.ag{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--sMid);border:1.5px dashed var(--gold);border-radius:14px;padding:10px 12px}
+.ag img{width:36px;height:36px}
+.ag b{font-size:14px;display:block}
+.ag small{color:var(--muted);font-size:12px}
+.ag .go{width:38px;height:38px;border-radius:12px;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center}
+.ag.hot{border-style:solid;box-shadow:0 0 0 3px var(--primaryC)}
+.swipe{position:relative;border-radius:14px;overflow:hidden}
+.swipe .del{position:absolute;inset:0;background:var(--error);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;gap:6px;font-weight:700;font-size:13px}
+.swipe .ag{position:relative;transform:translateX(-96px);background:var(--sMid)}
+.wi{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.wi .day{text-align:center;line-height:1.1}.wi .day b{font-size:17px;display:block}.wi .day small{font-size:10px;color:var(--muted)}
+.wi b{font-size:13.5px}.wi small{color:var(--muted);font-size:11.5px}
+.wi .tm{text-align:right;font-weight:700}
+/* Hojas */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 20px;display:grid;gap:12px}
+.sheet .grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 2px}
+.sheet h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.sheet h3 img{width:28px;height:28px}
+.sheet .msg{color:var(--muted);font-size:12.5px;margin-top:-6px}
+.mrow{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow i{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.mrow b{display:block;font-size:14px}.mrow small{color:var(--muted);font-size:12px}
+.mrow.hot{background:var(--sLow);border-radius:12px}
+.lbl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--surface)}
+.pk i{color:var(--primary)}.pk b{font-size:14px;display:block}.pk small{font-size:11px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.hc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 3px;font-size:12.5px;font-weight:600;background:var(--surface)}
+.hc .av{width:24px;height:24px;border-radius:50%;background:#7B3F1D}
+.hc.add{padding:5px 11px;color:var(--primary);border-style:dashed;font-weight:700}
+.hc .x{color:var(--muted);margin-left:2px}
+.dist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dist span{text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;font-weight:600;background:var(--surface)}
+.dist span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.ta{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--muted);background:var(--surface);min-height:52px}
+.btns{display:flex;gap:10px}
+.btn.o{border:1.5px solid var(--outline);color:var(--ink);background:var(--card)}
+.btn svg{width:19px;height:19px}
+/* Calendario y horas */
+.mon{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px}
+.mon .h{font-size:10.5px;color:var(--muted);font-weight:700}
+.mon span{padding:7px 0;border-radius:10px}
+.mon .past{color:var(--line)}
+.mon .today{border:1.5px solid var(--primary);font-weight:700}
+.mon .on{background:var(--primary);color:var(--onPrimary);font-weight:700}
+.mhd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hours span{text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;font-weight:600}
+.hours span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.hours span.past{color:var(--line);border-style:dashed}
+/* Cronómetro */
+.top3{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px}
+.top3 .mid{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:17px}
+.top3 .mid img{width:30px;height:30px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
+.band{margin:10px 14px 0;display:grid;grid-template-columns:30px 1fr 38px;gap:8px;align-items:center;background:var(--primaryC);color:var(--onPrimaryC);border-radius:14px;padding:8px 8px 8px 10px}
+.band img{width:28px;height:28px}
+.band b{font-size:13.5px;display:block}.band small{font-size:11.5px;opacity:.85}
+.band .b38{background:transparent;border-color:#00000022;color:var(--onPrimaryC)}
+.crow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 14px 0}
+.clock{margin:14px 14px 0;text-align:center;font-size:56px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.trk{margin:8px 14px 0;height:150px;border-radius:18px;background:radial-gradient(ellipse at center,var(--infield) 46%,var(--dirt) 47%,var(--dirt) 64%,var(--infield) 65%);border:1px solid var(--line)}
+.lt{margin:10px 14px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12.5px}
+.lt div{display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 12px;border-bottom:1px solid var(--line)}
+.lt div:last-child{border:0}.lt .hd{font-weight:700;color:var(--muted);font-size:11px}
+.strip{margin-top:auto;background:var(--card);border-top:1px solid var(--line);padding:9px 14px;font-size:12px;color:var(--muted);text-align:center}
+.toast{position:absolute;left:14px;right:14px;bottom:64px;z-index:5;background:var(--ink);color:var(--surface);border-radius:14px;padding:11px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+.toast svg{width:20px;height:20px;color:var(--primaryC)}
+.notes{background:var(--card);border-radius:18px;padding:18px 22px;border:1px solid var(--line)}
+.notes li{margin:4px 0}
+.notes h2{margin-top:6px}
+
+/* Entrega 2: el Calendario */
+.device{height:880px}
+.top3{grid-template-columns:44px 1fr auto;gap:6px}
+.top3 .mid{justify-content:flex-start;padding-left:6px}
+.calc .mhd span{white-space:nowrap;font-size:13.5px}
+.calc .mhd .b38{width:32px;height:32px}
+.tagm{white-space:nowrap}
+.tr{grid-template-columns:auto 1fr 24px}
+.tr b{white-space:nowrap}
+.today2,.fmt{padding:5px 7px}
+.calc .mhd .mm{gap:4px}
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px 10px}
+.nav span{display:grid;justify-items:center;gap:2px;font-size:10.5px;color:var(--muted);font-weight:600}
+.nav img{width:26px;height:26px;opacity:.55}
+.nav span.on{color:var(--primary)} .nav span.on img{opacity:1}
+.nav .pill{background:var(--primaryC);border-radius:14px;padding:2px 14px}
+.act{height:38px;border-radius:12px;background:var(--primary);color:var(--onPrimary);display:flex;align-items:center;gap:5px;padding:0 10px;font-weight:700;font-size:12.5px;justify-self:end}
+.act svg{width:17px;height:17px}
+.seg2{display:flex;margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg2 span{flex:1;text-align:center;font-size:12.5px;font-weight:600;padding:6px 0;border-radius:9px;color:var(--muted)}
+.seg2 span.on{background:var(--primary);color:var(--onPrimary)}
+.calc{margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 6px}
+.calc .mhd{padding:0 2px 6px}
+.calc .mhd .mm{display:flex;gap:6px;align-items:center}
+.today2{font-size:12px;font-weight:700;color:var(--primary);border:1px solid var(--line);border-radius:10px;padding:5px 9px}
+.fmt{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:5px 9px}
+.mon2{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12.5px}
+.mon2 .h{font-size:10.5px;color:var(--muted);font-weight:700;padding-bottom:2px}
+.mon2 span{padding:5px 0 7px;border-radius:10px;position:relative}
+.mon2 .past{color:var(--outline)}
+.mon2 .today{border:1.5px solid var(--primary);font-weight:700}
+.mon2 .on{background:var(--primary);color:var(--onPrimary);font-weight:700}
+.mon2 i{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:flex;gap:2px}
+.mon2 i b{width:5px;height:5px;border-radius:50%;background:var(--primary)}
+.mon2 i b.s{background:transparent;border:1.5px solid var(--gold);width:6px;height:6px}
+.mon2 .on i b{background:var(--onPrimary)} .mon2 .on i b.s{background:transparent;border-color:var(--onPrimary)}
+.dayh{display:flex;justify-content:space-between;align-items:center;margin:12px 14px 0;font-weight:700;font-size:14px}
+.dayh small{font-weight:600;color:var(--muted);font-size:12px}
+.ag2{display:grid;grid-template-columns:44px 1fr 38px;gap:10px;align-items:center;background:var(--sMid);border:1.5px dashed var(--gold);border-radius:14px;padding:9px 10px}
+.ag2 .hr{text-align:center;line-height:1.05}.ag2 .hr b{font-size:15px;display:block}.ag2 .hr small{font-size:10px;color:var(--muted)}
+.ag2 .nm{font-size:13.5px;font-weight:700}.ag2 small.d{color:var(--muted);font-size:11.5px;display:block}
+.ag2 .go{width:38px;height:38px;border-radius:12px;background:var(--primary);display:grid;place-items:center}
+.ag2 .go img{width:22px;height:22px;filter:brightness(10)}
+.avs{display:inline-flex;vertical-align:middle;margin-right:5px}.avs i{width:18px;height:18px;border-radius:50%;border:2px solid var(--sMid);margin-left:-5px;background:#7B3F1D}.avs i:first-child{margin-left:0}
+.ag2.miss{border-color:var(--line);background:var(--sLow);opacity:.75}
+.ag2.miss .go{background:var(--sHigh)}
+.miss .tagm{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--sHigh);border-radius:6px;padding:1px 6px;margin-left:4px}
+.wi2{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px}
+.wi2 .hr{text-align:center;line-height:1.05}.wi2 .hr b{font-size:15px;display:block}.wi2 .hr small{font-size:10px;color:var(--muted)}
+.wi2 .nm{font-size:13.5px;font-weight:700}.wi2 small.d{color:var(--muted);font-size:11.5px;display:block}
+.wi2 .tm{text-align:right;font-weight:700;font-size:14px}.wi2 .tm small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.star{color:var(--gold);font-size:13px}
+.empty{margin:14px;border:1.5px dashed var(--line);border-radius:16px;padding:18px;text-align:center;display:grid;gap:10px;justify-items:center;color:var(--muted);font-size:13px}
+.empty img{width:44px;height:44px;opacity:.8}
+.empty .btn{width:100%}
+.todayc{margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px;display:grid;gap:6px}
+.todayc .tt{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.todayc .tt img{width:20px;height:20px}
+.tr{display:grid;grid-template-columns:52px 1fr 24px;gap:8px;align-items:center;padding:6px 6px;border-radius:10px;background:var(--sLow)}
+.tr b{font-size:14px}.tr span{font-size:12.5px;font-weight:600}.tr small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.tr svg{width:18px;height:18px;color:var(--primary)}
+.swipe{position:relative;border-radius:14px;overflow:hidden}
+.swipe .del{position:absolute;inset:0;background:var(--error);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;gap:6px;font-weight:700;font-size:13px}
+.swipe .ag{position:relative;transform:translateX(-96px);background:var(--sMid)}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 20px;display:grid;gap:12px}
+.sheet .grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 2px}
+.sheet h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.sheet h3 img{width:28px;height:28px}
+.sheet .msg{color:var(--muted);font-size:12.5px;margin-top:-6px}
+.btns{display:flex;gap:10px}
+.btn.o{border:1.5px solid var(--outline);color:var(--ink);background:var(--card)}
+.toast{position:absolute;left:14px;right:14px;bottom:64px;z-index:5;background:var(--ink);color:var(--surface);border-radius:14px;padding:11px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+.toast svg{width:20px;height:20px;color:var(--primaryC)}
+.sheet .msg{font-size:13.5px;color:var(--muted);line-height:1.4}
+.swr{position:relative;border-radius:10px;overflow:hidden}
+.swr .del{position:absolute;inset:0;background:var(--error);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:14px;gap:6px;font-weight:700;font-size:13px}
+.swr .del svg{width:18px;height:18px;color:#fff}
+.swr .tr{position:relative;transform:translateX(-92px)}
+.tr{grid-template-columns:auto 1fr 24px}.tr b{white-space:nowrap}.tr span{font-weight:800}
+.hint{margin:6px 14px 0;font-size:11.5px;color:var(--muted);text-align:center}
+
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="event" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></g></symbol>
+  <symbol id="playlist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11M4 12h11M4 17h7M15 15l5 5M20 15l-5 5"/></g></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 11a3.8 3.8 0 0 0 1 7.5z"/></g></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></g></symbol>
+</svg>
+<div class="wrap">
+  <div>
+    <h1>Fase 6 · Borrar desde «Agendados de hoy»</h1>
+    <p class="lead">Lo que pediste el 10-Dic: quitar desde el cronómetro un agendado que no se va a hacer, para que no siga saliendo. Los caballos y las horas son inventados.</p>
+  </div>
+  <div class="phones">
+    <div class="ph"><div class="cap">1 · Deslizar a la izquierda <span class="new">NUEVO</span><small>Como en la ficha y en el Calendario: la fila se corre y asoma «Borrar» en rojo. Solo en los que puedes borrar; el que agendó otro y no puedes borrar no se desliza</small></div>
+    <div class="device"><div class="status"><span>7:20</span><span>5G ▮▮▮</span></div><div class="scr"><div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Cronómetro</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div><div class="crow"><span class="hc add">+ Caballo</span><span class="hc add">5 furlongs</span></div><div class="todayc"><div class="tt"><img src="maqueta_assets/calendario_karelis.png" alt="">Agendados de hoy</div><div class="swr"><div class="del"><svg><use href="#trash"/></svg>Borrar</div><div class="tr"><b>7:15 p. m.</b><span>Luna Tormenta y Bravo Real<small>4 furlongs</small></span><svg><use href="#right"/></svg></div></div><div class="tr"><b>8:00 p. m.</b><span>Plata Gris<small>5 furlongs · por Iván</small></span><svg><use href="#right"/></svg></div></div><div class="hint">Desliza un agendado a la izquierda para borrarlo</div><div class="clock" style="font-size:50px">00:00.00</div><div class="trk" style="height:120px"></div><div class="strip">Toca para arrancar · ▲ Subir volumen</div></div></div></div>
+    <div class="ph"><div class="cap">2 · La confirmación en rojo <span class="new">IGUAL</span><small>La misma hoja de la entrega 1: Cancelar con contorno y Borrar en rojo. Se borra para todos los que lo ven, y sus recordatorios se cancelan</small></div>
+    <div class="device"><div class="status"><span>7:20</span><span>5G ▮▮▮</span></div><div class="scr"><div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Cronómetro</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div><div class="crow"><span class="hc add">+ Caballo</span><span class="hc add">5 furlongs</span></div><div class="todayc"><div class="tt"><img src="maqueta_assets/calendario_karelis.png" alt="">Agendados de hoy</div><div class="tr"><b>7:15 p. m.</b><span>Luna Tormenta y Bravo Real<small>4 furlongs</small></span><svg><use href="#right"/></svg></div><div class="tr"><b>8:00 p. m.</b><span>Plata Gris<small>5 furlongs · por Iván</small></span><svg><use href="#right"/></svg></div></div><div class="clock" style="font-size:50px">00:00.00</div><div class="trk" style="height:120px"></div><div class="strip">Toca para arrancar · ▲ Subir volumen</div><div class="veil"></div><div class="sheet"><div class="grab"></div><h3><img src="maqueta_assets/calendario_karelis.png" alt="">¿Borrar el agendado?</h3><div class="msg">Hoy, 7:15 p. m. · Luna Tormenta, Bravo Real. Se borra para todos los que lo ven.</div><div class="btns"><div class="btn o"><svg><use href="#x"/></svg>Cancelar</div><div class="btn d"><svg><use href="#trash"/></svg>Borrar</div></div></div></div></div></div>
+    <div class="ph"><div class="cap">3 · Borrado: el recuadro queda con los demás <span class="new">NUEVO</span><small>Aviso corto «Agendado borrado». Si era el último de hoy, el recuadro desaparece. Sin red, se oculta ya y se borra al volver la señal</small></div>
+    <div class="device"><div class="status"><span>7:20</span><span>5G ▮▮▮</span></div><div class="scr"><div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Cronómetro</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div><div class="crow"><span class="hc add">+ Caballo</span><span class="hc add">5 furlongs</span></div><div class="todayc"><div class="tt"><img src="maqueta_assets/calendario_karelis.png" alt="">Agendados de hoy</div><div class="tr"><b>8:00 p. m.</b><span>Plata Gris<small>5 furlongs · por Iván</small></span><svg><use href="#right"/></svg></div></div><div class="clock" style="font-size:50px">00:00.00</div><div class="trk" style="height:120px"></div><div class="strip">Toca para arrancar · ▲ Subir volumen</div><div class="toast"><svg><use href="#check"/></svg>Agendado borrado.</div></div></div></div>
+  </div>
+  <div class="notes">
+    <h2>Qué pasa</h2>
+    <ul>
+      <li><b>El mismo gesto y la misma hoja</b> que la ficha del caballo y el Calendario: un componente, un estilo.</li>
+      <li><b>Permisos:</b> se desliza solo si puedes borrar ese agendado; el Guest no ve el recuadro.</li>
+      <li><b>Una sesión de varios caballos</b> se borra entera (la tarjeta es la sesión), como en el Calendario.</li>
+      <li><b>Tocar la fila</b> sigue cargándolo en el cronómetro, como hoy.</li>
+      <li><b>Sin «ocultar»:</b> si no se va a hacer, se borra; si se deja, mañana sale en el Calendario en gris con «No se hizo».</li>
+      <li><b>La pista</b> «Desliza un agendado a la izquierda para borrarlo» sale bajo el recuadro solo las 3 primeras veces, para no ocupar espacio del reloj.</li>
+    </ul>
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>La pista del cuadro 1:</b> recomiendo mostrarla las 3 primeras veces y después no. ¿O sin pista, como en la ficha y el Calendario?</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>
