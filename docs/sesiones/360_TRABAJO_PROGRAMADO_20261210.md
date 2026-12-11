@@ -87,3 +87,46 @@ Se guarda local primero: un trabajo por caballo, `isCalendar = 1`, sin lapsos y 
 5. **Agendados pasados que nunca se ejecutaron:** **recomiendo** que se puedan ejecutar el mismo día. Los de días anteriores no se ofrecen en la ficha (ya es así); se verán en el Calendario.
 6. **Borrar un agendado:** **recomiendo** desde la misma fila de la ficha, con confirmación en rojo.
 7. **El orden de los tramos:** **recomiendo** hacer hoy 6a y 6b. Luego, el Calendario. Al final, los recordatorios y el push.
+
+---
+
+## Entrega 2 (10-Dic, 19:00): la pestaña Calendario y «Agendados de hoy» en el cronómetro
+
+**Luis (18:55):**
+- aprobó la maqueta, entrega 1, con las dos propuestas: las horas de 5:00 a 11:45 a. m. con «Otra hora», y la ✕ de la franja;
+- pidió que el cronómetro muestre los agendados del día;
+- pidió definir la pestaña Calendario mejorando la de la 2.3.1.
+
+**Qué se leyó:**
+- `inventario_231/03`, §4 Calendario, completo, y sus defectos 1, 2, 17, 19 y 20;
+- comprobado en el código de la 2.3.1 (`calendar_page.dart`, 1.043 líneas): `TableCalendar` (paquete `table_calendar` 3.1.3), de 2020 a 2030, semana desde el lunes; los filtros `all`, `completed` y `scheduled`; mantener presionado para agendar;
+- la base: 108 trabajos de 29 usuarios en los últimos 90 días, o sea pocos por día. Un mes con marcas basta.
+
+### Inventario del Calendario de la 2.3.1
+
+| Elemento de la 2.3.1 | En la 2.5 | Porqué |
+|---|---|---|
+| Mes con marcas por día, semana desde el lunes; cambiar a 2 semanas o 1 | **Se conserva**, con un componente propio (sin `table_calendar`). Mes y semana | Regla de componentes propios. Dos formatos bastan |
+| Filtros Todos, Completados y Agendados | **Se conserva** como `AppSegmented`: Todos, Hechos y Agendados | |
+| Mantener presionado un día para agendar | **Se conserva**, solo hoy o a futuro | Defecto 19: dejaba agendar en un día pasado |
+| Botón «Programar entrenamiento» en el día vacío | **Se conserva**: «Agendar este día», solo hoy o a futuro | |
+| Tarjeta agendada en naranja, con reloj | **Se mejora**: punteada en dorado, como la ficha. Una tarjeta por sesión, con sus caballos | Igual que la ficha, entrega 1 |
+| Tarjeta hecha: check, tiempo y pista | **Se conserva**: el tiempo total, el tipo, la distancia y los lapsos, como la lista de la ficha | |
+| Corazón de favorito en la tarjeta | **Se conserva** la estrella, como en el carrusel | |
+| Tocar: hecho → carrusel; agendado → cronómetro | **Se conserva**, y se revisa `canTrain` antes del cronómetro | Defecto 20 |
+| Menú ⋮ con Compartir y Eliminar | **Se mejora**: deslizar para borrar, solo con permiso; compartir solo en los hechos, desde el carrusel | Defectos 1, 2 y 17 |
+| «N total workouts» en inglés en la barra | **Se retira**: el número va en el filtro (Todos · 12) | Textos en l10n |
+| Agrupar sola en una sesión los agendados de hoy | **Se retira** (punto 3 de la entrega 1) | |
+| Sincronizar al abrir y al volver | **Se conserva** con la sincronización de siempre: local primero, al instante y sin esperar | |
+| Ayuda | **Se conserva**: el botón de ayuda de la cabecera | Navegación v3 |
+
+**Nuevo:**
+- «Hoy» en la cabecera del mes, para volver al día de hoy;
+- **«Agendar» como acción de la pantalla** en la cabecera (navegación v3: logo, título, ayuda y la acción);
+- **«Agendados de hoy» en el cronómetro**, con el cronómetro en reposo y solo de caballos que puedo cronometrar. Tocar uno lo carga, como en el cuadro 5 de la entrega 1;
+- el menú lateral ya mostraba «Calendario · 2 hoy» (maqueta del menú, 9-Dic): ese número sale de aquí.
+
+### Abierto (entrega 2)
+
+1. **Una tarjeta por sesión** (varios caballos juntos) o una por caballo, como la 2.3.1. **Recomiendo una por sesión.**
+2. **Los agendados de días pasados que nunca se ejecutaron** (162 en la base): **recomiendo** mostrarlos en su día, en gris y con «No se hizo». Se pueden borrar, pero no ejecutar.
