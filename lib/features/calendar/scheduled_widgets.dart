@@ -1,0 +1,190 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+
+import '../../design/tokens.dart';
+import '../../design/widgets/app_dashed_box.dart';
+import '../../design/widgets/app_nav_bar.dart';
+import '../../design/widgets/app_sheet.dart';
+import '../../design/widgets/app_swipe_delete.dart';
+import '../../design/widgets/app_toast.dart';
+import '../../l10n/app_localizations.dart';
+import '../chronometer/chrono_request.dart';
+import '../horses/horse_labels.dart';
+import '../workouts/workout_labels.dart';
+import '../workouts/workout_models.dart';
+import '../workouts/workouts_providers.dart';
+
+// Lo agendado en la ficha y en el Calendario (fase 6, maquetas del programado, entregas 1 y 2): la tarjeta punteada en dorado,
+// abrirla en el cronómetro y borrarla con su hoja.
+
+// La sesión de un agendado (para abrir todos sus caballos en el cronómetro); si no está en la lista, él solo.
+CalendarEntry scheduledEntryOf(WidgetRef ref, WorkoutItem item) {
+  final list = ref.read(calendarProvider).value ?? const <WorkoutItem>[];
+  final session = item.workout.sessionId;
+  if (session == null || session.isEmpty) return CalendarEntry([item]);
+  return CalendarEntry.group(list)
+      .firstWhere((entry) => entry.items.any((other) => other.id == item.id), orElse: () => CalendarEntry([item]));
+}
+
+// Abrir en el cronómetro: con sus caballos (los que puedo cronometrar), distancia y comentario. Desde la ficha llega el de un
+// caballo: se abre su sesión completa.
+void runScheduled(BuildContext context, WidgetRef ref, CalendarEntry entry) => openChronometer(
+  context,
+  ref,
+  ChronoRequest(scheduled: entry.items.length == 1 ? scheduledEntryOf(ref, entry.first) : entry),
+);
+
+// Borrar (maqueta, entrega 1, cuadro 6): Borrar en rojo y Cancelar con contorno. Se borra para todos los que lo ven; sin red,
+// se esconde ya y se borra al volver la señal. Devuelve true si se borró.
+Future<bool> confirmDeleteScheduled(BuildContext context, WidgetRef ref, List<WorkoutItem> items) async {
+  final l10n = AppLocalizations.of(context);
+  final deletable = [
+    for (final item in items)
+      if (item.canDelete) item,
+  ];
+  if (deletable.isEmpty) return false;
+  final first = deletable.first;
+  final ok = await showAppConfirmSheet(
+    context: context,
+    title: l10n.scheduledDeleteTitle,
+    message: l10n.scheduledDeleteBody(
+      workoutWhen(context, first.date, utcOffset: first.workout.utcOffset),
+      scheduledHorseNames(l10n, deletable),
+    ),
+    icon: Icons.event_busy_outlined,
+    confirmLabel: l10n.delete,
+    confirmIcon: Icons.delete_outline_rounded,
+    cancelLabel: l10n.cancel,
+    destructive: true,
+  );
+  if (!ok || !context.mounted) return false;
+  final actions = ref.read(workoutsActionsProvider);
+  for (final item in deletable) {
+    await actions.delete(item.id);
+  }
+  if (context.mounted) showAppToast(context, l10n.scheduledDeleted);
+  return true;
+}
+
+String scheduledHorseNames(AppLocalizations l10n, List<WorkoutItem> items) =>
+    [for (final item in items) item.horseless ? l10n.workoutNoHorse : horseName(l10n, item.horseName)].join(', ');
+
+// La tarjeta de un agendado: el calendario de Karelis, cuándo, sus caballos y la distancia; quién lo agendó si fue otro. A la
+// derecha, el botón al cronómetro si lo puedo cronometrar. Uno de un día anterior que nunca se hizo va en gris con «No se hizo»
+// y solo se borra (entrega 2, punto 2). Deslizar a la izquierda lo borra, si tengo permiso.
+class ScheduledCard extends ConsumerWidget {
+  const ScheduledCard({super.key, required this.entry, required this.title, this.today});
+
+  final CalendarEntry entry;
+  // «Agendado · Hoy · 7:15 p. m.» en la ficha; la hora sola en el Calendario.
+  final String title;
+  final DateTime? today;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final missed = entry.missed(today ?? DateTime.now());
+    final first = entry.first;
+    final details = [
+      if (workoutStart(first).isNotEmpty) l10n.workoutDistanceValue(workoutStart(first)),
+      scheduledHorseNames(l10n, entry.items),
+      if (!first.mine && first.workout.createdByName.isNotEmpty) l10n.scheduledBy(first.workout.createdByName),
+    ].join(' · ');
+    final comment = first.workout.comments.trim();
+    final card = Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.s),
+      child: AppDashedBox(
+        color: missed ? colors.line : AppPalette.gold,
+        background: missed ? colors.surfaceLow : colors.surfaceMid,
+        child: Semantics(
+          button: entry.canRun && !missed,
+          label: [title, details, if (missed) l10n.scheduledMissed].join(', '),
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: entry.canRun && !missed ? () => runScheduled(context, ref, entry) : null,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.s),
+              child: Row(
+                children: [
+                  Opacity(
+                    opacity: missed ? 0.5 : 1,
+                    child: const AppKarelisIcon(AppNavIcons.calendar, size: AppSize.iconXl),
+                  ),
+                  const SizedBox(width: AppSpace.s),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: AppSpace.s,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(title, style: AppText.label.copyWith(color: missed ? colors.muted : colors.ink)),
+                            if (missed) _Tag(l10n.scheduledMissed),
+                          ],
+                        ),
+                        Text(details, style: AppText.small.copyWith(color: colors.muted)),
+                        if (comment.isNotEmpty)
+                          Text(
+                            '«$comment»',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.small.copyWith(color: colors.muted),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (entry.canRun && !missed) ...[
+                    const SizedBox(width: AppSpace.s),
+                    Container(
+                      width: AppSize.control,
+                      height: AppSize.control,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: BorderRadius.circular(AppRadius.button),
+                        border: Border.all(color: colors.primary, width: AppSize.borderWidth),
+                      ),
+                      // El cronómetro de Karelis (CLAUDE.md, Diseño).
+                      child: const AppKarelisIcon(AppNavIcons.chronometer, size: AppSize.iconXl),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!entry.canDelete) return card;
+    return AppSwipeDelete(
+      id: entry.key,
+      label: l10n.delete,
+      confirm: () => confirmDeleteScheduled(context, ref, entry.items),
+      child: card,
+    );
+  }
+}
+
+// La hora de un agendado, como la muestra el Calendario: «7:15 p. m.».
+String scheduledTime(BuildContext context, WorkoutItem item) =>
+    item.date == null ? '' : DateFormat.jm(Localizations.localeOf(context).toString()).format(item.date!);
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.xxs),
+      decoration: BoxDecoration(color: colors.surfaceHigh, borderRadius: BorderRadius.circular(AppRadius.xs)),
+      child: Text(text.toUpperCase(), style: AppText.counter.copyWith(color: colors.muted)),
+    );
+  }
+}

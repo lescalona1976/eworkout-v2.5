@@ -131,6 +131,8 @@ class ChronoDraft {
     this.notes = const [],
     this.comment,
     this.media = const [],
+    this.scheduled = const {},
+    this.scheduledAt,
   });
 
   /// Lee el borrador guardado; si está dañado, null (no se ofrece algo que no se puede retomar).
@@ -155,6 +157,10 @@ class ChronoDraft {
             if (item is Map)
               (path: '${item['path']}', contentType: '${item['contentType']}', cellular: item['cellular'] == true),
         ],
+        scheduled: {
+          for (final MapEntry(:key, :value) in (json['scheduled'] as Map? ?? const {}).entries) '$key': '$value',
+        },
+        scheduledAt: json['scheduledAt'] as String?,
       );
     } on Object {
       return null;
@@ -179,6 +185,11 @@ class ChronoDraft {
   /// grande que se aprobó subir con datos móviles.
   final List<({String path, String contentType, bool cellular})> media;
 
+  /// El agendado que se cronometra (fase 6): caballo → id del agendado ('' sin caballo), y su fecha local
+  /// («YYYY-MM-DDTHH:mm:ss») para la franja. Vacío con un trabajo normal.
+  final Map<String, String> scheduled;
+  final String? scheduledAt;
+
   String encode() => jsonEncode({
     'snapshot': snapshot?.toJson(),
     'horses': horses,
@@ -193,6 +204,8 @@ class ChronoDraft {
         for (final item in media)
           {'path': item.path, 'contentType': item.contentType, if (item.cellular) 'cellular': true},
       ],
+    if (scheduled.isNotEmpty) 'scheduled': scheduled,
+    'scheduledAt': ?scheduledAt,
   });
 }
 

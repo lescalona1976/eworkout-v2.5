@@ -191,9 +191,9 @@ class WorkoutsActions {
     final date = localDateTime(startedAt);
     final ids = <String>[];
     for (final idHorse in horses.isEmpty ? const <String?>[null] : horses) {
-      final idScheduled = scheduled[idHorse];
-      if (idScheduled != null &&
-          await _repository.execute(_idUser, idScheduled, date: date, lapTotalsMs: lapTotalsMs, fields: fields)) {
+      // Sin caballo, la llave es ''.
+      final idScheduled = scheduled[idHorse ?? ''];
+      if (idScheduled != null && await _execute(idScheduled, date: date, lapTotalsMs: lapTotalsMs, fields: fields)) {
         ids.add(idScheduled);
         continue;
       }
@@ -210,6 +210,33 @@ class WorkoutsActions {
     }
     _kick();
     return ids;
+  }
+
+  // El comentario del creador solo lo escribe el creador (el API responde 400 `CREATOR_COMMENT_ONLY`): si el agendado es de otro,
+  // mi comentario va como el mío (4.4), y nada se pierde.
+  Future<bool> _execute(
+    String id, {
+    required String date,
+    required List<int> lapTotalsMs,
+    required Map<String, Object?> fields,
+  }) async {
+    final row = await _repository.workoutRow(id);
+    final theirs = row != null && row.createdBy != _idUser;
+    final text = '${fields['comments'] ?? ''}'.trim();
+    final mine = theirs ? ({...fields}..remove('comments')..remove('isVisibleComments')) : fields;
+    if (!await _repository.execute(_idUser, id, date: date, lapTotalsMs: lapTotalsMs, fields: mine)) return false;
+    if (theirs && text.isNotEmpty) {
+      final user = _ref.read(sessionProvider).user;
+      await _repository.saveComment(
+        _idUser,
+        id,
+        text: text,
+        visible: fields['isVisibleComments'] == true,
+        firstName: user?.firstName ?? '',
+        lastName: user?.lastName ?? '',
+      );
+    }
+    return true;
   }
 
   String get _userName {

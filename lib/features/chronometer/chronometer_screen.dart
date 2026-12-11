@@ -49,6 +49,7 @@ import 'camera/camera_view.dart';
 import 'camera/chrono_camera.dart';
 import 'camera/screen_recorder.dart';
 import 'chrono_format.dart';
+import 'chrono_request.dart';
 import 'chrono_services.dart';
 import 'chrono_weather.dart';
 import 'chronometer_controller.dart';
@@ -56,6 +57,7 @@ import 'track/horse_coat.dart';
 import 'track/track_model.dart';
 import 'track/track_view.dart';
 import 'widgets/chrono_note_sheets.dart';
+import 'widgets/chrono_scheduled.dart';
 import 'widgets/chrono_sheets.dart';
 import 'widgets/fifths_text.dart';
 import 'widgets/gesture_strip.dart';
@@ -135,6 +137,15 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   late int _raceColor;
   // Los caballos del trabajo, en el orden en que se marcaron: el primero pinta el caballo de la pista.
   List<String> _horses = const [];
+  // El agendado que se cronometra (fase 6): caballo → id del agendado ('' sin caballo), y su fecha local para la franja. Al
+  // guardar, cada caballo que sigue en la lista lo deja hecho; el que se quitó sigue agendado y el agregado es un trabajo nuevo.
+  Map<String, String> _scheduled = const {};
+  String? _scheduledAt;
+  // El pedido de abrir con algo puesto (la ficha, el Calendario) se toma después de la hoja de retomar.
+  bool _resumeDone = false;
+  late final ProviderSubscription<ChronoRequest?> _requestHold = ref.listenManual(chronoRequestProvider, (_, next) {
+    if (next != null) scheduleMicrotask(_takeRequest);
+  });
   bool _saving = false;
   // El guardado en curso: la hoja de salir lo espera antes de seguir.
   Future<void>? _saveRun;
@@ -216,10 +227,13 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _networkHold;
     _lifecycle;
     _volumePrefHold;
+    _requestHold;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await _offerResume();
       if (!mounted) return;
+      _resumeDone = true;
+      _takeRequest();
       _weatherArmed = true;
       _weatherTimer = Timer.periodic(_weatherRetry, (_) => _weatherTick());
       _weatherTick();
@@ -272,6 +286,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _networkHold.close();
     _lifecycle.dispose();
     _volumePrefHold.close();
+    _requestHold.close();
     unawaited(_volume?.cancel());
     _weather
       ..removeListener(_weatherChanged)
@@ -546,6 +561,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       notes: _notes,
       comment: _comment,
       media: _media,
+      scheduled: _scheduled,
+      scheduledAt: _scheduledAt,
     );
     unawaited(_store.setChronoDraftJson(_owner, draft.encode()));
   }
@@ -657,6 +674,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _horses = draft.horses;
       _surface = draft.surface;
       _raceColor = draft.raceColor;
+      _scheduled = draft.scheduled;
+      _scheduledAt = draft.scheduledAt;
     });
     final snapshot = draft.snapshot;
     if (snapshot == null) return;
@@ -1168,6 +1187,54 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     }
   }
 
+  // Toma el pedido de abrir con algo puesto. Solo en reposo: con un trabajo en curso no se pisa nada, y se avisa.
+  void _takeRequest() {
+    if (!mounted || !_resumeDone) return;
+    final request = ref.read(chronoRequestProvider.notifier).take();
+    if (request == null) return;
+    if (_chrono.phase != ChronometerPhase.ready || _cameraOpen) {
+      showAppToast(context, AppLocalizations.of(context).chronoBusy);
+      return;
+    }
+    if (request.scheduled case final entry?) {
+      _loadScheduled(entry);
+      return;
+    }
+    setState(() {
+      _horses = request.horses;
+      _scheduled = const {};
+      _scheduledAt = null;
+    });
+    _persist();
+  }
+
+  // Carga un agendado (entrega 1, cuadro 5): sus caballos que puedo cronometrar, la distancia y, si es mío, su comentario.
+  // El comentario de otro se queda en su trabajo: no se copia como mío.
+  void _loadScheduled(CalendarEntry entry) {
+    final items = entry.trainable;
+    if (items.isEmpty || _chrono.phase != ChronometerPhase.ready) return;
+    final first = items.first;
+    final text = first.workout.comments.trim();
+    setState(() {
+      _horses = [for (final item in items) ?item.workout.idHorse];
+      _scheduled = {for (final item in items) item.workout.idHorse ?? '': item.id};
+      _scheduledAt = first.workout.date;
+      if (first.mine && text.isNotEmpty) _comment = ChronoComment(text: text, visible: first.workout.isVisibleComments);
+    });
+    final start = TrackStart.fromDistance(first.workout.distance);
+    if (start != _chrono.start) _replaceChrono(_newChrono(start));
+    _persist();
+  }
+
+  // La ✕ de la franja: queda un trabajo normal, con lo elegido.
+  void _dropScheduled() {
+    setState(() {
+      _scheduled = const {};
+      _scheduledAt = null;
+    });
+    _persist();
+  }
+
   // Guarda lo terminado: confirma la distancia si hace falta, crea un trabajo por caballo (o uno sin caballo) y deja el
   // cronómetro limpio. El guardado es local: no falla por falta de red; la cola lo sube.
   Future<void> _save() async {
@@ -1204,6 +1271,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
             startedAt: startedAt,
             lapTotalsMs: chrono.totals,
             horses: horses,
+            scheduled: _scheduled,
             fields: {
               'surface': _surface.code,
               'distance': start.distance,
@@ -1230,6 +1298,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _notes = const [];
       _comment = null;
       _media = const [];
+      _scheduled = const {};
+      _scheduledAt = null;
       await _clearDraft();
       if (!mounted) return;
       _replaceChrono(_newChrono(start));
@@ -1256,6 +1326,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     final allHorses = ref.watch(horsesProvider).value ?? const <HorseItem>[];
     final picked = [for (final id in _horses) ?allHorses.where((horse) => horse.id == id).firstOrNull];
     final first = picked.firstOrNull;
+    // «Agendados de hoy» (entrega 2, cuadro 5): solo en reposo y sin un agendado cargado.
+    final today = ref.watch(todayScheduledProvider);
     final tools = <(AppNavItem, VoidCallback)>[
       (
         AppNavItem(
@@ -1398,6 +1470,16 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                                 ),
                               ],
                             ),
+                            if (_scheduledAt case final at?) ...[
+                              const SizedBox(height: AppSpace.s),
+                              ChronoScheduledBand(
+                                when: workoutWhen(context, DateTime.tryParse(at)),
+                                onDrop: _canPick ? _dropScheduled : null,
+                              ),
+                            ] else if (chrono.phase == ChronometerPhase.ready && today.isNotEmpty) ...[
+                              const SizedBox(height: AppSpace.s),
+                              ChronoTodayScheduled(entries: today, onPick: _loadScheduled),
+                            ],
                             const SizedBox(height: AppSpace.s),
                             _WeatherRow(
                               result: _weather.result,

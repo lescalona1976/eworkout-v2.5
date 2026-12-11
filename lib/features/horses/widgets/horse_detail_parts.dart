@@ -14,6 +14,8 @@ import '../../../design/widgets/app_pill_chip.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../design/widgets/app_swatch.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../calendar/scheduled_widgets.dart';
+import '../../chronometer/chrono_request.dart';
 import '../../workouts/workout_labels.dart';
 import '../../workouts/workout_models.dart';
 import '../../workouts/workouts_providers.dart';
@@ -581,7 +583,7 @@ class _HorseWorkoutsTabState extends ConsumerState<HorseWorkoutsTab> {
                 label: l10n.horseWorkoutAdd,
                 icon: Icons.add_rounded,
                 expand: false,
-                onPressed: () => context.push(AppRoutes.chronometer, extra: item.id),
+                onPressed: () => openChronometer(context, ref, ChronoRequest(horses: [item.id])),
               ),
             ),
           ],
@@ -613,7 +615,13 @@ class _HorseWorkoutsTabState extends ConsumerState<HorseWorkoutsTab> {
           ],
         ),
         const SizedBox(height: AppSpace.m),
-        for (final workout in scheduled) _ScheduledRow(workout: workout),
+        // Los agendados (fase 6): se tocan para cronometrarlos y se deslizan para borrar. Aquí, solo el de este caballo; el
+        // cronómetro abre la sesión completa.
+        for (final workout in scheduled)
+          ScheduledCard(
+            entry: CalendarEntry([workout]),
+            title: l10n.horseScheduledTitle(workoutWhen(context, workout.date, utcOffset: workout.workout.utcOffset)),
+          ),
         if (shown.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: AppSpace.l),
@@ -629,51 +637,6 @@ class _HorseWorkoutsTabState extends ConsumerState<HorseWorkoutsTab> {
             onTap: () => context.push(AppRoutes.workoutsOf(idHorse: item.id, id: workout.id)),
           ),
       ],
-    );
-  }
-}
-
-// Un agendado: informativo, en un recuadro de borde gris. Se cronometra desde el cronómetro cuando llegue el calendario.
-class _ScheduledRow extends StatelessWidget {
-  const _ScheduledRow({required this.workout});
-
-  final WorkoutItem workout;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    final details = [
-      if (workout.workout.workoutType.isNotEmpty) workout.workout.workoutType,
-      if (workoutStart(workout).isNotEmpty) l10n.workoutDistanceValue(workoutStart(workout)),
-      if (workout.workout.surface.isNotEmpty) workout.workout.surface,
-    ].join(' · ');
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpace.s),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.s),
-      decoration: BoxDecoration(
-        color: colors.surfaceMid,
-        borderRadius: BorderRadius.circular(AppRadius.field),
-        border: Border.all(color: colors.line, width: AppSize.borderWidth),
-      ),
-      child: Row(
-        children: [
-          const AppKarelisIcon(AppNavIcons.calendar, size: AppSize.iconXl),
-          const SizedBox(width: AppSpace.s),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.horseScheduledTitle(workoutWhen(context, workout.date, utcOffset: workout.workout.utcOffset)),
-                  style: AppText.label.copyWith(color: colors.ink),
-                ),
-                if (details.isNotEmpty) Text(details, style: AppText.small.copyWith(color: colors.muted)),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

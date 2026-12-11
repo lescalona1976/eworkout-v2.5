@@ -164,7 +164,7 @@ void main() {
       await tester.tap(more);
       await tester.pumpAndSettle();
       final found = [
-        for (final text in [l10n.horseSchedule, l10n.horseRemove, l10n.horseDeleteAll])
+        for (final text in [l10n.scheduleTitle, l10n.horseRemove, l10n.horseDeleteAll])
           if (find.text(text).evaluate().isNotEmpty) text,
       ];
       await tester.tapAt(const Offset(20, 20));
@@ -172,8 +172,8 @@ void main() {
       return found;
     }
 
-    expect(await sheetOf('Luna Tormenta'), [l10n.horseSchedule, l10n.horseRemove, l10n.horseDeleteAll]);
-    expect(await sheetOf('Rayo del Bajío'), [l10n.horseSchedule, l10n.horseRemove]);
+    expect(await sheetOf('Luna Tormenta'), [l10n.scheduleTitle, l10n.horseRemove, l10n.horseDeleteAll]);
+    expect(await sheetOf('Rayo del Bajío'), [l10n.scheduleTitle, l10n.horseRemove]);
     expect(await sheetOf('Sombra Negra'), [l10n.horseRemove]);
     expect(await sheetOf('Plata Gris'), [l10n.horseRemove]);
   });
@@ -200,7 +200,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.horseWorkoutAdd));
     await tester.pumpAndSettle();
-    expect(location(tester).path, '/chronometer');
+    expect(location(tester).path, '/home');
   });
 
   testWidgets('la ficha del Guest: sin accesos directos, con el aviso de su fecha; abrirla limpia «Nuevo»', (
@@ -307,7 +307,7 @@ void main() {
     testWidgets('sin trabajos, un toque va a entrenar', (tester) async {
       await openHorses(tester);
       await tapAndWait(tester, shortcutIn('Luna Tormenta', l10n.horseTrain));
-      expect(location(tester).path, '/chronometer');
+      expect(location(tester).path, '/home');
     });
 
     testWidgets('con trabajos, un toque va a sus trabajos; el doble toque, a entrenar', (tester) async {
@@ -323,7 +323,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 60));
       await tester.tap(train);
       await tester.pumpAndSettle();
-      expect(location(tester).path, '/chronometer');
+      expect(location(tester).path, '/home');
     });
 
     testWidgets('sin permiso para entrenar, el botón no está (Guest y bloqueado)', (tester) async {

@@ -17,6 +17,8 @@ import '../../design/widgets/app_segmented.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
+import '../calendar/schedule_sheet.dart';
+import '../chronometer/chrono_request.dart';
 import '../photos/photo_actions.dart';
 import 'horse_labels.dart';
 import 'horse_models.dart';
@@ -39,14 +41,14 @@ enum TrainTarget { workouts, chronometer }
 TrainTarget trainTarget({required bool hasWorkouts, required bool doubleTap}) =>
     doubleTap || !hasWorkouts ? TrainTarget.chronometer : TrainTarget.workouts;
 
-// Mientras no existen la lista de trabajos del caballo ni el cronómetro con caballo, «trabajos» abre la pestaña Trabajos de la
-// ficha (dice «Llega con Trabajos») y «entrenar» abre el cronómetro de hoy, con el id del caballo para cuando lo use.
+// «Trabajos» abre la pestaña Trabajos de la ficha; «entrenar» va a la pestaña del cronómetro con el caballo puesto (fase 6:
+// antes abría una pantalla provisional).
 void openTraining(BuildContext context, WidgetRef ref, HorseItem item, {bool doubleTap = false}) {
   if (!item.level.canTrain) return;
   final target = trainTarget(hasWorkouts: ref.read(horseHasWorkoutsProvider(item.id)), doubleTap: doubleTap);
   switch (target) {
     case TrainTarget.chronometer:
-      context.push(AppRoutes.chronometer, extra: item.id);
+      openChronometer(context, ref, ChronoRequest(horses: [item.id]));
     case TrainTarget.workouts:
       context.push(AppRoutes.horseDetail(item.id, tab: HorseTab.workouts.name));
   }
@@ -116,8 +118,8 @@ Future<void> showHorseMoreSheet(BuildContext context, WidgetRef ref, HorseItem i
               switch (action) {
                 HorseMoreAction.schedule => AppMenuRow(
                   icon: Icons.event_outlined,
-                  label: l10n.horseSchedule,
-                  subtitle: l10n.horseComingWithCalendar,
+                  label: l10n.scheduleTitle,
+                  subtitle: l10n.scheduleMenuHint,
                   onTap: () => Navigator.of(sheetContext).pop(action),
                 ),
                 HorseMoreAction.remove => AppMenuRow(
@@ -142,8 +144,9 @@ Future<void> showHorseMoreSheet(BuildContext context, WidgetRef ref, HorseItem i
   if (picked == null || !context.mounted) return;
   switch (picked) {
     case HorseMoreAction.schedule:
-      // Llega con el calendario: el botón no rompe nada.
-      showAppToast(context, l10n.horseComingWithCalendar, icon: Icons.event_outlined);
+      // Agendar con este caballo (fase 6, maqueta del programado, entrega 1, cuadro 1).
+      final count = await showScheduleSheet(context, horses: [item.id]);
+      if (count != null && context.mounted) showAppToast(context, l10n.scheduleDone(count));
     case HorseMoreAction.remove:
       final removed = await confirmRemoveFromList(context, ref, item);
       // Desde la ficha, se vuelve a la lista.
