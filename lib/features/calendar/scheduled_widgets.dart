@@ -87,11 +87,13 @@ class ScheduledCard extends ConsumerWidget {
     final colors = context.colors;
     final missed = entry.missed(today ?? DateTime.now());
     final first = entry.first;
-    final details = [
-      if (workoutStart(first).isNotEmpty) l10n.workoutDistanceValue(workoutStart(first)),
-      scheduledHorseNames(l10n, entry.items),
-      if (!first.mine && first.workout.createdByName.isNotEmpty) l10n.scheduledBy(first.workout.createdByName),
-    ].join(' · ');
+    // Los caballos van en negrita, para distinguirlos de la distancia y de quién lo agendó (Luis, 10-Dic).
+    final distance = workoutStart(first).isEmpty ? null : l10n.workoutDistanceValue(workoutStart(first));
+    final horses = scheduledHorseNames(l10n, entry.items);
+    final by = !first.mine && first.workout.createdByName.isNotEmpty
+        ? l10n.scheduledBy(first.workout.createdByName)
+        : null;
+    final details = [?distance, horses, ?by].join(' · ');
     final comment = first.workout.comments.trim();
     final card = Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s),
@@ -126,7 +128,22 @@ class ScheduledCard extends ConsumerWidget {
                             if (missed) _Tag(l10n.scheduledMissed),
                           ],
                         ),
-                        Text(details, style: AppText.small.copyWith(color: colors.muted)),
+                        Text.rich(
+                          TextSpan(
+                            style: AppText.small.copyWith(color: colors.muted),
+                            children: [
+                              if (distance != null) TextSpan(text: '$distance · '),
+                              TextSpan(
+                                text: horses,
+                                style: AppText.small.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: missed ? colors.muted : colors.ink,
+                                ),
+                              ),
+                              if (by != null) TextSpan(text: ' · $by'),
+                            ],
+                          ),
+                        ),
                         if (comment.isNotEmpty)
                           Text(
                             '«$comment»',
