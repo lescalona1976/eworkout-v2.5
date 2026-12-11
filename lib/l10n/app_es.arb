@@ -1530,5 +1530,19 @@
   "chronoScheduledBandHint": "Al guardar, queda hecho",
   "chronoScheduledDrop": "No usar el agendado",
   "chronoTodayScheduled": "Agendados de hoy",
-  "chronoBusy": "Termina el trabajo en curso."
+  "chronoBusy": "Termina el trabajo en curso.",
+  "reminderSoonTitle": "Trabajo en 5 minutos",
+  "reminderNowTitle": "Es hora del trabajo",
+  "reminderChannel": "Avisos de Equitime",
+  "reminderChannelHint": "Los recordatorios de los trabajos agendados",
+  "reminderOpen": "Abrir",
+  "reminderAskTitle": "¿Te avisamos de los agendados?",
+  "reminderAskBody": "Te avisamos 5 minutos antes y a la hora de cada trabajo agendado de los caballos que cronometras. Sin publicidad.",
+  "reminderAskOption": "Recordatorios de Equitime",
+  "reminderAskOptionHint": "Puedes cambiarlo cuando quieras en los ajustes del teléfono.",
+  "reminderAskLater": "Ahora no",
+  "reminderAskAllow": "Permitir",
+  "reminderExactTitle": "¿Avisos en el minuto justo?",
+  "reminderExactBody": "Android puede atrasar los avisos unos minutos. Con «Alarmas y recordatorios» encendido, el de 5 minutos antes y el de la hora llegan a tiempo.",
+  "reminderExactOpen": "Abrir el ajuste"
 }

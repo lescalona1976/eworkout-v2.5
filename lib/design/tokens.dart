@@ -554,6 +554,8 @@ abstract final class AppSize {
   static const calendarDot = 5.0;
   static const calendarRing = 6.0;
   static const calendarArrow = 34.0;
+  // El aviso corto arriba (recordatorios con el cronómetro corriendo): el alto desde arriba en que cabe bajo la barra.
+  static const toastTopReach = 168.0;
 }
 
 // Lo de abajo de la pantalla (Luis, 8-Dic): las barras de abajo llevan su color hasta el borde, y sus botones solo dejan libre

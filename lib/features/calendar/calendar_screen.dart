@@ -23,6 +23,7 @@ import '../workouts/workout_labels.dart';
 import '../workouts/workout_models.dart';
 import '../workouts/workouts_providers.dart';
 import '../workouts/workouts_repository.dart';
+import 'reminders/reminders_host.dart';
 import 'schedule_sheet.dart';
 import 'scheduled_widgets.dart';
 
@@ -37,10 +38,12 @@ enum CalendarFilter { all, done, scheduled }
 // Todo sale del teléfono (drift): sin red se ve igual, y lo agendado o borrado sube al volver la señal. Guest y Blocked ven el
 // calendario de sus caballos, sin agendar, sin cronometrar y sin borrar.
 class CalendarScreen extends ConsumerStatefulWidget {
-  const CalendarScreen({super.key, this.today});
+  const CalendarScreen({super.key, this.today, this.day});
 
   // Para las pruebas: el «hoy» del calendario.
   final DateTime? today;
+  // El día que se abre (el recordatorio de un agendado que ya se hizo); si no, hoy.
+  final DateTime? day;
 
   @override
   ConsumerState<CalendarScreen> createState() => _CalendarScreenState();
@@ -51,7 +54,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   static const _foldAt = AppSpace.xl;
 
   late final AppPreferences _store = ref.read(preferencesProvider);
-  late DateTime _selected = _today;
+  late DateTime _selected = widget.day == null ? _today : DateUtils.dateOnly(widget.day!);
   CalendarFilter _filter = CalendarFilter.all;
   late bool _week = _store.calendarWeek;
   // Plegado por la lista (no se recuerda): el formato elegido sigue siendo [_week].
@@ -81,11 +84,21 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     _store.setCalendarWeek(week);
   }
 
+  // La pestaña vive: al volver con otro día, se va a ese día.
+  @override
+  void didUpdateWidget(CalendarScreen old) {
+    super.didUpdateWidget(old);
+    final day = widget.day;
+    if (day != null && !DateUtils.isSameDay(day, old.day)) _selected = DateUtils.dateOnly(day);
+  }
+
   Future<void> _schedule({DateTime? day}) async {
     final l10n = AppLocalizations.of(context);
     final count = await showScheduleSheet(context, day: day);
     if (count == null || !mounted) return;
     showAppToast(context, l10n.scheduleDone(count));
+    // La primera vez, la hoja de los recordatorios (maqueta de los recordatorios, cuadro 1).
+    await askReminders(context, ref);
   }
 
   @override

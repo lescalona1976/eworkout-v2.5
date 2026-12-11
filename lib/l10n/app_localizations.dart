@@ -5161,6 +5161,90 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Termina el trabajo en curso.'**
   String get chronoBusy;
+
+  /// No description provided for @reminderSoonTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajo en 5 minutos'**
+  String get reminderSoonTitle;
+
+  /// No description provided for @reminderNowTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Es hora del trabajo'**
+  String get reminderNowTitle;
+
+  /// No description provided for @reminderChannel.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos de Equitime'**
+  String get reminderChannel;
+
+  /// No description provided for @reminderChannelHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Los recordatorios de los trabajos agendados'**
+  String get reminderChannelHint;
+
+  /// No description provided for @reminderOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir'**
+  String get reminderOpen;
+
+  /// No description provided for @reminderAskTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Te avisamos de los agendados?'**
+  String get reminderAskTitle;
+
+  /// No description provided for @reminderAskBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Te avisamos 5 minutos antes y a la hora de cada trabajo agendado de los caballos que cronometras. Sin publicidad.'**
+  String get reminderAskBody;
+
+  /// No description provided for @reminderAskOption.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios de Equitime'**
+  String get reminderAskOption;
+
+  /// No description provided for @reminderAskOptionHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes cambiarlo cuando quieras en los ajustes del teléfono.'**
+  String get reminderAskOptionHint;
+
+  /// No description provided for @reminderAskLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get reminderAskLater;
+
+  /// No description provided for @reminderAskAllow.
+  ///
+  /// In es, this message translates to:
+  /// **'Permitir'**
+  String get reminderAskAllow;
+
+  /// No description provided for @reminderExactTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Avisos en el minuto justo?'**
+  String get reminderExactTitle;
+
+  /// No description provided for @reminderExactBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Android puede atrasar los avisos unos minutos. Con «Alarmas y recordatorios» encendido, el de 5 minutos antes y el de la hora llegan a tiempo.'**
+  String get reminderExactBody;
+
+  /// No description provided for @reminderExactOpen.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir el ajuste'**
+  String get reminderExactOpen;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

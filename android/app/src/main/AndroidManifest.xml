@@ -19,6 +19,12 @@
         tools:replace="android:maxSdkVersion"/>
     <!-- La ubicación aproximada, solo mientras se cronometra: el clima de la pista (GET /v2/weather). -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- Los recordatorios del agendado (fase 6, 360_RECORDATORIOS_20261210): mostrar avisos (Android 13+), volver a programarlos
+         al reiniciar el teléfono y, si el usuario lo permite en su hoja, a la hora exacta (Android 12+). USE_EXACT_ALARM no: Google
+         Play lo reserva a apps de alarma o calendario (la 2.3.1 lo declaraba). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <application
         android:label="Equitime Chronometer"
         android:name="${applicationName}"
@@ -45,6 +51,16 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Los receptores de flutter_local_notifications: muestran el aviso programado y lo reprograman al reiniciar. -->
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

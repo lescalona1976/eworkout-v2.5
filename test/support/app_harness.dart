@@ -14,6 +14,7 @@ import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
 import 'package:eworkout/core/storage/preferences.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
+import 'package:eworkout/features/calendar/reminders/reminder_scheduler.dart';
 import 'package:eworkout/features/chronometer/camera/chrono_camera.dart';
 import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
 import 'package:eworkout/features/chronometer/chrono_services.dart';
@@ -60,6 +61,7 @@ class TestPhone {
   final FakeChronoCamera camera = FakeChronoCamera();
   final FakeScreenRecorder recorder = FakeScreenRecorder();
   final FakePhotoLibrary photos = FakePhotoLibrary();
+  final FakeReminderScheduler reminders = FakeReminderScheduler();
   // Los botones de volumen (fase 3): la prueba pulsa con `volume.add`; `volume.hasListener` dice si el cronómetro escucha.
   final StreamController<VolumeKey> volume = StreamController<VolumeKey>.broadcast();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
@@ -87,6 +89,8 @@ class TestPhone {
       chronoCameraProvider.overrideWithValue(() => camera),
       screenRecorderProvider.overrideWithValue(recorder),
       photoLibraryProvider.overrideWithValue(photos),
+      // Los recordatorios, sin el plugin del sistema.
+      reminderSchedulerProvider.overrideWithValue(reminders),
       volumePressesProvider.overrideWithValue(() => volume.stream),
       // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
       documentsDirectoryProvider.overrideWithValue(() async => documents),

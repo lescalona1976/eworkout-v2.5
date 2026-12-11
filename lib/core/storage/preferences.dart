@@ -22,6 +22,10 @@ class AppPreferences {
   static const _horseSortKey = 'ew2_horseSort';
   // El formato del Calendario, mes o semana (fase 6, entrega 2): se recuerda, como el orden de Caballos.
   static const _calendarWeekKey = 'ew2_calendarWeek';
+  // Si ya salió la hoja previa de los recordatorios, y la de la hora exacta en Android (fase 6, 360_RECORDATORIOS_20261210):
+  // una vez por teléfono, como `ea2_pushAsked` de eAuction. Después se cambian en los ajustes del teléfono.
+  static const _remindersAskedKey = 'ew2_remindersAsked';
+  static const _exactAlarmAskedKey = 'ew2_exactAlarmAsked';
   // Las 12 preferencias del cronómetro (02-MAS, 3.5): local primero. El JSON con sus tipos, la hora del teléfono en que se
   // cambiaron, si falta subirlas a la cuenta y de qué cuenta son (para no subir las de una cuenta a otra).
   static const _chronometerKey = 'ew2_chronometer';
@@ -69,6 +73,11 @@ class AppPreferences {
 
   bool get calendarWeek => _prefs.getBool(_calendarWeekKey) ?? false;
   Future<void> setCalendarWeek(bool value) => _prefs.setBool(_calendarWeekKey, value);
+
+  bool get remindersAsked => _prefs.getBool(_remindersAskedKey) ?? false;
+  Future<void> setRemindersAsked() => _prefs.setBool(_remindersAskedKey, true);
+  bool get exactAlarmAsked => _prefs.getBool(_exactAlarmAskedKey) ?? false;
+  Future<void> setExactAlarmAsked() => _prefs.setBool(_exactAlarmAskedKey, true);
   Future<void> setHorseSort(String value) => _prefs.setString(_horseSortKey, value);
 
   String? get helpJson => _prefs.getString(_helpKey);

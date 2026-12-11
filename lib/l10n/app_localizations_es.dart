@@ -2975,4 +2975,48 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chronoBusy => 'Termina el trabajo en curso.';
+
+  @override
+  String get reminderSoonTitle => 'Trabajo en 5 minutos';
+
+  @override
+  String get reminderNowTitle => 'Es hora del trabajo';
+
+  @override
+  String get reminderChannel => 'Avisos de Equitime';
+
+  @override
+  String get reminderChannelHint => 'Los recordatorios de los trabajos agendados';
+
+  @override
+  String get reminderOpen => 'Abrir';
+
+  @override
+  String get reminderAskTitle => '¿Te avisamos de los agendados?';
+
+  @override
+  String get reminderAskBody =>
+      'Te avisamos 5 minutos antes y a la hora de cada trabajo agendado de los caballos que cronometras. Sin publicidad.';
+
+  @override
+  String get reminderAskOption => 'Recordatorios de Equitime';
+
+  @override
+  String get reminderAskOptionHint => 'Puedes cambiarlo cuando quieras en los ajustes del teléfono.';
+
+  @override
+  String get reminderAskLater => 'Ahora no';
+
+  @override
+  String get reminderAskAllow => 'Permitir';
+
+  @override
+  String get reminderExactTitle => '¿Avisos en el minuto justo?';
+
+  @override
+  String get reminderExactBody =>
+      'Android puede atrasar los avisos unos minutos. Con «Alarmas y recordatorios» encendido, el de 5 minutos antes y el de la hora llegan a tiempo.';
+
+  @override
+  String get reminderExactOpen => 'Abrir el ajuste';
 }

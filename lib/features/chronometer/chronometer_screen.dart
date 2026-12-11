@@ -302,7 +302,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     super.dispose();
   }
 
-  void _changed() => setState(() {});
+  void _changed() {
+    setState(() {});
+    ref.read(chronoPhaseProvider.notifier).set(_chrono.phase);
+  }
 
   ChronometerController _newChrono(TrackStart start) =>
       ChronometerController(start: start, clock: ref.read(chronoClockProvider)(Duration.zero))..addListener(_changed);
@@ -316,6 +319,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _chrono = next..addListener(_changed);
       _workoutWeather = null;
     });
+    ref.read(chronoPhaseProvider.notifier).set(next.phase);
     _syncVolumeKeys();
   }
 

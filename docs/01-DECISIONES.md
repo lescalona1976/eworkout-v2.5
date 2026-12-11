@@ -88,6 +88,7 @@
 | 10-Dic-2026 | **Fase 6, maquetas aprobadas:** entrega 1 (agendar, ficha, franja con ✕, borrar; horas de 5:00 a 11:45 a. m. con «Otra hora») y entrega 2 (el Calendario y «Agendados de hoy» en el cronómetro), con una tarjeta por sesión y los agendados pasados en gris con «No se hizo», solo para borrar. | Luis: «estoy de acuerdo con tus recomendaciones» |
 | 10-Dic-2026 | **Ranuras: Luis y Karelis, 2 aparatos; los demás, 1** (Iván, 3, también el 10-Dic). Para probar en dos teléfonos a la vez. | Luis: «Para Karelis y para mí son 2 y del resto es 1» |
 | 10-Dic-2026 | **Recordatorios del agendado (cierra el pendiente 4): para todos los que pueden cronometrar el caballo, 5 minutos antes y a la hora.** Con 360 empírico y maqueta antes de implementar. | Luis: «todos los que cronometran, 5 minutos antes y a la hora» |
+| 10-Dic-2026 | **Maqueta de los recordatorios aprobada, con los 3 puntos como se recomendaron:** en Android se pide «Alarmas y recordatorios» con su hoja, justo después del permiso de avisos (sin él, modo aproximado); a quien no agenda se le pide el permiso la primera vez que su teléfono tiene un agendado por recordar, con el cronómetro en reposo o el Calendario a la vista; con el cronómetro corriendo, el aviso corto va arriba y no quita el toque de lapsos. | Luis: «aprobada con los tres puntos, implementa» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 

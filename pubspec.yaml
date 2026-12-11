@@ -77,6 +77,8 @@ dependencies:
   # Los botones de volumen del cronómetro (fase 3): el plugin propio de eAuction 2.0, copiado tal cual.
   volume_keys:
     path: packages/volume_keys
+  flutter_local_notifications: 23.0.4
+  timezone: 0.11.2
 
 dev_dependencies:
   flutter_test:

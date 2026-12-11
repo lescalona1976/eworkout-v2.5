@@ -2981,4 +2981,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chronoBusy => 'Finish the current workout first.';
+
+  @override
+  String get reminderSoonTitle => 'Workout in 5 minutes';
+
+  @override
+  String get reminderNowTitle => 'Time for the workout';
+
+  @override
+  String get reminderChannel => 'Equitime alerts';
+
+  @override
+  String get reminderChannelHint => 'Reminders of scheduled workouts';
+
+  @override
+  String get reminderOpen => 'Open';
+
+  @override
+  String get reminderAskTitle => 'Shall we remind you of scheduled workouts?';
+
+  @override
+  String get reminderAskBody =>
+      'We remind you 5 minutes before and on time for every scheduled workout of the horses you time. No advertising.';
+
+  @override
+  String get reminderAskOption => 'Equitime reminders';
+
+  @override
+  String get reminderAskOptionHint => 'You can change it anytime in your phone settings.';
+
+  @override
+  String get reminderAskLater => 'Not now';
+
+  @override
+  String get reminderAskAllow => 'Allow';
+
+  @override
+  String get reminderExactTitle => 'Reminders right on time?';
+
+  @override
+  String get reminderExactBody =>
+      'Android may delay reminders by a few minutes. With “Alarms & reminders” on, the 5-minute and the on-time reminders arrive on time.';
+
+  @override
+  String get reminderExactOpen => 'Open the setting';
 }

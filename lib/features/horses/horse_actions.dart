@@ -17,6 +17,7 @@ import '../../design/widgets/app_segmented.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
+import '../calendar/reminders/reminders_host.dart';
 import '../calendar/schedule_sheet.dart';
 import '../chronometer/chrono_request.dart';
 import '../photos/photo_actions.dart';
@@ -146,7 +147,11 @@ Future<void> showHorseMoreSheet(BuildContext context, WidgetRef ref, HorseItem i
     case HorseMoreAction.schedule:
       // Agendar con este caballo (fase 6, maqueta del programado, entrega 1, cuadro 1).
       final count = await showScheduleSheet(context, horses: [item.id]);
-      if (count != null && context.mounted) showAppToast(context, l10n.scheduleDone(count));
+      if (count != null && context.mounted) {
+        showAppToast(context, l10n.scheduleDone(count));
+        // La primera vez, la hoja de los recordatorios (maqueta de los recordatorios, cuadro 1).
+        await askReminders(context, ref);
+      }
     case HorseMoreAction.remove:
       final removed = await confirmRemoveFromList(context, ref, item);
       // Desde la ficha, se vuelve a la lista.

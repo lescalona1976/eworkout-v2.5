@@ -1,6 +1,6 @@
 # 360 — Recordatorios del trabajo agendado (fase 6, tramo 3)
 
-10-Dic-2026. Luis decidió (doc 01): **para todos los que pueden cronometrar el caballo, 5 minutos antes y a la hora.** Con 360 empírico y maqueta antes de implementar.
+10-Dic-2026. **Maqueta aprobada con los 3 puntos e implementado el mismo día (329/329); falta la prueba de Luis en el teléfono.** Luis decidió (doc 01): **para todos los que pueden cronometrar el caballo, 5 minutos antes y a la hora.** Con 360 empírico y maqueta antes de implementar.
 
 ## Qué se leyó
 

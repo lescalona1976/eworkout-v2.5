@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:eworkout/features/calendar/reminders/reminder_plan.dart';
+import 'package:eworkout/features/calendar/reminders/reminder_scheduler.dart';
 import 'package:eworkout/core/network/connectivity_controller.dart';
 import 'package:eworkout/core/session/biometrics.dart';
 import 'package:eworkout/core/session/device_identity.dart';
@@ -433,4 +435,54 @@ class FakePhotoLibrary implements PhotoLibrary {
     saved.add((path: path, video: video));
     return true;
   }
+}
+
+// Los recordatorios del agendado (fase 6): lo programado vive en memoria; los permisos se fijan en la prueba.
+class FakeReminderScheduler implements ReminderScheduler {
+  final scheduled = <int, PlannedReminder>{};
+  final cancelled = <int>[];
+  ReminderAccess accessValue = ReminderAccess.unknown;
+  bool grant = true;
+  bool? exact;
+  int requests = 0;
+  int exactRequests = 0;
+  void Function(String? payload)? onTap;
+  String? launch;
+
+  @override
+  Future<void> init(void Function(String? payload) onTap) async => this.onTap = onTap;
+
+  @override
+  Future<String?> launchPayload() async => launch;
+
+  @override
+  Future<List<({int id, String? payload})>> pending() async => [
+    for (final reminder in scheduled.values) (id: reminder.id, payload: reminder.payload),
+  ];
+
+  @override
+  Future<void> schedule(PlannedReminder reminder, {required String channelName, required String channelHint}) async =>
+      scheduled[reminder.id] = reminder;
+
+  @override
+  Future<void> cancel(int id) async {
+    cancelled.add(id);
+    scheduled.remove(id);
+  }
+
+  @override
+  Future<ReminderAccess> access() async => accessValue;
+
+  @override
+  Future<bool> request() async {
+    requests++;
+    if (grant) accessValue = ReminderAccess.granted;
+    return grant;
+  }
+
+  @override
+  Future<bool?> canExact() async => exact;
+
+  @override
+  Future<void> requestExact() async => exactRequests++;
 }

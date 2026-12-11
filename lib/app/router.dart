@@ -46,6 +46,9 @@ abstract final class AppRoutes {
   static const horses = '/horses';
   static const trends = '/trends';
   static const calendar = '/calendar';
+  static String calendarDay(DateTime? day) => day == null
+      ? calendar
+      : Uri(path: calendar, queryParameters: {'day': day.toIso8601String().substring(0, 10)}).toString();
   static const more = '/more';
   // Las páginas de Más, dentro de su pestaña (como eAuction): la barra de abajo sigue a la vista.
   static const moreProfile = '/more/profile';
@@ -182,7 +185,14 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
           _branch(AppRoutes.trends, (l10n) => l10n.navTrends),
           // El Calendario (fase 6, maqueta del programado, entrega 2).
           StatefulShellBranch(
-            routes: [GoRoute(path: AppRoutes.calendar, builder: (context, state) => const CalendarScreen())],
+            routes: [
+              GoRoute(
+                path: AppRoutes.calendar,
+                // `?day=AAAA-MM-DD`: el recordatorio de un agendado que ya se hizo o se borró abre su día.
+                builder: (context, state) =>
+                    CalendarScreen(day: DateTime.tryParse(state.uri.queryParameters['day'] ?? '')),
+              ),
+            ],
           ),
           // Más (tramo 2, maqueta del 8-Dic), con sus páginas como en eAuction.
           StatefulShellBranch(

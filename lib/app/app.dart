@@ -12,6 +12,7 @@ import '../core/storage/preferences.dart';
 import '../design/theme.dart';
 import '../design/widgets/app_dialog.dart';
 import '../core/sync/sync_controller.dart';
+import '../features/calendar/reminders/reminders_host.dart';
 import '../features/more/chronometer_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'config.dart';
@@ -45,7 +46,10 @@ class EworkoutApp extends ConsumerWidget {
       // Arriba de todo, la franja de conectividad; debajo, los avisos globales y la app (eAuction `app.dart`). Montada el 7-Dic a
       // pedido de Luis: contra el API local responde `/health`. Con la dirección del droplet, mientras el API 2.0 no esté
       // publicado, dirá «No hay comunicación con el servidor», y es verdad.
-      builder: (context, child) => ConnectivityHost(child: AppNoticeHost(child: child ?? const SizedBox.shrink())),
+      // Dentro, los recordatorios del agendado (fase 6): el aviso tocado, el aviso corto y la hoja del permiso.
+      builder: (context, child) => ConnectivityHost(
+        child: AppNoticeHost(child: RemindersHost(child: child ?? const SizedBox.shrink())),
+      ),
     );
   }
 }

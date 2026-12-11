@@ -23,7 +23,7 @@ void main() {
   String at(DateTime day, int hour) =>
       '${day.toIso8601String().substring(0, 10)}T${hour.toString().padLeft(2, '0')}:00:00';
 
-  Future<TestPhone> open(WidgetTester tester, {String accessType = 'Owner'}) async {
+  Future<TestPhone> open(WidgetTester tester, {String accessType = 'Owner', bool asked = true}) async {
     final today = DateUtils.dateOnly(DateTime.now());
     final user = authResultJson()['user']!;
     final phone = TestPhone(
@@ -41,7 +41,8 @@ void main() {
         ]),
       ),
     ]);
-    await phone.pump(tester, preferenceValues: {'ew2_onboarding': false});
+    // La hoja de los recordatorios ya salió (se prueba aparte, en recordatorios).
+    await phone.pump(tester, preferenceValues: {'ew2_onboarding': false, 'ew2_remindersAsked': asked});
     await tester.pump(AppDuration.splashMinimum);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(AppMenuButton));

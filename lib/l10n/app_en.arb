@@ -876,5 +876,19 @@
   "chronoScheduledBandHint": "Saving completes it",
   "chronoScheduledDrop": "Don't use the scheduled workout",
   "chronoTodayScheduled": "Scheduled today",
-  "chronoBusy": "Finish the current workout first."
+  "chronoBusy": "Finish the current workout first.",
+  "reminderSoonTitle": "Workout in 5 minutes",
+  "reminderNowTitle": "Time for the workout",
+  "reminderChannel": "Equitime alerts",
+  "reminderChannelHint": "Reminders of scheduled workouts",
+  "reminderOpen": "Open",
+  "reminderAskTitle": "Shall we remind you of scheduled workouts?",
+  "reminderAskBody": "We remind you 5 minutes before and on time for every scheduled workout of the horses you time. No advertising.",
+  "reminderAskOption": "Equitime reminders",
+  "reminderAskOptionHint": "You can change it anytime in your phone settings.",
+  "reminderAskLater": "Not now",
+  "reminderAskAllow": "Allow",
+  "reminderExactTitle": "Reminders right on time?",
+  "reminderExactBody": "Android may delay reminders by a few minutes. With “Alarms & reminders” on, the 5-minute and the on-time reminders arrive on time.",
+  "reminderExactOpen": "Open the setting"
 }

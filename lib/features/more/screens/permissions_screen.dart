@@ -10,16 +10,24 @@ import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../calendar/reminders/reminder_scheduler.dart';
 import '../../chronometer/chrono_weather.dart';
 
 // Los permisos del teléfono y para qué los usa la app (maqueta de Más, cuadro 9), la pantalla de eAuction 2.0
 // (`permissions_screen.dart`): de solo lectura, con «Abrir ajustes del teléfono». Cada permiso se pide la primera vez que hace
 // falta, nunca al arrancar (en la 2.3.1 eran interruptores que no se releían). Como eAuction, sin paquete de permisos: el estado
-// real llega con el tramo que usa cada uno (la cámara, el micrófono y la ubicación, con el cronómetro; los avisos, con su tramo).
+// real llega con el tramo que usa cada uno (la cámara, el micrófono y la ubicación, con el cronómetro; los avisos y las alarmas,
+// con los recordatorios del agendado, fase 6).
 // Mientras, dicen «Se pide al usarlo». La ubicación ya dice su estado real (el clima del cronómetro, fase 2), como eAuction.
 final locationAccessProvider = FutureProvider.autoDispose<LocationAccess>(
   (ref) => ref.read(chronoLocationProvider).status(),
 );
+
+// Los avisos y la hora exacta, con su estado real desde los recordatorios (fase 6, maqueta de los recordatorios, cuadro 6).
+final reminderAccessProvider = FutureProvider.autoDispose<({ReminderAccess access, bool? exact})>((ref) async {
+  final scheduler = ref.read(reminderSchedulerProvider);
+  return (access: await scheduler.access(), exact: await scheduler.canExact());
+});
 
 class PermissionsScreen extends ConsumerWidget {
   const PermissionsScreen({super.key});
@@ -39,6 +47,19 @@ class PermissionsScreen extends ConsumerWidget {
       LocationAccess.denied when asked => state(l10n.permDenied),
       _ => state(),
     };
+    // Sin preguntar todavía, «Se pide al usarlo»; preguntado y sin conceder, «Negado» (iOS no distingue los dos).
+    final store = ref.watch(preferencesProvider);
+    final reminders = ref.watch(reminderAccessProvider).value;
+    final notificationsState = switch (reminders?.access) {
+      ReminderAccess.granted => state(l10n.permGranted, true),
+      ReminderAccess.denied || ReminderAccess.unknown when store.remindersAsked => state(l10n.permDenied),
+      _ => state(),
+    };
+    final alarmsState = switch (reminders?.exact) {
+      true => state(l10n.permGranted, true),
+      false when store.exactAlarmAsked => state(l10n.permDenied),
+      _ => state(),
+    };
     return AppFormPage(
       title: l10n.permissionsTitle,
       subtitle: l10n.permissionsSubtitle,
@@ -51,7 +72,7 @@ class PermissionsScreen extends ConsumerWidget {
               icon: Icons.notifications_none_rounded,
               label: l10n.permNotifications,
               subtitle: l10n.permNotificationsWhy,
-              trailing: state(),
+              trailing: notificationsState,
             ),
             AppMenuRow(
               icon: Icons.photo_camera_outlined,
@@ -83,7 +104,7 @@ class PermissionsScreen extends ConsumerWidget {
                 icon: Icons.alarm_rounded,
                 label: l10n.permAlarms,
                 subtitle: l10n.permAlarmsWhy,
-                trailing: state(),
+                trailing: alarmsState,
               ),
           ],
         ),
