@@ -499,8 +499,6 @@ class FakePushService implements PushService {
   PushPermission current = PushPermission.unknown;
   String fid = 'cAbCdEfGhIjKlMnOpQrStU';
   int registers = 0;
-  int legacyDrops = 0;
-  bool legacyDropWorks = true;
   PushMessage? launch;
   final refresh = StreamController<String>.broadcast();
   final foregroundMessages = StreamController<PushMessage>.broadcast();
@@ -517,12 +515,6 @@ class FakePushService implements PushService {
 
   @override
   Stream<String> get registrations => refresh.stream;
-
-  @override
-  Future<bool> dropLegacyToken() async {
-    legacyDrops++;
-    return legacyDropWorks;
-  }
 
   @override
   Stream<PushMessage> get foreground => foregroundMessages.stream;

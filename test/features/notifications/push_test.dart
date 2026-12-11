@@ -19,8 +19,8 @@ import '../../support/fakes.dart';
 import '../../support/horses_fixtures.dart';
 import '../../support/workouts_fixtures.dart';
 
-// El push del servidor (fase 6, tramo 3b; 360_PUSH_20261211 y su maqueta, aprobada el 11-Dic): el FID con el permiso dado, la baja
-// del token de la 2.3.1 una vez, el aviso corto con la app abierta y el toque que abre el agendado o el trabajo.
+// El push del servidor (fase 6, tramo 3b; 360_PUSH_20261211 y su maqueta, aprobada el 11-Dic): el FID con el permiso dado (el token de
+// la 2.3.1 lo borra el API), el aviso corto con la app abierta y el toque que abre el agendado o el trabajo.
 void main() {
   final l10n = AppLocalizationsEs();
 
@@ -81,11 +81,9 @@ void main() {
   String location(WidgetTester tester) =>
       container(tester).read(routerProvider).routerDelegate.currentConfiguration.uri.toString();
 
-  testWidgets('con el permiso dado: da de baja el token de la 2.3.1 una vez y guarda el FID', (tester) async {
+  testWidgets('con el permiso dado: registra el teléfono y guarda el FID', (tester) async {
     final phone = await open(tester);
     await settle(tester);
-    expect(phone.push.legacyDrops, 1);
-    expect(phone.preferences.legacyPushDropped, isTrue);
     expect(phone.push.registers, 1);
     final saved = phone.api.calls('PUT /me/push-token');
     expect(saved, hasLength(1));
@@ -94,13 +92,6 @@ void main() {
     phone.push.refresh.add('zYxWvUtSrQpOnMlKjIhGfE');
     await settle(tester);
     expect(phone.api.calls('PUT /me/push-token'), hasLength(2));
-  });
-
-  testWidgets('la baja del token viejo ya hecha no se repite', (tester) async {
-    final phone = await open(tester, preferences: {'ew2_legacyPushDropped': true});
-    await settle(tester);
-    expect(phone.push.legacyDrops, 0);
-    expect(phone.push.registers, 1);
   });
 
   testWidgets('sin permiso no registra; «Permitir» en la hoja única lo registra', (tester) async {

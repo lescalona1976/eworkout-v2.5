@@ -71,10 +71,6 @@ abstract class PushService {
   /// El FID de esta instalación: al terminar cada [register] y cada vez que cambie.
   Stream<String> get registrations;
 
-  /// Da de baja el token clásico que dejó la 2.3.1 en este teléfono, para que el API no le mande cada aviso dos veces (hallazgo
-  /// 3). True si quedó hecho.
-  Future<bool> dropLegacyToken();
-
   /// Con la app abierta.
   Stream<PushMessage> get foreground;
 
@@ -133,21 +129,6 @@ class FirebasePushService implements PushService {
 
   @override
   Stream<String> get registrations => _messaging.onRegistered;
-
-  // El token clásico de la 2.3.1 sigue vivo al actualizar (no se reinstala) y sigue en `usertoken`. `deleteToken` es la única
-  // forma de invalidarlo; está obsoleto en la 17 a favor de `unregister`, que en cambio daría de baja el FID.
-  @override
-  Future<bool> dropLegacyToken() async {
-    try {
-      if (defaultTargetPlatform == TargetPlatform.iOS && !await _apnsReady()) return false;
-      // ignore: deprecated_member_use
-      await _messaging.deleteToken();
-      return true;
-    } on Object catch (error) {
-      debugPrint('PushService.dropLegacyToken => $error');
-      return false;
-    }
-  }
 
   @override
   Stream<PushMessage> get foreground => FirebaseMessaging.onMessage.map(PushMessage.fromRemote);

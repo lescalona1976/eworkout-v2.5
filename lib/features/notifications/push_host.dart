@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import '../../app/router.dart';
 import '../../core/api/api_client.dart';
 import '../../core/session/session_controller.dart';
-import '../../core/storage/preferences.dart';
 import '../../core/sync/sync_controller.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
@@ -32,7 +31,7 @@ class PushRecheck extends Notifier<int> {
 // El anfitrión del push (fase 6, tramo 3b; maqueta del 11-Dic), sobre toda la app como `PushHost` de eAuction 2.0:
 // - **El FID,** al entrar con el permiso dado y cada vez que Firebase lo cambia, con `PUT /me/push-token`. Al salir, el API lo
 //   borra (logout). El permiso lo pide la hoja única de los recordatorios (`askReminders`, decisión 2).
-// - **Una sola vez por teléfono,** antes de registrar: la baja del token de la 2.3.1 (hallazgo 3).
+// - **El token de la 2.3.1** de este teléfono lo borra el API al guardar el FID (hallazgo 3): `deleteToken` no sirve con el FID.
 // - **Con la app abierta** (cuadro 5): sincroniza ya y muestra el aviso corto en el idioma de la app, con «Abrir»; arriba con el
 //   cronómetro corriendo.
 // - **Al tocar** (cuadros 3 y 4): sincroniza y abre el agendado en el cronómetro, o el trabajo en el carrusel. Antes de entrar,
@@ -128,8 +127,6 @@ class _PushHostState extends ConsumerState<PushHost> {
     _busy = true;
     try {
       if (await _push.permission() != PushPermission.granted) return;
-      final preferences = ref.read(preferencesProvider);
-      if (!preferences.legacyPushDropped && await _push.dropLegacyToken()) await preferences.setLegacyPushDropped();
       // El FID llega por `registrations` y se guarda allí.
       await _push.register();
       _ready = true;

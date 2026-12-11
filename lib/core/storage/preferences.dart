@@ -28,8 +28,6 @@ class AppPreferences {
   static const _exactAlarmAskedKey = 'ew2_exactAlarmAsked';
   // Cuántas veces salió la pista de deslizar para borrar en «Agendados de hoy» (Luis, 10-Dic): las 3 primeras.
   static const _scheduledSwipeHintKey = 'ew2_scheduledSwipeHint';
-  // El token de push de la 2.3.1 de este teléfono ya se dio de baja (tramo 3b, 360_PUSH_20261211, hallazgo 3): una sola vez.
-  static const _legacyPushDroppedKey = 'ew2_legacyPushDropped';
   static const scheduledSwipeHintTimes = 3;
   // Las 12 preferencias del cronómetro (02-MAS, 3.5): local primero. El JSON con sus tipos, la hora del teléfono en que se
   // cambiaron, si falta subirlas a la cuenta y de qué cuenta son (para no subir las de una cuenta a otra).
@@ -85,8 +83,6 @@ class AppPreferences {
   Future<void> setExactAlarmAsked() => _prefs.setBool(_exactAlarmAskedKey, true);
   int get scheduledSwipeHintShown => _prefs.getInt(_scheduledSwipeHintKey) ?? 0;
   Future<void> setScheduledSwipeHintShown(int times) => _prefs.setInt(_scheduledSwipeHintKey, times);
-  bool get legacyPushDropped => _prefs.getBool(_legacyPushDroppedKey) ?? false;
-  Future<void> setLegacyPushDropped() => _prefs.setBool(_legacyPushDroppedKey, true);
   Future<void> setHorseSort(String value) => _prefs.setString(_horseSortKey, value);
 
   String? get helpJson => _prefs.getString(_helpKey);
