@@ -19,6 +19,9 @@ abstract class ReminderScheduler {
   /// Prepara el plugin. [onTap] recibe el payload del aviso tocado con la app viva.
   Future<void> init(void Function(String? payload) onTap);
 
+  /// Android: crea el canal de la 2.5 con `first_call` y borra los de la 2.3.1. Antes del primer aviso y del primer push.
+  Future<void> prepareChannel({required String name, required String hint});
+
   /// El payload del aviso con el que se abrió la app, si se abrió así.
   Future<String?> launchPayload();
 
@@ -42,8 +45,8 @@ abstract class ReminderScheduler {
 final reminderSchedulerProvider = Provider<ReminderScheduler>((ref) => LocalReminderScheduler());
 
 class LocalReminderScheduler implements ReminderScheduler {
-  // El canal del push del API 1 y del API 2.0 (`shared/push.ts`): un solo canal y un solo sonido para todo lo de Equitime.
-  static const channelId = 'equitime_chronometer_id';
+  // Un solo canal y un solo sonido para todo lo de Equitime en la 2.5: los recordatorios y el push del API 2.0 (`shared/push.ts`).
+  static const channelId = reminderChannelId;
   static const _sound = 'first_call';
 
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -70,6 +73,25 @@ class LocalReminderScheduler implements ReminderScheduler {
       onDidReceiveNotificationResponse: (response) => onTap(response.payload),
     );
   }();
+
+  @override
+  Future<void> prepareChannel({required String name, required String hint}) async {
+    final android = _android;
+    if (android == null) return;
+    // Crear un canal que ya existe solo le cambia el nombre y la descripción (el idioma).
+    await android.createNotificationChannel(
+      AndroidNotificationChannel(
+        channelId,
+        name,
+        description: hint,
+        importance: Importance.high,
+        sound: const RawResourceAndroidNotificationSound(_sound),
+      ),
+    );
+    for (final legacy in legacyReminderChannels) {
+      await android.deleteNotificationChannel(channelId: legacy);
+    }
+  }
 
   @override
   Future<String?> launchPayload() async {

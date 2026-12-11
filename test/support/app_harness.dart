@@ -19,6 +19,7 @@ import 'package:eworkout/features/chronometer/camera/chrono_camera.dart';
 import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
 import 'package:eworkout/features/chronometer/chrono_services.dart';
 import 'package:eworkout/features/chronometer/chrono_weather.dart';
+import 'package:eworkout/features/notifications/push_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -39,6 +40,10 @@ class TestPhone {
     ]);
     // El clima del cronómetro (fase 2): por defecto responde.
     api.on('GET /weather', [FakeReply(200, weatherJson())]);
+    // El FID del push (tramo 3b): el API lo guarda.
+    api.on('PUT /me/push-token', [
+      const FakeReply(200, {'saved': true}),
+    ]);
     // Y baja sus caballos (`/sync/changes`): por defecto, ninguno.
     api.on('GET /sync/changes', [
       const FakeReply(200, {'changes': <Object>[], 'nextCursor': '', 'hasMore': false, 'serverTime': null}),
@@ -62,6 +67,7 @@ class TestPhone {
   final FakeScreenRecorder recorder = FakeScreenRecorder();
   final FakePhotoLibrary photos = FakePhotoLibrary();
   final FakeReminderScheduler reminders = FakeReminderScheduler();
+  final FakePushService push = FakePushService();
   // Los botones de volumen (fase 3): la prueba pulsa con `volume.add`; `volume.hasListener` dice si el cronómetro escucha.
   final StreamController<VolumeKey> volume = StreamController<VolumeKey>.broadcast();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
@@ -91,6 +97,8 @@ class TestPhone {
       photoLibraryProvider.overrideWithValue(photos),
       // Los recordatorios, sin el plugin del sistema.
       reminderSchedulerProvider.overrideWithValue(reminders),
+      // Y el push, sin Firebase.
+      pushServiceProvider.overrideWithValue(push),
       volumePressesProvider.overrideWithValue(() => volume.stream),
       // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
       documentsDirectoryProvider.overrideWithValue(() async => documents),
@@ -116,7 +124,8 @@ class TestPhone {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    final values = {'ew2_language': 'es', ...preferenceValues};
+    // La hoja «¿Te avisamos?» sale al entrar (tramo 3b): ya respondida, salvo en las pruebas que la miran.
+    final values = {'ew2_language': 'es', 'ew2_remindersAsked': true, ...preferenceValues};
     await tester.pumpWidget(
       ProviderScope(
         overrides: [

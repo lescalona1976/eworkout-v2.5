@@ -1385,7 +1385,7 @@ abstract class AppLocalizations {
   /// No description provided for @permNotificationsWhy.
   ///
   /// In es, this message translates to:
-  /// **'Trabajos agendados y compartidos'**
+  /// **'Los recordatorios y los avisos de tus caballos'**
   String get permNotificationsWhy;
 
   /// No description provided for @permCamera.
@@ -5183,7 +5183,7 @@ abstract class AppLocalizations {
   /// No description provided for @reminderChannelHint.
   ///
   /// In es, this message translates to:
-  /// **'Los recordatorios de los trabajos agendados'**
+  /// **'Los recordatorios de los agendados y los avisos de tus caballos'**
   String get reminderChannelHint;
 
   /// No description provided for @reminderOpen.
@@ -5195,19 +5195,19 @@ abstract class AppLocalizations {
   /// No description provided for @reminderAskTitle.
   ///
   /// In es, this message translates to:
-  /// **'¿Te avisamos de los agendados?'**
+  /// **'¿Te avisamos?'**
   String get reminderAskTitle;
 
   /// No description provided for @reminderAskBody.
   ///
   /// In es, this message translates to:
-  /// **'Te avisamos 5 minutos antes y a la hora de cada trabajo agendado de los caballos que cronometras. Sin publicidad.'**
+  /// **'Te avisamos 5 minutos antes y a la hora de cada trabajo agendado, y cuando alguien agenda o termina un trabajo de tus caballos. Sin publicidad.'**
   String get reminderAskBody;
 
   /// No description provided for @reminderAskOption.
   ///
   /// In es, this message translates to:
-  /// **'Recordatorios de Equitime'**
+  /// **'Avisos de Equitime'**
   String get reminderAskOption;
 
   /// No description provided for @reminderAskOptionHint.
@@ -5245,6 +5245,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir el ajuste'**
   String get reminderExactOpen;
+
+  /// No description provided for @pushScheduledBy.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} agendó un trabajo'**
+  String pushScheduledBy(String name);
+
+  /// No description provided for @pushExecutedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} terminó un trabajo'**
+  String pushExecutedBy(String name);
+
+  /// No description provided for @pushSomeone.
+  ///
+  /// In es, this message translates to:
+  /// **'Alguien'**
+  String get pushSomeone;
 
   /// No description provided for @chronoScheduledSwipeHint.
   ///

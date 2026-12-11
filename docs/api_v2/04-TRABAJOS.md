@@ -256,6 +256,7 @@ copia del droplet:
   - `PUSH_ENABLED=true` y `FIREBASE_SERVICE_ACCOUNT_PATH`, la ruta de la cuenta de servicio que ya está en el droplet;
   - fuera de producción el API se niega a arrancar con el push encendido.
 - **Los tokens:** la 2.5 registra el suyo con `PUT /v2/me/push-token` (02, 3.9, como eAuction).
+- **El canal Android (11-Dic, API `9d37947`):** el FID de la 2.5 va con `equitime_avisos`, que la 2.5 crea con `first_call`; el token clásico de la 2.3.1 sigue con `equitime_chronometer_id`. La 2.3.1 creó ese canal con el sonido del sistema y un canal no cambia después de creado (`sesiones/360_PUSH_20261211.md`, hallazgo 2).
 
 **Responde** el trabajo, sus lapsos y mis marcas, con la forma de 4.1.
 

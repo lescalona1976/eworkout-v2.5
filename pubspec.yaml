@@ -79,6 +79,9 @@ dependencies:
     path: packages/volume_keys
   flutter_local_notifications: 23.0.4
   timezone: 0.11.2
+  # El push del servidor (tramo 3b, 360_PUSH_20261211), con las versiones fijas de eAuction 2.0 (decisión 46).
+  firebase_core: 5.1.0
+  firebase_messaging: 17.0.1
 
 dev_dependencies:
   flutter_test:

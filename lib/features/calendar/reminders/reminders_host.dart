@@ -13,6 +13,7 @@ import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../chronometer/chrono_request.dart';
+import '../../notifications/push_host.dart';
 import '../../chronometer/chronometer_controller.dart';
 import '../../workouts/workout_models.dart';
 import '../../workouts/workouts_providers.dart';
@@ -23,8 +24,8 @@ import 'reminders_controller.dart';
 // El anfitrión de los recordatorios (fase 6; maqueta de los recordatorios, 10-Dic), sobre toda la app como `PushHost` de eAuction:
 // - abre el aviso tocado: el agendado en el cronómetro, o el Calendario en su día si ya se hizo o se borró (cuadro 4);
 // - con la app abierta, el aviso corto con «Abrir»; con el cronómetro corriendo, arriba (cuadro 5);
-// - la hoja del permiso para quien no agenda: la primera vez que su teléfono tiene un agendado por recordar, con el cronómetro en
-//   reposo o el Calendario a la vista (punto 2 aprobado).
+// - la hoja del permiso, una sola para los recordatorios y el push (tramo 3b, decisión 2 del 11-Dic, como eAuction): una vez por
+//   teléfono, en el primer momento tranquilo después de entrar (el cronómetro en reposo, el Calendario o Caballos).
 class RemindersHost extends ConsumerStatefulWidget {
   const RemindersHost({super.key, required this.child});
 
@@ -59,7 +60,7 @@ class _RemindersHostState extends ConsumerState<RemindersHost> {
       ..add(_controller.taps.listen(_onTap))
       ..add(_controller.foreground.listen(_onForeground));
     _controller.planned.addListener(_check);
-    _router.routerDelegate.addListener(_check);
+    _router.routerDelegate.addListener(_later);
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
 
@@ -69,12 +70,16 @@ class _RemindersHostState extends ConsumerState<RemindersHost> {
       unawaited(subscription.cancel());
     }
     _controller.planned.removeListener(_check);
-    _router.routerDelegate.removeListener(_check);
+    _router.routerDelegate.removeListener(_later);
     super.dispose();
   }
 
   String get _path => _router.routerDelegate.currentConfiguration.uri.path;
   bool get _inside => ref.read(sessionProvider).isSignedIn && !_outside.contains(_path);
+
+  // El router avisa antes de que el Navigator ponga las páginas nuevas: una hoja abierta en ese instante se cerraría con la página
+  // que se va (eAuction, 16-Nov). Ahora que la hoja sale al entrar, se espera al fin del cuadro.
+  void _later() => unawaited(WidgetsBinding.instance.endOfFrame.then((_) => _check()));
 
   void _onTap(String key) {
     _pendingOpen = key;
@@ -130,10 +135,10 @@ class _RemindersHostState extends ConsumerState<RemindersHost> {
   }
 
   Future<void> _maybeAsk() async {
-    if (_asking || ref.read(preferencesProvider).remindersAsked || _controller.planned.value == 0) return;
+    if (_asking || ref.read(preferencesProvider).remindersAsked) return;
     final calm = switch (_path) {
       AppRoutes.home => ref.read(chronoPhaseProvider) == ChronometerPhase.ready,
-      AppRoutes.calendar => true,
+      AppRoutes.calendar || AppRoutes.horses => true,
       _ => false,
     };
     // Con otra hoja o pantalla encima, no.
@@ -152,14 +157,15 @@ class _RemindersHostState extends ConsumerState<RemindersHost> {
   @override
   Widget build(BuildContext context) {
     // Al entrar o salir de la cuenta, y al cambiar el cronómetro de fase, se mira de nuevo.
-    ref.listen(sessionProvider.select((state) => state.isSignedIn), (_, _) => _check());
+    ref.listen(sessionProvider.select((state) => state.isSignedIn), (_, _) => _later());
     ref.listen(chronoPhaseProvider, (_, _) => _check());
     return widget.child;
   }
 }
 
-/// La hoja previa de los recordatorios (maqueta, cuadro 1) y, en Android 12 o más, la de la hora exacta (cuadro 2). Cada una sale
-/// una sola vez por teléfono; si el permiso ya está dado, no sale. Después de agendar y desde el anfitrión.
+/// La hoja previa «¿Te avisamos?», para los recordatorios y el push (maqueta del push, cuadro 1) y, en Android 12 o más, la de la
+/// hora exacta (maqueta de los recordatorios, cuadro 2). Cada una sale una sola vez por teléfono; si el permiso ya está dado, no
+/// sale. Después de agendar y desde el anfitrión.
 Future<void> askReminders(BuildContext context, WidgetRef ref) async {
   // Agendar y el anfitrión pueden llegar a la vez: una sola hoja.
   if (_askingReminders) return;
@@ -190,6 +196,8 @@ Future<void> _askReminders(BuildContext context, WidgetRef ref) async {
       final granted = await scheduler.request();
       controller.refresh();
       if (!granted) return;
+      // El mismo permiso del sistema sirve para el push: el teléfono se registra ya.
+      ref.read(pushRecheckProvider.notifier).bump();
     }
   }
   if (!Platform.isAndroid || store.exactAlarmAsked) return;

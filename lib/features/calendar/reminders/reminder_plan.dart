@@ -15,6 +15,13 @@ const reminderMaxEntries = 30;
 /// Todo payload propio empieza así: los avisos que no lo llevan (el push, después) no se tocan al conciliar.
 const reminderPayloadPrefix = 'ewr|';
 
+/// El canal Android de la 2.5, con `first_call` (tramo 3b, 360_PUSH_20261211, hallazgo 2): el de la 2.3.1
+/// (`equitime_chronometer_id`) tiene el sonido del sistema y un canal no cambia después de creado. Lo usa también el push del API.
+const reminderChannelId = 'equitime_avisos';
+
+/// Los canales que dejó la 2.3.1: se borran para que no queden sueltos en los ajustes del teléfono.
+const legacyReminderChannels = ['equitime_chronometer_id', 'eworkout_chronometer_id'];
+
 class PlannedReminder {
   const PlannedReminder({
     required this.id,
@@ -37,9 +44,10 @@ class PlannedReminder {
   // A la hora exacta (Android con «Alarmas y recordatorios») o aproximada.
   final bool exact;
 
-  // La firma va en el payload: si cambia la hora, el texto o el modo, el aviso se reemplaza.
+  // La firma va en el payload: si cambia la hora, el texto, el modo o el canal, el aviso se reemplaza. Con el canal, los avisos
+  // ya programados en el de la 2.3.1 se vuelven a programar en el nuevo (al sonar, recrearían el viejo con su sonido).
   String get payload =>
-      '$reminderPayloadPrefix$key|${kind.name}|${_fnv('${at.millisecondsSinceEpoch}|$title|$body|$exact')}';
+      '$reminderPayloadPrefix$key|${kind.name}|${_fnv('${at.millisecondsSinceEpoch}|$title|$body|$exact|$reminderChannelId')}';
 
   /// La llave del agendado de un payload propio; null si no es nuestro.
   static String? keyOf(String? payload) {

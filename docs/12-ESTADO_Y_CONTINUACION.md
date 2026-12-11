@@ -6,7 +6,14 @@
 
 **A34 (10:16, Luis):** llegaron los dos avisos y tocarlos abrió el cronómetro con el agendado precargado. Con el iPhone de ayer, **la fase 6 queda validada**. Pruebas opcionales, sin bloquear: el aviso corto con la app abierta, el reinicio del teléfono y borrar deslizando.
 
-**Lo que sigue:** el push en la 2.5 (tramo 3b): 360 con las tres fuentes y maqueta antes de programar. Bitácora: `sesiones/TRABAJO_20261211.md`.
+**El push en la 2.5 (tramo 3b), 11-Dic:** 360 con las tres fuentes, decisiones de Luis (doc 01), maqueta aprobada, 360 empírico (3 recomendaciones aprobadas) e **implementado** (API `9d37947`; app 341/341). Detalle y prueba de Luis en `sesiones/360_PUSH_20261211.md`. Lo que llega con esto:
+- el FID;
+- la hoja única «¿Te avisamos?» al entrar;
+- el canal `equitime_avisos` con `first_call`, también para los recordatorios;
+- la baja del token de la 2.3.1;
+- el aviso corto y el toque.
+
+**Falta:** la prueba de Luis (compilar, el FID en `echronometer_test`, un solo canal en Android). La llegada real, al desplegar el API 2.0. Después, el tramo 3c (la bandeja) y la fase 7. Bitácora: `sesiones/TRABAJO_20261211.md`.
 
 ## Lo que quedaba para el 11-Dic
 

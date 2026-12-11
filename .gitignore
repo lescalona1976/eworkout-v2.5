@@ -59,8 +59,8 @@ app.*.map.json
 key.properties
 .env
 .env.*
-google-services.json
-GoogleService-Info.plist
+# Los archivos de Firebase (google-services.json, GoogleService-Info.plist) sí van en el repositorio: la key de Firebase no es
+# secreta (Luis, 11-Dic, doc 01; precedente: eAuction, decisión 46).
 
 # FVM Version Cache
 .fvm/

@@ -714,7 +714,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permNotifications => 'Notifications';
 
   @override
-  String get permNotificationsWhy => 'Scheduled and shared workouts';
+  String get permNotificationsWhy => 'Reminders and alerts about your horses';
 
   @override
   String get permCamera => 'Camera';
@@ -2992,20 +2992,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderChannel => 'Equitime alerts';
 
   @override
-  String get reminderChannelHint => 'Reminders of scheduled workouts';
+  String get reminderChannelHint => 'Reminders of scheduled workouts and alerts about your horses';
 
   @override
   String get reminderOpen => 'Open';
 
   @override
-  String get reminderAskTitle => 'Shall we remind you of scheduled workouts?';
+  String get reminderAskTitle => 'Shall we notify you?';
 
   @override
   String get reminderAskBody =>
-      'We remind you 5 minutes before and on time for every scheduled workout of the horses you time. No advertising.';
+      'We remind you 5 minutes before and on time for every scheduled workout, and let you know when someone schedules or finishes a workout of your horses. No advertising.';
 
   @override
-  String get reminderAskOption => 'Equitime reminders';
+  String get reminderAskOption => 'Equitime alerts';
 
   @override
   String get reminderAskOptionHint => 'You can change it anytime in your phone settings.';
@@ -3025,6 +3025,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderExactOpen => 'Open the setting';
+
+  @override
+  String pushScheduledBy(String name) {
+    return '$name scheduled a workout';
+  }
+
+  @override
+  String pushExecutedBy(String name) {
+    return '$name finished a workout';
+  }
+
+  @override
+  String get pushSomeone => 'Someone';
 
   @override
   String get chronoScheduledSwipeHint => 'Swipe a scheduled workout left to delete it';

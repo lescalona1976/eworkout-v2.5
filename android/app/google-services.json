@@ -1,0 +1,84 @@
+{
+  "project_info": {
+    "project_number": "569164146002",
+    "project_id": "eworkout-push-notifications",
+    "storage_bucket": "eworkout-push-notifications.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569164146002:android:a4274a7dbf5579d7c6468b",
+        "android_client_info": {
+          "package_name": "com.stelliscorp.eworkout"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "569164146002-2vqe2ee0si29je5nfjit7c2ohre8qnas.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6_mJStjtJjNoHbPkqYmAGSY_PzobmEZU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "569164146002-2vqe2ee0si29je5nfjit7c2ohre8qnas.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "569164146002-jh35o9s2nj9j92nvv7go0aatcjalr9du.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.stelliscorp.eworkout",
+                "app_store_id": "6444242846"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:569164146002:android:6795fe2e64ef936ac6468b",
+        "android_client_info": {
+          "package_name": "com.stelliscorp.eworkout"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "569164146002-2vqe2ee0si29je5nfjit7c2ohre8qnas.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6_mJStjtJjNoHbPkqYmAGSY_PzobmEZU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "569164146002-2vqe2ee0si29je5nfjit7c2ohre8qnas.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "569164146002-jh35o9s2nj9j92nvv7go0aatcjalr9du.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.stelliscorp.eworkout",
+                "app_store_id": "6444242846"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

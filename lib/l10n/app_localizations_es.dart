@@ -713,7 +713,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get permNotifications => 'Notificaciones';
 
   @override
-  String get permNotificationsWhy => 'Trabajos agendados y compartidos';
+  String get permNotificationsWhy => 'Los recordatorios y los avisos de tus caballos';
 
   @override
   String get permCamera => 'Cámara';
@@ -2986,20 +2986,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get reminderChannel => 'Avisos de Equitime';
 
   @override
-  String get reminderChannelHint => 'Los recordatorios de los trabajos agendados';
+  String get reminderChannelHint => 'Los recordatorios de los agendados y los avisos de tus caballos';
 
   @override
   String get reminderOpen => 'Abrir';
 
   @override
-  String get reminderAskTitle => '¿Te avisamos de los agendados?';
+  String get reminderAskTitle => '¿Te avisamos?';
 
   @override
   String get reminderAskBody =>
-      'Te avisamos 5 minutos antes y a la hora de cada trabajo agendado de los caballos que cronometras. Sin publicidad.';
+      'Te avisamos 5 minutos antes y a la hora de cada trabajo agendado, y cuando alguien agenda o termina un trabajo de tus caballos. Sin publicidad.';
 
   @override
-  String get reminderAskOption => 'Recordatorios de Equitime';
+  String get reminderAskOption => 'Avisos de Equitime';
 
   @override
   String get reminderAskOptionHint => 'Puedes cambiarlo cuando quieras en los ajustes del teléfono.';
@@ -3019,6 +3019,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reminderExactOpen => 'Abrir el ajuste';
+
+  @override
+  String pushScheduledBy(String name) {
+    return '$name agendó un trabajo';
+  }
+
+  @override
+  String pushExecutedBy(String name) {
+    return '$name terminó un trabajo';
+  }
+
+  @override
+  String get pushSomeone => 'Alguien';
 
   @override
   String get chronoScheduledSwipeHint => 'Desliza un agendado a la izquierda para borrarlo';

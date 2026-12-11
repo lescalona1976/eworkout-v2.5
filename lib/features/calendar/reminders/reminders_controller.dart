@@ -58,6 +58,8 @@ class RemindersController {
   bool _disposed = false;
   // Un toque que llegó antes de que alguien escuchara (la app se abrió con el aviso).
   String? _pendingTap;
+  // El idioma con el que se preparó el canal: se rehace al cambiarlo.
+  String? _channelLocale;
 
   ReminderScheduler get _scheduler => _ref.read(reminderSchedulerProvider);
   DateTime _now() => _ref.read(reminderClockProvider)();
@@ -129,6 +131,16 @@ class RemindersController {
     final items = session.isSignedIn ? calendar.value! : const <WorkoutItem>[];
     final l10n = lookupAppLocalizations(_ref.read(localeProvider));
     final locale = _ref.read(localeProvider).toString();
+    // El canal, antes de todo aviso y también sin sesión: el push lo necesita aunque no haya recordatorios.
+    if (_channelLocale != locale) {
+      try {
+        await _scheduler.prepareChannel(name: l10n.reminderChannel, hint: l10n.reminderChannelHint);
+        _channelLocale = locale;
+      } on Object catch (error) {
+        // Sin el canal, el aviso se crea al programarse: los recordatorios siguen.
+        debugPrint('Reminders => no se pudo preparar el canal: $error');
+      }
+    }
     final exact = await _scheduler.canExact() ?? false;
     final plan = [
       for (final reminder in planReminders(

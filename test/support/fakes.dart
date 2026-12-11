@@ -19,6 +19,7 @@ import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
 import 'package:eworkout/features/chronometer/chrono_services.dart';
 import 'package:eworkout/features/chronometer/chrono_weather.dart';
 import 'package:eworkout/features/more/chronometer_preferences.dart';
+import 'package:eworkout/features/notifications/push_service.dart';
 
 // Dobles de prueba, los de eAuction (`test/helpers/fakes.dart`): el teléfono (almacenamiento, aparato, biometría) y el API, sin red
 // ni plugins.
@@ -452,6 +453,12 @@ class FakeReminderScheduler implements ReminderScheduler {
   @override
   Future<void> init(void Function(String? payload) onTap) async => this.onTap = onTap;
 
+  // El canal de la 2.5 (tramo 3b): cuántas veces se preparó, y con qué nombre.
+  final channels = <String>[];
+
+  @override
+  Future<void> prepareChannel({required String name, required String hint}) async => channels.add(name);
+
   @override
   Future<String?> launchPayload() async => launch;
 
@@ -485,4 +492,44 @@ class FakeReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> requestExact() async => exactRequests++;
+}
+
+// El push sin Firebase (tramo 3b), como `FakePushService` de eAuction: la prueba manda avisos y revisa el registro.
+class FakePushService implements PushService {
+  PushPermission current = PushPermission.unknown;
+  String fid = 'cAbCdEfGhIjKlMnOpQrStU';
+  int registers = 0;
+  int legacyDrops = 0;
+  bool legacyDropWorks = true;
+  PushMessage? launch;
+  final refresh = StreamController<String>.broadcast();
+  final foregroundMessages = StreamController<PushMessage>.broadcast();
+  final openedMessages = StreamController<PushMessage>.broadcast();
+
+  @override
+  Future<PushPermission> permission() async => current;
+
+  @override
+  Future<void> register() async {
+    registers++;
+    scheduleMicrotask(() => refresh.add(fid));
+  }
+
+  @override
+  Stream<String> get registrations => refresh.stream;
+
+  @override
+  Future<bool> dropLegacyToken() async {
+    legacyDrops++;
+    return legacyDropWorks;
+  }
+
+  @override
+  Stream<PushMessage> get foreground => foregroundMessages.stream;
+
+  @override
+  Stream<PushMessage> get opened => openedMessages.stream;
+
+  @override
+  Future<PushMessage?> initialMessage() async => launch;
 }
