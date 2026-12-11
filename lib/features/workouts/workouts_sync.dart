@@ -16,7 +16,7 @@ bool _isRemoval(String? code) =>
     code == WorkoutCodes.workoutDeleted || code == WorkoutCodes.workoutNotFound || code == SyncCodes.horseDeleted;
 
 // `PUT /workouts/:id`, con `baseVersion`. Si nunca subió, va completo con sus lapsos (los acumulados en segundos); si no, solo
-// lo cambiado. La versión siempre se toma de la respuesta: los lapsos la suben (los triggers de la 003b).
+// lo cambiado, y los lapsos si se ejecutó un agendado. La versión siempre se toma de la respuesta: los lapsos la suben (los triggers de la 003b).
 class WorkoutSyncHandler implements SyncHandler {
   WorkoutSyncHandler(this.repository, this.api);
 
@@ -73,7 +73,9 @@ class WorkoutSyncHandler implements SyncHandler {
     return {
       'baseVersion': workout.version,
       if ((fresh && workout.idHorse != null) || (!fresh && dirty.contains('idHorse'))) 'idHorse': workout.idHorse,
-      if (fresh && laps.isNotEmpty) 'laps': [for (final lap in laps) (lap.totalMs / 10).round() / 100],
+      // Nuevo con lapsos, o un agendado que se ejecutó (fase 6): los lapsos viajan una sola vez.
+      if (laps.isNotEmpty && (fresh || dirty.contains(WorkoutsRepository.lapsField)))
+        'laps': [for (final lap in laps) (lap.totalMs / 10).round() / 100],
       for (final field in WorkoutsRepository.editableFields)
         if (fresh ? worth(fields[field]) : dirty.contains(field))
           field: WorkoutsRepository.apiValue(field, fields[field]),

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import '../../core/session/session_controller.dart';
 import '../../core/sync/sync_controller.dart';
@@ -78,6 +79,57 @@ final horseScheduledProvider = StreamProvider.family<List<WorkoutItem>, String>(
   return ref.watch(workoutsRepositoryProvider).watchScheduled(idUser, idHorse, DateTime.now());
 });
 
+// El Calendario (fase 6, maqueta entrega 2): los hechos y los agendados que veo, de drift.
+final calendarProvider = StreamProvider<List<WorkoutItem>>((ref) {
+  final idUser = _me(ref);
+  if (idUser == null) return Stream.value(const []);
+  return ref.watch(workoutsRepositoryProvider).watchCalendar(idUser);
+});
+
+// Una tarjeta del Calendario: una sesión (Luis, 10-Dic, entrega 2, punto 1), o un trabajo suelto. Los caballos van juntos.
+class CalendarEntry {
+  const CalendarEntry(this.items);
+
+  final List<WorkoutItem> items;
+
+  WorkoutItem get first => items.first;
+  String get key => first.workout.sessionId ?? first.id;
+  bool get scheduled => WorkoutsRepository.scheduled(first.workout);
+  DateTime? get date => first.date;
+  // El día del calendario: la hora del lugar, la que se muestra.
+  DateTime? get day => date == null ? null : DateTime(date!.year, date!.month, date!.day);
+  // Los que puedo cronometrar (para ejecutar) y borrar.
+  List<WorkoutItem> get trainable => [for (final item in items) if (item.level?.canTrain ?? item.horseless) item];
+  bool get canRun => scheduled && trainable.isNotEmpty;
+  bool get canDelete => items.any((item) => item.canDelete);
+  // Un agendado de un día anterior que nunca se hizo (entrega 2, punto 2): en gris, solo se borra.
+  bool missed(DateTime today) => scheduled && day != null && day!.isBefore(DateTime(today.year, today.month, today.day));
+
+  // Agrupa por sesión: misma sesión, mismo estado (agendado o hecho) y misma hora.
+  static List<CalendarEntry> group(Iterable<WorkoutItem> list) {
+    final groups = <String, List<WorkoutItem>>{};
+    for (final item in list) {
+      final session = item.workout.sessionId;
+      final key = session == null || session.isEmpty
+          ? item.id
+          : '$session|${WorkoutsRepository.scheduled(item.workout)}|${WorkoutsRepository.dbDateTime(item.workout.date)}';
+      groups.putIfAbsent(key, () => []).add(item);
+    }
+    return [for (final items in groups.values) CalendarEntry(items)];
+  }
+}
+
+// Los agendados de hoy que puedo cronometrar: el recuadro «Agendados de hoy» del cronómetro (entrega 2, cuadro 5).
+final todayScheduledProvider = Provider<List<CalendarEntry>>((ref) {
+  final list = ref.watch(calendarProvider).value ?? const <WorkoutItem>[];
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  return [
+    for (final entry in CalendarEntry.group(list.where((item) => WorkoutsRepository.scheduled(item.workout))))
+      if (entry.day == today && entry.canRun) entry,
+  ];
+});
+
 // Las tres cifras de la ficha (entrega 3): cuántos trabajos, el último y el mejor tiempo en la distancia más trabajada.
 class HorseWorkoutStats {
   const HorseWorkoutStats({required this.count, this.last, this.bestMs, this.bestDistance});
@@ -126,21 +178,68 @@ class WorkoutsActions {
   // 2.3.1 (`_saveWorkout`, CP:4098-4169). Sin caballos, uno sin caballo. La fecha es la hora local del arranque, sin zona; el
   // desfase lo pone el repositorio (04 § 7.5). Se guarda en el teléfono y sube solo. Devuelve los ids, en el orden de los
   // caballos.
+  // Con un agendado cargado (fase 6), cada caballo que tenía el suyo lo completa con el mismo id (`scheduled`: caballo → id);
+  // los agregados en el cronómetro son trabajos nuevos, y si el agendado ya no está, también (nunca se pierden los lapsos).
   Future<List<String>> createTimed({
     required DateTime startedAt,
     required List<int> lapTotalsMs,
     required List<String> horses,
     required Map<String, Object?> fields,
+    Map<String, String> scheduled = const {},
   }) async {
-    final user = _ref.read(sessionProvider).user;
-    final name = [user?.firstName ?? '', user?.lastName ?? ''].where((part) => part.isNotEmpty).join(' ');
+    final name = _userName;
     final date = localDateTime(startedAt);
-    final ids = <String>[
-      for (final idHorse in horses.isEmpty ? const <String?>[null] : horses)
+    final ids = <String>[];
+    for (final idHorse in horses.isEmpty ? const <String?>[null] : horses) {
+      final idScheduled = scheduled[idHorse];
+      if (idScheduled != null &&
+          await _repository.execute(_idUser, idScheduled, date: date, lapTotalsMs: lapTotalsMs, fields: fields)) {
+        ids.add(idScheduled);
+        continue;
+      }
+      ids.add(
         await _repository.create(
           _idUser,
           date: date,
           lapTotalsMs: lapTotalsMs,
+          idHorse: idHorse,
+          createdByName: name,
+          fields: fields,
+        ),
+      );
+    }
+    _kick();
+    return ids;
+  }
+
+  String get _userName {
+    final user = _ref.read(sessionProvider).user;
+    return [user?.firstName ?? '', user?.lastName ?? ''].where((part) => part.isNotEmpty).join(' ');
+  }
+
+  // Agendar (fase 6, maqueta entrega 1, cuadro 2): un trabajo por caballo, sin lapsos y con la marca de agendado; la misma
+  // sesión si son varios. Al teléfono ya, y sube solo; al subir, el API avisa a los demás usuarios de cada caballo.
+  Future<List<String>> schedule({
+    required DateTime at,
+    required List<String> horses,
+    required String distance,
+    String comment = '',
+  }) async {
+    final name = _userName;
+    final text = comment.trim();
+    final fields = <String, Object?>{
+      'distance': distance,
+      'workoutType': 'Breezing',
+      'isCalendar': true,
+      if (horses.length > 1) 'sessionId': const Uuid().v4(),
+      if (text.isNotEmpty) ...{'comments': text, 'isVisibleComments': true},
+    };
+    final ids = <String>[
+      for (final idHorse in horses)
+        await _repository.create(
+          _idUser,
+          date: localDateTime(at),
+          lapTotalsMs: const [],
           idHorse: idHorse,
           createdByName: name,
           fields: fields,

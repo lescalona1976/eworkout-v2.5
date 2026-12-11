@@ -182,6 +182,21 @@ class WorkoutsRepository {
     );
   }
 
+  // Un agendado que no se ha ejecutado: con su marca y sin lapsos.
+  static bool scheduled(WorkoutRow workout) => workout.isCalendar && workout.laps == '[]';
+
+  // El Calendario (fase 6, maqueta entrega 2): los hechos y los agendados que veo, por hora. Los que no son ni lo uno ni lo otro
+  // (sin marca y sin lapsos, 27 en la base) no salen.
+  Stream<List<WorkoutItem>> watchCalendar(String idUser) => _joined(idUser).watch().map(
+    (rows) =>
+        rows
+            .map((row) => _item(row, idUser))
+            .whereType<WorkoutItem>()
+            .where((item) => executed(item.workout) || scheduled(item.workout))
+            .toList()
+          ..sort((a, b) => dbDateTime(a.workout.date).compareTo(dbDateTime(b.workout.date))),
+  );
+
   Stream<WorkoutItem?> watchWorkout(String idUser, String id) {
     final query = _joined(idUser)..where(db.workoutTable.id.equals(id));
     return query.watch().map((rows) => rows.isEmpty ? null : _item(rows.first, idUser));
@@ -297,6 +312,49 @@ class WorkoutsRepository {
         );
       }(),
   ];
+
+  // Ejecutar un agendado (fase 6; la 2.3.1, CP:4033-4060; 360 del programado): el mismo id recibe los lapsos y deja de ser
+  // agendado. La fecha es la real del arranque (Luis, 10-Dic, punto 1). En la cola, «laps» en los campos sucios hace que el PUT
+  // los lleve aunque el trabajo ya esté en la nube; el API los acepta una sola vez y avisa a los demás. Si ya no está en el
+  // teléfono, devuelve false y el cronómetro lo guarda como uno nuevo: nunca se pierden los lapsos.
+  Future<bool> execute(
+    String idUser,
+    String id, {
+    required String date,
+    required List<int> lapTotalsMs,
+    Map<String, Object?> fields = const {},
+  }) async {
+    final current = await workoutRow(id);
+    if (current == null || executed(current)) return false;
+    final now = _now;
+    final changes = {'utcOffset': _utcOffset(), ...fields, 'date': date, 'isCalendar': false};
+    await db.transaction(() async {
+      await (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(
+        _apply(
+          WorkoutTableCompanion(
+            laps: Value(jsonEncode([for (final lap in lapsFromTotals(lapTotalsMs)) lap.toJson()])),
+            updatedBy: Value(idUser),
+            localUpdatedAt: Value(now),
+            dirtyFields: Value(
+              encodeDirty({
+                ...decodeDirty(current.dirtyFields),
+                ...changes.keys.where(editableFields.contains),
+                lapsField,
+              }),
+            ),
+            syncState: const Value(RowSync.pending),
+            quarantineCode: const Value(null),
+          ),
+          changes,
+        ),
+      );
+      await db.enqueue(entity: WorkoutEntity.workout, entityId: id, op: OutboxOp.upsert, idUser: idUser, now: now);
+    });
+    return true;
+  }
+
+  // La marca de la cola para los lapsos de un agendado que se ejecutó (no es un campo editable: solo viaja una vez).
+  static const lapsField = 'laps';
 
   // Editar los datos (pestaña Datos): solo se anotan los campos que cambiaron, para la fusión por campos de un 409.
   Future<bool> updateFields(String idUser, String id, Map<String, Object?> changes) async {
@@ -665,11 +723,18 @@ class WorkoutsRepository {
   }
 
   // El 409: los campos que no toqué toman la copia del servidor; los míos se quedan, y la versión pasa a la del servidor.
+  // Un agendado que ejecuté aquí y que otro teléfono ya ejecutó (el servidor trae lapsos): mis lapsos no se pierden, pasan a un
+  // trabajo nuevo con mis datos, y el agendado toma la copia del servidor (360 del programado, escenario de los dos teléfonos).
   Future<void> mergeWorkout(String id, Map<String, dynamic>? view) async {
     final server = _map(view?['workout']);
     final local = await workoutRow(id);
     if (server == null || local == null) return;
     final dirty = decodeDirty(local.dirtyFields);
+    final serverLaps = view?['laps'];
+    if (dirty.contains(lapsField) && serverLaps is List && serverLaps.isNotEmpty) {
+      await _splitExecuted(local, server, serverLaps);
+      return;
+    }
     final mine = fieldsOf(local);
     final merged = _apply(_workoutCompanion(server, view?['laps']), {
       for (final field in dirty)
@@ -683,6 +748,35 @@ class WorkoutsRepository {
         localUpdatedAt: Value(local.localUpdatedAt),
       ),
     );
+  }
+
+  Future<void> _splitExecuted(WorkoutRow local, Map<String, dynamic> server, List<Object?> serverLaps) async {
+    final id = _newId();
+    final idUser = local.updatedBy ?? local.createdBy ?? '';
+    final now = _now;
+    await db.transaction(() async {
+      await db
+          .into(db.workoutTable)
+          .insert(
+            local
+                .toCompanion(false)
+                .copyWith(
+                  id: Value(id),
+                  isCalendar: const Value(false),
+                  media: const Value(null),
+                  registerDate: Value(_iso(now)),
+                  createdBy: Value(idUser),
+                  version: const Value(0),
+                  serverUpdatedAt: const Value(null),
+                  localUpdatedAt: Value(now),
+                  dirtyFields: Value(encodeDirty(['date', ...editableFields])),
+                  syncState: const Value(RowSync.pending),
+                  quarantineCode: const Value(null),
+                ),
+          );
+      await db.enqueue(entity: WorkoutEntity.workout, entityId: id, op: OutboxOp.upsert, idUser: idUser, now: now);
+      await db.into(db.workoutTable).insertOnConflictUpdate(_workoutCompanion(server, serverLaps));
+    });
   }
 
   static Map<String, Object?> fieldsOf(WorkoutRow row) => {

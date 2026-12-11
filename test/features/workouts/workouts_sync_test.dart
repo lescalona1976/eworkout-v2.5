@@ -549,4 +549,110 @@ void main() {
     expect(ids(const WorkoutFilter(idHorses: {'otro'})), isEmpty);
     expect(const WorkoutFilter(idHorses: {'otro'}).isEmpty, isFalse);
   });
+
+  // Fase 6, el trabajo programado (360 del programado; maquetas 1 y 2 del 10-Dic).
+  group('agendados', () {
+    test('agendar crea uno por caballo, sin lapsos y con su marca; sube completo sin lapsos', () async {
+      final id = await workouts.create(
+        'u1',
+        date: '2026-12-09T06:30:00',
+        idHorse: 'h1',
+        lapTotalsMs: const [],
+        fields: const {'distance': '04 Furlongs', 'workoutType': 'Breezing', 'isCalendar': true},
+      );
+      final row = (await workouts.workoutRow(id))!;
+      expect(WorkoutsRepository.scheduled(row), isTrue);
+      expect(WorkoutsRepository.executed(row), isFalse);
+
+      await seed(const []);
+      expect((await workouts.watchCalendar('u1').first).map((item) => item.id), [id]);
+      // No sale en el carrusel: no tiene lapsos.
+      expect(await visible(), isEmpty);
+
+      api.on('PUT /workouts/$id', [FakeReply(201, workoutView(id: id, isCalendar: 1, laps: const [], version: 1))]);
+      await engine.push('u1');
+      final sent = body('PUT /workouts/$id');
+      expect(sent['isCalendar'], 1);
+      expect(sent['date'], '2026-12-09T06:30:00');
+      expect(sent.containsKey('laps'), isFalse);
+    });
+
+    test('ejecutar: el mismo id recibe los lapsos, la fecha real y deja de ser agendado; el PUT lleva los lapsos', () async {
+      await seed([workoutChange(id: 'w3', date: '2026-12-09T06:30:00', isCalendar: 1, laps: const [])]);
+      final done = await workouts.execute(
+        'u1',
+        'w3',
+        date: '2026-12-09T07:02:00',
+        lapTotalsMs: const [12300, 24400],
+        fields: const {'surface': 'Dirt', 'trackCondition': 'good'},
+      );
+      expect(done, isTrue);
+      final row = (await workouts.workoutRow('w3'))!;
+      expect(row.isCalendar, isFalse);
+      expect(row.date, '2026-12-09T07:02:00');
+      expect(decodeLaps(row.laps).map((lap) => lap.totalMs), [12300, 24400]);
+      // Ya es un trabajo hecho: sale en el carrusel y no en los agendados.
+      expect((await visible()).map((item) => item.id), ['w3']);
+
+      api.on('PUT /workouts/w3', [FakeReply(200, workoutView(id: 'w3', date: '2026-12-09T07:02:00', version: 4))]);
+      await engine.push('u1');
+      final sent = body('PUT /workouts/w3');
+      expect(sent['baseVersion'], 3);
+      expect(sent['laps'], [12.3, 24.4]);
+      expect(sent['isCalendar'], 0);
+      expect(sent['date'], '2026-12-09T07:02:00');
+      final after = (await workouts.workoutRow('w3'))!;
+      expect(after.version, 4);
+      expect(decodeDirty(after.dirtyFields), isEmpty);
+    });
+
+    test('ejecutar uno que ya no está, o que ya se hizo, no escribe nada', () async {
+      expect(await workouts.execute('u1', 'nada', date: '2026-12-09T07:00:00', lapTotalsMs: const [1000]), isFalse);
+      await seed([workoutChange(id: 'w1')]);
+      expect(await workouts.execute('u1', 'w1', date: '2026-12-09T07:00:00', lapTotalsMs: const [1000]), isFalse);
+      expect(await outbox(), isEmpty);
+    });
+
+    test('dos teléfonos: si otro ya lo ejecutó, mis lapsos pasan a un trabajo nuevo y nada se pierde', () async {
+      await seed([workoutChange(id: 'w3', date: '2026-12-09T06:30:00', isCalendar: 1, laps: const [])]);
+      await workouts.execute('u1', 'w3', date: '2026-12-09T07:05:00', lapTotalsMs: const [13000, 26000]);
+      api.on('PUT /workouts/w3', [
+        FakeReply.error(409, 'VERSION_CONFLICT', details: workoutView(id: 'w3', date: '2026-12-09T07:01:00', version: 4)),
+      ]);
+      await engine.push('u1');
+      // El agendado quedó con lo del otro teléfono.
+      final theirs = (await workouts.workoutRow('w3'))!;
+      expect(theirs.version, 4);
+      expect(theirs.syncState, RowSync.synced);
+      // El mío espera en la cola como trabajo nuevo, con mis lapsos, y sube.
+      final copy = (await outbox()).single.entityId;
+      expect(copy, isNot('w3'));
+      expect(decodeLaps((await workouts.workoutRow(copy))!.laps).map((lap) => lap.totalMs), [13000, 26000]);
+      api.on('PUT /workouts/$copy', [FakeReply(201, workoutView(id: copy, date: '2026-12-09T07:05:00', version: 1))]);
+      await engine.push('u1');
+      final sent = body('PUT /workouts/$copy');
+      expect(sent['baseVersion'], 0);
+      expect(sent['laps'], [13, 26]);
+      expect(sent['isCalendar'], 0);
+      expect(sent['date'], '2026-12-09T07:05:00');
+      expect(api.calls('PUT /workouts/w3'), hasLength(1));
+    });
+
+    test('el Calendario agrupa por sesión; los de hoy que puedo cronometrar; los pasados quedan «no se hizo»', () async {
+      await seed([
+        workoutChange(id: 'w1', date: '2026-12-08T06:00:00'),
+        workoutChange(id: 'w3', date: '2026-12-08T19:15:00', isCalendar: 1, laps: const []),
+        workoutChange(id: 'w4', date: '2026-12-01T06:00:00', isCalendar: 1, laps: const []),
+      ]);
+      final list = await workouts.watchCalendar('u1').first;
+      expect(list.map((item) => item.id), ['w4', 'w1', 'w3']);
+      final entries = CalendarEntry.group(list);
+      expect(entries, hasLength(3));
+      final today = DateTime(2026, 12, 8, 20);
+      expect(entries.first.missed(today), isTrue);
+      expect(entries.last.missed(today), isFalse);
+      expect(entries.last.canRun, isTrue);
+      expect(entries[1].scheduled, isFalse);
+    });
+  });
 }
