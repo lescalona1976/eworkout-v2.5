@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · La bandeja (tramo 3c)</title>
+<meta name="claude:search" content="Maqueta de seis pantallas de teléfono para la bandeja de notificaciones de una app de cronómetro de trabajos de caballos. Muestra la entrada desde Más con contador, la lista de avisos con pestañas Activas y Archivadas, deslizar para archivar, la hoja de un aviso de la oficina y el caso sin red. Al final, las preguntas abiertas para decidir.">
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Fase 6, tramo 3c: la bandeja (360_BANDEJA_20261211). Base: la maqueta del push. Nombres inventados. */
+.device{height:800px}
+svg.s{width:20px;height:20px;display:block}
+.new{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+.cap small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.scr{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+/* Cabecera con volver, como la ficha del caballo */
+.hdr{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.hdr .t{text-align:center;font-weight:700;font-size:17px}
+.b38{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--card);color:var(--ink)}
+.b38.r{justify-self:end}
+.b38.g{background:var(--primaryC);color:var(--primary);border:0}
+/* La ficha */
+.cover{height:150px;margin:10px 14px 0;border-radius:18px;overflow:hidden;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .sh{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--veilBot))}
+.cover b{position:absolute;left:14px;bottom:24px;color:#fff;font-size:19px}
+.cover small{position:absolute;left:14px;bottom:8px;color:#ffffffd0;font-size:12px}
+.tabs{display:flex;gap:6px;margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;padding:7px 0;border-radius:10px;color:var(--muted)}
+.tabs span.on{background:var(--primary);color:var(--onPrimary)}
+.tabs img{width:18px;height:18px}
+.list{padding:10px 14px;display:grid;gap:8px}
+.sec{font-size:11.5px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.ag{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--sMid);border:1.5px dashed var(--gold);border-radius:14px;padding:10px 12px}
+.ag img{width:36px;height:36px}
+.ag b{font-size:14px;display:block}
+.ag small{color:var(--muted);font-size:12px}
+.ag .go{width:38px;height:38px;border-radius:12px;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center}
+.ag.hot{border-style:solid;box-shadow:0 0 0 3px var(--primaryC)}
+.swipe{position:relative;border-radius:14px;overflow:hidden}
+.swipe .del{position:absolute;inset:0;background:var(--error);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;gap:6px;font-weight:700;font-size:13px}
+.swipe .ag{position:relative;transform:translateX(-96px);background:var(--sMid)}
+.wi{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.wi .day{text-align:center;line-height:1.1}.wi .day b{font-size:17px;display:block}.wi .day small{font-size:10px;color:var(--muted)}
+.wi b{font-size:13.5px}.wi small{color:var(--muted);font-size:11.5px}
+.wi .tm{text-align:right;font-weight:700}
+/* Hojas */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 20px;display:grid;gap:12px}
+.sheet .grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 2px}
+.sheet h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.sheet h3 img{width:28px;height:28px}
+.sheet .msg{color:var(--muted);font-size:12.5px;margin-top:-6px}
+.mrow{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow i{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.mrow b{display:block;font-size:14px}.mrow small{color:var(--muted);font-size:12px}
+.mrow.hot{background:var(--sLow);border-radius:12px}
+.lbl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--surface)}
+.pk i{color:var(--primary)}.pk b{font-size:14px;display:block}.pk small{font-size:11px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.hc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 3px;font-size:12.5px;font-weight:600;background:var(--surface)}
+.hc .av{width:24px;height:24px;border-radius:50%;background:#7B3F1D}
+.hc.add{padding:5px 11px;color:var(--primary);border-style:dashed;font-weight:700}
+.hc .x{color:var(--muted);margin-left:2px}
+.dist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dist span{text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;font-weight:600;background:var(--surface)}
+.dist span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.ta{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--muted);background:var(--surface);min-height:52px}
+.btns{display:flex;gap:10px}
+.btn.o{border:1.5px solid var(--outline);color:var(--ink);background:var(--card)}
+.btn svg{width:19px;height:19px}
+/* Calendario y horas */
+.mon{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px}
+.mon .h{font-size:10.5px;color:var(--muted);font-weight:700}
+.mon span{padding:7px 0;border-radius:10px}
+.mon .past{color:var(--line)}
+.mon .today{border:1.5px solid var(--primary);font-weight:700}
+.mon .on{background:var(--primary);color:var(--onPrimary);font-weight:700}
+.mhd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hours span{text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;font-weight:600}
+.hours span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.hours span.past{color:var(--line);border-style:dashed}
+/* Cronómetro */
+.top3{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px}
+.top3 .mid{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:17px}
+.top3 .mid img{width:30px;height:30px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
+.band{margin:10px 14px 0;display:grid;grid-template-columns:30px 1fr 38px;gap:8px;align-items:center;background:var(--primaryC);color:var(--onPrimaryC);border-radius:14px;padding:8px 8px 8px 10px}
+.band img{width:28px;height:28px}
+.band b{font-size:13.5px;display:block}.band small{font-size:11.5px;opacity:.85}
+.band .b38{background:transparent;border-color:#00000022;color:var(--onPrimaryC)}
+.crow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 14px 0}
+.clock{margin:14px 14px 0;text-align:center;font-size:56px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.trk{margin:8px 14px 0;height:150px;border-radius:18px;background:radial-gradient(ellipse at center,var(--infield) 46%,var(--dirt) 47%,var(--dirt) 64%,var(--infield) 65%);border:1px solid var(--line)}
+.lt{margin:10px 14px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12.5px}
+.lt div{display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 12px;border-bottom:1px solid var(--line)}
+.lt div:last-child{border:0}.lt .hd{font-weight:700;color:var(--muted);font-size:11px}
+.strip{margin-top:auto;background:var(--card);border-top:1px solid var(--line);padding:9px 14px;font-size:12px;color:var(--muted);text-align:center}
+.toast{position:absolute;left:14px;right:14px;bottom:64px;z-index:5;background:var(--ink);color:var(--surface);border-radius:14px;padding:11px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+.toast svg{width:20px;height:20px;color:var(--primaryC)}
+.notes{background:var(--card);border-radius:18px;padding:18px 22px;border:1px solid var(--line)}
+.notes li{margin:4px 0}
+.notes h2{margin-top:6px}
+/* Recordatorios (360_RECORDATORIOS_20261210) */
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px 10px;border-radius:0;box-shadow:none}
+.nav span{display:grid;justify-items:center;gap:2px;font-size:10.5px;color:var(--muted);font-weight:600}
+.nav span.on{color:var(--primary)}
+.nav img{width:26px;height:26px;opacity:.55;background:none;padding:0}
+.nav span.on img{opacity:1}
+.pill{background:var(--primaryC);border-radius:14px;padding:2px 14px}
+
+.lock{flex:1;background:linear-gradient(180deg,#1d2a3a,#3a2d1a);color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:30px;gap:10px}
+.lock .tm{font-size:64px;font-weight:300;letter-spacing:-1px;line-height:1}
+.lock .dt{font-size:14px;opacity:.85;margin-bottom:24px}
+.nt{width:calc(100% - 24px);background:rgba(255,255,255,.88);color:#1b1b1b;border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:34px 1fr;gap:10px}
+.nt img{width:34px;height:34px;border-radius:8px}
+.nt .ap{font-size:11px;font-weight:700;letter-spacing:.4px;color:#555;display:flex;justify-content:space-between}
+.nt b{display:block;font-size:14px;margin-top:2px}.nt span{font-size:13px;color:#333}
+.pre{display:grid;gap:12px}
+.pre .ic{width:52px;height:52px;border-radius:16px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center;margin:4px auto 0}
+.pre .ic svg{width:28px;height:28px}
+.pre h3{margin:0;text-align:center;font-size:18px}
+.pre p{margin:0;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.4}
+.opt{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;background:var(--sLow);border-radius:12px;padding:8px}
+.opt i{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.opt b{display:block;font-size:14px}.opt small{color:var(--muted);font-size:12px}
+.prow{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.prow i{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.prow b{display:block;font-size:14px}.prow small{color:var(--muted);font-size:12px}
+.prow .st{font-size:12.5px;font-weight:700;color:var(--muted)}.prow .st.ok{color:var(--primary)}
+.card2{margin:12px 14px;background:var(--card);border-radius:16px;padding:4px 12px}
+.toast.top{top:64px;bottom:auto}
+.toast .go{margin-left:auto;font-weight:800;color:var(--primaryC)}
+.tag{font-size:10px;font-weight:800;background:var(--errorC,#ffdad6);color:var(--error);border-radius:6px;padding:1px 6px;margin-left:4px}
+</style>
+<style>
+.nt .im{grid-column:2;height:84px;border-radius:10px;background:url(maqueta_assets/bg_16.jpg) center/cover;margin-top:6px}
+.wk{margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.wk .ph2{height:120px;background:url(maqueta_assets/bg_24.jpg) center/cover}
+.wk .bd{padding:10px 12px;display:grid;gap:4px}
+.wk .bd b{font-size:15px}.wk .bd small{color:var(--muted);font-size:12px}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px}.dots i{width:6px;height:6px;border-radius:9px;background:var(--line)}.dots i.on{background:var(--primary);width:16px}
+.fresh{animation:none;box-shadow:0 0 0 3px var(--primaryC)}
+</style>
+<style>
+.nb{position:relative}
+.nb .bd{position:absolute;top:-4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--error);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center;padding:0 4px}
+.cnt{min-width:24px;height:22px;border-radius:11px;background:var(--error);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;padding:0 6px}
+.sub{text-align:center;font-size:12px;color:var(--muted);margin-top:-4px;padding-bottom:4px}
+.nl{padding:8px 14px;display:grid;gap:8px}
+.nr{display:grid;grid-template-columns:10px 40px 1fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px 9px 8px}
+.nr.un{background:var(--sLow);border-color:var(--primaryC)}
+.nr .dot{width:8px;height:8px;border-radius:50%}
+.nr.un .dot{background:var(--primary)}
+.nr .ic2{width:38px;height:38px;border-radius:12px;background:var(--primaryC);display:grid;place-items:center;color:var(--primary)}
+.nr .ic2 img{width:28px;height:28px}
+.nr b{display:block;font-size:13.5px}
+.nr small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.nr .hr{font-size:11.5px;color:var(--muted);align-self:start;margin-top:2px}
+.sw{position:relative;border-radius:14px;overflow:hidden}
+.sw .bg{position:absolute;inset:0;background:var(--primary);color:var(--onPrimary);display:flex;align-items:center;justify-content:flex-end;padding-right:16px;gap:6px;font-weight:700;font-size:13px}
+.sw .bg svg{width:18px;height:18px}
+.sw .nr{position:relative;transform:translateX(-104px)}
+.photo{height:150px;border-radius:14px;background:url(maqueta_assets/bg_16.jpg) center/cover}
+.empty{margin:60px 24px 0;text-align:center;display:grid;gap:10px;justify-items:center;color:var(--muted);font-size:13.5px}
+.empty i{width:60px;height:60px;border-radius:18px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.empty i svg{width:30px;height:30px}
+.empty b{color:var(--ink);font-size:16px}
+.spin{width:26px;height:26px;border-radius:50%;border:3px solid var(--primaryC);border-top-color:var(--primary);margin:8px auto}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="event" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></g></symbol>
+  <symbol id="playlist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11M4 12h11M4 17h7M15 15l5 5M20 15l-5 5"/></g></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 11a3.8 3.8 0 0 0 1 7.5z"/></g></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="alarm" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2 2M5 3 2 6M22 6l-3-3"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="doneall" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M2.5 12.5l4.5 4.5L16.5 7.5M11 16.5l.5.5 10-9.5"/></symbol>
+  <symbol id="archive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1.2"/><path d="M5 8.5V19a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19V8.5M10 12.5h4"/></g></symbol>
+  <symbol id="unarchive" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4.5" rx="1.2"/><path d="M5 8.5V19a1.5 1.5 0 001.5 1.5h11A1.5 1.5 0 0019 19V8.5M12 17.5v-6M9.5 14l2.5-2.5 2.5 2.5"/></g></symbol>
+  <symbol id="nonet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0120 0M5.5 12a10 10 0 0113 0M9 15.5a5 5 0 016 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/><path d="M3 3l18 18"/></g></symbol>
+</svg>
+<div class="wrap">
+  <div>
+    <h1>Fase 6 · Tramo 3c · La bandeja «Notificaciones»</h1>
+    <p class="lead">El centro de avisos de eAuction 2.0 con lo que la 2.3.1 tenía y sí servía (el ícono por tipo y abrir el trabajo). El detalle y las tres fuentes están en <code>360_BANDEJA_20261211.md</code>. Los nombres, los textos y las horas son inventados.</p>
+  </div>
+  <div class="phones">
+    <div class="ph"><div class="cap">1 · Más → Avisos → Notificaciones <span class="new">NUEVO</span><small>Una sección nueva en Más, como eAuction, con el número de no leídas en la fila y en la pestaña Más (tope «99+»). Se recuenta al volver a la app, al llegar un aviso y tras cada acción; sin red o sin sesión, no hay número</small></div><div class="device"><div class="status"><span>9:45</span><span>5G ▮▮▮</span></div><div class="scr"><div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Más</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div><div class="list"><div class="sec">Tu cuenta</div></div><div class="card2" style="margin-top:0"><div class="prow" style="opacity:.55"><i><svg class="s"><use href="#settings"/></svg></i><div><b>Cambiar contraseña · Mis equipos</b><small>Como hoy</small></div><span></span></div></div><div class="list" style="padding-top:0"><div class="sec">Avisos</div></div><div class="card2" style="margin-top:0"><div class="prow"><i><svg class="s"><use href="#bell"/></svg></i><div><b>Notificaciones</b><small>Lo que agendan y terminan en tus caballos</small></div><span class="cnt">3</span></div></div><div class="list" style="padding-top:0"><div class="sec">Cronómetro · La app · Información</div></div><div class="card2" style="margin-top:0;opacity:.55"><div class="prow"><i><svg class="s"><use href="#settings"/></svg></i><div><b>Como hoy</b><small>Preferencias, apariencia, permisos…</small></div><span></span></div></div><div class="nav"><span class=""><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span class=""><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span class=""><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</span><span class="on nb"><span class="pill"><img src="maqueta_assets/more_karelis.png" alt=""></span><span class="bd">3</span>Más</span></div></div></div></div>
+    <div class="ph"><div class="cap">2 · La bandeja: Activas <span class="new">NUEVO</span><small>Arriba, «Marcar todas» (apagado si no hay sin leer). Cada aviso con el ícono de su tipo (de Karelis), el texto en el idioma de la app, el caballo y la fecha del trabajo. Sin leer: punto y fondo suave. Al bajar, carga los siguientes 50</small></div><div class="device"><div class="status"><span>9:45</span><span>5G ▮▮▮</span></div><div class="scr"><div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Notificaciones</div><div class="b38 r g"><svg class="s"><use href="#doneall"/></svg></div></div><div class="sub">3 sin leer</div><div class="tabs"><span class="on">Activas</span><span class="">Archivadas</span></div><div class="nl"><div class="nr un"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span><div><b>Iván Solís terminó un trabajo</b><small>Bravo Real · hoy, 9:20 a. m. · 4 furlongs</small></div><span class="hr">9:31</span></div><div class="nr un"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/calendario_karelis.png" alt=""></span><div><b>Karla Mora agendó un trabajo</b><small>Luna Tormenta · sáb 12, 6:30 a. m.</small></div><span class="hr">8:05</span></div><div class="nr un"><span class="dot"></span><span class="ic2"><svg class="s"><use href="#bell"/></svg></span><div><b>Cierre por mantenimiento</b><small>La pista de arena estará cerrada el lunes por la mañana…</small></div><span class="hr">ayer</span></div><div class="nr"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span><div><b>Karla Mora terminó un trabajo</b><small>Luna Tormenta · mié 9, 7:10 a. m. · 3 furlongs</small></div><span class="hr">9 dic</span></div><div class="nr"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/calendario_karelis.png" alt=""></span><div><b>Iván Solís agendó un trabajo</b><small>Bravo Real · mar 8, 6:00 a. m.</small></div><span class="hr">7 dic</span></div></div><div class="nav"><span class=""><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span class=""><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span class=""><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</span><span class="on nb"><span class="pill"><img src="maqueta_assets/more_karelis.png" alt=""></span><span class="bd">3</span>Más</span></div></div></div></div>
+    <div class="ph"><div class="cap">3 · Tocar un aviso de un trabajo <span class="new">IGUAL QUE EL PUSH</span><small>Marca leído y abre lo mismo que el push (tramo 3b): «terminó» abre el trabajo en el carrusel del caballo; «agendó» abre el cronómetro con el agendado, o el trabajo si ya se hizo, o el Calendario en ese día</small></div><div class="device"><div class="status"><span>9:45</span><span>5G ▮▮▮</span></div><div class="scr"><div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Bravo Real</div><div class="b38 r"><svg class="s"><use href="#more"/></svg></div></div><div class="wk"><div class="ph2"></div><div class="bd"><b>Hoy, 9:20 a. m. · 4 furlongs</b><small>Por Iván Solís · Arena · 72 °F</small></div></div><div class="lt"><div class="hd"><span>Lapso</span><span>Tiempo</span><span>Parcial</span></div><div><span>1F</span><span>12.40</span><span>12.40</span></div><div><span>2F</span><span>24.85</span><span>12.45</span></div><div><span>3F</span><span>37.10</span><span>12.25</span></div><div><span>4F</span><span>49.60</span><span>12.50</span></div></div><div class="dots"><i></i><i class="on"></i><i></i></div><div class="nav"><span class=""><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span class="on "><span class="pill"><img src="maqueta_assets/caballo_karelis.png" alt=""></span>Caballos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span class=""><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</span><span class="nb"><img src="maqueta_assets/more_karelis.png" alt=""><span class="bd">3</span>Más</span></div></div></div></div>
+    <div class="ph"><div class="cap">4 · Deslizar: archivar, con «Deshacer» <span class="new">NUEVO</span><small>Reemplaza «borrar» de la 2.3.1, que nunca funcionó (el API 1 daba error y lo borrado volvía). Lo archivado pasa a Archivadas; el aviso corto deja deshacerlo</small></div><div class="device"><div class="status"><span>9:45</span><span>5G ▮▮▮</span></div><div class="scr"><div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Notificaciones</div><div class="b38 r g"><svg class="s"><use href="#doneall"/></svg></div></div><div class="sub">2 sin leer</div><div class="tabs"><span class="on">Activas</span><span class="">Archivadas</span></div><div class="nl"><div class="nr un"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span><div><b>Iván Solís terminó un trabajo</b><small>Bravo Real · hoy, 9:20 a. m. · 4 furlongs</small></div><span class="hr">9:31</span></div><div class="sw"><div class="bg"><svg><use href="#archive"/></svg>Archivar</div><div class="nr"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/calendario_karelis.png" alt=""></span><div><b>Karla Mora agendó un trabajo</b><small>Luna Tormenta · sáb 12, 6:30 a. m.</small></div><span class="hr">8:05</span></div></div><div class="nr"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span><div><b>Karla Mora terminó un trabajo</b><small>Luna Tormenta · mié 9, 7:10 a. m. · 3 furlongs</small></div><span class="hr">9 dic</span></div><div class="nr"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/calendario_karelis.png" alt=""></span><div><b>Iván Solís agendó un trabajo</b><small>Bravo Real · mar 8, 6:00 a. m.</small></div><span class="hr">7 dic</span></div></div><div class="nav"><span class=""><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span class=""><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span class=""><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</span><span class="on nb"><span class="pill"><img src="maqueta_assets/more_karelis.png" alt=""></span><span class="bd">3</span>Más</span></div><div class="toast"><svg><use href="#archive"/></svg><span>Notificación archivada</span><span class="go">Deshacer</span></div></div></div></div>
+    <div class="ph"><div class="cap">5 · Un aviso del panel: el texto completo <span class="new">NUEVO</span><small>Los avisos que manda la oficina (campana) no abren un trabajo: abren una hoja con el texto completo y la foto, si la trae. En la 2.3.1 no hacían nada al tocarlos</small></div><div class="device"><div class="status"><span>9:45</span><span>5G ▮▮▮</span></div><div class="scr"><div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Notificaciones</div><div class="b38 r g"><svg class="s"><use href="#doneall"/></svg></div></div><div class="sub">2 sin leer</div><div class="tabs"><span class="on">Activas</span><span class="">Archivadas</span></div><div class="nl"><div class="nr un"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span><div><b>Iván Solís terminó un trabajo</b><small>Bravo Real · hoy, 9:20 a. m. · 4 furlongs</small></div><span class="hr">9:31</span></div><div class="nr"><span class="dot"></span><span class="ic2"><svg class="s"><use href="#bell"/></svg></span><div><b>Cierre por mantenimiento</b><small>La pista de arena estará cerrada el lunes por la mañana…</small></div><span class="hr">ayer</span></div></div><div class="veil"></div><div class="sheet"><div class="grab"></div><h3><svg class="s" style="width:26px;height:26px;color:var(--primary)"><use href="#bell"/></svg>Cierre por mantenimiento</h3><div class="msg">Ayer, 4:12 p. m.</div><div style="font-size:14px;line-height:1.45">La pista de arena estará cerrada el lunes por la mañana para nivelarla. Los trabajos se pasan a la pista de grama. Gracias.</div><div class="photo"></div><div class="btn o"><svg><use href="#x"/></svg>Cerrar</div></div></div></div></div>
+    <div class="ph"><div class="cap">6 · Archivadas, y sin red <span class="new">NUEVO</span><small>Arriba: en Archivadas, deslizar recupera. Abajo, el caso sin red: el mensaje de eAuction, sin número en Más. Lo importante (el agendado y el trabajo) ya está en el teléfono, y tocar el push funciona sin red</small></div><div class="device"><div class="status"><span>9:45</span><span>5G ▮▮▮</span></div><div class="scr"><div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Notificaciones</div><div></div></div><div class="tabs"><span class="">Activas</span><span class="on">Archivadas</span></div><div class="nl"><div class="sw"><div class="bg"><svg><use href="#unarchive"/></svg>Recuperar</div><div class="nr"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/cronometro_karelis.png" alt=""></span><div><b>Karla Mora terminó un trabajo</b><small>Luna Tormenta · lun 1, 6:45 a. m.</small></div><span class="hr">1 dic</span></div></div><div class="nr"><span class="dot"></span><span class="ic2"><img src="maqueta_assets/calendario_karelis.png" alt=""></span><div><b>Iván Solís agendó un trabajo</b><small>Bravo Real · dom 30, 7:00 a. m.</small></div><span class="hr">29 nov</span></div></div><div class="empty" style="margin-top:26px"><i><svg><use href="#nonet"/></svg></i><b>Sin conexión</b><span>Las notificaciones se ven con internet. Lo que ya bajó de tus caballos sigue en el teléfono.</span></div><div class="nav"><span class=""><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span class=""><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</span><span class=""><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span class=""><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</span><span class="on nb"><span class="pill"><img src="maqueta_assets/more_karelis.png" alt=""></span><span class="bd">3</span>Más</span></div></div></div></div>
+  </div>
+  <div class="notes">
+    <h2>Qué pasa en cada caso</h2>
+    <ul>
+      <li><b>Quién ve qué:</b> cada quien solo los suyos; el API toma el usuario de la sesión (en el API 1 salía del cuerpo de la petición y se podían leer avisos ajenos). Quién los recibe lo decide el API 2.0, ya certificado: quien ve el trabajo, con la cuenta activa, menos quien lo hizo.</li>
+      <li><b>Tocar el push del sistema</b> marca leído su aviso en la bandeja: el push lleva el id de su fila.</li>
+      <li><b>Mientras convivan la 2.3.1 y la 2.5:</b> comparten los avisos. Lo leído en la 2.5 queda leído; lo archivado en la 2.5, la 2.3.1 lo sigue viendo.</li>
+      <li><b>Salir de la cuenta:</b> el número vuelve a cero.</li>
+      <li><b>Sin límite de tiempo:</b> como eAuction, no se borran solos.</li>
+    </ul>
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>Los avisos viejos, todos «sin leer»:</b> la 2.3.1 marcaba leído al revés y el servidor nunca lo guardó; hay 269, el más nuevo de junio, y un usuario tiene 84. <b>Recomiendo</b> que al desplegar se marquen leídos los anteriores al despliegue (con tu sí, en producción).</li>
+      <li><b>La búsqueda de la 2.3.1:</b> <b>recomiendo retirarla</b>; hubo 269 avisos en 8 meses y ninguno en los últimos 90 días. Activas y Archivadas bastan.</li>
+      <li><b>Los avisos manuales del panel:</b> el panel manda a los tokens de la 2.3.1 y guarda una fila por envío que sale; con el teléfono en la 2.5, seguramente no llega ni el push ni la fila. <b>Recomiendo</b> dejar el panel para un tramo propio; la bandeja ya los muestra (cuadro 5).</li>
+      <li><b>Sin red:</b> <b>recomiendo</b> la de eAuction, solo con internet (cuadro 6). La 2.3.1 guardaba una copia; guardarla aquí sería otro tramo.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>

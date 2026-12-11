@@ -15,6 +15,8 @@
 
 **Falta:** la prueba de Luis (compilar, el FID en `echronometer_test`, un solo canal en Android). La llegada real, al desplegar el API 2.0. Después, el tramo 3c (la bandeja) y la fase 7. Bitácora: `sesiones/TRABAJO_20261211.md`.
 
+**11-Dic, tarde (esperan el sí de Luis):** `sesiones/360_UBICACION_CLIMA_20261211.md` (los cortes de la ubicación del clima en el A34) y `sesiones/360_BANDEJA_20261211.md` con `maqueta_bandeja_20261211.html` (tramo 3c, 4 abiertos).
+
 ## Lo que quedaba para el 11-Dic
 
 1. **Luis prueba en el Samsung A34** los recordatorios: 5 minutos antes y a la hora, la hora exacta (hoja de Alarmas), el sonido, el reinicio del teléfono, el toque, el aviso corto con la app abierta y Más → Permisos. En el iPhone ya funcionaron perfecto (10-Dic, 21:15). **A34, 11-Dic: los dos avisos llegaron.**
