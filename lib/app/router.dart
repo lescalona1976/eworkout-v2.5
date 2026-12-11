@@ -29,6 +29,7 @@ import '../features/onboarding/splash_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'shell/home_shell.dart';
 import 'shell/placeholder_screen.dart';
+import '../features/calendar/calendar_screen.dart';
 
 // Todas las rutas de la app, en un solo lugar. El arranque y el acceso, los de eAuction (maquetas 4 y 5); qué abre la primera
 // pestaña y dónde vive el cronómetro siguen abiertos y se fijan con su maqueta.
@@ -179,7 +180,10 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
             ],
           ),
           _branch(AppRoutes.trends, (l10n) => l10n.navTrends),
-          _branch(AppRoutes.calendar, (l10n) => l10n.navCalendar),
+          // El Calendario (fase 6, maqueta del programado, entrega 2).
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.calendar, builder: (context, state) => const CalendarScreen())],
+          ),
           // Más (tramo 2, maqueta del 8-Dic), con sus páginas como en eAuction.
           StatefulShellBranch(
             routes: [

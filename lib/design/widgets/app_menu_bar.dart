@@ -17,6 +17,7 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
     required this.onHelp,
     this.menuEnabled = true,
     this.beforeMenu,
+    this.action,
   });
 
   final String title;
@@ -28,6 +29,8 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
   // Antes de abrir el menú: el cronómetro pregunta si guardar los lapsos (maqueta del cronómetro, cuadro 7). Si devuelve
   // false, el menú no se abre.
   final Future<bool> Function()? beforeMenu;
+  // La acción de la pantalla, antes de la ayuda: «Agendar» en el Calendario (fase 6, entrega 2, cuadro 1).
+  final Widget? action;
 
   Future<void> _openMenu(BuildContext context) async {
     final ask = beforeMenu;
@@ -75,6 +78,7 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
         ],
       ),
       actions: [
+        if (action case final action?) ...[action, const SizedBox(width: AppSpace.s)],
         AppHelpButton(semanticLabel: helpLabel, onPressed: onHelp),
         const SizedBox(width: AppSpace.l),
       ],

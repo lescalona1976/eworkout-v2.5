@@ -20,6 +20,8 @@ class AppPreferences {
   static const _themeModeKey = 'ew2_themeMode';
   // El orden de la lista de Caballos (Luis, 8-Dic), como eAuction guarda el suyo (`ea2_hipSort`).
   static const _horseSortKey = 'ew2_horseSort';
+  // El formato del Calendario, mes o semana (fase 6, entrega 2): se recuerda, como el orden de Caballos.
+  static const _calendarWeekKey = 'ew2_calendarWeek';
   // Las 12 preferencias del cronómetro (02-MAS, 3.5): local primero. El JSON con sus tipos, la hora del teléfono en que se
   // cambiaron, si falta subirlas a la cuenta y de qué cuenta son (para no subir las de una cuenta a otra).
   static const _chronometerKey = 'ew2_chronometer';
@@ -64,6 +66,9 @@ class AppPreferences {
   Future<void> setThemeMode(String value) => _prefs.setString(_themeModeKey, value);
 
   String? get horseSort => _prefs.getString(_horseSortKey);
+
+  bool get calendarWeek => _prefs.getBool(_calendarWeekKey) ?? false;
+  Future<void> setCalendarWeek(bool value) => _prefs.setBool(_calendarWeekKey, value);
   Future<void> setHorseSort(String value) => _prefs.setString(_horseSortKey, value);
 
   String? get helpJson => _prefs.getString(_helpKey);
