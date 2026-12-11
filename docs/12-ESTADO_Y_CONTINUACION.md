@@ -1,6 +1,12 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 10-Dic-2026, 13:51 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 10-Dic-2026, 21:52 (Costa Rica).
+
+## Para mañana (11-Dic)
+
+1. **Luis prueba en el Samsung A34** los recordatorios: 5 minutos antes y a la hora, la hora exacta (hoja de Alarmas), el sonido, el reinicio del teléfono, el toque, el aviso corto con la app abierta y Más → Permisos. En el iPhone ya funcionaron perfecto (10-Dic, 21:15).
+2. En el mismo teléfono: borrar desde «Agendados de hoy» deslizando (con la pista) y lo demás de la fase 6.
+3. Con eso, **el push en la 2.5 (tramo 3b)**: 360 con las tres fuentes y maqueta antes de programar.
 
 ## 10-Dic: Android probado
 
