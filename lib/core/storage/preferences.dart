@@ -26,6 +26,9 @@ class AppPreferences {
   // una vez por teléfono, como `ea2_pushAsked` de eAuction. Después se cambian en los ajustes del teléfono.
   static const _remindersAskedKey = 'ew2_remindersAsked';
   static const _exactAlarmAskedKey = 'ew2_exactAlarmAsked';
+  // Cuántas veces salió la pista de deslizar para borrar en «Agendados de hoy» (Luis, 10-Dic): las 3 primeras.
+  static const _scheduledSwipeHintKey = 'ew2_scheduledSwipeHint';
+  static const scheduledSwipeHintTimes = 3;
   // Las 12 preferencias del cronómetro (02-MAS, 3.5): local primero. El JSON con sus tipos, la hora del teléfono en que se
   // cambiaron, si falta subirlas a la cuenta y de qué cuenta son (para no subir las de una cuenta a otra).
   static const _chronometerKey = 'ew2_chronometer';
@@ -78,6 +81,8 @@ class AppPreferences {
   Future<void> setRemindersAsked() => _prefs.setBool(_remindersAskedKey, true);
   bool get exactAlarmAsked => _prefs.getBool(_exactAlarmAskedKey) ?? false;
   Future<void> setExactAlarmAsked() => _prefs.setBool(_exactAlarmAskedKey, true);
+  int get scheduledSwipeHintShown => _prefs.getInt(_scheduledSwipeHintKey) ?? 0;
+  Future<void> setScheduledSwipeHintShown(int times) => _prefs.setInt(_scheduledSwipeHintKey, times);
   Future<void> setHorseSort(String value) => _prefs.setString(_horseSortKey, value);
 
   String? get helpJson => _prefs.getString(_helpKey);

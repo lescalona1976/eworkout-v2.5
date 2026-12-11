@@ -1,6 +1,11 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
+import '../../../design/widgets/app_swipe_delete.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_nav_bar.dart';
 import '../../../l10n/app_localizations.dart';
@@ -25,10 +30,7 @@ class ChronoScheduledBand extends StatelessWidget {
     final title = l10n.chronoScheduledBand(when);
     return Container(
       padding: const EdgeInsets.fromLTRB(AppSpace.sm, AppSpace.s, AppSpace.s, AppSpace.s),
-      decoration: BoxDecoration(
-        color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-      ),
+      decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.card)),
       child: Row(
         children: [
           const AppKarelisIcon(AppNavIcons.calendar, size: AppSize.iconXl),
@@ -56,8 +58,10 @@ class ChronoScheduledBand extends StatelessWidget {
   }
 }
 
-/// «Agendados de hoy»: con el cronómetro en reposo, los de hoy que puedo cronometrar. Tocar uno lo carga.
-class ChronoTodayScheduled extends StatelessWidget {
+/// «Agendados de hoy»: con el cronómetro en reposo, los de hoy que puedo cronometrar. Tocar uno lo carga; deslizarlo a la
+/// izquierda lo borra, con la hoja roja de la ficha y el Calendario (Luis, 10-Dic). Debajo, la pista de deslizar, las 3 primeras
+/// veces que aparece el recuadro.
+class ChronoTodayScheduled extends ConsumerStatefulWidget {
   const ChronoTodayScheduled({super.key, required this.entries, required this.onPick});
 
   // Se muestran a lo sumo tres, para no quitarle el alto al reloj.
@@ -67,10 +71,35 @@ class ChronoTodayScheduled extends StatelessWidget {
   final ValueChanged<CalendarEntry> onPick;
 
   @override
+  ConsumerState<ChronoTodayScheduled> createState() => _ChronoTodayScheduledState();
+}
+
+class _ChronoTodayScheduledState extends ConsumerState<ChronoTodayScheduled> {
+  late final AppPreferences _store = ref.read(preferencesProvider);
+  // La pista sale mientras el recuadro esté montado, si aún no se mostró 3 veces; cuenta una vez por aparición.
+  late bool _hint = _store.scheduledSwipeHintShown < AppPreferences.scheduledSwipeHintTimes;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_hint) unawaited(_store.setScheduledSwipeHintShown(_store.scheduledSwipeHintShown + 1));
+  }
+
+  Future<bool> _delete(CalendarEntry entry) async {
+    final deleted = await confirmDeleteScheduled(context, ref, entry.items);
+    // Quien ya borró deslizando, ya aprendió el gesto: la pista no vuelve.
+    if (deleted) {
+      unawaited(_store.setScheduledSwipeHintShown(AppPreferences.scheduledSwipeHintTimes));
+      if (mounted) setState(() => _hint = false);
+    }
+    return deleted;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.all(AppSpace.s),
       decoration: BoxDecoration(
         color: colors.surfaceMid,
@@ -87,9 +116,30 @@ class ChronoTodayScheduled extends StatelessWidget {
               Text(l10n.chronoTodayScheduled, style: AppText.label.copyWith(color: colors.ink)),
             ],
           ),
-          for (final entry in entries.take(maxRows)) _TodayRow(entry: entry, onTap: () => onPick(entry)),
+          for (final entry in widget.entries.take(ChronoTodayScheduled.maxRows))
+            entry.canDelete
+                ? AppSwipeDelete(
+                    id: entry.key,
+                    label: l10n.delete,
+                    confirm: () => _delete(entry),
+                    child: _TodayRow(entry: entry, onTap: () => widget.onPick(entry)),
+                  )
+                : _TodayRow(entry: entry, onTap: () => widget.onPick(entry)),
         ],
       ),
+    );
+    if (!_hint) return card;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        card,
+        const SizedBox(height: AppSpace.xs),
+        Text(
+          l10n.chronoScheduledSwipeHint,
+          textAlign: TextAlign.center,
+          style: AppText.small.copyWith(color: colors.muted),
+        ),
+      ],
     );
   }
 }
@@ -129,7 +179,12 @@ class _TodayRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(horses, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.body.copyWith(color: colors.ink)),
+                    Text(
+                      horses,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.body.copyWith(fontWeight: FontWeight.w700, color: colors.ink),
+                    ),
                     if (details.isNotEmpty) Text(details, style: AppText.small.copyWith(color: colors.muted)),
                   ],
                 ),

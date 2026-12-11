@@ -3019,4 +3019,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get reminderExactOpen => 'Abrir el ajuste';
+
+  @override
+  String get chronoScheduledSwipeHint => 'Desliza un agendado a la izquierda para borrarlo';
 }

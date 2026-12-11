@@ -26,7 +26,7 @@ void main() {
   final l10n = AppLocalizationsEs();
   late FakeClock clock;
 
-  Future<TestPhone> open(WidgetTester tester) async {
+  Future<TestPhone> open(WidgetTester tester, {Map<String, Object> preferences = const {}}) async {
     clock = FakeClock();
     final user = authResultJson()['user']!;
     final phone = TestPhone(
@@ -44,7 +44,8 @@ void main() {
     ]);
     await phone.pump(
       tester,
-      preferenceValues: {'ew2_onboarding': false},
+      // La hoja de los recordatorios ya salió: aquí se prueba el cronómetro.
+      preferenceValues: {'ew2_onboarding': false, 'ew2_remindersAsked': true, ...preferences},
       extraOverrides: [chronoClockProvider.overrideWithValue((_) => clock)],
     );
     await tester.pump(AppDuration.splashMinimum);
@@ -170,6 +171,34 @@ void main() {
     expect(find.text(l10n.chronoBusy), findsOneWidget);
     expect(find.text('Rayo del Bajío'), findsOneWidget);
     expect(container(tester).read(chronoRequestProvider), isNull);
+  });
+
+  testWidgets('deslizar un agendado de hoy lo borra con la hoja roja; la pista sale las 3 primeras veces', (tester) async {
+    final phone = await open(tester);
+    await schedule(tester, ['h1']);
+    expect(find.byType(ChronoTodayScheduled), findsOneWidget);
+    expect(find.text(l10n.chronoScheduledSwipeHint), findsOneWidget);
+    expect(phone.preferences.scheduledSwipeHintShown, 1);
+
+    await tester.drag(find.text('Luna Tormenta'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.scheduledDeleteTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.delete).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(ChronoTodayScheduled), findsNothing, reason: 'era el único de hoy');
+    expect(find.text(l10n.scheduledDeleted), findsOneWidget);
+    expect(phone.preferences.scheduledSwipeHintShown, 3, reason: 'quien ya borró deslizando no necesita la pista');
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+    await settle(tester);
+  });
+
+  testWidgets('pasadas las 3 veces, la pista ya no sale', (tester) async {
+    await open(tester, preferences: {'ew2_scheduledSwipeHint': 3});
+    await schedule(tester, ['h1']);
+    expect(find.byType(ChronoTodayScheduled), findsOneWidget);
+    expect(find.text(l10n.chronoScheduledSwipeHint), findsNothing);
+    await tester.pumpAndSettle(const Duration(seconds: 10));
+    await settle(tester);
   });
 
   test('el borrador guarda el agendado para retomarlo', () {

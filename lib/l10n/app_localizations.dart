@@ -5245,6 +5245,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Abrir el ajuste'**
   String get reminderExactOpen;
+
+  /// No description provided for @chronoScheduledSwipeHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Desliza un agendado a la izquierda para borrarlo'**
+  String get chronoScheduledSwipeHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

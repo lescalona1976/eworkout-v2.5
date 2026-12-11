@@ -3025,4 +3025,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderExactOpen => 'Open the setting';
+
+  @override
+  String get chronoScheduledSwipeHint => 'Swipe a scheduled workout left to delete it';
 }

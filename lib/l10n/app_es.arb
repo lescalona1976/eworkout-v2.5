@@ -1544,5 +1544,6 @@
   "reminderAskAllow": "Permitir",
   "reminderExactTitle": "¿Avisos en el minuto justo?",
   "reminderExactBody": "Android puede atrasar los avisos unos minutos. Con «Alarmas y recordatorios» encendido, el de 5 minutos antes y el de la hora llegan a tiempo.",
-  "reminderExactOpen": "Abrir el ajuste"
+  "reminderExactOpen": "Abrir el ajuste",
+  "chronoScheduledSwipeHint": "Desliza un agendado a la izquierda para borrarlo"
 }

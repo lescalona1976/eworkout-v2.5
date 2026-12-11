@@ -89,6 +89,7 @@
 | 10-Dic-2026 | **Ranuras: Luis y Karelis, 2 aparatos; los demás, 1** (Iván, 3, también el 10-Dic). Para probar en dos teléfonos a la vez. | Luis: «Para Karelis y para mí son 2 y del resto es 1» |
 | 10-Dic-2026 | **Recordatorios del agendado (cierra el pendiente 4): para todos los que pueden cronometrar el caballo, 5 minutos antes y a la hora.** Con 360 empírico y maqueta antes de implementar. | Luis: «todos los que cronometran, 5 minutos antes y a la hora» |
 | 10-Dic-2026 | **Maqueta de los recordatorios aprobada, con los 3 puntos como se recomendaron:** en Android se pide «Alarmas y recordatorios» con su hoja, justo después del permiso de avisos (sin él, modo aproximado); a quien no agenda se le pide el permiso la primera vez que su teléfono tiene un agendado por recordar, con el cronómetro en reposo o el Calendario a la vista; con el cronómetro corriendo, el aviso corto va arriba y no quita el toque de lapsos. | Luis: «aprobada con los tres puntos, implementa» |
+| 10-Dic-2026 | **Borrar desde «Agendados de hoy» del cronómetro:** deslizar a la izquierda, con la misma hoja roja de la ficha y el Calendario; sin «ocultar». La pista «Desliza un agendado a la izquierda para borrarlo», solo las 3 primeras veces (`maqueta_borrar_agendado_cronometro_20261210.html`). | Luis: «aprobada con la pista las 3 primeras veces, implementa» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 
