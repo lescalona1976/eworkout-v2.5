@@ -87,6 +87,7 @@
 | 10-Dic-2026 | **Fase 6, el trabajo programado: los 7 puntos del 360 (`sesiones/360_TRABAJO_PROGRAMADO_20261210.md`) como se recomendaron:** fecha real al ejecutar; sin comentario ni agrupado automáticos; el caballo quitado sigue agendado y el agregado es nuevo; los de hoy se ejecutan aunque pasó la hora; borrar desde la ficha; hoy agendar y ejecutar, luego Calendario, recordatorios y push. | Luis: «me gustan los puntos» |
 | 10-Dic-2026 | **Fase 6, maquetas aprobadas:** entrega 1 (agendar, ficha, franja con ✕, borrar; horas de 5:00 a 11:45 a. m. con «Otra hora») y entrega 2 (el Calendario y «Agendados de hoy» en el cronómetro), con una tarjeta por sesión y los agendados pasados en gris con «No se hizo», solo para borrar. | Luis: «estoy de acuerdo con tus recomendaciones» |
 | 10-Dic-2026 | **Ranuras: Luis y Karelis, 2 aparatos; los demás, 1** (Iván, 3, también el 10-Dic). Para probar en dos teléfonos a la vez. | Luis: «Para Karelis y para mí son 2 y del resto es 1» |
+| 10-Dic-2026 | **Recordatorios del agendado (cierra el pendiente 4): para todos los que pueden cronometrar el caballo, 5 minutos antes y a la hora.** Con 360 empírico y maqueta antes de implementar. | Luis: «todos los que cronometran, 5 minutos antes y a la hora» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 
@@ -109,7 +110,7 @@
    - la galería de arte;
    - la ayuda en video.
 3. **Los gestos del cronómetro** con el guardado automático apagado y en pantalla completa: los documentos de la 2.3.1 se contradicen. Se fija con la maqueta.
-4. **Los recordatorios del calendario:** ¿solo para quien programa, o también para los usuarios compartidos del caballo?
+4. ~~**Los recordatorios del calendario:** ¿solo para quien programa, o también para los usuarios compartidos del caballo?~~ Resuelto el 10-Dic: todos los que pueden cronometrarlo.
 5. **Los datos dañados en la nube**, por la migración de octubre de 2025:
    - ~~15.189 lapsos sin centésimas~~: ya no quedan (base, 7-Dic);
    - velocidades imposibles: el 54 % de los lapsos marca 100 mph o más;

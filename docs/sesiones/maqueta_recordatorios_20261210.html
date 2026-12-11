@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Recordatorios del agendado</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Fase 6, el trabajo programado (360_TRABAJO_PROGRAMADO_20261210; Luis aprobó los 7 puntos el 10-Dic). Nombres inventados. */
+.device{height:800px}
+svg.s{width:20px;height:20px;display:block}
+.new{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+.cap small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.scr{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+/* Cabecera con volver, como la ficha del caballo */
+.hdr{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.hdr .t{text-align:center;font-weight:700;font-size:17px}
+.b38{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--card);color:var(--ink)}
+.b38.r{justify-self:end}
+.b38.g{background:var(--primaryC);color:var(--primary);border:0}
+/* La ficha */
+.cover{height:150px;margin:10px 14px 0;border-radius:18px;overflow:hidden;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .sh{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--veilBot))}
+.cover b{position:absolute;left:14px;bottom:24px;color:#fff;font-size:19px}
+.cover small{position:absolute;left:14px;bottom:8px;color:#ffffffd0;font-size:12px}
+.tabs{display:flex;gap:6px;margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;padding:7px 0;border-radius:10px;color:var(--muted)}
+.tabs span.on{background:var(--primary);color:var(--onPrimary)}
+.tabs img{width:18px;height:18px}
+.list{padding:10px 14px;display:grid;gap:8px}
+.sec{font-size:11.5px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.ag{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--sMid);border:1.5px dashed var(--gold);border-radius:14px;padding:10px 12px}
+.ag img{width:36px;height:36px}
+.ag b{font-size:14px;display:block}
+.ag small{color:var(--muted);font-size:12px}
+.ag .go{width:38px;height:38px;border-radius:12px;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center}
+.ag.hot{border-style:solid;box-shadow:0 0 0 3px var(--primaryC)}
+.swipe{position:relative;border-radius:14px;overflow:hidden}
+.swipe .del{position:absolute;inset:0;background:var(--error);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;gap:6px;font-weight:700;font-size:13px}
+.swipe .ag{position:relative;transform:translateX(-96px);background:var(--sMid)}
+.wi{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.wi .day{text-align:center;line-height:1.1}.wi .day b{font-size:17px;display:block}.wi .day small{font-size:10px;color:var(--muted)}
+.wi b{font-size:13.5px}.wi small{color:var(--muted);font-size:11.5px}
+.wi .tm{text-align:right;font-weight:700}
+/* Hojas */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 20px;display:grid;gap:12px}
+.sheet .grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 2px}
+.sheet h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.sheet h3 img{width:28px;height:28px}
+.sheet .msg{color:var(--muted);font-size:12.5px;margin-top:-6px}
+.mrow{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow i{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.mrow b{display:block;font-size:14px}.mrow small{color:var(--muted);font-size:12px}
+.mrow.hot{background:var(--sLow);border-radius:12px}
+.lbl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--surface)}
+.pk i{color:var(--primary)}.pk b{font-size:14px;display:block}.pk small{font-size:11px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.hc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 3px;font-size:12.5px;font-weight:600;background:var(--surface)}
+.hc .av{width:24px;height:24px;border-radius:50%;background:#7B3F1D}
+.hc.add{padding:5px 11px;color:var(--primary);border-style:dashed;font-weight:700}
+.hc .x{color:var(--muted);margin-left:2px}
+.dist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dist span{text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;font-weight:600;background:var(--surface)}
+.dist span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.ta{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--muted);background:var(--surface);min-height:52px}
+.btns{display:flex;gap:10px}
+.btn.o{border:1.5px solid var(--outline);color:var(--ink);background:var(--card)}
+.btn svg{width:19px;height:19px}
+/* Calendario y horas */
+.mon{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px}
+.mon .h{font-size:10.5px;color:var(--muted);font-weight:700}
+.mon span{padding:7px 0;border-radius:10px}
+.mon .past{color:var(--line)}
+.mon .today{border:1.5px solid var(--primary);font-weight:700}
+.mon .on{background:var(--primary);color:var(--onPrimary);font-weight:700}
+.mhd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hours span{text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;font-weight:600}
+.hours span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.hours span.past{color:var(--line);border-style:dashed}
+/* Cronómetro */
+.top3{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px}
+.top3 .mid{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:17px}
+.top3 .mid img{width:30px;height:30px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
+.band{margin:10px 14px 0;display:grid;grid-template-columns:30px 1fr 38px;gap:8px;align-items:center;background:var(--primaryC);color:var(--onPrimaryC);border-radius:14px;padding:8px 8px 8px 10px}
+.band img{width:28px;height:28px}
+.band b{font-size:13.5px;display:block}.band small{font-size:11.5px;opacity:.85}
+.band .b38{background:transparent;border-color:#00000022;color:var(--onPrimaryC)}
+.crow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 14px 0}
+.clock{margin:14px 14px 0;text-align:center;font-size:56px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.trk{margin:8px 14px 0;height:150px;border-radius:18px;background:radial-gradient(ellipse at center,var(--infield) 46%,var(--dirt) 47%,var(--dirt) 64%,var(--infield) 65%);border:1px solid var(--line)}
+.lt{margin:10px 14px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12.5px}
+.lt div{display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 12px;border-bottom:1px solid var(--line)}
+.lt div:last-child{border:0}.lt .hd{font-weight:700;color:var(--muted);font-size:11px}
+.strip{margin-top:auto;background:var(--card);border-top:1px solid var(--line);padding:9px 14px;font-size:12px;color:var(--muted);text-align:center}
+.toast{position:absolute;left:14px;right:14px;bottom:64px;z-index:5;background:var(--ink);color:var(--surface);border-radius:14px;padding:11px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+.toast svg{width:20px;height:20px;color:var(--primaryC)}
+.notes{background:var(--card);border-radius:18px;padding:18px 22px;border:1px solid var(--line)}
+.notes li{margin:4px 0}
+.notes h2{margin-top:6px}
+/* Recordatorios (360_RECORDATORIOS_20261210) */
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 4px 10px;border-radius:0;box-shadow:none}
+.nav span{display:grid;justify-items:center;gap:2px;font-size:10.5px;color:var(--muted);font-weight:600}
+.nav span.on{color:var(--primary)}
+.nav img{width:26px;height:26px;opacity:.55;background:none;padding:0}
+.nav span.on img{opacity:1}
+.pill{background:var(--primaryC);border-radius:14px;padding:2px 14px}
+
+.lock{flex:1;background:linear-gradient(180deg,#1d2a3a,#3a2d1a);color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:30px;gap:10px}
+.lock .tm{font-size:64px;font-weight:300;letter-spacing:-1px;line-height:1}
+.lock .dt{font-size:14px;opacity:.85;margin-bottom:24px}
+.nt{width:calc(100% - 24px);background:rgba(255,255,255,.88);color:#1b1b1b;border-radius:18px;padding:10px 12px;display:grid;grid-template-columns:34px 1fr;gap:10px}
+.nt img{width:34px;height:34px;border-radius:8px}
+.nt .ap{font-size:11px;font-weight:700;letter-spacing:.4px;color:#555;display:flex;justify-content:space-between}
+.nt b{display:block;font-size:14px;margin-top:2px}.nt span{font-size:13px;color:#333}
+.pre{display:grid;gap:12px}
+.pre .ic{width:52px;height:52px;border-radius:16px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center;margin:4px auto 0}
+.pre .ic svg{width:28px;height:28px}
+.pre h3{margin:0;text-align:center;font-size:18px}
+.pre p{margin:0;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.4}
+.opt{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;background:var(--sLow);border-radius:12px;padding:8px}
+.opt i{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.opt b{display:block;font-size:14px}.opt small{color:var(--muted);font-size:12px}
+.prow{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+.prow i{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.prow b{display:block;font-size:14px}.prow small{color:var(--muted);font-size:12px}
+.prow .st{font-size:12.5px;font-weight:700;color:var(--muted)}.prow .st.ok{color:var(--primary)}
+.card2{margin:12px 14px;background:var(--card);border-radius:16px;padding:4px 12px}
+.toast.top{top:64px;bottom:auto}
+.toast .go{margin-left:auto;font-weight:800;color:var(--primaryC)}
+.tag{font-size:10px;font-weight:800;background:var(--errorC,#ffdad6);color:var(--error);border-radius:6px;padding:1px 6px;margin-left:4px}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="event" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></g></symbol>
+  <symbol id="playlist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11M4 12h11M4 17h7M15 15l5 5M20 15l-5 5"/></g></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 11a3.8 3.8 0 0 0 1 7.5z"/></g></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+<symbol id="alarm" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2 2M5 3 2 6M22 6l-3-3"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+</svg>
+<div class="wrap">
+  <div>
+    <h1>Fase 6 · Recordatorios del agendado</h1>
+    <p class="lead">Los avisos en el teléfono para los trabajos agendados, como decidiste el 10-Dic: para todos los que cronometran el caballo, 5 minutos antes y a la hora. El detalle y las tres fuentes están en <code>360_RECORDATORIOS_20261210.md</code>. Los caballos y las horas son inventados.</p>
+  </div>
+
+  <div class="phones">
+    <div class="ph"><div class="cap">1 · Al agendar por primera vez: «¿Te avisamos?» <span class="new">NUEVO</span><small>Una sola vez por teléfono, con la hoja de eAuction. «Permitir» abre la pregunta del teléfono; «Ahora no» no insiste. El agendado se guarda igual</small></div>
+    <div class="device"><div class="status"><span>7:10</span><span>5G ▮▮▮</span></div><div class="scr"><div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Calendario</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div><div class="list" style="padding-top:10px"><div class="sec">Mañana, viernes 11 · 1 agendado</div><div class="ag"><div class="wi"><img src="maqueta_assets/calendario_karelis.png" alt=""></div><div><b>6:30 a. m.</b><small>4 furlongs · Luna Tormenta, Bravo Real</small></div></div></div><div class="nav"><span><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</span><span><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span class="on"><span class="pill"><img src="maqueta_assets/calendario_karelis.png" alt=""></span>Calendario</span><span><img src="maqueta_assets/more_karelis.png" alt="">Más</span></div><div class="veil"></div><div class="sheet"><div class="grab"></div><div class="pre"><div class="ic"><svg><use href="#bell"/></svg></div><h3>¿Te avisamos de los agendados?</h3><p>Te avisamos 5 minutos antes y a la hora de cada trabajo agendado de los caballos que cronometras. Sin publicidad.</p><div class="opt"><i><svg class="s"><use href="#bell"/></svg></i><div><b>Recordatorios de Equitime</b><small>Puedes cambiarlo cuando quieras en los ajustes del teléfono.</small></div></div><div class="btns"><div class="btn o"><svg><use href="#x"/></svg>Ahora no</div><div class="btn p"><svg><use href="#check"/></svg>Permitir</div></div></div></div></div></div></div>
+    <div class="ph"><div class="cap">2 · Android 12 o más nuevo: la hora exacta <span class="new">ABIERTO 1</span><small>Solo en Android y solo si falta. Sin este permiso el aviso llega, pero puede atrasarse unos minutos. «Abrir el ajuste» lleva a «Alarmas y recordatorios» de la app</small></div>
+    <div class="device"><div class="status"><span>7:10</span><span>5G ▮▮▮</span></div><div class="scr"><div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Calendario</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div><div class="list" style="padding-top:10px"><div class="sec">Mañana, viernes 11 · 1 agendado</div><div class="ag"><div class="wi"><img src="maqueta_assets/calendario_karelis.png" alt=""></div><div><b>6:30 a. m.</b><small>4 furlongs · Luna Tormenta, Bravo Real</small></div></div></div><div class="nav"><span><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</span><span><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span class="on"><span class="pill"><img src="maqueta_assets/calendario_karelis.png" alt=""></span>Calendario</span><span><img src="maqueta_assets/more_karelis.png" alt="">Más</span></div><div class="veil"></div><div class="sheet"><div class="grab"></div><div class="pre"><div class="ic"><svg><use href="#alarm"/></svg></div><h3>¿Avisos en el minuto justo?</h3><p>Android puede atrasar los avisos unos minutos. Con «Alarmas y recordatorios» encendido, el de 5 minutos antes y el de la hora llegan a tiempo.</p><div class="btns"><div class="btn o"><svg><use href="#x"/></svg>Ahora no</div><div class="btn p"><svg><use href="#settings"/></svg>Abrir el ajuste</div></div></div></div></div></div></div>
+    <div class="ph"><div class="cap">3 · Los dos avisos, con el teléfono bloqueado <span class="new">NUEVO</span><small>Uno por agendado, no por caballo: una sesión de 2 caballos da 2 avisos. Suena «first_call», el sonido de Equitime. Cada teléfono avisa solo de los caballos que cronometra</small></div>
+    <div class="device"><div class="status"><span>6:25</span><span>5G ▮▮▮</span></div><div class="scr"><div class="lock"><div class="tm">6:25</div><div class="dt">viernes, 11 de diciembre</div><div class="nt"><img src="maqueta_assets/appicon_231.png" alt=""><div><div class="ap"><span>EQUITIME CHRONOMETER</span><span>ahora</span></div><b>Trabajo en 5 minutos</b><span>Luna Tormenta y Bravo Real · 4 furlongs · 6:30 a. m.</span></div></div><div class="nt" style="opacity:.75"><img src="maqueta_assets/appicon_231.png" alt=""><div><div class="ap"><span>EQUITIME CHRONOMETER</span><span>6:30</span></div><b>Es hora del trabajo</b><span>Luna Tormenta y Bravo Real · 4 furlongs · 6:30 a. m.</span></div></div><div style="font-size:11.5px;opacity:.7;margin-top:6px">(el segundo llega a las 6:30)</div></div></div></div></div>
+    <div class="ph"><div class="cap">4 · Tocar el aviso: el cronómetro con el agendado <span class="new">NUEVO</span><small>Abre la app en el cronómetro con sus caballos, la distancia y la franja de la entrega 1. Si ya se hizo o se borró, abre el Calendario en ese día. Si hay un trabajo corriendo, no lo pisa</small></div>
+    <div class="device"><div class="status"><span>6:26</span><span>5G ▮▮▮</span></div><div class="scr"><div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Cronómetro</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div><div class="crow"><span class="hc"><span class="av"></span>Luna Tormenta +1</span><span class="hc">Arena</span></div><div class="band"><img src="maqueta_assets/calendario_karelis.png" alt=""><div><b>Agendado para hoy, 6:30 a. m.</b><small>Al guardar, queda hecho</small></div><div class="b38"><svg class="s"><use href="#x"/></svg></div></div><div class="clock" style="font-size:50px">00:00.00</div><div class="trk" style="height:120px"></div><div class="strip">Toca para arrancar · ▲ Subir volumen</div></div></div></div>
+    <div class="ph"><div class="cap">5 · Con la app abierta: aviso corto, sin banner <span class="new">NUEVO</span><small>Como eAuction: el aviso corto de la app con «Abrir». Con el cronómetro corriendo va arriba y no tapa el reloj (abierto 3); tocar la pantalla sigue marcando lapsos</small></div>
+    <div class="device"><div class="status"><span>6:25</span><span>5G ▮▮▮</span></div><div class="scr"><div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Calendario</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div><div class="list" style="padding-top:10px"><div class="sec">Mañana, viernes 11 · 1 agendado</div><div class="ag"><div class="wi"><img src="maqueta_assets/calendario_karelis.png" alt=""></div><div><b>6:30 a. m.</b><small>4 furlongs · Luna Tormenta, Bravo Real</small></div></div></div><div class="nav"><span><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</span><span><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span class="on"><span class="pill"><img src="maqueta_assets/calendario_karelis.png" alt=""></span>Calendario</span><span><img src="maqueta_assets/more_karelis.png" alt="">Más</span></div><div class="toast"><svg><use href="#bell"/></svg><span><b>Trabajo en 5 minutos</b><br>Luna Tormenta y Bravo Real · 6:30 a. m.</span><span class="go">Abrir</span></div></div></div></div>
+    <div class="ph"><div class="cap">6 · Más → Permisos dice el estado real <span class="new">CAMBIA</span><small>Hoy dicen «Se pide al usarlo». Con este tramo: Permitido o Negado. Si se negó, se cambia en los ajustes del teléfono; la app no insiste</small></div>
+    <div class="device"><div class="status"><span>7:10</span><span>5G ▮▮▮</span></div><div class="scr"><div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Permisos</div><div></div></div><div class="card2"><div class="prow"><i><svg class="s"><use href="#bell"/></svg></i><div><b>Notificaciones</b><small>Los recordatorios de los agendados</small></div><span class="st ok">Permitido</span></div><div class="prow"><i><svg class="s"><use href="#alarm"/></svg></i><div><b>Alarmas</b><small>Avisos en el minuto justo (Android)</small></div><span class="st">Negado</span></div><div class="prow" style="opacity:.6"><i><svg class="s"><use href="#settings"/></svg></i><div><b>Cámara, micrófono, fotos, ubicación</b><small>Como hoy</small></div><span class="st">…</span></div></div><div style="margin:4px 14px"><div class="btn o"><svg><use href="#settings"/></svg>Abrir ajustes del teléfono</div></div><div class="nav"><span><img src="maqueta_assets/cronometro_karelis.png" alt="">Cronómetro</span><span><img src="maqueta_assets/caballo_karelis.png" alt="">Caballos</span><span><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span><span><img src="maqueta_assets/calendario_karelis.png" alt="">Calendario</span><span class="on"><span class="pill"><img src="maqueta_assets/more_karelis.png" alt=""></span>Más</span></div></div></div></div>
+  </div>
+
+  <div class="notes">
+    <h2>Qué pasa en cada caso</h2>
+    <ul>
+      <li><b>Quién recibe:</b> todos los que pueden cronometrar el caballo (Owner y Trainer), cada uno en su teléfono, aunque no lo haya agendado él (Luis, 10-Dic). Guest y Blocked, no. El agendado sin caballo, solo quien lo creó.</li>
+      <li><b>Cuándo:</b> 5 minutos antes y a la hora. Si se agenda con menos de 5 minutos, solo el de la hora.</li>
+      <li><b>Siempre al día:</b> si el agendado se borra, se ejecuta o cambia, sus avisos se cancelan o se mueven solos, también si lo hizo otra persona y llegó por la sincronización. Nunca se borran todos al abrir la app (el error de la 2.3.1).</li>
+      <li><b>Sin red:</b> los avisos son del teléfono: suenan igual. Si otro ya lo hizo y tu teléfono no se enteró, el aviso suena; al guardar, los lapsos no se pierden (regla de los dos teléfonos).</li>
+      <li><b>Teléfono reiniciado o app cerrada:</b> los avisos siguen programados en el sistema.</li>
+      <li><b>Salir de la cuenta:</b> se cancelan; al entrar, vuelven los de la cuenta que entra.</li>
+      <li><b>Idioma:</b> el de la app; si lo cambias, los avisos se reescriben.</li>
+      <li><b>El push del servidor</b> (otro agendó o ejecutó) es el tramo siguiente, con su propia maqueta; usará este mismo permiso y el mismo sonido.</li>
+    </ul>
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>La hora exacta en Android (cuadro 2):</b> recomiendo pedir «Alarmas y recordatorios» con su hoja, justo después del permiso de avisos. Sin él, el aviso puede atrasarse unos minutos, como en la 2.3.1.</li>
+      <li><b>Quien no agenda:</b> recomiendo pedir el permiso la primera vez que su teléfono tiene un agendado por recordar, con el cronómetro en reposo o el Calendario a la vista. La otra opción: al entrar a la cuenta, como eAuction.</li>
+      <li><b>Con el cronómetro corriendo (cuadro 5):</b> recomiendo el aviso corto arriba, sin tapar el reloj ni quitar el toque de lapsos.</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>
