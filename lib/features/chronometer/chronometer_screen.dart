@@ -1348,6 +1348,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                 recordTip: _recordTip,
                 onRecordTipDone: _dismissRecordTip,
               )
+            // Sin la cámara va en vertical (opción A). Al cerrar la cámara en horizontal, o al volver de otra pestaña girada, el
+            // teléfono tarda un instante en girar: mientras tanto, el fondo vacío y no la pantalla cortada (Luis, 10-Dic, iPhone).
+            : MediaQuery.orientationOf(context) == Orientation.landscape
+            ? const SizedBox.expand()
             : GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => _act(chrono.tap),

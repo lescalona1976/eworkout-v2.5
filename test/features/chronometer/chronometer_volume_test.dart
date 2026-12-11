@@ -248,4 +248,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(orientations.last, isEmpty, reason: 'el resto de la app, como hasta hoy');
   });
+  // El instante en horizontal (Luis, 10-Dic, iPhone 16e: 17 puntos de desborde al cerrar la cámara girado): mientras el teléfono
+  // vuelve a vertical, el cuerpo queda vacío y no se desborda.
+  testWidgets('en horizontal sin la cámara, el cuerpo queda vacío sin desbordar', (tester) async {
+    await open(tester);
+    expect(find.byType(LapsTable), findsWidgets);
+
+    tester.view.physicalSize = const Size(2532, 1170);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.byType(LapsTable), findsNothing);
+
+    tester.view.physicalSize = const Size(1170, 2532);
+    await tester.pump();
+    expect(find.byType(LapsTable), findsWidgets);
+  });
 }
