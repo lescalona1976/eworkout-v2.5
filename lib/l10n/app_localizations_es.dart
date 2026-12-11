@@ -2793,4 +2793,186 @@ class AppLocalizationsEs extends AppLocalizations {
   String chronoCameraCaption(String horse, String start) {
     return '$horse · $start';
   }
+
+  @override
+  String get calendarPrevious => 'Anterior';
+
+  @override
+  String get calendarNext => 'Siguiente';
+
+  @override
+  String get calendarToday => 'Hoy';
+
+  @override
+  String get calendarMonth => 'Mes';
+
+  @override
+  String get calendarWeek => 'Semana';
+
+  @override
+  String calendarDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count hechos', one: '1 hecho');
+    return '$_temp0';
+  }
+
+  @override
+  String calendarScheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count agendados', one: '1 agendado');
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFilterAll(int count) {
+    return 'Todos · $count';
+  }
+
+  @override
+  String calendarFilterDone(int count) {
+    return 'Hechos · $count';
+  }
+
+  @override
+  String calendarFilterScheduled(int count) {
+    return 'Agendados · $count';
+  }
+
+  @override
+  String calendarDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trabajos',
+      one: '1 trabajo',
+      zero: 'Nada aún',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarEmpty => 'No hay trabajos este día.';
+
+  @override
+  String get calendarScheduleDay => 'Agendar este día';
+
+  @override
+  String get calendarLongPressHint => 'También: mantén presionado un día de hoy en adelante.';
+
+  @override
+  String get scheduleTitle => 'Agendar un trabajo';
+
+  @override
+  String get scheduleMenuHint => 'Elige día, hora, caballos y distancia';
+
+  @override
+  String get scheduleWhen => 'Cuándo';
+
+  @override
+  String get scheduleHour => 'Hora';
+
+  @override
+  String get scheduleTomorrow => 'Mañana';
+
+  @override
+  String get scheduleHorses => 'Caballos';
+
+  @override
+  String scheduleHorsesCount(int count, int max) {
+    return '$count de $max';
+  }
+
+  @override
+  String get scheduleAddHorse => 'Agregar caballo';
+
+  @override
+  String scheduleRemoveHorse(String horse) {
+    return 'Quitar $horse';
+  }
+
+  @override
+  String get scheduleDistance => 'Distancia';
+
+  @override
+  String get scheduleComment => 'Comentario (opcional)';
+
+  @override
+  String get scheduleCommentHint => 'Por ejemplo: con el jinete nuevo, suave al inicio.';
+
+  @override
+  String get scheduleAction => 'Agendar';
+
+  @override
+  String scheduleDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trabajo agendado para $count caballos.',
+      one: 'Trabajo agendado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get schedulePickTitle => '¿Cuándo?';
+
+  @override
+  String scheduleHoursFor(String day) {
+    return 'Hora · $day';
+  }
+
+  @override
+  String get scheduleOtherHour => 'Otra hora';
+
+  @override
+  String get scheduleReady => 'Listo';
+
+  @override
+  String get scheduleNeedHorse => 'Elige al menos un caballo.';
+
+  @override
+  String get schedulePast => 'Esa hora ya pasó: elige una más adelante.';
+
+  @override
+  String get scheduleNoHorses => 'No tienes caballos que puedas cronometrar.';
+
+  @override
+  String get scheduledLabel => 'Agendado';
+
+  @override
+  String scheduledBy(String name) {
+    return 'por $name';
+  }
+
+  @override
+  String get scheduledMissed => 'No se hizo';
+
+  @override
+  String get scheduledRun => 'Abrir en el cronómetro';
+
+  @override
+  String get scheduledDeleteTitle => '¿Borrar el agendado?';
+
+  @override
+  String scheduledDeleteBody(String when, String horses) {
+    return '$when · $horses. Se borra para todos los que lo ven.';
+  }
+
+  @override
+  String get scheduledDeleted => 'Agendado borrado.';
+
+  @override
+  String chronoScheduledBand(String when) {
+    return 'Agendado para $when';
+  }
+
+  @override
+  String get chronoScheduledBandHint => 'Al guardar, queda hecho';
+
+  @override
+  String get chronoScheduledDrop => 'No usar el agendado';
+
+  @override
+  String get chronoTodayScheduled => 'Agendados de hoy';
+
+  @override
+  String get chronoBusy => 'Termina el trabajo en curso.';
 }

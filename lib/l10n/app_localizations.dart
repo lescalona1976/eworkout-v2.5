@@ -4879,6 +4879,288 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{horse} · {start}'**
   String chronoCameraCaption(String horse, String start);
+
+  /// No description provided for @calendarPrevious.
+  ///
+  /// In es, this message translates to:
+  /// **'Anterior'**
+  String get calendarPrevious;
+
+  /// No description provided for @calendarNext.
+  ///
+  /// In es, this message translates to:
+  /// **'Siguiente'**
+  String get calendarNext;
+
+  /// No description provided for @calendarToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get calendarToday;
+
+  /// No description provided for @calendarMonth.
+  ///
+  /// In es, this message translates to:
+  /// **'Mes'**
+  String get calendarMonth;
+
+  /// No description provided for @calendarWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'Semana'**
+  String get calendarWeek;
+
+  /// No description provided for @calendarDoneCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 hecho} other{{count} hechos}}'**
+  String calendarDoneCount(int count);
+
+  /// No description provided for @calendarScheduledCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 agendado} other{{count} agendados}}'**
+  String calendarScheduledCount(int count);
+
+  /// No description provided for @calendarFilterAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos · {count}'**
+  String calendarFilterAll(int count);
+
+  /// No description provided for @calendarFilterDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Hechos · {count}'**
+  String calendarFilterDone(int count);
+
+  /// No description provided for @calendarFilterScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendados · {count}'**
+  String calendarFilterScheduled(int count);
+
+  /// No description provided for @calendarDayCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nada aún} =1{1 trabajo} other{{count} trabajos}}'**
+  String calendarDayCount(int count);
+
+  /// No description provided for @calendarEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No hay trabajos este día.'**
+  String get calendarEmpty;
+
+  /// No description provided for @calendarScheduleDay.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendar este día'**
+  String get calendarScheduleDay;
+
+  /// No description provided for @calendarLongPressHint.
+  ///
+  /// In es, this message translates to:
+  /// **'También: mantén presionado un día de hoy en adelante.'**
+  String get calendarLongPressHint;
+
+  /// No description provided for @scheduleTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendar un trabajo'**
+  String get scheduleTitle;
+
+  /// No description provided for @scheduleMenuHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige día, hora, caballos y distancia'**
+  String get scheduleMenuHint;
+
+  /// No description provided for @scheduleWhen.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuándo'**
+  String get scheduleWhen;
+
+  /// No description provided for @scheduleHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora'**
+  String get scheduleHour;
+
+  /// No description provided for @scheduleTomorrow.
+  ///
+  /// In es, this message translates to:
+  /// **'Mañana'**
+  String get scheduleTomorrow;
+
+  /// No description provided for @scheduleHorses.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballos'**
+  String get scheduleHorses;
+
+  /// No description provided for @scheduleHorsesCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} de {max}'**
+  String scheduleHorsesCount(int count, int max);
+
+  /// No description provided for @scheduleAddHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar caballo'**
+  String get scheduleAddHorse;
+
+  /// No description provided for @scheduleRemoveHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar {horse}'**
+  String scheduleRemoveHorse(String horse);
+
+  /// No description provided for @scheduleDistance.
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia'**
+  String get scheduleDistance;
+
+  /// No description provided for @scheduleComment.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario (opcional)'**
+  String get scheduleComment;
+
+  /// No description provided for @scheduleCommentHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: con el jinete nuevo, suave al inicio.'**
+  String get scheduleCommentHint;
+
+  /// No description provided for @scheduleAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendar'**
+  String get scheduleAction;
+
+  /// No description provided for @scheduleDone.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Trabajo agendado.} other{Trabajo agendado para {count} caballos.}}'**
+  String scheduleDone(int count);
+
+  /// No description provided for @schedulePickTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Cuándo?'**
+  String get schedulePickTitle;
+
+  /// No description provided for @scheduleHoursFor.
+  ///
+  /// In es, this message translates to:
+  /// **'Hora · {day}'**
+  String scheduleHoursFor(String day);
+
+  /// No description provided for @scheduleOtherHour.
+  ///
+  /// In es, this message translates to:
+  /// **'Otra hora'**
+  String get scheduleOtherHour;
+
+  /// No description provided for @scheduleReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Listo'**
+  String get scheduleReady;
+
+  /// No description provided for @scheduleNeedHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige al menos un caballo.'**
+  String get scheduleNeedHorse;
+
+  /// No description provided for @schedulePast.
+  ///
+  /// In es, this message translates to:
+  /// **'Esa hora ya pasó: elige una más adelante.'**
+  String get schedulePast;
+
+  /// No description provided for @scheduleNoHorses.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes caballos que puedas cronometrar.'**
+  String get scheduleNoHorses;
+
+  /// No description provided for @scheduledLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendado'**
+  String get scheduledLabel;
+
+  /// No description provided for @scheduledBy.
+  ///
+  /// In es, this message translates to:
+  /// **'por {name}'**
+  String scheduledBy(String name);
+
+  /// No description provided for @scheduledMissed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se hizo'**
+  String get scheduledMissed;
+
+  /// No description provided for @scheduledRun.
+  ///
+  /// In es, this message translates to:
+  /// **'Abrir en el cronómetro'**
+  String get scheduledRun;
+
+  /// No description provided for @scheduledDeleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Borrar el agendado?'**
+  String get scheduledDeleteTitle;
+
+  /// No description provided for @scheduledDeleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{when} · {horses}. Se borra para todos los que lo ven.'**
+  String scheduledDeleteBody(String when, String horses);
+
+  /// No description provided for @scheduledDeleted.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendado borrado.'**
+  String get scheduledDeleted;
+
+  /// No description provided for @chronoScheduledBand.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendado para {when}'**
+  String chronoScheduledBand(String when);
+
+  /// No description provided for @chronoScheduledBandHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Al guardar, queda hecho'**
+  String get chronoScheduledBandHint;
+
+  /// No description provided for @chronoScheduledDrop.
+  ///
+  /// In es, this message translates to:
+  /// **'No usar el agendado'**
+  String get chronoScheduledDrop;
+
+  /// No description provided for @chronoTodayScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendados de hoy'**
+  String get chronoTodayScheduled;
+
+  /// No description provided for @chronoBusy.
+  ///
+  /// In es, this message translates to:
+  /// **'Termina el trabajo en curso.'**
+  String get chronoBusy;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

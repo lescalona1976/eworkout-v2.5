@@ -2799,4 +2799,186 @@ class AppLocalizationsEn extends AppLocalizations {
   String chronoCameraCaption(String horse, String start) {
     return '$horse · $start';
   }
+
+  @override
+  String get calendarPrevious => 'Previous';
+
+  @override
+  String get calendarNext => 'Next';
+
+  @override
+  String get calendarToday => 'Today';
+
+  @override
+  String get calendarMonth => 'Month';
+
+  @override
+  String get calendarWeek => 'Week';
+
+  @override
+  String calendarDoneCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count done', one: '1 done');
+    return '$_temp0';
+  }
+
+  @override
+  String calendarScheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count scheduled', one: '1 scheduled');
+    return '$_temp0';
+  }
+
+  @override
+  String calendarFilterAll(int count) {
+    return 'All · $count';
+  }
+
+  @override
+  String calendarFilterDone(int count) {
+    return 'Done · $count';
+  }
+
+  @override
+  String calendarFilterScheduled(int count) {
+    return 'Scheduled · $count';
+  }
+
+  @override
+  String calendarDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts',
+      one: '1 workout',
+      zero: 'Nothing yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get calendarEmpty => 'No workouts on this day.';
+
+  @override
+  String get calendarScheduleDay => 'Schedule this day';
+
+  @override
+  String get calendarLongPressHint => 'Also: press and hold a day from today on.';
+
+  @override
+  String get scheduleTitle => 'Schedule a workout';
+
+  @override
+  String get scheduleMenuHint => 'Pick day, time, horses and distance';
+
+  @override
+  String get scheduleWhen => 'When';
+
+  @override
+  String get scheduleHour => 'Time';
+
+  @override
+  String get scheduleTomorrow => 'Tomorrow';
+
+  @override
+  String get scheduleHorses => 'Horses';
+
+  @override
+  String scheduleHorsesCount(int count, int max) {
+    return '$count of $max';
+  }
+
+  @override
+  String get scheduleAddHorse => 'Add horse';
+
+  @override
+  String scheduleRemoveHorse(String horse) {
+    return 'Remove $horse';
+  }
+
+  @override
+  String get scheduleDistance => 'Distance';
+
+  @override
+  String get scheduleComment => 'Comment (optional)';
+
+  @override
+  String get scheduleCommentHint => 'For example: new rider, easy at the start.';
+
+  @override
+  String get scheduleAction => 'Schedule';
+
+  @override
+  String scheduleDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Workout scheduled for $count horses.',
+      one: 'Workout scheduled.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get schedulePickTitle => 'When?';
+
+  @override
+  String scheduleHoursFor(String day) {
+    return 'Time · $day';
+  }
+
+  @override
+  String get scheduleOtherHour => 'Other time';
+
+  @override
+  String get scheduleReady => 'Done';
+
+  @override
+  String get scheduleNeedHorse => 'Pick at least one horse.';
+
+  @override
+  String get schedulePast => 'That time has passed: pick a later one.';
+
+  @override
+  String get scheduleNoHorses => 'You have no horses you can time.';
+
+  @override
+  String get scheduledLabel => 'Scheduled';
+
+  @override
+  String scheduledBy(String name) {
+    return 'by $name';
+  }
+
+  @override
+  String get scheduledMissed => 'Not done';
+
+  @override
+  String get scheduledRun => 'Open in the chronometer';
+
+  @override
+  String get scheduledDeleteTitle => 'Delete the scheduled workout?';
+
+  @override
+  String scheduledDeleteBody(String when, String horses) {
+    return '$when · $horses. It is deleted for everyone who sees it.';
+  }
+
+  @override
+  String get scheduledDeleted => 'Scheduled workout deleted.';
+
+  @override
+  String chronoScheduledBand(String when) {
+    return 'Scheduled for $when';
+  }
+
+  @override
+  String get chronoScheduledBandHint => 'Saving completes it';
+
+  @override
+  String get chronoScheduledDrop => 'Don\'t use the scheduled workout';
+
+  @override
+  String get chronoTodayScheduled => 'Scheduled today';
+
+  @override
+  String get chronoBusy => 'Finish the current workout first.';
 }

@@ -548,6 +548,12 @@ abstract final class AppSize {
   static const newDot = 9.0;
   // El calendario de la hoja de la fecha de nacimiento.
   static const datePickerHeight = 340.0;
+  // El calendario propio (fase 6; Luis, 10-Dic: compacto, para que la lista del día se vea): la fila de cada semana, el punto de
+  // lo hecho y el aro de lo agendado.
+  static const calendarRow = 36.0;
+  static const calendarDot = 5.0;
+  static const calendarRing = 6.0;
+  static const calendarArrow = 34.0;
 }
 
 // Lo de abajo de la pantalla (Luis, 8-Dic): las barras de abajo llevan su color hasta el borde, y sus botones solo dejan libre
