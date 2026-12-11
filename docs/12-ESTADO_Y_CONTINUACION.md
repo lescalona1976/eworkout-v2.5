@@ -1,8 +1,14 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 10-Dic-2026, 21:52 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 11-Dic-2026, 10:16 (Costa Rica).
 
-## Para mañana (11-Dic)
+## 11-Dic: recordatorios validados en los dos teléfonos
+
+**A34 (10:16, Luis):** llegaron los dos avisos y tocarlos abrió el cronómetro con el agendado precargado. Con el iPhone de ayer, **la fase 6 queda validada**. Pruebas opcionales, sin bloquear: el aviso corto con la app abierta, el reinicio del teléfono y borrar deslizando.
+
+**Lo que sigue:** el push en la 2.5 (tramo 3b): 360 con las tres fuentes y maqueta antes de programar. Bitácora: `sesiones/TRABAJO_20261211.md`.
+
+## Lo que quedaba para el 11-Dic
 
 1. **Luis prueba en el Samsung A34** los recordatorios: 5 minutos antes y a la hora, la hora exacta (hoja de Alarmas), el sonido, el reinicio del teléfono, el toque, el aviso corto con la app abierta y Más → Permisos. En el iPhone ya funcionaron perfecto (10-Dic, 21:15). **A34, 11-Dic: los dos avisos llegaron.**
 2. En el mismo teléfono: borrar desde «Agendados de hoy» deslizando (con la pista) y lo demás de la fase 6.
