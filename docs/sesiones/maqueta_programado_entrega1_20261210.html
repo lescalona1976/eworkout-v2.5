@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Trabajo programado · entrega 1</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Fase 6, el trabajo programado (360_TRABAJO_PROGRAMADO_20261210; Luis aprobó los 7 puntos el 10-Dic). Nombres inventados. */
+.device{height:800px}
+svg.s{width:20px;height:20px;display:block}
+.new{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+.cap small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.scr{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column}
+/* Cabecera con volver, como la ficha del caballo */
+.hdr{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.hdr .t{text-align:center;font-weight:700;font-size:17px}
+.b38{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);display:grid;place-items:center;background:var(--card);color:var(--ink)}
+.b38.r{justify-self:end}
+.b38.g{background:var(--primaryC);color:var(--primary);border:0}
+/* La ficha */
+.cover{height:150px;margin:10px 14px 0;border-radius:18px;overflow:hidden;position:relative}
+.cover img{width:100%;height:100%;object-fit:cover}
+.cover .sh{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,var(--veilBot))}
+.cover b{position:absolute;left:14px;bottom:24px;color:#fff;font-size:19px}
+.cover small{position:absolute;left:14px;bottom:8px;color:#ffffffd0;font-size:12px}
+.tabs{display:flex;gap:6px;margin:10px 14px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;padding:7px 0;border-radius:10px;color:var(--muted)}
+.tabs span.on{background:var(--primary);color:var(--onPrimary)}
+.tabs img{width:18px;height:18px}
+.list{padding:10px 14px;display:grid;gap:8px}
+.sec{font-size:11.5px;font-weight:800;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.ag{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--sMid);border:1.5px dashed var(--gold);border-radius:14px;padding:10px 12px}
+.ag img{width:36px;height:36px}
+.ag b{font-size:14px;display:block}
+.ag small{color:var(--muted);font-size:12px}
+.ag .go{width:38px;height:38px;border-radius:12px;background:var(--primary);color:var(--onPrimary);display:grid;place-items:center}
+.ag.hot{border-style:solid;box-shadow:0 0 0 3px var(--primaryC)}
+.swipe{position:relative;border-radius:14px;overflow:hidden}
+.swipe .del{position:absolute;inset:0;background:var(--error);color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:18px;gap:6px;font-weight:700;font-size:13px}
+.swipe .ag{position:relative;transform:translateX(-96px);background:var(--sMid)}
+.wi{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.wi .day{text-align:center;line-height:1.1}.wi .day b{font-size:17px;display:block}.wi .day small{font-size:10px;color:var(--muted)}
+.wi b{font-size:13.5px}.wi small{color:var(--muted);font-size:11.5px}
+.wi .tm{text-align:right;font-weight:700}
+/* Hojas */
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:24px 24px 0 0;padding:10px 16px 20px;display:grid;gap:12px}
+.sheet .grab{width:36px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 2px}
+.sheet h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.sheet h3 img{width:28px;height:28px}
+.sheet .msg{color:var(--muted);font-size:12.5px;margin-top:-6px}
+.mrow{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.mrow:last-child{border:0}
+.mrow i{width:38px;height:38px;border-radius:12px;background:var(--primaryC);color:var(--primary);display:grid;place-items:center}
+.mrow b{display:block;font-size:14px}.mrow small{color:var(--muted);font-size:12px}
+.mrow.hot{background:var(--sLow);border-radius:12px}
+.lbl{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px;display:flex;justify-content:space-between}
+.pickrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--surface)}
+.pk i{color:var(--primary)}.pk b{font-size:14px;display:block}.pk small{font-size:11px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.hc{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 3px;font-size:12.5px;font-weight:600;background:var(--surface)}
+.hc .av{width:24px;height:24px;border-radius:50%;background:#7B3F1D}
+.hc.add{padding:5px 11px;color:var(--primary);border-style:dashed;font-weight:700}
+.hc .x{color:var(--muted);margin-left:2px}
+.dist{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dist span{text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;font-weight:600;background:var(--surface)}
+.dist span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.ta{border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--muted);background:var(--surface);min-height:52px}
+.btns{display:flex;gap:10px}
+.btn.o{border:1.5px solid var(--outline);color:var(--ink);background:var(--card)}
+.btn svg{width:19px;height:19px}
+/* Calendario y horas */
+.mon{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12.5px}
+.mon .h{font-size:10.5px;color:var(--muted);font-weight:700}
+.mon span{padding:7px 0;border-radius:10px}
+.mon .past{color:var(--line)}
+.mon .today{border:1.5px solid var(--primary);font-weight:700}
+.mon .on{background:var(--primary);color:var(--onPrimary);font-weight:700}
+.mhd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.hours span{text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 0;font-size:12.5px;font-weight:600}
+.hours span.on{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.hours span.past{color:var(--line);border-style:dashed}
+/* Cronómetro */
+.top3{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px}
+.top3 .mid{display:flex;align-items:center;justify-content:center;gap:7px;font-weight:700;font-size:17px}
+.top3 .mid img{width:30px;height:30px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
+.band{margin:10px 14px 0;display:grid;grid-template-columns:30px 1fr 38px;gap:8px;align-items:center;background:var(--primaryC);color:var(--onPrimaryC);border-radius:14px;padding:8px 8px 8px 10px}
+.band img{width:28px;height:28px}
+.band b{font-size:13.5px;display:block}.band small{font-size:11.5px;opacity:.85}
+.band .b38{background:transparent;border-color:#00000022;color:var(--onPrimaryC)}
+.crow{display:flex;gap:6px;flex-wrap:wrap;margin:10px 14px 0}
+.clock{margin:14px 14px 0;text-align:center;font-size:56px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.trk{margin:8px 14px 0;height:150px;border-radius:18px;background:radial-gradient(ellipse at center,var(--infield) 46%,var(--dirt) 47%,var(--dirt) 64%,var(--infield) 65%);border:1px solid var(--line)}
+.lt{margin:10px 14px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12.5px}
+.lt div{display:grid;grid-template-columns:1fr 1fr 1fr;padding:6px 12px;border-bottom:1px solid var(--line)}
+.lt div:last-child{border:0}.lt .hd{font-weight:700;color:var(--muted);font-size:11px}
+.strip{margin-top:auto;background:var(--card);border-top:1px solid var(--line);padding:9px 14px;font-size:12px;color:var(--muted);text-align:center}
+.toast{position:absolute;left:14px;right:14px;bottom:64px;z-index:5;background:var(--ink);color:var(--surface);border-radius:14px;padding:11px 14px;display:flex;gap:10px;align-items:center;font-size:13px}
+.toast svg{width:20px;height:20px;color:var(--primaryC)}
+.notes{background:var(--card);border-radius:18px;padding:18px 22px;border:1px solid var(--line)}
+.notes li{margin:4px 0}
+.notes h2{margin-top:6px}
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="event" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path stroke-linecap="round" d="M3.5 10h17M8 3v4M16 3v4"/></g></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></g></symbol>
+  <symbol id="playlist" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h11M4 12h11M4 17h7M15 15l5 5M20 15l-5 5"/></g></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="cloud" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 11a3.8 3.8 0 0 0 1 7.5z"/></g></symbol>
+</svg>
+<div class="wrap">
+  <div>
+    <h1>Fase 6 · El trabajo programado · entrega 1</h1>
+    <p class="lead">Agendar desde el menú del caballo y ejecutar el agendado desde su ficha, con los 7 puntos que aprobaste el 10-Dic. El Calendario, los recordatorios en el teléfono y recibir los avisos van después, cada uno con su maqueta. Hoy es jueves 10-dic-2026, 6:40 p. m. Los caballos y los datos son inventados.</p>
+  </div>
+
+  <div class="phones">
+
+    <!-- 1 · Menú del caballo -->
+    <div class="ph"><div class="cap">1 · «Agendar» en el menú del caballo <span class="new">CAMBIA</span><small>Ya existe; hoy dice «Llega con el calendario». Ahora abre la hoja. Solo lo ve quien puede cronometrar (Owner y Trainer)</small></div>
+    <div class="device"><div class="status"><span>6:40</span><span>5G ▮▮▮</span></div><div class="scr">
+      <div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Luna Tormenta</div><div class="b38 r"><svg class="s"><use href="#more"/></svg></div></div>
+      <div class="cover"><img src="maqueta_assets/bg_24.jpg" alt=""><div class="sh"></div><b>Luna Tormenta</b><small>♀ Potranca · 3 años · Owner</small></div>
+      <div class="veil"></div>
+      <div class="sheet"><div class="grab"></div>
+        <h3>Luna Tormenta</h3><div class="msg">Owner</div>
+        <div>
+          <div class="mrow hot"><i><svg class="s"><use href="#event"/></svg></i><div><b>Agendar un trabajo</b><small>Elige día, hora, caballos y distancia</small></div></div>
+          <div class="mrow"><i><svg class="s"><use href="#playlist"/></svg></i><div><b>Quitar de mi lista</b><small>Como hoy</small></div></div>
+        </div>
+      </div>
+    </div></div></div>
+
+    <!-- 2 · Hoja Agendar -->
+    <div class="ph"><div class="cap">2 · La hoja «Agendar un trabajo» <span class="new">NUEVO</span><small>Viene con el caballo de la ficha. Día y hora a futuro; hasta 6 caballos; la distancia del cronómetro; un comentario si quieres</small></div>
+    <div class="device"><div class="status"><span>6:41</span><span>5G ▮▮▮</span></div><div class="scr">
+      <div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Luna Tormenta</div><div class="b38 r"><svg class="s"><use href="#more"/></svg></div></div>
+      <div class="veil"></div>
+      <div class="sheet"><div class="grab"></div>
+        <h3><img src="maqueta_assets/calendario_karelis.png" alt="">Agendar un trabajo</h3>
+        <div>
+          <div class="lbl">Cuándo</div>
+          <div class="pickrow">
+            <div class="pk"><i><svg class="s"><use href="#event"/></svg></i><div><b>Mañana</b><small>vie 11-dic</small></div></div>
+            <div class="pk"><i><svg class="s"><use href="#clock"/></svg></i><div><b>6:30 a. m.</b><small>Hora</small></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="lbl"><span>Caballos</span><span>2 de 6</span></div>
+          <div class="chips">
+            <span class="hc"><span class="av"></span>Luna Tormenta<svg class="s x" style="width:16px;height:16px"><use href="#x"/></svg></span>
+            <span class="hc"><span class="av" style="background:#3B3B3B"></span>Bravo Real<svg class="s x" style="width:16px;height:16px"><use href="#x"/></svg></span>
+            <span class="hc add">+ Agregar caballo</span>
+          </div>
+        </div>
+        <div>
+          <div class="lbl">Distancia</div>
+          <div class="dist"><span>1F</span><span>2F</span><span>3F</span><span class="on">4F</span><span>5F</span><span>6F</span><span>7F</span><span>8F</span><span>Gate A</span><span>Gate B</span></div>
+        </div>
+        <div>
+          <div class="lbl">Comentario (opcional)</div>
+          <div class="ta">Con el jinete nuevo, suave al inicio.</div>
+        </div>
+        <div class="btns"><div class="btn o"><svg><use href="#x"/></svg>Cancelar</div><div class="btn p"><svg><use href="#event"/></svg>Agendar</div></div>
+      </div>
+    </div></div></div>
+
+    <!-- 3 · Día y hora -->
+    <div class="ph"><div class="cap">3 · Elegir el día y la hora <span class="new">NUEVO</span><small>Otra hoja, no un combo. Los días pasados y las horas que ya pasaron hoy no se pueden elegir. Hora cada 15 minutos; «Otra hora» para una exacta</small></div>
+    <div class="device"><div class="status"><span>6:41</span><span>5G ▮▮▮</span></div><div class="scr">
+      <div class="veil"></div>
+      <div class="sheet"><div class="grab"></div>
+        <h3>¿Cuándo?</h3>
+        <div class="mhd"><div class="b38"><svg class="s"><use href="#back"/></svg></div><span>Diciembre 2026</span><div class="b38"><svg class="s"><use href="#right"/></svg></div></div>
+        <div class="mon">
+          <span class="h">L</span><span class="h">M</span><span class="h">M</span><span class="h">J</span><span class="h">V</span><span class="h">S</span><span class="h">D</span>
+          <span></span><span class="past">1</span><span class="past">2</span><span class="past">3</span><span class="past">4</span><span class="past">5</span><span class="past">6</span>
+          <span class="past">7</span><span class="past">8</span><span class="past">9</span><span class="today">10</span><span class="on">11</span><span>12</span><span>13</span>
+          <span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+          <span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+          <span>28</span><span>29</span><span>30</span><span>31</span><span></span><span></span><span></span>
+        </div>
+        <div class="lbl" style="margin:0">Hora · mañana viernes</div>
+        <div class="hours"><span>5:30</span><span>5:45</span><span>6:00</span><span>6:15</span><span class="on">6:30</span><span>6:45</span><span>7:00</span><span>7:15</span></div>
+        <div class="note">Las horas van en a. m. de 5:00 a 11:45, que es cuando se trabaja; «Otra hora» abre el reloj para cualquier otra.</div>
+        <div class="btns"><div class="btn o"><svg><use href="#clock"/></svg>Otra hora</div><div class="btn p"><svg><use href="#check"/></svg>Listo</div></div>
+      </div>
+    </div></div></div>
+
+    <!-- 4 · Ficha con agendados -->
+    <div class="ph"><div class="cap">4 · La ficha: el agendado se toca <span class="new">CAMBIA</span><small>Hoy se ve pero no hace nada. Ahora: tocarlo abre el cronómetro; deslizar a la izquierda, borrar. Tras agendar: el aviso corto</small></div>
+    <div class="device"><div class="status"><span>6:42</span><span>5G ▮▮▮</span></div><div class="scr">
+      <div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Luna Tormenta</div><div class="b38 r"><svg class="s"><use href="#more"/></svg></div></div>
+      <div class="tabs"><span><img src="maqueta_assets/caballo_karelis.png" alt="">Datos</span><span class="on"><img src="maqueta_assets/cronometro_karelis.png" alt="">Trabajos</span><span><img src="maqueta_assets/tendencia_karelis.png" alt="">Tendencias</span></div>
+      <div class="list">
+        <div class="sec">Agendados</div>
+        <div class="ag hot"><img src="maqueta_assets/calendario_karelis.png" alt=""><div><b>Hoy · 7:15 p. m.</b><small>4 furlongs · con Bravo Real</small></div><span class="go"><img src="maqueta_assets/cronometro_karelis.png" alt="" style="width:22px;height:22px;filter:brightness(10)"></span></div>
+        <div class="swipe"><div class="del"><svg class="s"><use href="#trash"/></svg>Borrar</div><div class="ag"><img src="maqueta_assets/calendario_karelis.png" alt=""><div><b>Mañana · 6:30 a. m.</b><small>4 furlongs · con Bravo Real</small></div><span class="go"><img src="maqueta_assets/cronometro_karelis.png" alt="" style="width:22px;height:22px;filter:brightness(10)"></span></div></div>
+        <div class="sec">Trabajos</div>
+        <div class="wi"><div class="day"><b>07</b><small>DIC</small></div><div><b>4 furlongs · Arena</b><br><small>Breezing · 4 lapsos</small></div><div class="tm">47.80</div></div>
+        <div class="wi"><div class="day"><b>05</b><small>DIC</small></div><div><b>5 furlongs · Arena</b><br><small>Gallop · 5 lapsos</small></div><div class="tm">1:04.12</div></div>
+      </div>
+      <div class="toast"><svg><use href="#check"/></svg>Trabajo agendado para 2 caballos.</div>
+    </div></div></div>
+
+    <!-- 5 · Cronómetro con el agendado -->
+    <div class="ph"><div class="cap">5 · El cronómetro con el agendado <span class="new">NUEVO</span><small>Llega con sus caballos, distancia y comentario. La franja dice cuál es; la ✕ lo suelta y queda un trabajo normal. Se arranca igual que siempre</small></div>
+    <div class="device"><div class="status"><span>7:14</span><span>5G ▮▮▮</span></div><div class="scr">
+      <div class="top3"><div class="b38 g"><svg class="s"><use href="#menu"/></svg></div><div class="mid"><img src="maqueta_assets/logo_blue.png" alt="">Cronómetro</div><div class="b38 r"><svg class="s"><use href="#help"/></svg></div></div>
+      <div class="band"><img src="maqueta_assets/calendario_karelis.png" alt=""><div><b>Agendado para hoy, 7:15 p. m.</b><small>Al guardar, queda hecho</small></div><div class="b38"><svg class="s"><use href="#x"/></svg></div></div>
+      <div class="crow"><span class="hc"><span class="av"></span>Luna Tormenta</span><span class="hc"><span class="av" style="background:#3B3B3B"></span>Bravo Real</span><span class="hc add">4 furlongs</span></div>
+      <div class="clock">00:00.00</div>
+      <div class="trk"></div>
+      <div class="lt"><div class="hd"><span>LAPSO</span><span>PARCIAL</span><span>TOTAL</span></div><div><span>—</span><span></span><span></span></div></div>
+      <div class="strip">Toca para arrancar · ▲ Subir volumen</div>
+    </div></div></div>
+
+    <!-- 6 · Borrar -->
+    <div class="ph"><div class="cap">6 · Borrar un agendado <span class="new">NUEVO</span><small>Al deslizar, la confirmación: Borrar en rojo y Cancelar con contorno. Se borra para todos los que lo ven; sin red, se borra al volver la señal</small></div>
+    <div class="device"><div class="status"><span>6:43</span><span>5G ▮▮▮</span></div><div class="scr">
+      <div class="hdr"><div class="b38"><svg class="s"><use href="#back"/></svg></div><div class="t">Luna Tormenta</div><div class="b38 r"><svg class="s"><use href="#more"/></svg></div></div>
+      <div class="veil"></div>
+      <div class="sheet"><div class="grab"></div>
+        <h3><img src="maqueta_assets/calendario_karelis.png" alt="">¿Borrar el agendado?</h3>
+        <div class="msg">Mañana, 6:30 a. m. · Luna Tormenta · 4 furlongs. Los otros caballos de la sesión siguen agendados.</div>
+        <div class="btns"><div class="btn o"><svg><use href="#x"/></svg>Cancelar</div><div class="btn d"><svg><use href="#trash"/></svg>Borrar</div></div>
+      </div>
+    </div></div></div>
+
+  </div>
+
+  <div class="notes">
+    <h2>Qué pasa en cada caso</h2>
+    <ul>
+      <li><b>Agendar (cuadros 1 a 3):</b> se guarda primero en el teléfono, un trabajo por caballo y la misma sesión si son varios. Aparece al instante en la ficha de cada caballo y sube solo. Al subir, el API avisa a los demás usuarios del caballo, como hoy. Sin red se agenda igual.</li>
+      <li><b>Ejecutar (cuadros 4 y 5):</b> al guardar, cada caballo completa <i>su</i> agendado con los lapsos y la <b>fecha y hora reales</b> (punto 1). Sin comentario automático (punto 2): solo el tuyo. Si quitas un caballo en el cronómetro, el suyo sigue agendado; si agregas otro, es un trabajo nuevo (punto 4).</li>
+      <li><b>Qué agendados se ofrecen:</b> los de hoy, aunque ya pasó la hora, y los futuros (punto 5). Los de días anteriores sin ejecutar no salen en la ficha; se verán en el Calendario.</li>
+      <li><b>Con un trabajo corriendo</b> en el cronómetro, tocar un agendado no lo pisa: aviso corto «Termina el trabajo en curso».</li>
+      <li><b>Guest y Blocked:</b> no ven «Agendar»; ven el agendado sin la flecha del cronómetro y no lo pueden borrar.</li>
+      <li><b>Al terminar:</b> el aviso corto «Trabajo guardado», como hoy, y el agendado desaparece de «Agendados» y pasa a «Trabajos».</li>
+    </ul>
+    <h2>Para decidir</h2>
+    <ol>
+      <li><b>Las horas en la hoja del cuadro 3:</b> propongo de 5:00 a 11:45 a. m. cada 15 minutos, con «Otra hora» para el resto. ¿O prefieres solo el reloj del sistema?</li>
+      <li><b>La ✕ de la franja del cuadro 5:</b> propongo que esté, para usar el cronómetro sin el agendado. ¿Sí?</li>
+    </ol>
+  </div>
+</div>
+</body>
+</html>
