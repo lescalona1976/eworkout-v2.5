@@ -22,6 +22,8 @@ class AppPreferences {
   static const _horseSortKey = 'ew2_horseSort';
   // El formato del Calendario, mes o semana (fase 6, entrega 2): se recuerda, como el orden de Caballos.
   static const _calendarWeekKey = 'ew2_calendarWeek';
+  // El periodo de Tendencias (Luis, 12-Dic): abre en el último que se eligió.
+  static const _trendPeriodKey = 'ew2_trendPeriod';
   // Si ya salió la hoja previa de los recordatorios, y la de la hora exacta en Android (fase 6, 360_RECORDATORIOS_20261210):
   // una vez por teléfono, como `ea2_pushAsked` de eAuction. Después se cambian en los ajustes del teléfono.
   static const _remindersAskedKey = 'ew2_remindersAsked';
@@ -79,6 +81,9 @@ class AppPreferences {
 
   bool get calendarWeek => _prefs.getBool(_calendarWeekKey) ?? false;
   Future<void> setCalendarWeek(bool value) => _prefs.setBool(_calendarWeekKey, value);
+
+  String? get trendPeriod => _prefs.getString(_trendPeriodKey);
+  Future<void> setTrendPeriod(String value) => _prefs.setString(_trendPeriodKey, value);
 
   bool get remindersAsked => _prefs.getBool(_remindersAskedKey) ?? false;
   Future<void> setRemindersAsked() => _prefs.setBool(_remindersAskedKey, true);

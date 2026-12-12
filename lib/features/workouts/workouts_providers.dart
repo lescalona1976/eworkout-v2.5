@@ -135,34 +135,6 @@ final todayScheduledProvider = Provider<List<CalendarEntry>>((ref) {
   ];
 });
 
-// Las tres cifras de la ficha (entrega 3): cuántos trabajos, el último y el mejor tiempo en la distancia más trabajada.
-class HorseWorkoutStats {
-  const HorseWorkoutStats({required this.count, this.last, this.bestMs, this.bestDistance});
-
-  final int count;
-  final DateTime? last;
-  final int? bestMs;
-  // La distancia corta de la mejor marca: «4F», «Gate A».
-  final String? bestDistance;
-
-  // [workouts] viene del más nuevo al más viejo. A igual número de trabajos, gana la distancia del más reciente.
-  static HorseWorkoutStats of(List<WorkoutItem> workouts, String Function(WorkoutItem item) distanceOf) {
-    if (workouts.isEmpty) return const HorseWorkoutStats(count: 0);
-    final byDistance = <String, List<WorkoutItem>>{};
-    for (final item in workouts) {
-      final distance = distanceOf(item);
-      if (distance.isEmpty || item.totalMs <= 0) continue;
-      byDistance.putIfAbsent(distance, () => []).add(item);
-    }
-    String? top;
-    for (final entry in byDistance.entries) {
-      if (top == null || entry.value.length > byDistance[top]!.length) top = entry.key;
-    }
-    final best = top == null ? null : byDistance[top]!.map((item) => item.totalMs).reduce((a, b) => a < b ? a : b);
-    return HorseWorkoutStats(count: workouts.length, last: workouts.first.date, bestMs: best, bestDistance: top);
-  }
-}
-
 // Los cambios del usuario: al teléfono ya, y la sincronía los sube en seguida.
 class WorkoutsActions {
   WorkoutsActions(this._ref);

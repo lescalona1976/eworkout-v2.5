@@ -1988,18 +1988,6 @@ abstract class AppLocalizations {
   /// **'Llega con el calendario'**
   String get horseComingWithCalendar;
 
-  /// No description provided for @horseComingWithWorkouts.
-  ///
-  /// In es, this message translates to:
-  /// **'Llega con Trabajos'**
-  String get horseComingWithWorkouts;
-
-  /// No description provided for @horseComingWithWorkoutsBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Aquí verás sus trabajos y sus tendencias cuando llegue Trabajos.'**
-  String get horseComingWithWorkoutsBody;
-
   /// No description provided for @horseRemove.
   ///
   /// In es, this message translates to:
@@ -5665,6 +5653,348 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{name} está cronometrando'**
   String livePushRunning(String name);
+
+  /// No description provided for @trendsSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'Resumen'**
+  String get trendsSummary;
+
+  /// No description provided for @trendsHorses.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballos'**
+  String get trendsHorses;
+
+  /// No description provided for @trendsWorkouts.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos'**
+  String get trendsWorkouts;
+
+  /// No description provided for @trendsScheduled.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendados'**
+  String get trendsScheduled;
+
+  /// No description provided for @trendsActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activos en 30 días'**
+  String get trendsActive;
+
+  /// No description provided for @trendsPeriod7.
+  ///
+  /// In es, this message translates to:
+  /// **'7 días'**
+  String get trendsPeriod7;
+
+  /// No description provided for @trendsPeriod30.
+  ///
+  /// In es, this message translates to:
+  /// **'30 días'**
+  String get trendsPeriod30;
+
+  /// No description provided for @trendsPeriod90.
+  ///
+  /// In es, this message translates to:
+  /// **'90 días'**
+  String get trendsPeriod90;
+
+  /// No description provided for @trendsPeriodYear.
+  ///
+  /// In es, this message translates to:
+  /// **'1 año'**
+  String get trendsPeriodYear;
+
+  /// No description provided for @trendsPeriodAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Todo'**
+  String get trendsPeriodAll;
+
+  /// No description provided for @trendsBestTimes.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejores tiempos'**
+  String get trendsBestTimes;
+
+  /// No description provided for @trendsWorkoutCount.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 trabajo} other{{count} trabajos}}'**
+  String trendsWorkoutCount(int count);
+
+  /// No description provided for @trendsFirst.
+  ///
+  /// In es, this message translates to:
+  /// **'Primeros'**
+  String get trendsFirst;
+
+  /// No description provided for @trendsLast.
+  ///
+  /// In es, this message translates to:
+  /// **'Últimos, hasta la raya'**
+  String get trendsLast;
+
+  /// No description provided for @trendsAfter.
+  ///
+  /// In es, this message translates to:
+  /// **'Después de la raya'**
+  String get trendsAfter;
+
+  /// No description provided for @trends200.
+  ///
+  /// In es, this message translates to:
+  /// **'200 m'**
+  String get trends200;
+
+  /// No description provided for @trends400.
+  ///
+  /// In es, this message translates to:
+  /// **'400 m'**
+  String get trends400;
+
+  /// No description provided for @trendsNoTime.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin tiempos'**
+  String get trendsNoTime;
+
+  /// No description provided for @trendsIgnored.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 trabajo no cuenta en los mejores tiempos} other{{count} trabajos no cuentan en los mejores tiempos}}'**
+  String trendsIgnored(int count);
+
+  /// No description provided for @trendsWhy.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver por qué'**
+  String get trendsWhy;
+
+  /// No description provided for @trendsWhyTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Qué trabajos cuentan'**
+  String get trendsWhyTitle;
+
+  /// No description provided for @trendsWhyLapTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Lapsos de 9 segundos o más'**
+  String get trendsWhyLapTitle;
+
+  /// No description provided for @trendsWhyLapBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún caballo recorre 200 metros en menos. Un lapso más corto suele ser un toque de más, y ese trabajo no cuenta.'**
+  String get trendsWhyLapBody;
+
+  /// No description provided for @trendsWhyWireTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta la raya'**
+  String get trendsWhyWireTitle;
+
+  /// No description provided for @trendsWhyWireBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El mejor por distancia usa el tiempo hasta la raya. Si el trabajo no llegó, no entra.'**
+  String get trendsWhyWireBody;
+
+  /// No description provided for @trendsWhyCompleteTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Con todos sus lapsos'**
+  String get trendsWhyCompleteTitle;
+
+  /// No description provided for @trendsWhyCompleteBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Si falta un lapso o no se sabe la distancia, ese trabajo no cuenta.'**
+  String get trendsWhyCompleteBody;
+
+  /// No description provided for @trendsWhyKeptTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'No se borra nada'**
+  String get trendsWhyKeptTitle;
+
+  /// No description provided for @trendsWhyKeptBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos tus trabajos siguen en Trabajos.'**
+  String get trendsWhyKeptBody;
+
+  /// No description provided for @trendsGotIt.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get trendsGotIt;
+
+  /// No description provided for @trendsByDistance.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor por distancia'**
+  String get trendsByDistance;
+
+  /// No description provided for @trendsToWire.
+  ///
+  /// In es, this message translates to:
+  /// **'hasta la raya'**
+  String get trendsToWire;
+
+  /// No description provided for @trendsSurfaces.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos por superficie'**
+  String get trendsSurfaces;
+
+  /// No description provided for @trendsDistances.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos por distancia'**
+  String get trendsDistances;
+
+  /// No description provided for @trendsUnknown.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin dato'**
+  String get trendsUnknown;
+
+  /// No description provided for @trendsEmptyDays.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin trabajos en los últimos {days} días'**
+  String trendsEmptyDays(int days);
+
+  /// No description provided for @trendsEmptyYear.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin trabajos en el último año'**
+  String get trendsEmptyYear;
+
+  /// No description provided for @trendsEmptyBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige otro periodo, o mira todos los trabajos.'**
+  String get trendsEmptyBody;
+
+  /// No description provided for @trendsSeeAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver todo'**
+  String get trendsSeeAll;
+
+  /// No description provided for @trendsNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás cómo van tus caballos'**
+  String get trendsNewTitle;
+
+  /// No description provided for @trendsNewBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cronometra el primer trabajo y aparecerán sus mejores tiempos.'**
+  String get trendsNewBody;
+
+  /// No description provided for @trendsChronometer.
+  ///
+  /// In es, this message translates to:
+  /// **'Cronómetro'**
+  String get trendsChronometer;
+
+  /// No description provided for @trendsHorseNewTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Aquí verás cómo va este caballo'**
+  String get trendsHorseNewTitle;
+
+  /// No description provided for @trendsHorseNewBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuando tenga trabajos aparecerán sus mejores tiempos.'**
+  String get trendsHorseNewBody;
+
+  /// No description provided for @trendsDistanceChip.
+  ///
+  /// In es, this message translates to:
+  /// **'{distance} · {count}'**
+  String trendsDistanceChip(String distance, int count);
+
+  /// No description provided for @trendsBestOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor {distance}'**
+  String trendsBestOf(String distance);
+
+  /// No description provided for @trendsBestOfOn.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor {distance}\n{day}'**
+  String trendsBestOfOn(String distance, String day);
+
+  /// No description provided for @trendsAverageOf.
+  ///
+  /// In es, this message translates to:
+  /// **'Promedio {distance}'**
+  String trendsAverageOf(String distance);
+
+  /// No description provided for @trendsDays.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 día} other{{count} días}}'**
+  String trendsDays(int count);
+
+  /// No description provided for @trendsBetween.
+  ///
+  /// In es, this message translates to:
+  /// **'Entre trabajos'**
+  String get trendsBetween;
+
+  /// No description provided for @trendsLastOf.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Un trabajo de {distance}} other{Últimos {count} de {distance}}}'**
+  String trendsLastOf(int count, String distance);
+
+  /// No description provided for @trendsLapSeconds.
+  ///
+  /// In es, this message translates to:
+  /// **'segundos por lapso'**
+  String get trendsLapSeconds;
+
+  /// No description provided for @trendsLegendToWire.
+  ///
+  /// In es, this message translates to:
+  /// **'Hasta la raya'**
+  String get trendsLegendToWire;
+
+  /// No description provided for @trendsBestTag.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejor'**
+  String get trendsBestTag;
+
+  /// No description provided for @trendsLapsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Lapsos: {laps}'**
+  String trendsLapsLabel(String laps);
+
+  /// No description provided for @trendsNoneCounts.
+  ///
+  /// In es, this message translates to:
+  /// **'Ningún trabajo de {distance} cuenta en este periodo: no llegó a la raya o alguno de sus lapsos no es creíble.'**
+  String trendsNoneCounts(String distance);
+
+  /// No description provided for @trendsAllDistances.
+  ///
+  /// In es, this message translates to:
+  /// **'todas las distancias'**
+  String get trendsAllDistances;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

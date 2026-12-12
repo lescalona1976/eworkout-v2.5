@@ -10,6 +10,7 @@ import 'package:eworkout/features/horses/horse_models.dart';
 import 'package:eworkout/features/horses/horses_api.dart';
 import 'package:eworkout/features/horses/horses_repository.dart';
 import 'package:eworkout/features/horses/horses_sync.dart';
+import 'package:eworkout/features/trends/trends_model.dart';
 import 'package:eworkout/features/workouts/workout_models.dart';
 import 'package:eworkout/features/workouts/workouts_api.dart';
 import 'package:eworkout/features/workouts/workouts_providers.dart';
@@ -132,12 +133,13 @@ void main() {
     ]);
     final scheduled = await workouts.watchScheduled('u1', 'h1', DateTime(2026, 12, 8, 10)).first;
     expect(scheduled.map((item) => item.id), ['w3']);
-    final stats = HorseWorkoutStats.of(await visible(), (item) => item.workout.distance);
+    final stats = HorseWorkoutStats.of([for (final item in await visible()) TrendWork(item)]);
     expect(stats.count, 2);
     expect(stats.last, DateTime(2026, 12, 7, 6));
-    expect(stats.bestMs, 23000);
-    expect(stats.bestDistance, '05 Furlongs');
-    expect(HorseWorkoutStats.of(const [], (item) => '').bestMs, isNull);
+    // Dos lapsos de 5F no llegan a la raya: desde el 12-Dic no hay mejor tiempo (antes, 23.00, el total).
+    expect(stats.bestMs, isNull);
+    expect(stats.bestDistance, '5F');
+    expect(HorseWorkoutStats.of(const []).bestMs, isNull);
   });
 
   test('zona horaria (04 § 7.5): la hora exacta ordena y decide la ventana; sin desfase, como siempre', () {

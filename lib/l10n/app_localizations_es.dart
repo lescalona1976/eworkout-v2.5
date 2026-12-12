@@ -1051,12 +1051,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get horseComingWithCalendar => 'Llega con el calendario';
 
   @override
-  String get horseComingWithWorkouts => 'Llega con Trabajos';
-
-  @override
-  String get horseComingWithWorkoutsBody => 'Aquí verás sus trabajos y sus tendencias cuando llegue Trabajos.';
-
-  @override
   String get horseRemove => 'Quitar de mi lista';
 
   @override
@@ -3304,4 +3298,213 @@ class AppLocalizationsEs extends AppLocalizations {
   String livePushRunning(String name) {
     return '$name está cronometrando';
   }
+
+  @override
+  String get trendsSummary => 'Resumen';
+
+  @override
+  String get trendsHorses => 'Caballos';
+
+  @override
+  String get trendsWorkouts => 'Trabajos';
+
+  @override
+  String get trendsScheduled => 'Agendados';
+
+  @override
+  String get trendsActive => 'Activos en 30 días';
+
+  @override
+  String get trendsPeriod7 => '7 días';
+
+  @override
+  String get trendsPeriod30 => '30 días';
+
+  @override
+  String get trendsPeriod90 => '90 días';
+
+  @override
+  String get trendsPeriodYear => '1 año';
+
+  @override
+  String get trendsPeriodAll => 'Todo';
+
+  @override
+  String get trendsBestTimes => 'Mejores tiempos';
+
+  @override
+  String trendsWorkoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count trabajos', one: '1 trabajo');
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsFirst => 'Primeros';
+
+  @override
+  String get trendsLast => 'Últimos, hasta la raya';
+
+  @override
+  String get trendsAfter => 'Después de la raya';
+
+  @override
+  String get trends200 => '200 m';
+
+  @override
+  String get trends400 => '400 m';
+
+  @override
+  String get trendsNoTime => 'Sin tiempos';
+
+  @override
+  String trendsIgnored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trabajos no cuentan en los mejores tiempos',
+      one: '1 trabajo no cuenta en los mejores tiempos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsWhy => 'Ver por qué';
+
+  @override
+  String get trendsWhyTitle => 'Qué trabajos cuentan';
+
+  @override
+  String get trendsWhyLapTitle => 'Lapsos de 9 segundos o más';
+
+  @override
+  String get trendsWhyLapBody =>
+      'Ningún caballo recorre 200 metros en menos. Un lapso más corto suele ser un toque de más, y ese trabajo no cuenta.';
+
+  @override
+  String get trendsWhyWireTitle => 'Hasta la raya';
+
+  @override
+  String get trendsWhyWireBody =>
+      'El mejor por distancia usa el tiempo hasta la raya. Si el trabajo no llegó, no entra.';
+
+  @override
+  String get trendsWhyCompleteTitle => 'Con todos sus lapsos';
+
+  @override
+  String get trendsWhyCompleteBody => 'Si falta un lapso o no se sabe la distancia, ese trabajo no cuenta.';
+
+  @override
+  String get trendsWhyKeptTitle => 'No se borra nada';
+
+  @override
+  String get trendsWhyKeptBody => 'Todos tus trabajos siguen en Trabajos.';
+
+  @override
+  String get trendsGotIt => 'Entendido';
+
+  @override
+  String get trendsByDistance => 'Mejor por distancia';
+
+  @override
+  String get trendsToWire => 'hasta la raya';
+
+  @override
+  String get trendsSurfaces => 'Trabajos por superficie';
+
+  @override
+  String get trendsDistances => 'Trabajos por distancia';
+
+  @override
+  String get trendsUnknown => 'Sin dato';
+
+  @override
+  String trendsEmptyDays(int days) {
+    return 'Sin trabajos en los últimos $days días';
+  }
+
+  @override
+  String get trendsEmptyYear => 'Sin trabajos en el último año';
+
+  @override
+  String get trendsEmptyBody => 'Elige otro periodo, o mira todos los trabajos.';
+
+  @override
+  String get trendsSeeAll => 'Ver todo';
+
+  @override
+  String get trendsNewTitle => 'Aquí verás cómo van tus caballos';
+
+  @override
+  String get trendsNewBody => 'Cronometra el primer trabajo y aparecerán sus mejores tiempos.';
+
+  @override
+  String get trendsChronometer => 'Cronómetro';
+
+  @override
+  String get trendsHorseNewTitle => 'Aquí verás cómo va este caballo';
+
+  @override
+  String get trendsHorseNewBody => 'Cuando tenga trabajos aparecerán sus mejores tiempos.';
+
+  @override
+  String trendsDistanceChip(String distance, int count) {
+    return '$distance · $count';
+  }
+
+  @override
+  String trendsBestOf(String distance) {
+    return 'Mejor $distance';
+  }
+
+  @override
+  String trendsBestOfOn(String distance, String day) {
+    return 'Mejor $distance\n$day';
+  }
+
+  @override
+  String trendsAverageOf(String distance) {
+    return 'Promedio $distance';
+  }
+
+  @override
+  String trendsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count días', one: '1 día');
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsBetween => 'Entre trabajos';
+
+  @override
+  String trendsLastOf(int count, String distance) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Últimos $count de $distance',
+      one: 'Un trabajo de $distance',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsLapSeconds => 'segundos por lapso';
+
+  @override
+  String get trendsLegendToWire => 'Hasta la raya';
+
+  @override
+  String get trendsBestTag => 'Mejor';
+
+  @override
+  String trendsLapsLabel(String laps) {
+    return 'Lapsos: $laps';
+  }
+
+  @override
+  String trendsNoneCounts(String distance) {
+    return 'Ningún trabajo de $distance cuenta en este periodo: no llegó a la raya o alguno de sus lapsos no es creíble.';
+  }
+
+  @override
+  String get trendsAllDistances => 'todas las distancias';
 }

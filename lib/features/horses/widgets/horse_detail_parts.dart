@@ -12,10 +12,13 @@ import '../../../design/widgets/app_network_image.dart';
 import '../../../design/widgets/app_photo_status.dart';
 import '../../../design/widgets/app_pill_chip.dart';
 import '../../../design/widgets/app_spinner.dart';
+import '../../../design/widgets/app_stat_tile.dart';
 import '../../../design/widgets/app_swatch.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../calendar/scheduled_widgets.dart';
 import '../../chronometer/chrono_request.dart';
+import '../../trends/trends_model.dart';
+import '../../trends/trends_providers.dart';
 import '../../workouts/workout_labels.dart';
 import '../../workouts/workout_models.dart';
 import '../../workouts/workouts_providers.dart';
@@ -249,73 +252,22 @@ class HorseStatsRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final workouts = ref.watch(horseWorkoutsProvider(item.id)).value ?? const <WorkoutItem>[];
-    final stats = HorseWorkoutStats.of(workouts, workoutStart);
+    final stats = HorseWorkoutStats.of(ref.watch(horseTrendWorksProvider(item.id)).value ?? const []);
     final last = stats.last;
-    // La misma altura para las tres, aunque una etiqueta ocupe dos líneas.
-    return IntrinsicHeight(
-      child: Row(
-        spacing: AppSpace.s,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Stat(value: '${stats.count}', label: l10n.horseStatWorkouts, onTap: onOpenWorkouts),
-          _Stat(
-            value: last == null ? l10n.horseStatNone : DateFormat.MMMd(_locale(context)).format(last),
-            label: l10n.horseStatLast,
-            onTap: onOpenWorkouts,
-          ),
-          _Stat(
-            value: stats.bestMs == null ? l10n.horseStatNone : formatLapTime(stats.bestMs!),
-            label: l10n.horseStatBest(stats.bestDistance ?? ''),
-            onTap: onOpenWorkouts,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label, required this.onTap});
-
-  final String value;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Expanded(
-      child: Material(
-        color: colors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.field),
-          side: BorderSide(color: colors.line),
+    return AppStatRow(
+      children: [
+        AppStatTile(value: '${stats.count}', label: l10n.horseStatWorkouts, onTap: onOpenWorkouts),
+        AppStatTile(
+          value: last == null ? l10n.horseStatNone : DateFormat.MMMd(_locale(context)).format(last),
+          label: l10n.horseStatLast,
+          onTap: onOpenWorkouts,
         ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.field),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs, vertical: AppSpace.s),
-            child: Column(
-              children: [
-                Text(
-                  value,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.barTitle.copyWith(color: colors.ink),
-                ),
-                Text(
-                  label.toUpperCase(),
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  style: AppText.counter.copyWith(color: colors.muted),
-                ),
-              ],
-            ),
-          ),
+        AppStatTile(
+          value: stats.bestMs == null ? l10n.horseStatNone : formatLapTime(stats.bestMs!),
+          label: l10n.horseStatBest(stats.bestDistance ?? ''),
+          onTap: onOpenWorkouts,
         ),
-      ),
+      ],
     );
   }
 }

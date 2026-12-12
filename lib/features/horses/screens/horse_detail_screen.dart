@@ -9,12 +9,12 @@ import '../../../design/widgets/app_bar_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card_tabs.dart';
 import '../../../design/widgets/app_logo.dart';
-import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_nav_bar.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_models.dart';
 import '../../help/help_viewer.dart';
+import '../../trends/horse_trends_tab.dart';
 import '../horse_actions.dart';
 import '../horse_labels.dart';
 import '../horse_models.dart';
@@ -24,7 +24,7 @@ import '../widgets/horse_widgets.dart';
 
 // La ficha del caballo (NUEVO; 360, 4.3; maqueta, entregas 1 y 2), la de eAuction (`hip_detail` con `AppCardTabs`): la cabecera
 // con la foto, el nombre, el acceso y la estrella; los accesos directos del nivel; y las pestañas Datos, Trabajos y Tendencias.
-// Trabajos y Tendencias llegan con su tramo. El Guest ve el aviso «desde el {fecha}». Al abrirla se limpia «Nuevo».
+// El Guest ve el aviso «desde el {fecha}». Al abrirla se limpia «Nuevo».
 class HorseDetailScreen extends ConsumerStatefulWidget {
   const HorseDetailScreen({super.key, required this.id, this.tab});
 
@@ -176,50 +176,13 @@ class _Body extends ConsumerWidget {
                 builder: (context, _) => switch (HorseTab.values[controller.index]) {
                   HorseTab.data => HorseDataSections(item: item),
                   HorseTab.workouts => HorseWorkoutsTab(item: item),
-                  HorseTab.trends => _ComingTab(item: item, image: AppNavIcons.trends),
+                  HorseTab.trends => HorseTrendsTab(item: item),
                 },
               ),
             ],
           );
         },
       ),
-    );
-  }
-}
-
-// Tendencias: llega con su tramo. El Guest ya ve desde cuándo verá los trabajos.
-class _ComingTab extends StatelessWidget {
-  const _ComingTab({required this.item, required this.image});
-
-  final HorseItem item;
-  final String image;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (item.level.limitedHistory && item.firstAccessAt != null) ...[
-          AppMessage(text: l10n.horseGuestNotice(shortDate(context, item.firstAccessAt!))),
-          const SizedBox(height: AppSpace.m),
-        ],
-        const SizedBox(height: AppSpace.l),
-        Center(child: AppKarelisIcon(image, size: AppSize.emptyIcon)),
-        const SizedBox(height: AppSpace.m),
-        Text(
-          l10n.horseComingWithWorkouts,
-          textAlign: TextAlign.center,
-          style: AppText.title.copyWith(color: colors.ink),
-        ),
-        const SizedBox(height: AppSpace.xs),
-        Text(
-          l10n.horseComingWithWorkoutsBody,
-          textAlign: TextAlign.center,
-          style: AppText.small.copyWith(color: colors.muted),
-        ),
-      ],
     );
   }
 }

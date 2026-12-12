@@ -104,3 +104,11 @@ TrackSurface trackSurface(String surface) => switch (surface) {
   }
   return (start: start, laps: laps.clamp(0, start.lapsMax));
 }
+
+// La superficie en el idioma del teléfono (Tendencias); lo desconocido, «Sin dato».
+String surfaceName(AppLocalizations l10n, String surface) => switch (surface) {
+  'Dirt' => l10n.surfaceDirt,
+  'Turf' => l10n.surfaceTurf,
+  'Artificial' => l10n.surfaceArtificial,
+  _ => l10n.trendsUnknown,
+};

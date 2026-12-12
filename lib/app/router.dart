@@ -27,11 +27,10 @@ import '../features/more/screens/profile_screen.dart';
 import '../features/more/screens/support_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/splash_screen.dart';
-import '../l10n/app_localizations.dart';
 import '../features/notifications/notification_center_screen.dart';
 import 'shell/home_shell.dart';
-import 'shell/placeholder_screen.dart';
 import '../features/calendar/calendar_screen.dart';
+import '../features/trends/trends_screen.dart';
 
 // Todas las rutas de la app, en un solo lugar. El arranque y el acceso, los de eAuction (maquetas 4 y 5); qué abre la primera
 // pestaña y dónde vive el cronómetro siguen abiertos y se fijan con su maqueta.
@@ -124,16 +123,6 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-// Una rama de la barra con su pantalla provisional, titulada desde l10n.
-StatefulShellBranch _branch(String path, String Function(AppLocalizations l10n) title) => StatefulShellBranch(
-  routes: [
-    GoRoute(
-      path: path,
-      builder: (context, state) => PlaceholderScreen(title: title(AppLocalizations.of(context))),
-    ),
-  ],
-);
-
 // Las pruebas lo arman empezando en la pantalla que necesitan. Con `ref`, lleva la guardia de la sesión.
 GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<NavigatorState>? navigatorKey, Ref? ref}) {
   final session = ref == null ? null : _SessionListenable(ref);
@@ -195,7 +184,10 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
               ),
             ],
           ),
-          _branch(AppRoutes.trends, (l10n) => l10n.navTrends),
+          // Tendencias (360 y maqueta del 12-Dic).
+          StatefulShellBranch(
+            routes: [GoRoute(path: AppRoutes.trends, builder: (context, state) => const TrendsScreen())],
+          ),
           // El Calendario (fase 6, maqueta del programado, entrega 2).
           StatefulShellBranch(
             routes: [

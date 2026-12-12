@@ -3,13 +3,21 @@ import 'package:flutter/material.dart';
 import '../tokens.dart';
 
 // Elegir una de pocas opciones, lado a lado, cada una con su ícono y su nombre: la apariencia, el idioma y la superficie. El de
-// eAuction 2.0 (`app_segmented.dart`), sin sus variantes de la galería.
+// eAuction 2.0 (`app_segmented.dart`), sin sus variantes de la galería. Sin ícono, solo la palabra: el periodo de Tendencias, cinco
+// opciones que se encogen antes de cortarse (maqueta del 12-Dic).
 class AppSegmented<T> extends StatelessWidget {
   const AppSegmented({super.key, required this.options, required this.value, required this.onChanged});
 
-  final List<(T value, IconData icon, String label)> options;
+  final List<(T value, IconData? icon, String label)> options;
   final T value;
   final ValueChanged<T> onChanged;
+
+  Widget _label(String label, bool selected, AppColors colors) => Text(
+    label,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: AppText.chip.copyWith(color: selected ? colors.primary : colors.muted),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -40,15 +48,14 @@ class AppSegmented<T> extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(icon, size: AppSize.iconL, color: option == value ? colors.primary : colors.muted),
-                        const SizedBox(width: AppSpace.sm),
+                        if (icon != null) ...[
+                          Icon(icon, size: AppSize.iconL, color: option == value ? colors.primary : colors.muted),
+                          const SizedBox(width: AppSpace.sm),
+                        ],
                         Flexible(
-                          child: Text(
-                            label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.chip.copyWith(color: option == value ? colors.primary : colors.muted),
-                          ),
+                          child: icon == null
+                              ? FittedBox(fit: BoxFit.scaleDown, child: _label(label, option == value, colors))
+                              : _label(label, option == value, colors),
                         ),
                       ],
                     ),

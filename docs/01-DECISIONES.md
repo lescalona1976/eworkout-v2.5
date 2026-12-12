@@ -103,6 +103,8 @@
 | 12-Dic-2026 | **La tarjeta «En vivo ahora» se queda en el cronómetro en reposo,** también cuando funcione el push: sirve a quien no vio el aviso o lo tiene apagado. No estaba en la maqueta. | Luis: «Sí, deja la tarjeta» |
 | 12-Dic-2026 | **Sin caballo asignado no se transmite,** como en la 2.3.1: el botón pide elegir uno. | Luis: «lo dejamos así, perfecto» |
 | 12-Dic-2026 | **Las pruebas del en vivo sin señal se hacen con el API 2.0 en producción.** | Luis: «es donde realmente me importa» |
+| 12-Dic-2026 | **Tendencias (`sesiones/360_TENDENCIAS_20261212.md`):**<br>1. un lapso es creíble desde 9 segundos por cada 200 m; si uno baja de ahí, el trabajo completo no cuenta en los mejores tiempos, pero sigue en Trabajos;<br>2. el mejor por distancia usa el tiempo hasta la raya, y los que no llegaron no entran;<br>3. abre en 90 días la primera vez y después en el último periodo elegido;<br>4. en la ficha se elige la distancia y se ven sus últimos 10 trabajos por lapso, con el mejor y el promedio de esa distancia, y los mejores tiempos del caballo;<br>5. se retira «Caballos por tipo de acceso». | Luis: «Sí, vamos con las cinco recomendaciones» |
+| 12-Dic-2026 | **Maqueta de Tendencias aprobada (`sesiones/maqueta_tendencias_entrega1_20261212.html`), con cuatro cambios:**<br>- «Mejor 5F», arriba en la ficha, sigue la misma regla: hasta la raya y solo los trabajos que cuentan;<br>- «Después de la raya» reemplaza a «Plus» y «Pasados»;<br>- «Entre trabajos» reemplaza al nivel de actividad;<br>- las barras de superficie y distancia no se tocan. | Luis: «Sí, apruebo la maqueta con los cuatro cambios, prográmala» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 
@@ -135,7 +137,7 @@
 
    Necesitan su plan de normalización antes de que la 2.5 los descargue.
 6. **Una sola fuente de permisos.** Hoy chocan `createdBy`/`userhorse` para leer con `userhorseworkout` para escribir.
-7. **Gate A/B:** 6F en Best Times frente a `[-2,2]`/`[-3,2]` en `getStartIn`.
+7. ~~**Gate A/B:** 6F en Best Times frente a `[-2,2]`/`[-3,2]` en `getStartIn`.~~ Resuelto el 12-Dic: en los mejores tiempos la raya es el lapso 6 (documento de Luis del 6-Oct-2025 y `TrackStart.wireLaps`).
 8. **El repositorio git** de la app y del API, y su nombre. Precedente: `lescalona1976/eauction-v2` y `eauction-api-v2`.
 9. **Las preguntas del inventario:** consolidadas en [02-INVENTARIO_V231.md](02-INVENTARIO_V231.md), sección «Abierto». La urgente: cerrar `/api/migration/*` y `/api/test/fcm-by-user` en el API actual.
 10. **La rotación de credenciales expuestas** (Luis la pospuso el 7-Dic). Ver `sesiones/TRABAJO_20261207.md`.

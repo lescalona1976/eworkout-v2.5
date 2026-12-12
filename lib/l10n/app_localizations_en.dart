@@ -1052,12 +1052,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get horseComingWithCalendar => 'Coming with the calendar';
 
   @override
-  String get horseComingWithWorkouts => 'Coming with Workouts';
-
-  @override
-  String get horseComingWithWorkoutsBody => 'You\'ll see its workouts and trends here when Workouts arrives.';
-
-  @override
   String get horseRemove => 'Remove from my list';
 
   @override
@@ -3309,4 +3303,213 @@ class AppLocalizationsEn extends AppLocalizations {
   String livePushRunning(String name) {
     return '$name is timing now';
   }
+
+  @override
+  String get trendsSummary => 'Summary';
+
+  @override
+  String get trendsHorses => 'Horses';
+
+  @override
+  String get trendsWorkouts => 'Workouts';
+
+  @override
+  String get trendsScheduled => 'Scheduled';
+
+  @override
+  String get trendsActive => 'Active in 30 days';
+
+  @override
+  String get trendsPeriod7 => '7 days';
+
+  @override
+  String get trendsPeriod30 => '30 days';
+
+  @override
+  String get trendsPeriod90 => '90 days';
+
+  @override
+  String get trendsPeriodYear => '1 year';
+
+  @override
+  String get trendsPeriodAll => 'All';
+
+  @override
+  String get trendsBestTimes => 'Best times';
+
+  @override
+  String trendsWorkoutCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count workouts', one: '1 workout');
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsFirst => 'First';
+
+  @override
+  String get trendsLast => 'Last, to the finish';
+
+  @override
+  String get trendsAfter => 'After the finish';
+
+  @override
+  String get trends200 => '200 m';
+
+  @override
+  String get trends400 => '400 m';
+
+  @override
+  String get trendsNoTime => 'No times';
+
+  @override
+  String trendsIgnored(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts don\'t count for best times',
+      one: '1 workout doesn\'t count for best times',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsWhy => 'See why';
+
+  @override
+  String get trendsWhyTitle => 'Which workouts count';
+
+  @override
+  String get trendsWhyLapTitle => 'Laps of 9 seconds or more';
+
+  @override
+  String get trendsWhyLapBody =>
+      'No horse covers 200 meters in less. A shorter lap is usually an extra tap, and that workout doesn\'t count.';
+
+  @override
+  String get trendsWhyWireTitle => 'To the finish';
+
+  @override
+  String get trendsWhyWireBody =>
+      'Best by distance uses the time to the finish. A workout that didn\'t get there is left out.';
+
+  @override
+  String get trendsWhyCompleteTitle => 'With all its laps';
+
+  @override
+  String get trendsWhyCompleteBody => 'If a lap is missing or the distance is unknown, that workout doesn\'t count.';
+
+  @override
+  String get trendsWhyKeptTitle => 'Nothing is deleted';
+
+  @override
+  String get trendsWhyKeptBody => 'All your workouts are still in Workouts.';
+
+  @override
+  String get trendsGotIt => 'Got it';
+
+  @override
+  String get trendsByDistance => 'Best by distance';
+
+  @override
+  String get trendsToWire => 'to the finish';
+
+  @override
+  String get trendsSurfaces => 'Workouts by surface';
+
+  @override
+  String get trendsDistances => 'Workouts by distance';
+
+  @override
+  String get trendsUnknown => 'Unknown';
+
+  @override
+  String trendsEmptyDays(int days) {
+    return 'No workouts in the last $days days';
+  }
+
+  @override
+  String get trendsEmptyYear => 'No workouts in the last year';
+
+  @override
+  String get trendsEmptyBody => 'Choose another period, or see all workouts.';
+
+  @override
+  String get trendsSeeAll => 'See all';
+
+  @override
+  String get trendsNewTitle => 'See how your horses are doing here';
+
+  @override
+  String get trendsNewBody => 'Time your first workout and their best times will appear.';
+
+  @override
+  String get trendsChronometer => 'Chronometer';
+
+  @override
+  String get trendsHorseNewTitle => 'See how this horse is doing here';
+
+  @override
+  String get trendsHorseNewBody => 'Its best times will appear once it has workouts.';
+
+  @override
+  String trendsDistanceChip(String distance, int count) {
+    return '$distance · $count';
+  }
+
+  @override
+  String trendsBestOf(String distance) {
+    return 'Best $distance';
+  }
+
+  @override
+  String trendsBestOfOn(String distance, String day) {
+    return 'Best $distance\n$day';
+  }
+
+  @override
+  String trendsAverageOf(String distance) {
+    return 'Average $distance';
+  }
+
+  @override
+  String trendsDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count days', one: '1 day');
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsBetween => 'Between workouts';
+
+  @override
+  String trendsLastOf(int count, String distance) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Last $count of $distance',
+      one: 'One $distance workout',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trendsLapSeconds => 'seconds per lap';
+
+  @override
+  String get trendsLegendToWire => 'To the finish';
+
+  @override
+  String get trendsBestTag => 'Best';
+
+  @override
+  String trendsLapsLabel(String laps) {
+    return 'Laps: $laps';
+  }
+
+  @override
+  String trendsNoneCounts(String distance) {
+    return 'No $distance workout counts in this period: it didn\'t reach the finish, or one of its laps isn\'t credible.';
+  }
+
+  @override
+  String get trendsAllDistances => 'all distances';
 }

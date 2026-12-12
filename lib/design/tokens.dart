@@ -9,6 +9,9 @@ abstract final class AppPalette {
   // su contraste sobre blanco es 2,2.
   static const gold = Color(0xFFDAA520);
 
+  // La letra sobre un relleno dorado (las barras de Tendencias), igual en claro y oscuro: contraste de más de 7.
+  static const onGold = Color(0xFF1F1B13);
+
   static const white = Color(0xFFFFFFFF);
   // La portada de la ficha del caballo (maqueta entrega 3): la sombra de abajo, donde va el nombre, y el fondo de la estrella.
   static const coverShade = Color(0xB8000000);
@@ -453,6 +456,16 @@ abstract final class AppSize {
   static const iconJumbo = 44.0;
   // El ícono de una pantalla sin datos, sin red o con error (`AppStateMessage`), el de eAuction.
   static const emptyIcon = 40.0;
+  // Tendencias (maqueta del 12-Dic): el ícono de Karelis sin trabajos, las barras y su nombre, los lapsos y la línea de la raya.
+  static const trendsEmpty = 84.0;
+  static const countBar = 16.0;
+  static const countBarLabel = 80.0;
+  static const countBarValue = 40.0;
+  static const lapBar = 24.0;
+  static const lapWire = 3.0;
+  static const lapWireHeight = 30.0;
+  static const legendMark = 12.0;
+  static const trendDistance = 48.0;
   // Objetivo táctil mínimo y alto del botón grande.
   static const touch = 48.0;
   // REGLA (eAuction, Luis 14-Nov; CLAUDE.md): todo botón mide 38 × 38; el botón compacto con texto también mide 38 de alto.

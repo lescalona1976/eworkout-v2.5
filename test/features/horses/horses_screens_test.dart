@@ -7,6 +7,7 @@ import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/core/sync/outbox.dart';
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_bar_back_button.dart';
+import 'package:eworkout/design/widgets/app_card_tabs.dart';
 import 'package:eworkout/design/widgets/app_menu_button.dart';
 import 'package:eworkout/design/widgets/app_initials_circle.dart';
 import 'package:eworkout/design/widgets/app_mdi_icon.dart';
@@ -193,7 +194,8 @@ void main() {
     expect(find.text('Gran Viento'), findsOneWidget);
     expect(find.text('JC-2023-0412'), findsOneWidget);
     // La pestaña Trabajos sin trabajos: el mensaje y «Agregar trabajo», que abre el cronómetro (entrega 3, Luis 9-Dic).
-    await tester.tap(find.text(l10n.horseWorkouts));
+    // La pestaña: la cifra de arriba dice lo mismo.
+    await tester.tap(find.descendant(of: find.byType(AppCardTabs), matching: find.text(l10n.horseWorkouts)));
     await tester.pumpAndSettle();
     expect(find.text(l10n.horseWorkoutsEmptyTitle), findsOneWidget);
     await tester.ensureVisible(find.text(l10n.horseWorkoutAdd));
@@ -216,7 +218,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip(l10n.horseTrain), findsNothing);
     expect(find.byTooltip(l10n.horseEdit), findsNothing);
-    await tester.tap(find.text(l10n.horseWorkouts));
+    // La pestaña: la cifra de arriba dice lo mismo.
+    await tester.tap(find.descendant(of: find.byType(AppCardTabs), matching: find.text(l10n.horseWorkouts)));
     await tester.pumpAndSettle();
     expect(find.textContaining('Ves los trabajos desde el'), findsOneWidget);
     expect(bodyOf(phone, 'PUT /horses/h3/me'), {'isNew': false});

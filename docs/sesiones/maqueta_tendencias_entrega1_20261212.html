@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>eWorkout 2.5 · Tendencias · entrega 1</title>
+<link rel="stylesheet" href="maqueta_assets/eworkout_maqueta.css">
+<style>
+/* Tendencias (360_TENDENCIAS_20261212; doc 01, 12-Dic). Nombres y tiempos inventados; las cifras se calculan con las reglas. */
+.device{height:auto;min-height:780px}
+.device.fix{height:780px}
+svg.s{width:20px;height:20px;display:block;flex:none}
+.hdr2{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 12px 8px;background:var(--card);border-radius:0 0 18px 18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.mid{display:flex;align-items:center;justify-content:center;gap:7px}
+.mid .t{font-size:18px;font-weight:700}
+.mid img,.back img{width:32px;height:32px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 0 0 2px var(--gold)}
+.ham,.b38{width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.ham{background:var(--primaryC);color:var(--primary)}
+.b38{border:1px solid var(--line);background:var(--card);justify-self:end}
+.back{display:flex;align-items:center;gap:10px;padding:4px 14px 6px}.back .sp{flex:1}
+.in2{padding:12px 14px 18px;display:grid;gap:12px;flex:1;align-content:start}
+.h{font-size:15.5px;font-weight:700;margin:4px 0 -4px;display:flex;justify-content:space-between;align-items:baseline}
+.h small{font-size:12px;font-weight:500;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px}
+/* Cifras */
+.k{display:grid;gap:8px;grid-template-columns:repeat(var(--n,4),1fr)}
+.k div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}
+.k b{display:block;font-size:19px;line-height:1.2}.k span{font-size:11.5px;color:var(--muted);line-height:1.2;display:block}
+/* Periodo y distancia: a la vista, una fila */
+.per{display:flex;background:var(--sMid);border-radius:12px;padding:3px;gap:2px}
+.per button{flex:1;font:inherit;font-size:12.5px;font-weight:700;height:36px;border:0;border-radius:9px;background:none;color:var(--muted);padding:0;cursor:pointer;white-space:nowrap}
+.per button.on{background:var(--card);color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)}
+.dist{display:flex;gap:6px;flex-wrap:wrap}
+.dist button{font:inherit;font-size:13px;font-weight:700;height:38px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--primary);padding:0 13px;cursor:pointer}
+.dist button small{font-weight:500;color:var(--muted)}
+.dist button.on{background:var(--primary);border-color:var(--primary);color:var(--onPrimary)}.dist button.on small{color:inherit}
+/* Mejores tiempos */
+.bt{overflow:hidden}
+.bt .r{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.bt .g{background:var(--sMid);font-size:12.5px;font-weight:700;padding:5px 12px;border-top:1px solid var(--line)}
+.bt .g:first-child{border-top:0}
+.bt .c{padding:8px 12px 10px;display:grid;gap:1px}.bt .c+.c{border-left:1px solid var(--line)}
+.bt .c>span{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.bt .c>span svg{width:15px;height:15px;color:var(--primary)}
+.bt .c b{font-size:23px;line-height:1.15}
+.bt .c em{font-style:normal;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt .c small{font-size:12px;color:var(--muted)}
+.why{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);background:var(--sMid);border-radius:12px;padding:8px 10px}
+.why svg{color:var(--primary);width:18px;height:18px}.why span{flex:1}.why b{color:var(--primary)}
+/* Mejor por distancia */
+.li{display:grid;grid-template-columns:40px 1fr auto 16px;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li i{font-style:normal;font-weight:800;font-size:15px;color:var(--primary)}
+.li p{margin:0;font-size:13.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li p small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.li b{font-size:17px;font-variant-numeric:tabular-nums}.li svg{width:16px;height:16px;color:var(--muted)}
+/* Barras de cantidad: un solo color */
+.hb{padding:10px 12px;display:grid;gap:8px}
+.hb div{display:grid;grid-template-columns:72px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.hb span{font-weight:600}.hb u{display:block;height:16px;background:var(--gold);border-radius:0 4px 4px 0;min-width:2px}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+/* Los últimos 10, por lapso */
+.lg{display:flex;gap:14px;font-size:12px;color:var(--muted);padding:10px 12px 0;flex-wrap:wrap}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.w{padding:8px 12px 10px;border-top:1px solid var(--line);display:grid;gap:5px}
+.lg+.w{border-top:0}
+.w .t{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.w .t .sp{flex:1}.w .t b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.w .t svg{width:15px;height:15px}
+.best{background:var(--tertiaryC);color:var(--tertiary);font-size:11.5px;font-weight:800;border-radius:6px;padding:0 7px}
+.sg{display:flex;gap:2px;height:24px}
+.sg i{font-style:normal;font-size:11.5px;font-weight:600;display:grid;place-items:center;background:var(--gold);color:#1F1B13;font-variant-numeric:tabular-nums;min-width:0}
+.sg i:first-child{border-radius:2px 0 0 2px}.sg i:last-child{border-radius:0 4px 4px 0}
+.sg i.af{background:var(--secondaryC);color:var(--onSecondaryC)}
+.sg s{width:3px;background:var(--poleR);margin:-3px 0;border-radius:2px;flex:none}
+/* Ficha */
+.cover{position:relative;border-radius:18px;overflow:hidden;height:118px;background:linear-gradient(160deg,#9b6a3e,#5a3a1f 70%,#3b2614);color:#fff}
+.cover img{position:absolute;right:4px;top:2px;width:112px;opacity:.22;filter:brightness(3)}
+.cover div{position:absolute;left:14px;bottom:10px}.cover b{font-size:23px;display:block;line-height:1.15}.cover small{font-size:13px}
+.tabs{display:flex;background:var(--sMid);border-radius:12px;padding:3px;gap:3px}
+.tabs span{flex:1;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:5px;font-weight:700;font-size:12.5px;color:var(--muted)}
+.tabs span.on{background:var(--card);color:var(--primary);box-shadow:0 0 0 1.5px var(--primary)}
+.tabs img{width:18px;height:18px}
+[data-theme="dark"] .tabs img,[data-theme="dark"] .void img{background:#F4EFE6;border-radius:7px;padding:1px}
+/* Vacío, hoja */
+.void{display:grid;justify-items:center;gap:8px;text-align:center;padding:36px 22px}
+.void img{width:84px;height:84px}.void b{font-size:17px}.void span{font-size:14px;color:var(--muted)}
+.void .btn{margin-top:8px;flex:none;padding:0 20px}
+.scrim{position:absolute;inset:0;background:rgba(23,19,11,.5);z-index:3}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-radius:24px 24px 0 0;padding:10px 16px 22px;display:grid;gap:12px}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto}
+.sheet h3{margin:0;font-size:18px}.sheet p{margin:0;font-size:14px}.sheet p b{display:block}
+.msg{display:flex;gap:8px;font-size:13px;background:var(--primaryC);color:var(--onPrimaryC);border-radius:12px;padding:9px 11px}
+.tagn{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin-left:4px;background:var(--tertiaryC);color:var(--tertiary)}
+table.x{border-collapse:collapse;width:100%;font-size:13px}table.x th,table.x td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tw{overflow-x:auto}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></symbol>
+<symbol id="go" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bk" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="dots" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><path d="M5 6h14v14H5zM5 10.5h14M9 3.5V7M15 3.5V7" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+<symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 13.5V9.5M9.5 3h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div class="wrap">
+<header><h1>Tendencias · entrega 1</h1>
+<p class="lead">La pestaña de la barra y la pestaña Tendencias de la ficha, con las cinco decisiones del 12-Dic. <b>El periodo y la distancia se pueden tocar en los cuadros 1 y 5.</b> Caballos y tiempos inventados; las cifras se calculan con las reglas aprobadas.</p></header>
+<div class="bar"><b>Tema</b><div class="seg" id="theme"><button class="on" data-t="light">Claro</button><button data-t="dark">Oscuro</button></div></div>
+<div class="phones" id="phones"></div>
+<section class="q"><h2>Qué mirar</h2><ol>
+<li><b>Mejores tiempos:</b> tocar uno abre ese trabajo en el carrusel. Los nombres son los de la 2.3.1, salvo «Después de la raya», que reemplaza a «Plus» y «Pasados», para usar la palabra de la pista.</li>
+<li><b>Los trabajos que no cuentan</b> se dicen debajo, con cuántos son. Al tocarlo se explica por qué (cuadro 2). Siguen en Trabajos.</li>
+<li><b>Los últimos 10 de la ficha:</b> cada fila es un trabajo y cada bloque, un lapso con su tiempo. La línea roja es la raya. El tiempo de la derecha es hasta la raya. Los bloques llevan un decimal para que quepan con letra legible; el trabajo abierto muestra los dos. Tocar la fila abre el trabajo.</li>
+<li><b>«Mejor 5F», arriba en la ficha, también cambia.</b> Hoy usa el tiempo total y cuenta lapsos imposibles. Pasa a la misma regla, para que no diga una cosa arriba y otra abajo.</li>
+<li><b>«Entre trabajos»</b>, cada cuántos días trabaja el caballo, reemplaza al nivel de actividad de la 2.3.1 («Alta», «Media»), que pedía un trabajo diario para llegar a «Muy alta».</li>
+<li><b>Las barras de superficie y distancia</b> solo informan: no se tocan.</li>
+</ol></section>
+<section class="q"><h2>De la 2.3.1 a la 2.5</h2><div class="tw"><table class="x">
+<tr><th>En la 2.3.1</th><th>En la 2.5</th></tr>
+<tr><td>Caballos, hechos, agendados y activos en 30 días</td><td>Igual. «Agendados» deja de dar siempre 0: cuenta los de hoy en adelante</td></tr>
+<tr><td>Periodo: 7 días, 30, 90, 1 año y todo</td><td>Igual. Abre en 90 días y recuerda el último; el mismo en las dos pantallas</td></tr>
+<tr><td>Primeros, Últimos y Plus, 200 y 400 m</td><td>Igual, con el mínimo de 9 segundos. También en la ficha</td></tr>
+<tr><td>Mejor por distancia</td><td>Igual, con el tiempo hasta la raya. Sin los Gates</td></tr>
+<tr><td>Por superficie y por distancia</td><td>Igual</td></tr>
+<tr><td>Ficha: gráfico de los últimos 10</td><td>De una sola distancia, con cada lapso escrito</td></tr>
+<tr><td>Ficha: edad, hechos y recientes</td><td>Ya están en la portada, en las cifras y en la pestaña Trabajos</td></tr>
+<tr><td>Caballos por tipo de acceso</td><td>Se retira (Luis, 12-Dic)</td></tr>
+</table></div></section>
+</div>
+<script>{
+const A='maqueta_assets/',S=n=>`<svg class="s"><use href="#${n}"/></svg>`;
+// Datos inventados, siempre los mismos (semilla fija). Día 0 = hoy.
+let z=20261212;const R=()=>{z=(z*1103515245+12345)%2147483648;return z/2147483648};
+const H=['Luna Dorada','Rey del Valle','Brisa Mía','Don Ramiro','Essential Star','Sin caballo'];
+const SF=['Arena','Arena','Arena','Sintética','Grama'],D=[5,5,5,5,4,4,3,2,'Gate A'];
+const W=[];
+for(let n=0;n<186;n++){
+  const h=R()<.4?0:Math.floor(R()*H.length),d=D[Math.floor(R()*D.length)],wire=d==='Gate A'?6:d;
+  const day=Math.floor(Math.pow(R(),1.7)*600),after=Math.floor(R()*3),base=12.05+R()*1.5+[.3,.1,0,.2,.05,.4][h];
+  const laps=[];for(let l=0;l<wire+after;l++)laps.push(Math.round((base+(l===0?.35:0)+(l>=wire?.9+(l-wire)*.8:0)+(R()-.5)*.7)*100)/100);
+  const q=R();if(q<.07)laps[1]=.31;else if(q<.12)laps.length=Math.max(1,wire-2);
+  W.push({h,d,wire,day,laps,s:SF[Math.floor(R()*SF.length)]});
+}
+W.sort((a,b)=>a.day-b.day);
+const sum=(a,i,j)=>a.slice(i,j).reduce((x,y)=>x+y,0);
+const ok=w=>w.laps.every(l=>l>=9),fin=w=>w.laps.length>=w.wire;
+const f=t=>{const c=Math.round(t*100),m=Math.floor(c/6000),s=(c%6000)/100;return m?m+':'+s.toFixed(2).padStart(5,'0'):s.toFixed(2)};
+const M=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const dt=k=>{const x=new Date(2026,11,12-k);return x.getDate()+' '+M[x.getMonth()]+(x.getFullYear()<2026?' '+x.getFullYear():'')};
+const min=(l,v)=>{let b=null;for(const w of l){const t=v(w);if(t!=null&&(!b||t<b.t))b={t,w}}return b};
+const P=[[7,'7 días'],[30,'30 días'],[90,'90 días'],[365,'1 año'],[9999,'Todo']];
+const per=(v,id)=>`<div class="per">${P.map(([n,t])=>`<button data-${id}="${n}" class="${n===v?'on':''}" aria-pressed="${n===v}">${t}</button>`).join('')}</div>`;
+const status='<div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>';
+const head=`${status}<div class="hdr2"><div class="ham">${S('menu')}</div><div class="mid"><img src="${A}logo_blue.png" alt=""><span class="t">Tendencias</span></div><div class="b38">${S('help')}</div></div>`;
+const nav=`<div class="nav">${[['calendario','Calendario'],['caballo','Caballos'],['cronometro','Cronómetro'],['tendencia','Tendencias'],['more','Más']].map(([i,t])=>`<div class="${i==='tendencia'?'on':''}"><span><img src="${A}${i}_karelis.png" alt=""></span>${t}</div>`).join('')}</div>`;
+const tile=(l,b,horse)=>b?`<div class="c"><span>${l}${S('go')}</span><b>${f(b.t)}</b>${horse?`<em>${H[b.w.h]}</em>`:''}<small>${dt(b.w.day)} · ${typeof b.w.d==='number'?b.w.d+'F':b.w.d}</small></div>`:`<div class="c"><span>${l}</span><b>—</b><small>Sin tiempos</small></div>`;
+const best=(l,horse)=>{const o=l.filter(ok),i=(n,g)=>min(o,w=>g(w,n));
+ const F=(w,n)=>w.laps.length>=n?sum(w.laps,0,n):null,L=(w,n)=>fin(w)&&w.wire>=n?sum(w.laps,w.wire-n,w.wire):null,U=(w,n)=>w.laps.length>=w.wire+n?sum(w.laps,w.wire,w.wire+n):null;
+ return `<div class="card bt">${[['Primeros',F],['Últimos, hasta la raya',L],['Después de la raya',U]].map(([t,g])=>`<div class="g">${t}</div><div class="r">${tile('200 m',i(1,g),horse)}${tile('400 m',i(2,g),horse)}</div>`).join('')}</div>`};
+const why=l=>{const n=l.filter(w=>!ok(w)).length;return n?`<div class="why">${S('info')}<span>${n===1?'1 trabajo no cuenta':n+' trabajos no cuentan'} en los mejores tiempos</span><b>Ver por qué</b></div>`:''};
+const bars=(l,k,o,t)=>{const c=o.map(x=>[x,l.filter(w=>w[k]===x).length]).filter(x=>x[1]),m=Math.max(...c.map(x=>x[1]));return `<div class="card hb">${c.map(([x,n])=>`<div><span>${t(x)}</span><u style="width:${n/m*100}%"></u><b>${n}</b></div>`).join('')}</div>`};
+const kpi=`<div class="k"><div><b>5</b><span>Caballos</span></div><div><b>${W.length}</b><span>Trabajos</span></div><div><b>3</b><span>Agendados</span></div><div><b>${new Set(W.filter(w=>w.day<30&&w.h<5).map(w=>w.h)).size}</b><span>Activos en 30 días</span></div></div>`;
+const st={g:90,h:90,d:5};
+const emptyP=`<div class="void"><img src="${A}tendencia_karelis.png" alt=""><b>Sin trabajos en los últimos 7 días</b><span>Elige otro periodo, o mira todos tus trabajos.</span><div class="btn o">${S('cal')} Ver todo</div></div>`;
+const general=()=>{const l=W.filter(w=>w.day<st.g),o=l.filter(w=>ok(w)&&fin(w));
+ const bd=[2,3,4,5].map(d=>min(o.filter(w=>w.d===d),w=>sum(w.laps,0,w.wire))).filter(Boolean);
+ return `<div class="device">${head}<div class="in2"><div class="h">Resumen</div>${kpi}${per(st.g,'g')}${l.length?`
+ <div class="h">Mejores tiempos <small>${l.length} trabajos</small></div>${best(l,1)}${why(l)}
+ ${bd.length?`<div class="h">Mejor por distancia <small>hasta la raya</small></div><div class="card">${bd.map(b=>`<div class="li"><i>${b.w.d}F</i><p>${H[b.w.h]}<small>${dt(b.w.day)}</small></p><b>${f(b.t)}</b>${S('go')}</div>`).join('')}</div>`:''}
+ <div class="h">Trabajos por superficie</div>${bars(l,'s',['Arena','Sintética','Grama'],x=>x)}
+ <div class="h">Trabajos por distancia</div>${bars(l,'d',[2,3,4,5,'Gate A'],x=>typeof x==='number'?x+'F':x)}`:emptyP}</div>${nav}</div>`};
+const ficha=(guest)=>{const all=W.filter(w=>w.h===0&&(!guest||w.day<45)),p=guest?90:st.h,l=all.filter(w=>w.day<p);
+ const ds=[2,3,4,5,'Gate A'].map(d=>[d,l.filter(w=>w.d===d).length]).filter(x=>x[1]);
+ let d=guest?(ds.slice().sort((a,b)=>b[1]-a[1])[0]||[5])[0]:st.d;if(ds.length&&!ds.some(x=>x[0]===d))d=ds[0][0];
+ const nm=x=>typeof x==='number'?x+'F':x,o=l.filter(w=>w.d===d&&ok(w)&&fin(w)),t=w=>sum(w.laps,0,w.wire),b=min(o,t),ten=o.slice(0,10),mx=Math.max(1,...ten.map(w=>sum(w.laps,0,99))),dec=ten.some(w=>w.laps.length>4)?1:2;
+ const topAll=min(all.filter(w=>w.d===5&&ok(w)&&fin(w)),t);
+ const span=l.length>1?Math.max(1,Math.round((l[l.length-1].day-l[0].day)/(l.length-1))):0;
+ return `<div class="device">${status}<div class="back"><div class="b38">${S('bk')}</div><div class="sp"></div>${guest?'':`<div class="b38">${S('dots')}</div>`}<div class="b38">${S('help')}</div><img src="${A}logo_blue.png" alt=""></div>
+ <div class="in2" style="padding-top:2px"><div class="cover"><img src="${A}caballo_karelis.png" alt=""><div><b>Luna Dorada</b><small>Hembra · 3 años · Castaño${guest?' · Guest':''}</small></div></div>
+ <div class="k" style="--n:3"><div><b>${all.length}</b><span>Trabajos</span></div><div><b>${all.length?dt(all[0].day):'—'}</b><span>Último trabajo</span></div><div><b>${topAll?f(topAll.t):'—'}</b><span>Mejor 5F</span></div></div>
+ <div class="tabs"><span><img src="${A}caballo_karelis.png" alt="">Datos</span><span><img src="${A}cronometro_karelis.png" alt="">Trabajos</span><span class="on"><img src="${A}tendencia_karelis.png" alt="">Tendencias</span></div>
+ ${guest?`<div class="msg">${S('info')}<span>Ves los trabajos desde el ${dt(45)}, cuando te compartieron este caballo.</span></div>`:''}
+ ${per(p,guest?'x':'h')}${l.length?`<div class="dist">${ds.map(([x,n])=>`<button data-${guest?'x':'d'}="${x}" class="${x===d?'on':''}" aria-pressed="${x===d}">${nm(x)} <small>· ${n}</small></button>`).join('')}</div>
+ <div class="k" style="--n:3"><div><b>${b?f(b.t):'—'}</b><span>Mejor ${nm(d)}${b?'<br>'+dt(b.w.day):''}</span></div><div><b>${o.length?f(o.reduce((a,w)=>a+t(w),0)/o.length):'—'}</b><span>Promedio ${nm(d)}</span></div><div><b>${span?(span===1?'1 día':span+' días'):'—'}</b><span>Entre trabajos</span></div></div>
+ ${ten.length?`<div class="h">${ten.length>1?`Últimos ${ten.length} de ${nm(d)}`:`Un trabajo de ${nm(d)}`} <small>segundos por lapso</small></div><div class="card"><div class="lg"><span><i style="background:var(--gold)"></i>Hasta la raya</span><span><i style="background:var(--secondaryC)"></i>Después de la raya</span></div>${ten.map(w=>`<div class="w"><div class="t">${dt(w.day)} · ${w.s}${ten.length>1&&b.w===w?'<span class="best">Mejor</span>':''}<span class="sp"></span><b>${f(t(w))}</b>${S('go')}</div><div class="sg" style="width:${sum(w.laps,0,99)/mx*100}%">${w.laps.map((x,i)=>(i===w.wire?'<s></s>':'')+`<i class="${i>=w.wire?'af':''}" style="flex:${x}">${x.toFixed(dec)}</i>`).join('')}</div></div>`).join('')}</div>`:`<div class="why">${S('info')}<span>Ningún trabajo de ${nm(d)} cuenta en este periodo: no llegó a la raya o tiene un lapso de menos de 9 segundos.</span></div>`}
+ <div class="h">Mejores tiempos <small>todas las distancias</small></div>${best(l,0)}${why(l)}`:emptyP.replace('últimos 7 días',p===7?'últimos 7 días':'últimos '+p+' días')}</div></div>`};
+const ph=(t,s,d)=>`<div class="ph"><div class="cap">${t}<small>${s}</small></div>${d}</div>`;
+const sheet=`<div class="device fix">${head}<div class="in2"><div class="h">Resumen</div>${kpi}${per(90,'x')}${best(W.filter(w=>w.day<90),1)}</div>${nav}<div class="scrim"></div><div class="sheet"><div class="grab"></div><h3>Qué trabajos cuentan</h3>
+<p><b>Lapsos de 9 segundos o más</b>Ningún caballo recorre 200 metros en menos. Un lapso más corto suele ser un toque de más, y ese trabajo no cuenta.</p>
+<p><b>Hasta la raya</b>El mejor por distancia usa el tiempo hasta la raya. Si el trabajo no llegó, no entra.</p>
+<p><b>No se borra nada</b>Todos tus trabajos siguen en Trabajos.</p>
+<div class="btn p">${S('check')} Entendido</div></div></div>`;
+const none=`<div class="device fix">${head}<div class="in2"><div class="void"><img src="${A}tendencia_karelis.png" alt=""><b>Aquí verás cómo van tus caballos</b><span>Cronometra el primer trabajo y aparecerán sus mejores tiempos.</span><div class="btn p">${S('timer')} Cronómetro</div></div></div>${nav}</div>`;
+const none7=`<div class="device fix">${head}<div class="in2"><div class="h">Resumen</div>${kpi}${per(7,'x')}${emptyP}</div>${nav}</div>`;
+const box=document.getElementById('phones');
+const draw=()=>{box.innerHTML=ph('1 · La pestaña Tendencias','Toca el periodo: todo se recalcula. El resumen de arriba no depende del periodo',general())
++ph('2 · «Ver por qué»','La hoja que explica qué cuenta en los mejores tiempos',sheet)
++ph('3 · Sin trabajos en el periodo','Hay trabajos, pero no en esos días',none7)
++ph('4 · Cuenta nueva','Sin ningún trabajo. El botón abre el cronómetro',none)
++ph('5 · La ficha, pestaña Tendencias','Toca el periodo y la distancia. Solo salen las distancias que el caballo trabajó',ficha(false))
++ph('6 · La ficha de un Guest','Solo con los trabajos desde su fecha de acceso',ficha(true))};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset;
+ if(a.g)st.g=+a.g;else if(a.h)st.h=+a.h;else if(a.d)st.d=isNaN(+a.d)?a.d:+a.d;else return;draw()});
+document.getElementById('theme').addEventListener('click',e=>{const t=e.target.dataset.t;if(!t)return;document.documentElement.dataset.theme=t;for(const b of e.currentTarget.children)b.classList.toggle('on',b===e.target)});
+draw();
+}</script>
+</body></html>

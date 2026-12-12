@@ -1,6 +1,8 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 12-Dic-2026, 13:57 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 12-Dic-2026, 14:30 (Costa Rica).
+
+**Ahora: Tendencias.** Hecha en la app (360 y maqueta en `sesiones/`, decisiones en el doc 01). Falta la prueba de Luis en el iPhone y el A34. Las cinco pestañas ya tienen su pantalla.
 
 ## Cierre del 11-Dic y para mañana (12-Dic)
 
@@ -182,7 +184,7 @@ Luis probó en un Samsung A34: el audio del video y lo demás, **bien**. Falla e
 2. **Luis prueba con calma** con un reinicio completo (`video_frame` es nativo): la ficha, la galería, Trabajos y el menú.
 3. **Quedan para su tramo:**
    - el número de avisos en ☰ y «Notificaciones» en el menú (notificaciones);
-   - Tendencias y Calendario, que siguen en blanco.
+   - ~~Tendencias y Calendario, que siguen en blanco.~~ Hechas (Calendario, 10-Dic; Tendencias, 12-Dic).
 
 **Para retomar el 9-Dic (cierre del 8-Dic, 22:22):**
 1. **Luis prueba en el simulador** lo de la noche (bitácora del 8-Dic, del 21:11 al cierre). Para correrlo: `scripts/dev.sh` en el API y `fvm flutter run --dart-define=API_BASE_URL=http://127.0.0.1:4400`.
