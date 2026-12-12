@@ -296,6 +296,9 @@ class FakeChronoLocation implements ChronoLocation {
   ({double lat, double lon})? point = (lat: 38.04573, lon: -84.60712);
   int requests = 0;
 
+  /// Cuántas veces se pidió la ubicación (el freno tras un corte y el segundo plano, 360_UBICACION_CLIMA_20261211).
+  int currentCalls = 0;
+
   @override
   Future<LocationAccess> status() async => access;
 
@@ -307,7 +310,10 @@ class FakeChronoLocation implements ChronoLocation {
   }
 
   @override
-  Future<({double lat, double lon})?> current() async => point;
+  Future<({double lat, double lon})?> current() async {
+    currentCalls++;
+    return point;
+  }
 }
 
 // El clima que devuelve `GET /weather`, con las 8 claves de `weatherData` (07-CLIMA): 24 °C y 9 km/h, que se ven 75 °F y 6 mph.

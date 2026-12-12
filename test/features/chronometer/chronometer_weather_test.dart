@@ -8,6 +8,7 @@ import 'package:eworkout/features/chronometer/chronometer_screen.dart';
 import 'package:eworkout/features/chronometer/widgets/gesture_strip.dart';
 import 'package:eworkout/features/chronometer/widgets/laps_table.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';
@@ -158,6 +159,54 @@ void main() {
     phone.location.access = LocationAccess.granted;
     await tester.pump(const Duration(seconds: 31));
     await tester.pumpAndSettle();
+    expect(find.text(line), findsOneWidget);
+  });
+
+  // 360_UBICACION_CLIMA_20261211: en el A34 la ubicación se cortaba cada 30 s, sin fin.
+  testWidgets('tras un corte de la ubicación, el reintento no la vuelve a pedir antes de 5 minutos', (tester) async {
+    final phone = await open(tester, setUp: (phone) => phone.location.point = null);
+    expect(find.text(l10n.chronoWeatherUnavailable), findsOneWidget);
+    final first = phone.location.currentCalls;
+    expect(first, greaterThan(0));
+    // Nueve vueltas del reloj de 30 s (4,5 min): ni una más.
+    for (var i = 0; i < 9; i++) {
+      await tester.pump(const Duration(seconds: 30));
+    }
+    await tester.pumpAndSettle();
+    expect(phone.location.currentCalls, first);
+    // Volver a la app no espera el freno; si ya contesta, llega el clima. Los 5 minutos exactos van en chrono_location_test
+    // (aquí el reloj de ChronoWeather es el de verdad).
+    phone.location.point = (lat: 38.04573, lon: -84.60712);
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    for (final state in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(phone.location.currentCalls, first + 1);
+    expect(find.text(line), findsOneWidget);
+  });
+
+  testWidgets('con la app en segundo plano no se busca el clima; al volver, sí', (tester) async {
+    final phone = await open(
+      tester,
+      setUp: (phone) => phone.api.on('GET /weather', [FakeReply.error(503, 'WEATHER_UNAVAILABLE')]),
+    );
+    final before = phone.api.calls('GET /weather').length;
+    for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(phone.api.calls('GET /weather'), hasLength(before));
+    phone.api.on('GET /weather', [FakeReply(200, weatherJson())]);
+    for (final state in [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+      tester.binding.handleAppLifecycleStateChanged(state);
+    }
+    await tester.pumpAndSettle();
+    expect(phone.api.calls('GET /weather'), hasLength(before + 1));
     expect(find.text(line), findsOneWidget);
   });
 

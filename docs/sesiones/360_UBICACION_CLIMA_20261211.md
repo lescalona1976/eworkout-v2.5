@@ -82,3 +82,23 @@ Origen: el log del A34 del 11-Dic (release, `--dart-define` a la Mac) trae `Chro
 - **Los volúmenes de prueba:** las 12 pruebas del clima usan `FakeChronoLocation.point` y no cambian. Las nuevas usan relojes falsos (`fakeAsync`), como las de 30 s.
 - **El punto guardado** (`_point`, 10 min) sigue igual: la última conocida solo entra cuando falta.
 - **Ninguna pantalla ni texto nuevo.** Ningún cambio en el API ni en la base.
+
+## Implementado (11-Dic, con el sí de Luis)
+
+- **`chrono_weather.dart`:**
+  - `DeviceChronoLocation.current()` sigue el orden aprobado: la última conocida de 10 min o menos; si no, `LocationAccuracy.medium` con 15 s; si se corta, la última conocida de hasta 2 h. Escribe una línea de log por intento, con lo que hizo.
+  - `ChronoWeather.refresh({force})` aplica el freno de 5 min (`locationRetry`) solo a la ubicación. Un punto que sí llegó se sigue usando 10 min.
+- **`chronometer_screen.dart`:**
+  - `_weatherTick({force})` sale si la app está en segundo plano.
+  - Al volver a la app, el primer plano se marca en `onResume` (llega antes que `onStateChange`).
+  - El reloj de 30 s y la vuelta de la red van sin `force`. Verse, volver a la app, arrancar el trabajo, la primera vez y la hoja previa van con `force`.
+- **Pruebas:**
+  - `chrono_location_test.dart`, 8 pruebas nuevas: 5 del orden de búsqueda con un `GeolocatorPlatform` falso y 3 del freno con reloj falso.
+  - `chronometer_weather_test.dart`, 2 más: el freno en pantalla y el segundo plano.
+  - `FakeChronoLocation.currentCalls`.
+  - Resultado: 350/350, analyze limpio.
+- **Para la prueba de Luis en el A34:**
+  - el renglón del clima debería llenarse, con la última conocida o con la precisión media;
+  - si aún no llega, el log muestra un corte cada 5 min, no cada 30 s;
+  - con la app minimizada, ninguno.
+- **eAuction:** nota de traspaso en `eauction/v2.0/eauction/docs/HANDOFF_UBICACION_DEL_CLIMA_20261211.md`; allá no se tocó nada.

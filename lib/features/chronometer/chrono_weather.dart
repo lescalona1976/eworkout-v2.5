@@ -63,7 +63,23 @@ abstract class ChronoLocation {
   Future<({double lat, double lon})?> current();
 }
 
+// Cómo se busca el punto (360_UBICACION_CLIMA_20261211; Luis, 11-Dic): primero la última ubicación conocida si es reciente
+// (al instante, sin encender nada); si no, la de ahora con precisión media, como la 2.3.1 (la baja, la de menor consumo de
+// Android, no contestaba nunca en el A34); si se corta, la última conocida aunque tenga hasta 2 horas: para el clima basta,
+// el caballo no se mueve de la finca y el API redondea a 2 decimales (~1,1 km).
 class DeviceChronoLocation implements ChronoLocation {
+  DeviceChronoLocation({DateTime Function()? now}) : _now = now ?? DateTime.now;
+
+  /// La última conocida se usa sin buscar si tiene a lo sumo esto (lo mismo que dura el clima).
+  static const recentFor = ChronoWeather.freshFor;
+
+  /// La última conocida, como respaldo cuando la de ahora no llega.
+  static const fallbackFor = Duration(hours: 2);
+
+  static const timeLimit = Duration(seconds: 15);
+
+  final DateTime Function() _now;
+
   GeolocatorPlatform get _geo => GeolocatorPlatform.instance;
 
   static LocationAccess _access(LocationPermission permission) => switch (permission) {
@@ -96,16 +112,35 @@ class DeviceChronoLocation implements ChronoLocation {
 
   @override
   Future<({double lat, double lon})?> current() async {
+    final last = await _lastKnown();
+    if (last != null && _age(last) <= recentFor) return _pointOf(last);
     try {
       final position = await _geo.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 15)),
+        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: timeLimit),
       );
-      return (lat: position.latitude, lon: position.longitude);
+      return _pointOf(position);
     } catch (error) {
-      debugPrint('ChronoLocation.current => $error');
+      // Una línea por intento, con lo que se hizo: el reintento ya va frenado (ChronoWeather.locationRetry).
+      final usable = last != null && _age(last) <= fallbackFor;
+      debugPrint(
+        'ChronoLocation.current => $error; ${usable ? 'última conocida de hace ${_age(last).inMinutes} min' : 'sin respaldo'}',
+      );
+      return usable ? _pointOf(last) : null;
+    }
+  }
+
+  Future<Position?> _lastKnown() async {
+    try {
+      return await _geo.getLastKnownPosition();
+    } catch (error) {
+      debugPrint('ChronoLocation.lastKnown => $error');
       return null;
     }
   }
+
+  Duration _age(Position position) => _now().difference(position.timestamp);
+
+  static ({double lat, double lon}) _pointOf(Position position) => (lat: position.latitude, lon: position.longitude);
 }
 
 final chronoLocationProvider = Provider<ChronoLocation>((ref) => DeviceChronoLocation());
@@ -117,6 +152,10 @@ class ChronoWeather extends ChangeNotifier {
 
   /// El API guarda cada punto 10 minutos: antes de eso no vale la pena volver a preguntar.
   static const freshFor = Duration(minutes: 10);
+
+  /// Tras un corte de la ubicación, el reintento de rutina no la vuelve a pedir antes de esto: cada intento la enciende 15 s
+  /// (360_UBICACION_CLIMA_20261211). Lo que pide el usuario o la pantalla (`force`) no espera.
+  static const locationRetry = Duration(minutes: 5);
 
   final ChronoLocation _location;
   final WorkoutsApi _api;
@@ -133,6 +172,7 @@ class ChronoWeather extends ChangeNotifier {
   // El último punto: al reintentar por falta de red no se vuelve a pedir la ubicación.
   ({double lat, double lon})? _point;
   DateTime? _pointAt;
+  DateTime? _locationFailedAt;
   bool _disposed = false;
 
   /// Hay que buscarlo: nunca se tuvo, falló, o tiene más de 10 minutos.
@@ -147,18 +187,19 @@ class ChronoWeather extends ChangeNotifier {
   Future<void> request() async {
     final access = await _location.request();
     if (_disposed) return;
-    if (access == LocationAccess.granted) return refresh();
+    if (access == LocationAccess.granted) return refresh(force: true);
     _set(WeatherResult.problem(_problemOf(access)));
   }
 
-  /// Busca el clima. Si falla y lo anterior todavía está fresco, se queda con lo anterior.
-  Future<void> refresh() async {
+  /// Busca el clima. Si falla y lo anterior todavía está fresco, se queda con lo anterior. Sin [force], la ubicación no se
+  /// vuelve a pedir hasta [locationRetry] después de un corte.
+  Future<void> refresh({bool force = false}) async {
     if (_busy || _disposed) return;
     _busy = true;
     notifyListeners();
     WeatherResult next;
     try {
-      next = await _load();
+      next = await _load(force);
     } finally {
       _busy = false;
     }
@@ -172,14 +213,22 @@ class ChronoWeather extends ChangeNotifier {
     _set(next);
   }
 
-  Future<WeatherResult> _load() async {
+  Future<WeatherResult> _load(bool force) async {
     final access = await _location.status();
     if (access != LocationAccess.granted) return WeatherResult.problem(_problemOf(access));
     final pointAt = _pointAt;
     var point = pointAt != null && _now().difference(pointAt) <= freshFor ? _point : null;
     if (point == null) {
+      final failedAt = _locationFailedAt;
+      if (!force && failedAt != null && _now().difference(failedAt) < locationRetry) {
+        return const WeatherResult.problem(WeatherProblem.unavailable);
+      }
       point = await _location.current();
-      if (point == null) return const WeatherResult.problem(WeatherProblem.unavailable);
+      if (point == null) {
+        _locationFailedAt = _now();
+        return const WeatherResult.problem(WeatherProblem.unavailable);
+      }
+      _locationFailedAt = null;
       _point = point;
       _pointAt = _now();
     }

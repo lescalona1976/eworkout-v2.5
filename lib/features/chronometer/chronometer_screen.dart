@@ -175,8 +175,15 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   ) {
     if (NetworkStatus.recovered(previous, next)) scheduleMicrotask(_weatherTick);
   });
-  // Al volver de los ajustes del teléfono (el permiso o la ubicación), se vuelve a mirar.
-  late final AppLifecycleListener _lifecycle = AppLifecycleListener(onResume: _weatherTick, onStateChange: _onAppState);
+  // Al volver de los ajustes del teléfono (el permiso o la ubicación), se vuelve a mirar. `onResume` llega antes que
+  // `onStateChange`: el primer plano se marca aquí para que el clima no lo vea todavía en segundo plano.
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () {
+      _foreground = true;
+      _weatherTick(force: true);
+    },
+    onStateChange: _onAppState,
+  );
   static const _weatherRetry = Duration(seconds: 30);
 
   // La nota y el comentario del trabajo (fase 4): rutas relativas en la espera del cronómetro.
@@ -236,7 +243,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _takeRequest();
       _weatherArmed = true;
       _weatherTimer = Timer.periodic(_weatherRetry, (_) => _weatherTick());
-      _weatherTick();
+      _weatherTick(force: true);
     });
   }
 
@@ -258,7 +265,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _syncAwake();
     _syncVolumeKeys();
     _syncOrientation();
-    scheduleMicrotask(_weatherTick);
+    scheduleMicrotask(() => _weatherTick(force: true));
     // En otra pestaña o bajo otra pantalla, la cámara no sigue abierta.
     if (!_isVisible && _cameraOpen) scheduleMicrotask(() => unawaited(_closeCamera()));
   }
@@ -398,8 +405,11 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
 
   // Decide si buscar el clima (cada 30 s, al verse, al volver la red o de los ajustes). Listo y a la vista: si está viejo o
   // nunca se tuvo; la primera vez, antes, la hoja previa. Con un trabajo en curso sin clima: siempre, hasta guardarlo.
-  void _weatherTick() {
-    if (!mounted || !_weatherArmed || _weather.busy || _askingLocation) return;
+  // Con la app en segundo plano, nunca: el sistema no da la ubicación y solo gastaría batería; al volver se busca (Luis,
+  // 11-Dic, 360_UBICACION_CLIMA_20261211). Solo el reloj de 30 s y la vuelta de la red respetan el freno de la ubicación tras
+  // un corte; verse, volver a la app y arrancar el trabajo lo intentan al momento ([force]).
+  void _weatherTick({bool force = false}) {
+    if (!mounted || !_weatherArmed || !_foreground || _weather.busy || _askingLocation) return;
     if (_chrono.phase == ChronometerPhase.ready) {
       if (!_isVisible) return;
       if (!_store.locationAsked) {
@@ -407,10 +417,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         return;
       }
       final problem = _weather.result?.problem;
-      if (_weather.isStale || (problem != null && problem.canFix)) unawaited(_weather.refresh());
+      if (_weather.isStale || (problem != null && problem.canFix)) unawaited(_weather.refresh(force: force));
       return;
     }
-    if (_workoutWeather == null) unawaited(_weather.refresh());
+    if (_workoutWeather == null) unawaited(_weather.refresh(force: force));
   }
 
   // La hoja previa (maqueta del clima, cuadro 1): una sola vez por teléfono, con el cronómetro listo y a la vista, nunca
@@ -423,7 +433,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       final onTop = ModalRoute.of(context)?.isCurrent ?? true;
       if (access != LocationAccess.denied) {
         if (access == LocationAccess.granted) await _store.setLocationAsked();
-        unawaited(_weather.refresh());
+        unawaited(_weather.refresh(force: true));
         return;
       }
       if (_chrono.phase != ChronometerPhase.ready || !_isVisible || !onTop) return;
@@ -458,7 +468,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       if (allow ?? false) {
         await _weather.request();
       } else {
-        await _weather.refresh();
+        await _weather.refresh(force: true);
       }
     } finally {
       _askingLocation = false;
@@ -507,7 +517,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         unawaited(_ticker.start());
         // El clima del arranque; si no lo hay o está viejo, se sigue buscando hasta guardar.
         _workoutWeather = _weather.isStale ? null : _weather.result?.data;
-        if (_workoutWeather == null) _weatherTick();
+        if (_workoutWeather == null) _weatherTick(force: true);
         // Con la cámara abierta y sin grabar, arrancar el trabajo arranca la grabación (eAuction). El cronómetro ya corre:
         // nunca espera a la grabación ni al aviso del sistema.
         // Si no estaba grabando, al terminar el aviso del sistema sale la ayuda para grabar antes (doc 01, 9-Dic).
@@ -698,8 +708,9 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     }
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    final time = MaterialLocalizations.of(context)
-        .formatTimeOfDay(TimeOfDay.fromDateTime(snapshot.startedAt.toLocal()));
+    final time = MaterialLocalizations.of(
+      context,
+    ).formatTimeOfDay(TimeOfDay.fromDateTime(snapshot.startedAt.toLocal()));
     final summary = [
       _horsesLabel(l10n, draft.horses, all),
       l10n.chronoResumeStartedAt(time),
