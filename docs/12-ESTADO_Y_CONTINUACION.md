@@ -1,8 +1,28 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 12-Dic-2026, 14:30 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 12-Dic-2026, 17:09 (Costa Rica).
 
-**Ahora: Tendencias.** Hecha en la app (360 y maqueta en `sesiones/`, decisiones en el doc 01). Desde las 15:21, la ficha muestra también los trabajos que no cuentan, con su razón (maqueta entrega 2; 441/441), probado por Luis. Las cinco pestañas ya tienen su pantalla.
+## Cierre del 12-Dic
+
+**Hecho:**
+- **Fase 7 (en vivo):** cerrada en la app y probada por Luis en los dos teléfonos.
+- **Tendencias:** la pestaña y la ficha, también con los trabajos que no cuentan. Probada por Luis.
+- **Los datos que la 2.3.1 dejó sin subir:** 360 (`sesiones/360_DATOS_231_20261212.md`) y las cinco recomendaciones aprobadas (doc 01).
+- **Salir en la raya («02 Furlongs Plus»):** ya la aceptan el API 2.0 (234 pruebas; 225/225 y 80/80 contra la base de prueba), la app (441/441; se lee «2F+») y el API 1 en producción, aplicado a las 16:36.
+
+Las cinco pestañas ya tienen su pantalla.
+
+**Sigue, en orden:**
+1. **API 2.0: no avisar de trabajos viejos** (decisión 2): uno hecho hace más de 24 horas, o un agendado cuya hora ya pasó. Va antes que la importación. `workouts.service.ts`, donde llama a `notices.created`.
+2. **La importación de la 2.3.1 en la app** (360, § 2): bajar todo, comparar por id y poner en las colas lo que falte. Pruebas con una base v13 armada desde el esquema.
+3. **Con su 360 y el sí de Luis, desplegar el API 2.0 en producción:** migraciones 005, 005b (con la hora real del corte) y 006, y la ruta de nginx. Después, la prueba del en vivo sin señal.
+4. **Antes de publicar:** la página `/w/:código`, los enlaces del sistema para los caballos, quitar del plist de iOS la red local, limpiar los registros de depuración y rotar credenciales.
+
+**Por comprobar:**
+- **Los 29 atascados:** a las 17:08 no había subido ninguno. Cada teléfono tiene que abrir la 2.3.1 con señal. Se mira en producción, solo lectura: `SELECT COUNT(*) FROM workout WHERE distance = '02 Furlongs Plus'`.
+- **Luis, en la 2.5:** un trabajo que salga desde la raya. Debe subir y leerse «2F+».
+
+Bitácora: `sesiones/TRABAJO_20261212.md`.
 
 ## Cierre del 11-Dic y para mañana (12-Dic)
 
@@ -19,7 +39,7 @@
 
 **12-Dic, 10:13:** Luis probó en el A34 la bandeja, los push y el clima: bien; y el canal viejo de avisos está borrado. El punto 1 queda cerrado. **El 360 de la fase 7 está escrito** (`sesiones/360_EN_VIVO_20261212.md`) con las 7 respuestas de Luis (doc 01, 12-Dic) y su maqueta (`sesiones/maqueta_en_vivo_entrega1_20261212.html`). **Maqueta aprobada** a las 11:38: el botón «EN VIVO» junto al clima, de 28 de alto. **Hechos a las 11:50 (app e046380, API 8232fd3):** la regla del agendador (API 219/219; arregla el `FORBIDDEN` del Trainer), los recordatorios para toda la gente del caballo y el número del ícono como avisos sin leer (app 372/372). **Falta:** la prueba de Luis en los teléfonos, recompilando por el paquete nuevo. **El API del en vivo, hecho a las 12:12** (`api_v2/09-EN_VIVO.md`; 83/83 contra la base de prueba y Spaces; migración 006 solo en test; API cca1777). **La app del en vivo, hecha a las 13:10** (quien transmite y quien mira; 411/411; `lib/features/live/`). **Sigue:** la prueba de Luis con su cuenta y la de Karelis (gmail), una en cada teléfono, con los caballos Offline o Essential Quality. El push «en vivo» no llega contra el API de desarrollo: se entra por «En vivo ahora», en el cronómetro. Esa tarjeta se queda también con el push (Luis, 12-Dic). **Probado por Luis en los dos teléfonos,** con el push real en el iPhone con la app cerrada. El visor perdía el último lapso al guardar enseguida: corregido (414/414) y probado por Luis a las 13:54. **Con esto se cierra la fase 7 en la app.** La prueba sin señal, al desplegar el API 2.0 (Luis). **Sigue, propuesto:** Tendencias, que está en blanco, empezando por su 360. Bitácora: `sesiones/TRABAJO_20261212.md`.
 
-**Para mañana, en orden:**
+**La lista del 11-Dic** (1 y 2, hechos; 3 y 4, en el cierre del 12-Dic):
 1. **Pruebas de Luis en el A34:**
    - la bandeja;
    - el clima (que no se corte; si la «Precisión de la ubicación de Google» está activa);

@@ -197,7 +197,7 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
   - la velocidad, que la pone el trigger de la base.
 - **Validación**, con los valores del API actual (líneas 53-66):
   - `surface`: `Artificial`, `Dirt` o `Turf`;
-  - `distance`: de `01 Furlongs` a `10 Furlongs`, `Gate A` o `Gate B`;
+  - `distance`: de `01 Furlongs` a `10 Furlongs`, `Gate A`, `Gate B` o `02 Furlongs Plus`, que es salir en la raya (12-Dic; el API 1 no la aceptaba: `360_DATOS_231`);
   - `workoutType`: `Gallop`, `Handily`, `Breezing` o `Work` (Luis, 8-Dic: los de la 2.3.1);
   - `trackCondition`: `fast`, `good`, `yielding`, `soft`, `heavy` o `frozen`;
   - `date`: fecha y hora local sin zona;

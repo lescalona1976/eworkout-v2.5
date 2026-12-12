@@ -26,11 +26,15 @@ abstract final class WorkoutValues {
     '10 Furlongs',
     'Gate A',
     'Gate B',
+    wireStart,
   ];
+  // Salir en la raya (`TrackStart.wire`). El API 1 no la aceptaba: 29 trabajos de la 2.3.1 nunca subieron (360_DATOS_231).
+  static const wireStart = '02 Furlongs Plus';
 }
 
-// La salida corta de la pantalla: «5F», «Gate A».
+// La salida corta de la pantalla: «5F», «Gate A» y, desde la raya, «2F+», como en la hoja «Agendar».
 String distanceShort(String distance) {
+  if (distance == WorkoutValues.wireStart) return '2F+';
   final match = RegExp(r'^0?(\d+) Furlongs').firstMatch(distance);
   return match == null ? distance : '${match.group(1)}F';
 }

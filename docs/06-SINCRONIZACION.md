@@ -168,7 +168,7 @@ Es el mismo id de app, así que la 2.5 encuentra `eworkout_local.db`, sqflite v1
 2. **Se entra una vez.** El token del API 1 no sirve en el API 2.0. Precedente: eAuction conserva `ea_deviceId` para no ocupar otra ranura.
 3. **Lo ya sincronizado no se importa: se descarga del API 2.0.** Así llega limpio y normalizado, sin los dos formatos de lapso.
 4. **Lo pendiente de la cuenta que entra se importa:**
-   - las filas con `syncStatus` pendiente y su `sync_queue` pasan al outbox, leyendo la fila actual, no la copia de la cola;
+   - **primero se baja todo de la nube y después se compara por id** (corregido el 12-Dic: la 2.3.1 no actualiza `syncStatus` al subir). Los casos, en `sesiones/360_DATOS_231_20261212.md`, § 2;
    - la media marcada en error que todavía está en el teléfono pasa a la cola de media;
    - la cola envenenada (`workoutEvent`, 400 y 409 eternos) va a cuarentena, con su registro.
 5. **Lo pendiente de otras cuentas** que pasaron por ese teléfono se queda en el archivo viejo, intacto. Se importa si esa cuenta entra en ese teléfono.

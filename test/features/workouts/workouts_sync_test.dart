@@ -6,6 +6,8 @@ import 'package:eworkout/core/api/api_client.dart';
 import 'package:eworkout/core/db/app_database.dart';
 import 'package:eworkout/core/sync/outbox.dart';
 import 'package:eworkout/core/sync/sync_engine.dart';
+import 'package:eworkout/features/calendar/schedule_sheet.dart';
+import 'package:eworkout/features/chronometer/track/track_model.dart';
 import 'package:eworkout/features/horses/horse_models.dart';
 import 'package:eworkout/features/horses/horses_api.dart';
 import 'package:eworkout/features/horses/horses_repository.dart';
@@ -531,6 +533,12 @@ void main() {
     expect(formatLapTime(61200), '1:01.20');
     expect(distanceShort('05 Furlongs'), '5F');
     expect(distanceShort('Gate A'), 'Gate A');
+    // Toda salida del cronómetro es una distancia que el API acepta, y se lee como en la hoja «Agendar»: la raya, «2F+».
+    for (final start in TrackStart.values) {
+      expect(WorkoutValues.distances, contains(start.distance));
+      expect(distanceShort(start.distance), startShort(start));
+    }
+    expect(distanceShort('02 Furlongs Plus'), '2F+');
     await seed([
       workoutChange(id: 'w1', date: '2026-12-07T06:00:00'),
       workoutChange(id: 'w2', idHorse: null, date: '2026-09-01T06:00:00'),
