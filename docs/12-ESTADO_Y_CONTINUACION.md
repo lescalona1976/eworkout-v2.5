@@ -1,6 +1,36 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 11-Dic-2026, 10:16 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 11-Dic-2026, 21:55 (Costa Rica).
+
+## Cierre del 11-Dic y para mañana (12-Dic)
+
+**Hecho hoy:**
+- **Push 3b:**
+  - los dobles se arreglaron en el API;
+  - el push real llegó a los dos teléfonos (abierta, segundo plano y cerrada).
+- **Clima de la ubicación:** la última posición conocida y precisión media, un freno de 5 minutos y nada en segundo plano (d71b630).
+- **Bandeja 3c:**
+  - el API está certificado: API e8aed8b, contrato en `api_v2/08-AVISOS.md`, Postman sincronizado con 77 peticiones;
+  - la app está hecha (d2abd52, 364/364);
+  - Luis la probó en el iPhone con dos push reales (74f722e).
+- **La regla del agendador** («solo quien agenda cronometra»; los demás ven el en vivo) quedó registrada abajo, en «Preguntas abiertas», para la fase 7.
+
+**Para mañana, en orden:**
+1. **Pruebas de Luis en el A34:**
+   - la bandeja;
+   - el clima (que no se corte; si la «Precisión de la ubicación de Google» está activa);
+   - un solo canal de avisos en Ajustes.
+
+   Para ver avisos nuevos: `SOLO=<inicio del FID> BANDEJA=1 scripts/droplet/push_prueba/run.sh armar`, luego `ensayo` y `enviar`. Usa la credencial de producción, así que va con el sí de Luis.
+2. **El 360 de la fase 7** (en vivo), con las 4 preguntas de la regla del agendador.
+3. **Al desplegar el API 2.0, con el sí de Luis:** las migraciones 005 y 005b, con la hora real del corte.
+4. **Más adelante:**
+   - limpiar los registros de depuración;
+   - quitar del plist de iOS la red local antes de TestFlight;
+   - rotar credenciales.
+
+Bitácora: `sesiones/TRABAJO_20261211.md`.
+
 
 ## 11-Dic: recordatorios validados en los dos teléfonos
 
