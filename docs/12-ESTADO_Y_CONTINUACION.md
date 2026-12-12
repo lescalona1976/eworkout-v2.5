@@ -299,6 +299,22 @@ Luis probó en un Samsung A34: el audio del video y lo demás, **bien**. Falla e
 
 ## Preguntas abiertas para Luis
 
+### Quién cronometra un agendado y a dónde lleva su aviso (Luis, 11-Dic, noche; con la fase 7)
+
+- **La regla de Luis:**
+  - un agendado lo cronometra **quien lo agendó**;
+  - a los demás (también al dueño, si no fue él quien agendó), el aviso no les abre el cronómetro: si el trabajo ya arrancó, les abre la **transmisión en vivo**;
+  - ya hecho, el aviso lleva al trabajo en el carrusel, que ya funciona así.
+- **Cómo está hoy:**
+  - `push_host.dart` abre el cronómetro a cualquiera que **pueda** cronometrar el caballo (`CalendarEntry.canRun`, por permiso), no solo a quien lo agendó;
+  - los recordatorios locales usan la misma regla (`reminder_plan.dart:85`), según la decisión del 10-Dic: «todos los que cronometran, 5 minutos antes y a la hora».
+- **Cruza con esa decisión.** Si solo quien agenda cronometra, hay que redecidir quién recibe los recordatorios y qué abre su toque.
+- **Abierto para su 360, con la fase 7** (sin transmisión en vivo no hay a dónde llevar a los demás):
+  1. a los demás, antes de que arranque, ¿qué les abre el aviso? (¿el Calendario en su día?);
+  2. ¿siguen recibiendo los recordatorios, o solo quien agendó?;
+  3. ¿quién agendó para otro, como un dueño que agenda para su entrenador?;
+  4. ¿puede otro cronometrarlo igual desde el Calendario, si quien agendó no llega?
+
 Consolidadas en [02-INVENTARIO_V231.md](02-INVENTARIO_V231.md), sección «Preguntas consolidadas», y resumidas en
 [01-DECISIONES.md](01-DECISIONES.md), «Pendientes».
 
