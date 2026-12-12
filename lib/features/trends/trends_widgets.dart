@@ -258,6 +258,71 @@ class TrendIgnored extends StatelessWidget {
   }
 }
 
+// Por qué un trabajo no da mejor tiempo; null si lo da. Los segundos del lapso se cortan, no se redondean: 8.996 no se lee «9.00».
+String? trendReason(AppLocalizations l10n, TrendWork work) => switch (work.issue) {
+  null => null,
+  TrendIssue.lowLap when work.lowLaps.length == 1 => l10n.trendsReasonLap(
+    work.lowLaps.single.lap,
+    lowLapTime(work.lowLaps.single.timeMs),
+  ),
+  TrendIssue.lowLap => l10n.trendsReasonLaps(work.lowLaps.length),
+  TrendIssue.unmeasured => l10n.trendsReasonUnmeasured,
+  TrendIssue.notReached => l10n.trendsReasonShort(work.laps.length, work.distance.wireLaps!),
+};
+
+String lowLapTime(int ms) => formatLapTime(ms - ms % 10);
+
+// Ningún trabajo de la distancia da mejor tiempo: el aviso en lugar de las cifras con rayas. Tocarlo explica qué trabajos cuentan.
+class TrendNotice extends StatelessWidget {
+  const TrendNotice({super.key, required this.distance, required this.works});
+
+  final String distance;
+  final List<TrendWork> works;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = context.colors;
+    final ink = colors.onPrimaryContainer;
+    final only = works.length == 1 ? works.single : null;
+    final body = only == null
+        ? l10n.trendsNoticeMany(works.length, distance)
+        : only.issue == TrendIssue.notReached
+        ? l10n.trendsNoticeOneShort(trendDay(context, only.date), trendReason(l10n, only)!)
+        : l10n.trendsNoticeOne(trendDay(context, only.date), trendReason(l10n, only) ?? '');
+    return Material(
+      color: colors.primaryContainer,
+      borderRadius: BorderRadius.circular(AppRadius.tile),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.tile),
+        onTap: () => showTrendWhy(context),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.m),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpace.s,
+            children: [
+              Icon(Icons.info_outline_rounded, size: AppSize.iconL, color: ink),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.trendsNotice(distance), style: AppText.barTitle.copyWith(color: ink)),
+                    const SizedBox(height: AppSpace.xxs),
+                    Text(body, style: AppText.small.copyWith(color: ink)),
+                    const SizedBox(height: AppSpace.m),
+                    Text(l10n.trendsWhyTitle, style: AppText.label.copyWith(color: ink)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> showTrendWhy(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   return showAppSheet<void>(

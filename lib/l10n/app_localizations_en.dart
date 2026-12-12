@@ -3506,8 +3506,56 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String trendsNoneCounts(String distance) {
-    return 'No $distance workout counts in this period: it didn\'t reach the finish, or one of its laps isn\'t credible.';
+  String get trendsLegendLow => 'Under 9 seconds';
+
+  @override
+  String get trendsTagIgnored => 'Doesn\'t count';
+
+  @override
+  String get trendsTagShort => 'Short of the finish';
+
+  @override
+  String trendsNotice(String distance) {
+    return 'This horse has no best $distance time yet';
+  }
+
+  @override
+  String trendsNoticeOne(String day, String reason) {
+    return 'Its $day workout doesn\'t count. $reason';
+  }
+
+  @override
+  String trendsNoticeOneShort(String day, String reason) {
+    return 'Its $day workout didn\'t reach the finish. $reason';
+  }
+
+  @override
+  String trendsNoticeMany(int count, String distance) {
+    return 'None of its $count $distance workouts in this period can be used for the best time. See why below, on each one.';
+  }
+
+  @override
+  String trendsReasonLap(int lap, String time) {
+    return 'Lap $lap took $time seconds (minimum 9).';
+  }
+
+  @override
+  String trendsReasonLaps(int count) {
+    return '$count laps under 9 seconds.';
+  }
+
+  @override
+  String get trendsReasonUnmeasured => 'A lap is missing, or the laps don\'t match the distance.';
+
+  @override
+  String trendsReasonShort(int laps, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      laps,
+      locale: localeName,
+      other: 'It has $laps of the $total laps to the finish.',
+      one: 'It has 1 of the $total laps to the finish.',
+    );
+    return '$_temp0';
   }
 
   @override

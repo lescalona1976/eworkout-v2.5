@@ -168,10 +168,16 @@ void main() {
     await start(tester);
     await openHorse(tester);
     expect(ficha(l10n.trendsDistanceChip('5F', 3)), findsOneWidget);
-    // 61.50 y 66.00: el promedio, 63.75. El de 0.2 no cuenta.
+    // 61.50 y 66.00: el promedio, 63.75. El de 0.2 no cuenta, pero sale en la lista con su razón.
     expect(ficha('1:03.75'), findsOneWidget);
-    expect(ficha(l10n.trendsLastOf(2, '5F')), findsOneWidget);
-    expect(find.byType(AppLapBar), findsNWidgets(2));
+    expect(ficha(l10n.trendsLastOf(3, '5F')), findsOneWidget);
+    expect(find.byType(AppLapBar), findsNWidgets(3));
+    expect(ficha(l10n.trendsTagIgnored), findsOneWidget);
+    expect(ficha(l10n.trendsReasonLap(1, '0.20')), findsOneWidget);
+    expect(ficha(l10n.trendsLegendLow), findsOneWidget);
+    // El bloque de 0.2 s conserva el ancho en que se lee.
+    expect(ficha('0.20'), findsOneWidget);
+    expect(tester.getSize(ficha('0.20')).width, greaterThan(0));
     expect(ficha(l10n.trendsBestTag), findsOneWidget);
     // Los tiempos de la derecha, en columna: con la marca «Mejor» y sin ella.
     final times = find.descendant(
@@ -182,7 +188,7 @@ void main() {
     expect(tester.getTopRight(times.first).dx, tester.getTopRight(times.last).dx);
     expect(tester.takeException(), isNull);
 
-    await tapOn(tester, find.byType(AppLapBar).last);
+    await tapOn(tester, find.byType(AppLapBar).at(1));
     expect(tester.widget<WorkoutsScreen>(find.byType(WorkoutsScreen)).initialId, 'w2');
   });
 
@@ -192,8 +198,53 @@ void main() {
       changes: [workoutChange(id: 'w3', date: ago(5), laps: broken)],
     );
     await openHorse(tester);
-    expect(ficha(l10n.trendsNoneCounts('5F')), findsOneWidget);
-    expect(find.byType(AppLapBar), findsNothing);
+    expect(ficha(l10n.trendsNotice('5F')), findsOneWidget);
+    // Lo que causó el cambio (Luis, 12-Dic): el trabajo se ve, y no quedan rayas.
+    expect(find.byType(AppLapBar), findsOneWidget);
+    expect(ficha(l10n.trendsTagIgnored), findsOneWidget);
+    expect(ficha(l10n.horseStatNone), findsNothing);
+    expect(find.byType(TrendBestTimesCard), findsNothing);
+    expect(ficha(l10n.trendsWhy), findsNothing);
+
+    await tapOn(tester, ficha(l10n.trendsWhyTitle));
+    expect(find.text(l10n.trendsWhyLapTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.trendsGotIt));
+    await tester.pumpAndSettle();
+    await tapOn(tester, find.byType(AppLapBar));
+    expect(tester.widget<WorkoutsScreen>(find.byType(WorkoutsScreen)).initialId, 'w3');
+  });
+
+  testWidgets('la ficha, el que no llegó a la raya: su marca, sin tiempo, y sus primeros lapsos sí valen', (
+    tester,
+  ) async {
+    await start(
+      tester,
+      changes: [
+        workoutChange(id: 'w3', date: ago(5), laps: broken),
+        workoutChange(id: 'w6', date: ago(6), laps: laps([12.9, 12.4, 12.6])),
+      ],
+    );
+    await openHorse(tester);
+    expect(ficha(l10n.trendsNoticeMany(2, '5F')), findsOneWidget);
+    expect(ficha(l10n.trendsTagShort), findsOneWidget);
+    expect(ficha(l10n.trendsReasonShort(3, 5)), findsOneWidget);
+    expect(ficha('25.30'), findsOneWidget);
+    expect(ficha(l10n.trendsIgnored(1)), findsOneWidget);
+  });
+
+  testWidgets('lapsos muy cortos y muchos, con la letra grande: las barras caben', (tester) async {
+    await start(
+      tester,
+      textScale: 1.5,
+      changes: [
+        workoutChange(id: 'w1', date: ago(2), laps: fast),
+        workoutChange(id: 'w2', date: ago(3), laps: laps([1.6, 1.5, 0, 1.2, 1.1, 1])),
+        workoutChange(id: 'w3', date: ago(4), laps: laps([for (var i = 0; i < 14; i++) i.isEven ? 2 : 12])),
+      ],
+    );
+    await openHorse(tester);
+    expect(find.byType(AppLapBar), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('el Guest ve su aviso y, sin trabajos, no se le ofrece el cronómetro', (tester) async {

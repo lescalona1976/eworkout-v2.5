@@ -2,7 +2,7 @@
 
 **Para retomar, empieza aquí.** Actualizado: 12-Dic-2026, 14:30 (Costa Rica).
 
-**Ahora: Tendencias.** Hecha en la app (360 y maqueta en `sesiones/`, decisiones en el doc 01). Falta la prueba de Luis en el iPhone y el A34. Las cinco pestañas ya tienen su pantalla.
+**Ahora: Tendencias.** Hecha en la app (360 y maqueta en `sesiones/`, decisiones en el doc 01). Desde las 15:21, la ficha muestra también los trabajos que no cuentan, con su razón (maqueta entrega 2; 441/441), probado por Luis. Las cinco pestañas ya tienen su pantalla.
 
 ## Cierre del 11-Dic y para mañana (12-Dic)
 

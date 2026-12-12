@@ -464,6 +464,9 @@ abstract final class AppSize {
   static const lapBar = 24.0;
   static const lapWire = 3.0;
   static const lapWireHeight = 30.0;
+  // El ancho mínimo de un bloque, para que su tiempo se lea; el del lapso resaltado lleva dos decimales.
+  static const lapMin = 22.0;
+  static const lapFlaggedMin = 36.0;
   static const legendMark = 12.0;
   static const trendDistance = 48.0;
   // Objetivo táctil mínimo y alto del botón grande.

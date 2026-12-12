@@ -5984,11 +5984,71 @@ abstract class AppLocalizations {
   /// **'Lapsos: {laps}'**
   String trendsLapsLabel(String laps);
 
-  /// No description provided for @trendsNoneCounts.
+  /// No description provided for @trendsLegendLow.
   ///
   /// In es, this message translates to:
-  /// **'Ningún trabajo de {distance} cuenta en este periodo: no llegó a la raya o alguno de sus lapsos no es creíble.'**
-  String trendsNoneCounts(String distance);
+  /// **'Menos de 9 segundos'**
+  String get trendsLegendLow;
+
+  /// No description provided for @trendsTagIgnored.
+  ///
+  /// In es, this message translates to:
+  /// **'No cuenta'**
+  String get trendsTagIgnored;
+
+  /// No description provided for @trendsTagShort.
+  ///
+  /// In es, this message translates to:
+  /// **'No llegó a la raya'**
+  String get trendsTagShort;
+
+  /// No description provided for @trendsNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Este caballo todavía no tiene mejor tiempo en {distance}'**
+  String trendsNotice(String distance);
+
+  /// No description provided for @trendsNoticeOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Su trabajo del {day} no cuenta. {reason}'**
+  String trendsNoticeOne(String day, String reason);
+
+  /// No description provided for @trendsNoticeOneShort.
+  ///
+  /// In es, this message translates to:
+  /// **'Su trabajo del {day} no llegó a la raya. {reason}'**
+  String trendsNoticeOneShort(String day, String reason);
+
+  /// No description provided for @trendsNoticeMany.
+  ///
+  /// In es, this message translates to:
+  /// **'Ninguno de sus {count} trabajos de {distance} en este periodo sirve para el mejor tiempo. Abajo dice por qué, en cada uno.'**
+  String trendsNoticeMany(int count, String distance);
+
+  /// No description provided for @trendsReasonLap.
+  ///
+  /// In es, this message translates to:
+  /// **'El lapso {lap} duró {time} segundos (mínimo 9).'**
+  String trendsReasonLap(int lap, String time);
+
+  /// No description provided for @trendsReasonLaps.
+  ///
+  /// In es, this message translates to:
+  /// **'{count} lapsos de menos de 9 segundos.'**
+  String trendsReasonLaps(int count);
+
+  /// No description provided for @trendsReasonUnmeasured.
+  ///
+  /// In es, this message translates to:
+  /// **'Falta un lapso, o no coinciden con la distancia.'**
+  String get trendsReasonUnmeasured;
+
+  /// No description provided for @trendsReasonShort.
+  ///
+  /// In es, this message translates to:
+  /// **'{laps, plural, =1{Tiene 1 de los {total} lapsos hasta la raya.} other{Tiene {laps} de los {total} lapsos hasta la raya.}}'**
+  String trendsReasonShort(int laps, int total);
 
   /// No description provided for @trendsAllDistances.
   ///

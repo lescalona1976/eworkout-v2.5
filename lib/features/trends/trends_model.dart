@@ -59,6 +59,10 @@ class TrendDistance {
   }
 }
 
+/// Por qué un trabajo no da tiempo hasta la raya, en el orden en que se explica: un lapso no creíble, lapsos que no coinciden con la
+/// distancia, o que no llegó.
+enum TrendIssue { lowLap, unmeasured, notReached }
+
 /// Un trabajo hecho, leído una vez: sus lapsos, su distancia y si cuenta en los mejores tiempos.
 class TrendWork {
   TrendWork(this.item)
@@ -79,7 +83,20 @@ class TrendWork {
   /// fuera el trabajo completo (Luis, 12-Dic).
   late final bool counts = laps.isNotEmpty && distance.known && _measured && _credible;
 
-  bool get _credible => laps.every((lap) => lap.timeMs >= trendMinLapMs);
+  bool get _credible => lowLaps.isEmpty;
+
+  /// Los lapsos por debajo del mínimo.
+  late final List<WorkoutLap> lowLaps = [
+    for (final lap in laps)
+      if (lap.timeMs < trendMinLapMs) lap,
+  ];
+
+  /// Por qué no da tiempo hasta la raya; null si lo da. El que solo no llegó sí [counts]: sus primeros lapsos valen.
+  TrendIssue? get issue {
+    if (!_credible) return TrendIssue.lowLap;
+    if (!counts) return TrendIssue.unmeasured;
+    return reachedWire ? null : TrendIssue.notReached;
+  }
 
   // Los lapsos van seguidos desde el 1. Con la distancia confirmada, cada lapso son 200 m solo si coinciden: con 3 lapsos en 5F, o con
   // 3 en 1F, no se sabe qué mide cada uno. Si confirma la distancia de la salida, los que sobran son de después de la raya.
@@ -97,6 +114,9 @@ class TrendWork {
 
   /// El tiempo hasta la raya, si cuenta y llegó.
   int? get wireMs => counts && reachedWire ? _sum(0, distance.wireLaps!) : null;
+
+  /// El tiempo hasta la raya para mostrarlo en la lista, aunque un lapso no sea creíble; null si no se puede medir.
+  int? get shownWireMs => reachedWire && _measured ? _sum(0, distance.wireLaps!) : null;
 
   /// Los primeros [count] lapsos.
   int? firstMs(int count) => counts && laps.length >= count ? _sum(0, count) : null;
@@ -236,14 +256,14 @@ List<({TrendDistance distance, int count})> distanceCounts(List<TrendWork> works
 
 /// La pestaña Tendencias de la ficha: los trabajos de un caballo en un periodo, mirando una distancia.
 class HorseTrendSummary {
-  HorseTrendSummary._(this.works, this.distances, this.distance, List<TrendWork> finished)
+  HorseTrendSummary._(this.works, this.distances, this.distance, this.ofDistance, List<TrendWork> finished)
     : bestTimes = TrendBestTimes(works),
       ignored = notCounted(works),
       best = TrendBest.of(finished, (work) => work.wireMs),
       averageMs = finished.isEmpty
           ? null
           : (finished.fold(0, (total, work) => total + work.wireMs!) / finished.length).round(),
-      last = finished.take(trendLastCount).toList(),
+      last = ofDistance.take(trendLastCount).toList(),
       daysBetween = _daysBetween(works);
 
   /// [chosen] es la distancia elegida. Si el caballo no la trabajó en este periodo, se mira la más trabajada.
@@ -258,11 +278,15 @@ class HorseTrendSummary {
     } else if (distances.isNotEmpty) {
       distance = distances.reduce((a, b) => b.count > a.count ? b : a).label;
     }
-    final finished = [
+    final ofDistance = [
       for (final work in works)
-        if (work.distance.label == distance && work.wireMs != null) work,
+        if (distance != null && work.distance.label == distance) work,
     ];
-    return HorseTrendSummary._(works, distances, distance, finished);
+    final finished = [
+      for (final work in ofDistance)
+        if (work.wireMs != null) work,
+    ];
+    return HorseTrendSummary._(works, distances, distance, ofDistance, finished);
   }
 
   final List<TrendWork> works;
@@ -273,13 +297,20 @@ class HorseTrendSummary {
   final TrendBest? best;
   final int? averageMs;
 
-  /// Los últimos de esa distancia que cuentan y llegaron a la raya, el más nuevo primero.
+  /// Los de esa distancia, cuenten o no.
+  final List<TrendWork> ofDistance;
+
+  /// Los últimos de esa distancia, el más nuevo primero. Salen también los que no cuentan, con su razón (Luis, 12-Dic): el que se
+  /// acaba de hacer siempre se ve. [best] y [averageMs] solo miran los que cuentan.
   final List<TrendWork> last;
 
   /// Cada cuántos días trabaja, contando los días con trabajo; null con un solo día.
   final int? daysBetween;
   final TrendBestTimes bestTimes;
   final int ignored;
+
+  /// Ningún trabajo del periodo cuenta, en ninguna distancia.
+  bool get noneCounts => ignored == works.length;
 
   static int? _daysBetween(List<TrendWork> works) {
     // En UTC, para que un cambio de hora no quite ni ponga un día.

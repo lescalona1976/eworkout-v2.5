@@ -21,7 +21,8 @@ import 'trends_providers.dart';
 import 'trends_widgets.dart';
 
 // La pestaña Tendencias de la ficha del caballo (maqueta del 12-Dic, cuadros 5 y 6): el periodo, la distancia, el mejor y el promedio de
-// esa distancia, cada cuánto trabaja, sus últimos 10 por lapso y sus mejores tiempos. El Guest ve solo lo de después de su fecha de
+// esa distancia, cada cuánto trabaja, sus últimos 10 por lapso y sus mejores tiempos. Los que no cuentan salen en la lista con su razón
+// (maqueta `maqueta_tendencias_entrega2_20261212.html`, aprobada por Luis el 12-Dic). El Guest ve solo lo de después de su fecha de
 // acceso, y lo dice. La distancia elegida vive mientras la ficha está abierta.
 class HorseTrendsTab extends ConsumerStatefulWidget {
   const HorseTrendsTab({super.key, required this.item});
@@ -90,41 +91,38 @@ class _HorseTrendsTabState extends ConsumerState<HorseTrendsTab> {
           ],
         ),
         const SizedBox(height: AppSpace.m),
-        AppStatRow(
-          children: [
-            AppStatTile(
-              value: best == null ? l10n.horseStatNone : formatLapTime(best.ms),
-              label: best == null
-                  ? l10n.trendsBestOf(distance)
-                  : l10n.trendsBestOfOn(distance, trendDay(context, best.work.date)),
-              onTap: best == null ? null : () => openTrendWork(context, ref, best.work),
-            ),
-            AppStatTile(
-              value: summary.averageMs == null ? l10n.horseStatNone : formatLapTime(summary.averageMs!),
-              label: l10n.trendsAverageOf(distance),
-            ),
-            AppStatTile(
-              value: summary.daysBetween == null ? l10n.horseStatNone : l10n.trendsDays(summary.daysBetween!),
-              label: l10n.trendsBetween,
-            ),
-          ],
-        ),
-        if (summary.last.isEmpty) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: l10n.trendsNoneCounts(distance)),
-        ] else ...[
-          TrendTitle(l10n.trendsLastOf(summary.last.length, distance), note: l10n.trendsLapSeconds),
-          _LastWorks(works: summary.last, best: best?.work),
-        ],
+        if (best == null)
+          TrendNotice(distance: distance, works: summary.ofDistance)
+        else
+          AppStatRow(
+            children: [
+              AppStatTile(
+                value: formatLapTime(best.ms),
+                label: l10n.trendsBestOfOn(distance, trendDay(context, best.work.date)),
+                onTap: () => openTrendWork(context, ref, best.work),
+              ),
+              AppStatTile(value: formatLapTime(summary.averageMs!), label: l10n.trendsAverageOf(distance)),
+              AppStatTile(
+                value: summary.daysBetween == null ? l10n.horseStatNone : l10n.trendsDays(summary.daysBetween!),
+                label: l10n.trendsBetween,
+              ),
+            ],
+          ),
+        TrendTitle(l10n.trendsLastOf(summary.last.length, distance), note: l10n.trendsLapSeconds),
+        _LastWorks(works: summary.last, best: best?.work),
       ],
-      TrendTitle(l10n.trendsBestTimes, note: l10n.trendsAllDistances),
-      TrendBestTimesCard(best: summary.bestTimes, withHorse: false),
-      TrendIgnored(count: summary.ignored),
+      // Si ninguno cuenta, serían seis rayas. El aviso de arriba ya lo explica; sin distancia que mirar, lo dice la línea.
+      if (!summary.noneCounts) ...[
+        TrendTitle(l10n.trendsBestTimes, note: l10n.trendsAllDistances),
+        TrendBestTimesCard(best: summary.bestTimes, withHorse: false),
+      ],
+      if (!summary.noneCounts || distance == null) TrendIgnored(count: summary.ignored),
     ];
   }
 }
 
-// Los últimos trabajos de una distancia, uno por fila: el día, la superficie, el tiempo hasta la raya y sus lapsos.
+// Los últimos trabajos de una distancia, uno por fila: el día, la superficie, el tiempo hasta la raya y sus lapsos. El que no da mejor
+// tiempo lleva su marca y su razón, y el lapso culpable resaltado.
 class _LastWorks extends ConsumerWidget {
   const _LastWorks({required this.works, required this.best});
 
@@ -146,7 +144,11 @@ class _LastWorks extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.s, AppSpace.m, 0),
-            child: AppLapLegend(toWire: l10n.trendsLegendToWire, after: l10n.trendsAfter),
+            child: AppLapLegend(
+              toWire: l10n.trendsLegendToWire,
+              after: l10n.trendsAfter,
+              flagged: works.any((work) => work.lowLaps.isNotEmpty) ? l10n.trendsLegendLow : null,
+            ),
           ),
           for (final (index, work) in works.indexed) ...[
             if (index > 0) Divider(height: AppSize.hairline, thickness: AppSize.hairline, color: colors.line),
@@ -163,43 +165,45 @@ class _LastWorks extends ConsumerWidget {
                       children: [
                         // El día y la marca toman lo que sobra: los tiempos quedan en columna.
                         Expanded(
-                          child: Row(
+                          child: Wrap(
                             spacing: AppSpace.sm,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Flexible(
-                                child: Text(
-                                  [
-                                    trendDay(context, work.date),
-                                    if (work.item.workout.surface.isNotEmpty)
-                                      surfaceName(l10n, work.item.workout.surface),
-                                  ].join(' · '),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppText.small.copyWith(color: colors.muted),
-                                ),
+                              Text(
+                                [
+                                  trendDay(context, work.date),
+                                  if (work.item.workout.surface.isNotEmpty)
+                                    surfaceName(l10n, work.item.workout.surface),
+                                ].join(' · '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.small.copyWith(color: colors.muted),
                               ),
                               if (works.length > 1 && identical(work, best))
-                                DecoratedBox(
-                                  decoration: BoxDecoration(
-                                    color: colors.tertiaryContainer,
-                                    borderRadius: BorderRadius.circular(AppRadius.xs),
-                                  ),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm),
-                                    child: Text(
-                                      l10n.trendsBestTag,
-                                      style: AppText.counter.copyWith(color: colors.tertiary),
-                                    ),
-                                  ),
-                                ),
+                                _Tag(l10n.trendsBestTag, color: colors.tertiary, background: colors.tertiaryContainer),
+                              if (work.issue == TrendIssue.notReached)
+                                _Tag(
+                                  l10n.trendsTagShort,
+                                  color: colors.onSecondaryContainer,
+                                  background: colors.secondaryContainer,
+                                )
+                              else if (work.issue != null)
+                                _Tag(l10n.trendsTagIgnored, color: colors.error, background: colors.errorContainer),
                             ],
                           ),
                         ),
-                        Text(formatLapTime(work.wireMs!), style: AppText.barTitle.copyWith(color: colors.ink)),
+                        Text(
+                          work.shownWireMs == null ? l10n.horseStatNone : formatLapTime(work.shownWireMs!),
+                          style: work.issue == null
+                              ? AppText.barTitle.copyWith(color: colors.ink)
+                              : AppText.body.copyWith(color: colors.muted),
+                        ),
                         Icon(Icons.chevron_right_rounded, size: AppSize.iconL, color: colors.muted),
                       ],
                     ),
                     _bar(l10n, work, longest, decimals),
+                    if (trendReason(l10n, work) case final reason?)
+                      Text(reason, style: AppText.small.copyWith(color: colors.ink)),
                   ],
                 ),
               ),
@@ -213,13 +217,37 @@ class _LastWorks extends ConsumerWidget {
   Widget _bar(AppLocalizations l10n, TrendWork work, int longest, int decimals) {
     final laps = [
       for (final lap in work.laps)
-        (ms: lap.timeMs, label: (lap.timeMs / Duration.millisecondsPerSecond).toStringAsFixed(decimals)),
+        if (lap.timeMs < trendMinLapMs)
+          (ms: lap.timeMs, label: lowLapTime(lap.timeMs), flagged: true)
+        else
+          (
+            ms: lap.timeMs,
+            label: (lap.timeMs / Duration.millisecondsPerSecond).toStringAsFixed(decimals),
+            flagged: false,
+          ),
     ];
     return AppLapBar(
       laps: laps,
       wireLaps: work.distance.wireLaps!,
-      fraction: work.totalMs / longest,
+      fraction: longest == 0 ? 0 : work.totalMs / longest,
       semanticLabel: l10n.trendsLapsLabel(laps.map((lap) => lap.label).join(', ')),
     );
   }
+}
+
+class _Tag extends StatelessWidget {
+  const _Tag(this.label, {required this.color, required this.background});
+
+  final String label;
+  final Color color;
+  final Color background;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(AppRadius.xs)),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm),
+      child: Text(label, style: AppText.counter.copyWith(color: color)),
+    ),
+  );
 }

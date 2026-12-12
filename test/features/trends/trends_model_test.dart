@@ -95,6 +95,21 @@ void main() {
     expect([item.wireMs, item.lastMs(1), item.afterMs(1)], everyElement(isNull));
   });
 
+  test('la razón: el lapso no creíble, los lapsos que no coinciden o que no llegó a la raya', () {
+    expect(work(five).issue, isNull);
+    // Los de Essential Quality del 12-Dic: se muestra su tiempo hasta la raya, pero no cuenta.
+    final low = work([10.23, 8.29, 18.27, 14.69], distance: '03 Furlongs');
+    expect(low.issue, TrendIssue.lowLap);
+    expect(low.lowLaps.map((lap) => lap.lap), [2]);
+    expect([low.wireMs, low.shownWireMs], [null, 36790]);
+    expect(work([12, 12], numbers: [1, 3], distance: '02 Furlongs').issue, TrendIssue.unmeasured);
+    expect(work([12, 12], numbers: [1, 3], distance: '02 Furlongs').shownWireMs, isNull);
+    final short = work([13, 12, 12]);
+    expect(short.issue, TrendIssue.notReached);
+    expect(short.counts, isTrue);
+    expect(short.shownWireMs, isNull);
+  });
+
   test('1F no tiene últimos 400, y la salida en la raya solo tiene primeros', () {
     expect(work([12], distance: '01 Furlongs').lastMs(2), isNull);
     final wire = work([13, 12], distance: '02 Furlongs Plus');
@@ -173,7 +188,7 @@ void main() {
         work([...five, 14], id: 'a', date: '2026-12-10T06:00:00'),
         work([13, 13, 13, 13, 13], id: 'b', date: '2026-12-04T06:00:00'),
         work([13, 12], id: 'c', distance: '02 Furlongs', date: '2026-11-28T06:00:00'),
-        // De 5F, pero no cuenta: ni en el promedio ni en los últimos.
+        // De 5F, pero no cuenta: no entra en el promedio, aunque sale en la lista.
         work([0.2, 12, 12, 12, 12], id: 'd', date: '2026-11-28T07:00:00'),
       ];
       final five5 = HorseTrendSummary(works);
@@ -181,7 +196,8 @@ void main() {
       expect(five5.distances, [(label: '2F', count: 1), (label: '5F', count: 3)]);
       expect(five5.best!.work.item.id, 'a');
       expect(five5.averageMs, (61500 + 65000) ~/ 2);
-      expect(five5.last.map((work) => work.item.id), ['a', 'b']);
+      expect(five5.last.map((work) => work.item.id), ['a', 'b', 'd']);
+      expect(five5.noneCounts, isFalse);
       // Tres días distintos en 12 días: cada 6.
       expect(five5.daysBetween, 6);
       expect(five5.ignored, 1);
@@ -189,6 +205,22 @@ void main() {
       expect(HorseTrendSummary(works, chosen: '2F').averageMs, 25000);
       // Elegida en otro periodo y sin trabajos en este: vuelve a la más trabajada.
       expect(HorseTrendSummary(works, chosen: '6F').distance, '5F');
+    });
+
+    test('si ninguno cuenta, la lista los trae y no hay mejor ni promedio', () {
+      final summary = HorseTrendSummary([
+        work([10.23, 8.29, 18.27, 14.69], distance: '03 Furlongs'),
+      ]);
+      expect(summary.last, hasLength(1));
+      expect([summary.best, summary.averageMs], [null, null]);
+      expect(summary.noneCounts, isTrue);
+      // El que no llegó a la raya tiene primeros: hay mejores tiempos que mostrar.
+      expect(
+        HorseTrendSummary([
+          work([13, 12, 12]),
+        ]).noneCounts,
+        isFalse,
+      );
     });
 
     test('a lo sumo 10 trabajos; con un solo día no hay «entre trabajos»', () {

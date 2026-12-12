@@ -3501,8 +3501,56 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String trendsNoneCounts(String distance) {
-    return 'Ningún trabajo de $distance cuenta en este periodo: no llegó a la raya o alguno de sus lapsos no es creíble.';
+  String get trendsLegendLow => 'Menos de 9 segundos';
+
+  @override
+  String get trendsTagIgnored => 'No cuenta';
+
+  @override
+  String get trendsTagShort => 'No llegó a la raya';
+
+  @override
+  String trendsNotice(String distance) {
+    return 'Este caballo todavía no tiene mejor tiempo en $distance';
+  }
+
+  @override
+  String trendsNoticeOne(String day, String reason) {
+    return 'Su trabajo del $day no cuenta. $reason';
+  }
+
+  @override
+  String trendsNoticeOneShort(String day, String reason) {
+    return 'Su trabajo del $day no llegó a la raya. $reason';
+  }
+
+  @override
+  String trendsNoticeMany(int count, String distance) {
+    return 'Ninguno de sus $count trabajos de $distance en este periodo sirve para el mejor tiempo. Abajo dice por qué, en cada uno.';
+  }
+
+  @override
+  String trendsReasonLap(int lap, String time) {
+    return 'El lapso $lap duró $time segundos (mínimo 9).';
+  }
+
+  @override
+  String trendsReasonLaps(int count) {
+    return '$count lapsos de menos de 9 segundos.';
+  }
+
+  @override
+  String get trendsReasonUnmeasured => 'Falta un lapso, o no coinciden con la distancia.';
+
+  @override
+  String trendsReasonShort(int laps, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      laps,
+      locale: localeName,
+      other: 'Tiene $laps de los $total lapsos hasta la raya.',
+      one: 'Tiene 1 de los $total lapsos hasta la raya.',
+    );
+    return '$_temp0';
   }
 
   @override
