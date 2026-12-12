@@ -402,6 +402,15 @@ void main() {
     },
   );
 
+  test('el agendado de otro que acabo de cronometrar: el archivo espera a que suban los lapsos (12-Dic)', () async {
+    await workouts.applyServer('u1', workoutView(createdBy: 'u9', isCalendar: 1, laps: const []));
+    await workouts.execute('u1', 'w1', date: '2026-12-12T07:02:00', lapTotalsMs: const [12300]);
+    await addVideo();
+    expect((await engine.flush('u1')).sent, 0);
+    expect(api.requests, isEmpty, reason: 'el servidor lo rechazaría: todavía es de quien lo agendó');
+    expect(await rows(), hasLength(1));
+  });
+
   test(
     'la galería: quitar lo que espera lo olvida sin red; quitar lo de la nube espera y llama al API con su clave',
     () async {

@@ -2949,6 +2949,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scheduledRun => 'Abrir en el cronómetro';
 
   @override
+  String get scheduledRunTitle => '¿Lo cronometras tú?';
+
+  @override
+  String scheduledRunBy(String name) {
+    return 'Lo agendó $name.';
+  }
+
+  @override
+  String get scheduledRunYours => 'El trabajo quedará a tu nombre.';
+
+  @override
+  String get scheduledRunConfirm => 'Sí, cronometrar';
+
+  @override
   String get scheduledDeleteTitle => '¿Borrar el agendado?';
 
   @override

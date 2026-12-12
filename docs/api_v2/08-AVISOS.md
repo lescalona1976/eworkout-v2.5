@@ -76,6 +76,10 @@ Al avisar de un trabajo (4.2, `WorkoutNotices`), el API 2.0 genera **un** `notif
 
 Antes, cada fila tenía su propio id, generado por MySQL. Los avisos del API 1 no lo traen y la app simplemente no marca nada.
 
+**El número del ícono (12-Dic):** `badge` lleva los avisos sin leer de cada usuario, los mismos de `/notifications/unread-count`, contando
+el que se manda. Va un envío de FCM por cada número distinto. Solo para la 2.5 (FID): a la 2.3.1 le sigue llegando el 1 del API 1.
+La app lo corrige al abrir, al leer y al salir de la cuenta. Desde hoy el aviso de un trabajo necesita la migración 005 (`archivedAt`).
+
 ## 5. Equivalencia con el API 1
 
 Las 5 rutas del API 1 están en `user.routes.js` y `user.controller.js` del droplet.

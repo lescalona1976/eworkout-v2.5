@@ -5,8 +5,8 @@ import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/features/calendar/reminders/reminder_plan.dart';
 import 'package:eworkout/features/calendar/reminders/reminders_controller.dart';
-import 'package:eworkout/features/chronometer/chronometer_screen.dart';
 import 'package:eworkout/features/chronometer/widgets/chrono_scheduled.dart';
+import 'package:eworkout/features/notifications/app_icon_badge.dart';
 import 'package:eworkout/features/notifications/push_service.dart';
 import 'package:eworkout/features/workouts/screens/workouts_screen.dart';
 import 'package:eworkout/l10n/app_localizations_es.dart';
@@ -33,6 +33,7 @@ void main() {
     PushPermission permission = PushPermission.granted,
     Map<String, Object> preferences = const {},
     void Function(TestPhone phone)? prepare,
+    AppIconBadge? badge,
   }) async {
     final today = DateUtils.dateOnly(DateTime.now());
     final user = authResultJson()['user']!;
@@ -52,7 +53,11 @@ void main() {
       ),
     ]);
     prepare?.call(phone);
-    await phone.pump(tester, preferenceValues: {'ew2_onboarding': false, ...preferences});
+    await phone.pump(
+      tester,
+      preferenceValues: {'ew2_onboarding': false, ...preferences},
+      extraOverrides: [if (badge != null) appIconBadgeProvider.overrideWithValue(badge)],
+    );
     await tester.pump(AppDuration.splashMinimum);
     await tester.pumpAndSettle();
     return phone;
@@ -124,17 +129,14 @@ void main() {
     expect(find.text(l10n.reminderOpen), findsOneWidget);
   });
 
-  testWidgets('tocar «Workout Scheduled» abre el cronómetro con el agendado', (tester) async {
+  testWidgets('tocar «Workout Scheduled» abre el Calendario: lo agendó otro (Luis, 12-Dic)', (tester) async {
     final phone = await open(tester);
     await settle(tester);
-    // Primero a otra pestaña: el toque debe traer de vuelta al cronómetro.
-    container(tester).read(routerProvider).go(AppRoutes.calendar);
-    await tester.pumpAndSettle();
     phone.push.openedMessages.add(message(PushType.scheduled, 'w3'));
     await tester.pump();
     await settle(tester);
-    expect(find.byType(ChronometerHomeScreen), findsOneWidget);
-    expect(find.byType(ChronoScheduledBand), findsOneWidget);
+    expect(location(tester), startsWith(AppRoutes.calendar));
+    expect(find.byType(ChronoScheduledBand), findsNothing);
   });
 
   testWidgets('tocar «Workout Completed» abre ese trabajo en el carrusel', (tester) async {
@@ -227,4 +229,34 @@ void main() {
     await settle(tester);
     expect(phone.api.calls('GET /notifications/unread-count').length, greaterThan(counts));
   });
+
+  testWidgets('el número del ícono es el de avisos sin leer: cero si no hay, y sin respuesta no se toca', (tester) async {
+    final badge = _FakeBadge();
+    final phone = await open(
+      tester,
+      badge: badge,
+      prepare: (phone) => phone.api.on('GET /notifications/unread-count', [
+        FakeReply(200, {'unread': 0}),
+        FakeReply(200, {'unread': 2}),
+        FakeReply.error(500, 'INTERNAL_ERROR'),
+      ]),
+    );
+    await settle(tester);
+    expect(badge.values, [0], reason: 'el «1» pegado del iPhone de Luis, 12-Dic');
+    phone.push.foregroundMessages.add(message(PushType.executed, 'w5'));
+    await tester.pump();
+    await settle(tester);
+    expect(badge.values.last, 2);
+    phone.push.foregroundMessages.add(message(PushType.executed, 'w5'));
+    await tester.pump();
+    await settle(tester);
+    expect(badge.values.last, 2);
+  });
+}
+
+class _FakeBadge extends AppIconBadge {
+  final values = <int>[];
+
+  @override
+  Future<void> set(int count) async => values.add(count);
 }

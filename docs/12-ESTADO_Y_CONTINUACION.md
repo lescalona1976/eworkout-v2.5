@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 11-Dic-2026, 21:55 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 12-Dic-2026, 11:50 (Costa Rica).
 
 ## Cierre del 11-Dic y para mañana (12-Dic)
 
@@ -14,6 +14,8 @@
   - la app está hecha (d2abd52, 364/364);
   - Luis la probó en el iPhone con dos push reales (74f722e).
 - **La regla del agendador** («solo quien agenda cronometra»; los demás ven el en vivo) quedó registrada abajo, en «Preguntas abiertas», para la fase 7.
+
+**12-Dic, 10:13:** Luis probó en el A34 la bandeja, los push y el clima: bien; y el canal viejo de avisos está borrado. El punto 1 queda cerrado. **El 360 de la fase 7 está escrito** (`sesiones/360_EN_VIVO_20261212.md`) con las 7 respuestas de Luis (doc 01, 12-Dic) y su maqueta (`sesiones/maqueta_en_vivo_entrega1_20261212.html`). **Maqueta aprobada** a las 11:38: el botón «EN VIVO» junto al clima, de 28 de alto. **Hechos a las 11:50, sin commit:** la regla del agendador (API 219/219; arregla el `FORBIDDEN` del Trainer), los recordatorios para toda la gente del caballo y el número del ícono como avisos sin leer (app 372/372). **Falta:** la prueba de Luis en los teléfonos, recompilando por el paquete nuevo. **Sigue:** el API del en vivo, con `api_v2/09-EN_VIVO.md`. Bitácora: `sesiones/TRABAJO_20261212.md`.
 
 **Para mañana, en orden:**
 1. **Pruebas de Luis en el A34:**

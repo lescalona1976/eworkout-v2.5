@@ -5114,6 +5114,30 @@ abstract class AppLocalizations {
   /// **'Abrir en el cronómetro'**
   String get scheduledRun;
 
+  /// No description provided for @scheduledRunTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Lo cronometras tú?'**
+  String get scheduledRunTitle;
+
+  /// No description provided for @scheduledRunBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo agendó {name}.'**
+  String scheduledRunBy(String name);
+
+  /// No description provided for @scheduledRunYours.
+  ///
+  /// In es, this message translates to:
+  /// **'El trabajo quedará a tu nombre.'**
+  String get scheduledRunYours;
+
+  /// No description provided for @scheduledRunConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Sí, cronometrar'**
+  String get scheduledRunConfirm;
+
   /// No description provided for @scheduledDeleteTitle.
   ///
   /// In es, this message translates to:

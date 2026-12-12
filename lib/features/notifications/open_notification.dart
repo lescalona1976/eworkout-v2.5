@@ -15,7 +15,8 @@ import 'notifications_providers.dart';
 import 'push_service.dart';
 
 // Abrir el aviso de un trabajo: el toque del push, su «Abrir» con la app abierta y la bandeja (tramo 3c) abren lo mismo, desde
-// aquí (360 de la app, «Aguas abajo»). Antes vivía en `PushHost._open` (tramo 3b). La regla del agendador (fase 7) se cambia aquí.
+// aquí (360 de la app, «Aguas abajo»). Con la regla del agendador (Luis, 12-Dic): el cronómetro se abre solo a quien agendó; a los
+// demás, el Calendario en su día, donde se confirma antes de cronometrarlo.
 
 // Lo que se espera a la sincronización antes de abrir: sin red, se abre lo que el teléfono ya tiene.
 const noticeSyncWait = Duration(seconds: 6);
@@ -31,7 +32,7 @@ Future<void> markNoticeRead(WidgetRef ref, String idNotification) async {
   ref.invalidate(unreadNotificationsProvider);
 }
 
-/// Sincroniza (con tope) y abre: el agendado pendiente en el cronómetro, el trabajo hecho en el carrusel; si no, el caballo o el
+/// Sincroniza (con tope) y abre: mi agendado pendiente en el cronómetro, el trabajo hecho en el carrusel; si no, el caballo o el
 /// Calendario en su día. [stillHere] dice si se puede navegar todavía (la pantalla sigue y hay sesión).
 Future<void> openWorkoutNotice(
   WidgetRef ref,
@@ -54,8 +55,8 @@ Future<void> openWorkoutNotice(
   final item = items.where((item) => item.id == message.workoutId).firstOrNull;
   if (item != null && message.type == PushType.scheduled) {
     final entry = CalendarEntry.group(items).where((entry) => entry.items.contains(item)).firstOrNull;
-    // Pendiente y lo puedo cronometrar: el cronómetro con el agendado (como el recordatorio).
-    if (entry != null && entry.canRun) {
+    // Pendiente y lo agendé yo: el cronómetro con el agendado (como el recordatorio).
+    if (entry != null && entry.runsDirectly) {
       ref.read(chronoRequestProvider.notifier).send(ChronoRequest(scheduled: entry));
       router.go(AppRoutes.home);
       return;
@@ -67,7 +68,7 @@ Future<void> openWorkoutNotice(
     unawaited(router.push(AppRoutes.workoutsOf(idHorse: item.workout.idHorse, id: item.id)));
     return;
   }
-  // Un agendado que no puedo cronometrar, borrado o que todavía no bajó: el Calendario en su día, o el caballo.
+  // Un agendado de otro, borrado o que todavía no bajó: el Calendario en su día, o el caballo.
   if (message.type == PushType.executed && message.idHorse.isNotEmpty) {
     router.go(AppRoutes.horseDetail(message.idHorse));
     return;

@@ -27,6 +27,8 @@ Future<bool> showAppConfirmSheet({
   required String title,
   String? message,
   required IconData icon,
+  // Un ícono propio (los de Karelis) en lugar de [icon].
+  Widget? leading,
   required String confirmLabel,
   required IconData confirmIcon,
   required String cancelLabel,
@@ -37,7 +39,7 @@ Future<bool> showAppConfirmSheet({
     builder: (context) => AppSheetBody(
       title: title,
       message: message,
-      leading: AppSheetIcon(icon, destructive: destructive),
+      leading: leading ?? AppSheetIcon(icon, destructive: destructive),
       footer: AppSheetActions(
         cancelLabel: cancelLabel,
         onCancel: () => Navigator.of(context).pop(false),

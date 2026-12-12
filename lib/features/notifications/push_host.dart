@@ -13,6 +13,7 @@ import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../chronometer/chrono_request.dart';
 import '../chronometer/chronometer_controller.dart';
+import 'app_icon_badge.dart';
 import 'notifications_providers.dart';
 import 'open_notification.dart';
 import 'push_service.dart';
@@ -97,10 +98,17 @@ class _PushHostState extends ConsumerState<PushHost> {
     ref.listen<bool>(sessionProvider.select((session) => session.isSignedIn), (_, signedIn) {
       if (!signedIn) {
         _ready = false;
-        // El toque de otra cuenta no se abre en esta.
+        // El toque de otra cuenta no se abre en esta, ni queda su número en el ícono.
         _pendingOpen = null;
+        unawaited(ref.read(appIconBadgeProvider).set(0));
       }
       _later();
+    });
+    // El número del ícono, el mismo de Más. Sin respuesta (null, sin red) no se toca: mejor el último que uno falso.
+    ref.listen<AsyncValue<int?>>(unreadNotificationsProvider, (_, next) {
+      final unread = next.value;
+      if (next.isLoading || unread == null) return;
+      unawaited(ref.read(appIconBadgeProvider).set(unread));
     });
     ref.listen<int>(pushRecheckProvider, (_, _) {
       _ready = false;

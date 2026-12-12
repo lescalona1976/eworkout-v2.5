@@ -101,6 +101,11 @@ class CalendarEntry {
   // Los que puedo cronometrar (para ejecutar) y borrar.
   List<WorkoutItem> get trainable => [for (final item in items) if (item.level?.canTrain ?? item.horseless) item];
   bool get canRun => scheduled && trainable.isNotEmpty;
+  // La regla del agendador (Luis, 12-Dic): lo agendé yo, así que abre el cronómetro directo. Uno ajeno se confirma antes, y su
+  // aviso abre el Calendario.
+  bool get runsDirectly => canRun && trainable.every((item) => item.mine);
+  // Los caballos de los que me llega el recordatorio: todos a los que tengo acceso, también como Guest (Luis, 12-Dic).
+  List<WorkoutItem> get followed => [for (final item in items) if (item.level?.canSee ?? item.mine) item];
   bool get canDelete => items.any((item) => item.canDelete);
   // Un agendado de un día anterior que nunca se hizo (entrega 2, punto 2): en gris, solo se borra.
   bool missed(DateTime today) => scheduled && day != null && day!.isBefore(DateTime(today.year, today.month, today.day));
@@ -212,32 +217,13 @@ class WorkoutsActions {
     return ids;
   }
 
-  // El comentario del creador solo lo escribe el creador (el API responde 400 `CREATOR_COMMENT_ONLY`): si el agendado es de otro,
-  // mi comentario va como el mío (4.4), y nada se pierde.
+  // Si el agendado es de otro, pasa a ser mío con mi comentario, y el suyo se queda como suyo (04, 4.2c).
   Future<bool> _execute(
     String id, {
     required String date,
     required List<int> lapTotalsMs,
     required Map<String, Object?> fields,
-  }) async {
-    final row = await _repository.workoutRow(id);
-    final theirs = row != null && row.createdBy != _idUser;
-    final text = '${fields['comments'] ?? ''}'.trim();
-    final mine = theirs ? ({...fields}..remove('comments')..remove('isVisibleComments')) : fields;
-    if (!await _repository.execute(_idUser, id, date: date, lapTotalsMs: lapTotalsMs, fields: mine)) return false;
-    if (theirs && text.isNotEmpty) {
-      final user = _ref.read(sessionProvider).user;
-      await _repository.saveComment(
-        _idUser,
-        id,
-        text: text,
-        visible: fields['isVisibleComments'] == true,
-        firstName: user?.firstName ?? '',
-        lastName: user?.lastName ?? '',
-      );
-    }
-    return true;
-  }
+  }) => _repository.execute(_idUser, id, date: date, lapTotalsMs: lapTotalsMs, fields: fields, createdByName: _userName);
 
   String get _userName {
     final user = _ref.read(sessionProvider).user;

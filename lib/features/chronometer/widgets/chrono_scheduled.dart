@@ -85,6 +85,11 @@ class _ChronoTodayScheduledState extends ConsumerState<ChronoTodayScheduled> {
     if (_hint) unawaited(_store.setScheduledSwipeHintShown(_store.scheduledSwipeHintShown + 1));
   }
 
+  // Uno que agendó otro se confirma antes (la regla del agendador, 12-Dic).
+  Future<void> _pick(CalendarEntry entry) async {
+    if (await confirmRunScheduled(context, entry) && mounted) widget.onPick(entry);
+  }
+
   Future<bool> _delete(CalendarEntry entry) async {
     final deleted = await confirmDeleteScheduled(context, ref, entry.items);
     // Quien ya borró deslizando, ya aprendió el gesto: la pista no vuelve.
@@ -122,9 +127,9 @@ class _ChronoTodayScheduledState extends ConsumerState<ChronoTodayScheduled> {
                     id: entry.key,
                     label: l10n.delete,
                     confirm: () => _delete(entry),
-                    child: _TodayRow(entry: entry, onTap: () => widget.onPick(entry)),
+                    child: _TodayRow(entry: entry, onTap: () => _pick(entry)),
                   )
-                : _TodayRow(entry: entry, onTap: () => widget.onPick(entry)),
+                : _TodayRow(entry: entry, onTap: () => _pick(entry)),
         ],
       ),
     );

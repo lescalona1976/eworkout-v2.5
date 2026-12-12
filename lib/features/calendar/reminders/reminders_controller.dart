@@ -173,11 +173,11 @@ class RemindersController {
     _arm();
   }
 
-  // «Luna Tormenta, Bravo Real · 4 furlongs · 6:30 a. m.»: los caballos que cronometro, la distancia y la hora del lugar.
+  // «Luna Tormenta, Bravo Real · 4 furlongs · 6:30 a. m.»: los caballos a los que tengo acceso, la distancia y la hora del lugar.
   static String _describe(AppLocalizations l10n, String locale, CalendarEntry entry) {
     final first = entry.first;
     return [
-      scheduledHorseNames(l10n, entry.trainable),
+      scheduledHorseNames(l10n, entry.followed),
       if (workoutStart(first).isNotEmpty) l10n.workoutDistanceValue(workoutStart(first)),
       if (first.date != null) DateFormat.jm(locale).format(first.date!),
     ].join(' · ');

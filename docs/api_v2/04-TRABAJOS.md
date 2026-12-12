@@ -311,6 +311,20 @@ Sirve para corregir un trabajo mal asignado.
   - las bajas para sus teléfonos.
 - **La 2.3.1:** su pantalla nunca lo permitió («una vez asignado, solo lectura», `lote_08`). Un teléfono con la 2.3.1 de quien deja de verlo conserva su copia, porque la 2.3.1 no borra lo que baja. Si la edita, el API 1 le responde 403 (`checkWorkoutPermission` mira su acceso al caballo del trabajo) y cae en el bucle conocido `PUT 403 → POST` (`lote_11`, punto 1). Es un caso raro: se dice en las novedades.
 
+### 4.2c Cronometrar un agendado de otro (Luis, 12-Dic)
+
+La regla del agendador (doc 01; `sesiones/360_EN_VIVO_20261212.md`). No es un endpoint nuevo: es 4.2 con `isCalendar: 0` y `laps`.
+
+- **Quién:** cualquier Owner o Trainer del caballo. Antes, un Trainer recibía 403 en uno ajeno y el trabajo se quedaba en su teléfono.
+- **Qué cambia:** `createdBy` pasa a ser de quien lo cronometró, también cuando es el Owner. Así edita el trabajo y sube sus archivos.
+- **Los comentarios:**
+  - el de quien agendó pasa a su fila de `workoutcomment`, con su visibilidad;
+  - el de quien cronometra va en `comments`. Si no manda uno y ya había comentado el agendado, ese pasa al trabajo, y su fila se borra con su baja.
+- **Solo ejecutar:** sin lapsos, o sin `isCalendar: 0`, un Trainer sigue recibiendo 403 en uno ajeno. El Guest, 403; el bloqueado, `ACCESS_BLOCKED`.
+- **Si otro ya lo cronometró:** 409 `VERSION_CONFLICT` con la copia, nunca 403. El teléfono guarda sus lapsos en un trabajo nuevo.
+- **El reintento:** si se perdió la respuesta, el mismo cuerpo da 200 sin escribir ni avisar, también al ejecutar uno propio. Antes daba 409 y el teléfono creaba un segundo trabajo con los mismos lapsos.
+- **El aviso** de «ejecutado» llega a los demás, también a quien agendó.
+
 ### 4.3 `PUT /v2/workouts/:id/me`
 
 **Para qué:** mis marcas sobre el trabajo.
@@ -875,6 +889,11 @@ en el segundo.
 Primera corrida: 185/188. Los 3 fallos eran del script, que no contaba las bajas del trigger ni la marca del bloqueado; el API no cambió.
 
 Pruebas del API: 184/184.
+
+### La regla del agendador: `certify-workouts.mjs` (12-Dic-2026, 11:46)
+
+**219/219** contra la base de copia, con 23 casos nuevos: «4.2c» (22) y el número del ícono (08-AVISOS, § 4). Las huellas de los
+datos de otros usuarios, sin cambios. `npm run check`: 212/212.
 
 ### Lo que falta
 

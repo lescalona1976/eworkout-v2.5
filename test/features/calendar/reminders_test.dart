@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_menu_button.dart';
+import 'package:eworkout/features/calendar/calendar_screen.dart';
 import 'package:eworkout/features/calendar/reminders/reminder_plan.dart';
 import 'package:eworkout/features/calendar/reminders/reminder_scheduler.dart';
 import 'package:eworkout/features/calendar/reminders/reminders_controller.dart';
@@ -20,7 +21,8 @@ import '../../support/horses_fixtures.dart';
 import '../../support/workouts_fixtures.dart';
 
 // Los recordatorios del agendado (fase 6; 360_RECORDATORIOS_20261210 y su maqueta, aprobada el 10-Dic): 5 minutos antes y a la
-// hora para quien cronometra el caballo, conciliados con lo que tiene el sistema; la hoja previa una vez; tocar abre el cronómetro.
+// hora para toda la gente del caballo (Luis, 12-Dic), conciliados con lo que tiene el sistema; la hoja previa una vez; tocar abre el cronómetro a quien
+// agendó y el Calendario a los demás.
 void main() {
   final l10n = AppLocalizationsEs();
 
@@ -32,6 +34,7 @@ void main() {
     WidgetTester tester, {
     String accessType = 'Owner',
     bool asked = true,
+    String createdBy = 'user-1',
     void Function(TestPhone phone)? prepare,
   }) async {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -45,7 +48,13 @@ void main() {
         200,
         changesPage([
           horseChange(id: 'h1', name: 'Luna Tormenta', accessType: accessType),
-          workoutChange(id: 'w3', date: at(today.add(const Duration(days: 40)), 7), isCalendar: 1, laps: const []),
+          workoutChange(
+            id: 'w3',
+            date: at(today.add(const Duration(days: 40)), 7),
+            createdBy: createdBy,
+            isCalendar: 1,
+            laps: const [],
+          ),
           workoutChange(id: 'w4', date: at(today.subtract(const Duration(days: 1)), 7), isCalendar: 1, laps: const []),
         ]),
       ),
@@ -119,10 +128,42 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 10));
   });
 
-  testWidgets('el Guest no recibe recordatorios', (tester) async {
-    final phone = await open(tester, accessType: 'Guest');
+  testWidgets('el Guest también los recibe (Luis, 12-Dic); el bloqueado, no', (tester) async {
+    final phone = await open(tester, accessType: 'Guest', createdBy: 'u9');
+    await settle(tester);
+    expect(phone.reminders.scheduled, hasLength(2));
+    expect(phone.reminders.scheduled.values.first.body, contains('Luna Tormenta'));
+  });
+
+  testWidgets('sin acceso activo al caballo, ningún recordatorio', (tester) async {
+    final phone = await open(tester, accessType: 'Blocked', createdBy: 'u9');
     await settle(tester);
     expect(phone.reminders.scheduled, isEmpty);
+  });
+
+  testWidgets('tocar el aviso de uno que agendó otro abre el Calendario, no el cronómetro', (tester) async {
+    final phone = await open(tester, createdBy: 'u9');
+    await settle(tester);
+    phone.reminders.onTap!(phone.reminders.scheduled.values.first.payload);
+    await tester.pumpAndSettle();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pumpAndSettle();
+    expect(find.byType(CalendarScreen), findsOneWidget);
+    expect(find.byType(ChronoScheduledBand), findsNothing);
+
+    // Tocarlo en el Calendario pregunta; «Cancelar» no hace nada y «Sí, cronometrar» lo abre.
+    await tester.tap(find.textContaining('Luna Tormenta').last);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.scheduledRunTitle), findsOneWidget);
+    expect(find.textContaining(l10n.scheduledRunBy('Ana Rojas')), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(find.byType(CalendarScreen), findsOneWidget);
+    await tester.tap(find.textContaining('Luna Tormenta').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.scheduledRunConfirm));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChronoScheduledBand), findsOneWidget);
   });
 
   testWidgets('quien no agenda: la hoja sale una vez, con el cronómetro en reposo; «Permitir» pide el permiso', (
@@ -153,7 +194,7 @@ void main() {
     expect(phone.reminders.requests, 0);
   });
 
-  testWidgets('tocar el aviso abre el cronómetro con el agendado', (tester) async {
+  testWidgets('tocar el aviso del que agendé yo abre el cronómetro con el agendado', (tester) async {
     final phone = await open(tester);
     await settle(tester);
     await goCalendar(tester);

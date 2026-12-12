@@ -473,6 +473,8 @@ class FileUploadEngine {
         }
         // Un trabajo que todavía no sube: el archivo espera a que exista en la nube.
         if (workout.version == 0) continue;
+        // Un agendado recién cronometrado: hasta que suban sus lapsos, para el servidor es de quien lo agendó y rechazaría el archivo.
+        if (decodeDirty(workout.dirtyFields).contains(WorkoutsRepository.lapsField)) continue;
       }
       if (row.purpose == FilePurpose.horse) {
         final horse = await horses.horseRow(row.target);

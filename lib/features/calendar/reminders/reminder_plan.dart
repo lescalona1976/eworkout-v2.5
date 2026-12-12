@@ -1,7 +1,7 @@
 import '../../workouts/workouts_providers.dart';
 
-// Qué avisos debe tener el teléfono (fase 6, 360_RECORDATORIOS_20261210; Luis, 10-Dic): por cada agendado que puedo cronometrar y
-// cuya hora no pasó, uno 5 minutos antes y otro a la hora. Una sesión da 2 avisos, no 2 por caballo. Es una función pura: de los
+// Qué avisos debe tener el teléfono (fase 6, 360_RECORDATORIOS_20261210; Luis, 10-Dic): por cada agendado de un caballo
+// mío o compartido, también si solo lo miro (Luis, 12-Dic), y cuya hora no pasó, uno 5 minutos antes y otro a la hora. Una sesión da 2 avisos, no 2 por caballo. Es una función pura: de los
 // agendados y la hora salen los avisos; la conciliación los compara con los que el sistema tiene pendientes.
 
 enum ReminderKind { soon, now }
@@ -82,7 +82,7 @@ List<PlannedReminder> planReminders({
 }) {
   final upcoming = <(DateTime, CalendarEntry)>[
     for (final entry in entries)
-      if (entry.canRun)
+      if (entry.scheduled && entry.followed.isNotEmpty)
         if (entry.first.instant case final at? when at.isAfter(now)) (at.toUtc(), entry),
   ]..sort((a, b) => a.$1.compareTo(b.$1));
   return [

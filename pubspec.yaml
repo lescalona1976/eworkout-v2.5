@@ -82,6 +82,8 @@ dependencies:
   # El push del servidor (tramo 3b, 360_PUSH_20261211), con las versiones fijas de eAuction 2.0 (decisión 46).
   firebase_core: 5.1.0
   firebase_messaging: 17.0.1
+  # El número rojo del ícono en iOS, como la 2.3.1 (Luis, 12-Dic).
+  app_badge_plus: ^1.4.0
 
 dev_dependencies:
   flutter_test:

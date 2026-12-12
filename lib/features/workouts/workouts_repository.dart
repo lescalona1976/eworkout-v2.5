@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
@@ -317,22 +318,39 @@ class WorkoutsRepository {
   // agendado. La fecha es la real del arranque (Luis, 10-Dic, punto 1). En la cola, «laps» en los campos sucios hace que el PUT
   // los lleve aunque el trabajo ya esté en la nube; el API los acepta una sola vez y avisa a los demás. Si ya no está en el
   // teléfono, devuelve false y el cronómetro lo guarda como uno nuevo: nunca se pierden los lapsos.
+  // Si lo agendó otro (la regla del agendador, 04 § 4.2c; Luis, 12-Dic), pasa a ser mío, igual que en el servidor: su comentario se
+  // queda como suyo, y el que yo hubiera escrito antes va en el trabajo, salvo que traiga uno nuevo.
   Future<bool> execute(
     String idUser,
     String id, {
     required String date,
     required List<int> lapTotalsMs,
     Map<String, Object?> fields = const {},
+    String createdByName = '',
   }) async {
     final current = await workoutRow(id);
     if (current == null || executed(current)) return false;
     final now = _now;
-    final changes = {'utcOffset': _utcOffset(), ...fields, 'date': date, 'isCalendar': false};
+    final theirs = current.idHorse != null && current.createdBy != idUser;
+    final own = theirs ? await commentRow(idUser, id) : null;
+    final keepOwn = own != null && own.comments.trim().isNotEmpty && '${fields['comments'] ?? ''}'.trim().isEmpty;
+    final changes = {
+      'utcOffset': _utcOffset(),
+      ...fields,
+      if (keepOwn) ...{'comments': own.comments, 'isVisibleComments': own.isVisibleComments},
+      'date': date,
+      'isCalendar': false,
+    };
     await db.transaction(() async {
+      if (theirs) await _keepSchedulerComment(current, idUser);
       await (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(
         _apply(
           WorkoutTableCompanion(
             laps: Value(jsonEncode([for (final lap in lapsFromTotals(lapTotalsMs)) lap.toJson()])),
+            createdBy: theirs ? Value(idUser) : const Value.absent(),
+            createdByName: theirs ? Value(createdByName) : const Value.absent(),
+            comments: theirs ? const Value('') : const Value.absent(),
+            isVisibleComments: theirs ? const Value(false) : const Value.absent(),
             updatedBy: Value(idUser),
             localUpdatedAt: Value(now),
             dirtyFields: Value(
@@ -351,6 +369,30 @@ class WorkoutsRepository {
       await db.enqueue(entity: WorkoutEntity.workout, entityId: id, op: OutboxOp.upsert, idUser: idUser, now: now);
     });
     return true;
+  }
+
+  // El comentario de quien agendó pasa a su fila, y la mía se va con lo que tuviera en la cola. El servidor hace lo mismo: cuando
+  // baja la suya, con su id, reemplaza a esta.
+  Future<void> _keepSchedulerComment(WorkoutRow scheduled, String idUser) async {
+    await forgetComment(idUser, scheduled.id);
+    final waiting = await db.outboxFor(WorkoutEntity.comment, scheduled.id, idUser);
+    if (waiting != null) await db.removeOutbox(waiting.id);
+    final author = scheduled.createdBy;
+    if (author == null || scheduled.comments.trim().isEmpty) return;
+    final previous = await commentRow(author, scheduled.id);
+    await db
+        .into(db.workoutCommentTable)
+        .insertOnConflictUpdate(
+          WorkoutCommentTableCompanion.insert(
+            id: previous?.id ?? _newId(),
+            idWorkout: scheduled.id,
+            idUser: author,
+            comments: Value(scheduled.comments),
+            isVisibleComments: Value(scheduled.isVisibleComments),
+            firstName: Value(scheduled.createdByName),
+            syncState: const Value(RowSync.synced),
+          ),
+        );
   }
 
   // La marca de la cola para los lapsos de un agendado que se ejecutó (no es un campo editable: solo viaja una vez).
@@ -729,11 +771,15 @@ class WorkoutsRepository {
     final server = _map(view?['workout']);
     final local = await workoutRow(id);
     if (server == null || local == null) return;
-    final dirty = decodeDirty(local.dirtyFields);
+    var dirty = decodeDirty(local.dirtyFields);
     final serverLaps = view?['laps'];
     if (dirty.contains(lapsField) && serverLaps is List && serverLaps.isNotEmpty) {
-      await _splitExecuted(local, server, serverLaps);
-      return;
+      if (!_sameLaps(local, serverLaps)) {
+        await _splitExecuted(local, server, serverLaps);
+        return;
+      }
+      // Son los míos: subieron y se perdió la respuesta. Nada que separar; solo sube lo que haya cambiado después.
+      dirty = {...dirty}..remove(lapsField);
     }
     final mine = fieldsOf(local);
     final merged = _apply(_workoutCompanion(server, view?['laps']), {
@@ -743,11 +789,19 @@ class WorkoutsRepository {
     await (db.update(db.workoutTable)..where((row) => row.id.equals(id))).write(
       merged.copyWith(
         idHorse: dirty.contains('idHorse') ? Value(local.idHorse) : merged.idHorse,
-        dirtyFields: Value(local.dirtyFields),
+        dirtyFields: Value(encodeDirty(dirty)),
         syncState: const Value(RowSync.pending),
         localUpdatedAt: Value(local.localUpdatedAt),
       ),
     );
+  }
+
+  // Los mismos acumulados, en centésimas, que es como viajan.
+  static bool _sameLaps(WorkoutRow local, List<Object?> serverLaps) {
+    int hundredths(num ms) => (ms / 10).round();
+    final mine = [for (final lap in decodeLaps(local.laps)) hundredths(lap.totalMs)];
+    final theirs = [for (final lap in serverLaps) hundredths((_map(lap)?['totalMs'] as num?) ?? -1)];
+    return listEquals(mine, theirs);
   }
 
   Future<void> _splitExecuted(WorkoutRow local, Map<String, dynamic> server, List<Object?> serverLaps) async {

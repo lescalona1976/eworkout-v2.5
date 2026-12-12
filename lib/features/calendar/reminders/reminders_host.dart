@@ -22,7 +22,8 @@ import 'reminder_scheduler.dart';
 import 'reminders_controller.dart';
 
 // El anfitrión de los recordatorios (fase 6; maqueta de los recordatorios, 10-Dic), sobre toda la app como `PushHost` de eAuction:
-// - abre el aviso tocado: el agendado en el cronómetro, o el Calendario en su día si ya se hizo o se borró (cuadro 4);
+// - abre el aviso tocado: a quien agendó, el cronómetro; a los demás, el Calendario en su día (Luis, 12-Dic); si ya se hizo, el
+//   trabajo en el carrusel, y si se borró, el Calendario;
 // - con la app abierta, el aviso corto con «Abrir»; con el cronómetro corriendo, arriba (cuadro 5);
 // - la hoja del permiso, una sola para los recordatorios y el push (tramo 3b, decisión 2 del 11-Dic, como eAuction): una vez por
 //   teléfono, en el primer momento tranquilo después de entrar (el cronómetro en reposo, el Calendario o Caballos).
@@ -109,12 +110,18 @@ class _RemindersHostState extends ConsumerState<RemindersHost> {
     }
     if (!mounted) return;
     final entry = CalendarEntry.group(items).where((entry) => entry.key == key).firstOrNull;
-    if (entry != null && entry.canRun) {
+    if (entry != null && entry.runsDirectly) {
       ref.read(chronoRequestProvider.notifier).send(ChronoRequest(scheduled: entry));
       _router.go(AppRoutes.home);
       return;
     }
-    // Ya se hizo o se borró: el Calendario, en su día si se sabe.
+    final done = entry != null && !entry.scheduled ? entry.first : null;
+    if (done != null) {
+      // Sin esperar: el futuro de `push` termina al volver.
+      unawaited(_router.push(AppRoutes.workoutsOf(idHorse: done.workout.idHorse, id: done.id)));
+      return;
+    }
+    // Lo agendó otro, o se borró: el Calendario, en su día si se sabe.
     _router.go(AppRoutes.calendarDay(entry?.day));
   }
 

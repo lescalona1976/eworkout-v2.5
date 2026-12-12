@@ -29,11 +29,43 @@ CalendarEntry scheduledEntryOf(WidgetRef ref, WorkoutItem item) {
 
 // Abrir en el cronómetro: con sus caballos (los que puedo cronometrar), distancia y comentario. Desde la ficha llega el de un
 // caballo: se abre su sesión completa.
-void runScheduled(BuildContext context, WidgetRef ref, CalendarEntry entry) => openChronometer(
-  context,
-  ref,
-  ChronoRequest(scheduled: entry.items.length == 1 ? scheduledEntryOf(ref, entry.first) : entry),
-);
+Future<void> runScheduled(BuildContext context, WidgetRef ref, CalendarEntry entry) async {
+  final whole = entry.items.length == 1 ? scheduledEntryOf(ref, entry.first) : entry;
+  if (!await confirmRunScheduled(context, whole) || !context.mounted) return;
+  openChronometer(context, ref, ChronoRequest(scheduled: whole));
+}
+
+// La regla del agendador (Luis, 12-Dic; maqueta del en vivo, cuadro 3): si lo agendó otro, se pregunta antes de cronometrarlo. Si lo
+// agendé yo, no.
+Future<bool> confirmRunScheduled(BuildContext context, CalendarEntry entry) async {
+  if (entry.runsDirectly) return true;
+  final l10n = AppLocalizations.of(context);
+  final first = entry.first;
+  final names = {
+    for (final item in entry.trainable)
+      if (!item.mine && item.workout.createdByName.isNotEmpty) item.workout.createdByName,
+  };
+  final start = workoutStart(first);
+  final details = [
+    scheduledHorseNames(l10n, entry.trainable),
+    if (start.isNotEmpty) l10n.workoutDistanceValue(start),
+    workoutWhen(context, first.date, utcOffset: first.workout.utcOffset),
+  ].join(' · ');
+  return showAppConfirmSheet(
+    context: context,
+    title: l10n.scheduledRunTitle,
+    message: [
+      if (names.isNotEmpty) l10n.scheduledRunBy(names.join(', ')),
+      '$details.',
+      l10n.scheduledRunYours,
+    ].join('\n'),
+    icon: Icons.timer_outlined,
+    leading: const AppKarelisIcon(AppNavIcons.chronometer, size: AppSize.iconTile),
+    confirmLabel: l10n.scheduledRunConfirm,
+    confirmIcon: Icons.check_rounded,
+    cancelLabel: l10n.cancel,
+  );
+}
 
 // Borrar (maqueta, entrega 1, cuadro 6): Borrar en rojo y Cancelar con contorno. Se borra para todos los que lo ven; sin red,
 // se esconde ya y se borra al volver la señal. Devuelve true si se borró.

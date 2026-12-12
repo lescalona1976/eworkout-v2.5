@@ -2955,6 +2955,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduledRun => 'Open in the chronometer';
 
   @override
+  String get scheduledRunTitle => 'Will you time it?';
+
+  @override
+  String scheduledRunBy(String name) {
+    return 'Scheduled by $name.';
+  }
+
+  @override
+  String get scheduledRunYours => 'The workout will be under your name.';
+
+  @override
+  String get scheduledRunConfirm => 'Yes, time it';
+
+  @override
   String get scheduledDeleteTitle => 'Delete the scheduled workout?';
 
   @override

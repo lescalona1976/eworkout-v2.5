@@ -606,6 +606,76 @@ void main() {
       expect(decodeDirty(after.dirtyFields), isEmpty);
     });
 
+    // La regla del agendador (04, 4.2c; Luis, 12-Dic): lo agendó u9 con su comentario y lo cronometro yo.
+    Map<String, Object?> theirs({String comments = 'Suave'}) => {
+      'kind': 'workout',
+      'id': 'w3',
+      'at': '2026-12-08T15:00:00.000Z',
+      ...workoutView(id: 'w3', createdBy: 'u9', comments: comments, isCalendar: 1, laps: const []),
+    };
+    Future<Map<String, (String, bool)>> comments() async => {
+      for (final row in await db.select(db.workoutCommentTable).get()) row.idUser: (row.comments, row.isVisibleComments),
+    };
+
+    test('ejecutar el de otro: pasa a ser mío con mi comentario, y el suyo se queda como suyo', () async {
+      await seed([theirs()], access: 'Trainer');
+      final done = await workouts.execute(
+        'u1',
+        'w3',
+        date: '2026-12-09T07:02:00',
+        lapTotalsMs: const [12300],
+        fields: const {'comments': 'Lo hice yo', 'isVisibleComments': true},
+        createdByName: 'Ana Rojas',
+      );
+      expect(done, isTrue);
+      final row = (await workouts.workoutRow('w3'))!;
+      expect((row.createdBy, row.createdByName, row.comments), ('u1', 'Ana Rojas', 'Lo hice yo'));
+      expect((await comments()).keys, ['u9']);
+      expect((await comments())['u9']!.$1, 'Suave');
+      api.on('PUT /workouts/w3', [FakeReply(200, workoutView(id: 'w3', comments: 'Lo hice yo', version: 4))]);
+      await engine.push('u1');
+      final sent = body('PUT /workouts/w3');
+      expect((sent['comments'], sent['isCalendar']), ('Lo hice yo', 0));
+      expect(sent['laps'], [12.3]);
+      // Nada va por el comentario aparte: el creador ya soy yo.
+      expect(api.calls('PUT /workouts/w3/comments/me'), isEmpty);
+      expect(await outbox(), isEmpty);
+    });
+
+    test('ejecutar el de otro sin comentario: no manda ninguno', () async {
+      await seed([theirs()], access: 'Trainer');
+      await workouts.execute('u1', 'w3', date: '2026-12-09T07:02:00', lapTotalsMs: const [12300]);
+      expect((await workouts.workoutRow('w3'))!.comments, '');
+      api.on('PUT /workouts/w3', [FakeReply(200, workoutView(id: 'w3', version: 4))]);
+      await engine.push('u1');
+      expect(body('PUT /workouts/w3').containsKey('comments'), isFalse);
+    });
+
+    test('ejecutar el de otro con un comentario mío sin subir: va en el trabajo y sale de la cola', () async {
+      await seed([theirs(comments: '')], access: 'Trainer');
+      await workouts.saveComment('u1', 'w3', text: 'Lo veo bien', visible: true);
+      await workouts.execute('u1', 'w3', date: '2026-12-09T07:02:00', lapTotalsMs: const [12300]);
+      expect(await comments(), isEmpty);
+      expect((await outbox()).single.entity, WorkoutEntity.workout);
+      api.on('PUT /workouts/w3', [FakeReply(200, workoutView(id: 'w3', comments: 'Lo veo bien', version: 4))]);
+      await engine.push('u1');
+      expect(body('PUT /workouts/w3')['comments'], 'Lo veo bien');
+    });
+
+    test('se perdió la respuesta: el 409 trae mis mismos lapsos y no se crea otro trabajo', () async {
+      await seed([theirs()], access: 'Trainer');
+      await workouts.execute('u1', 'w3', date: '2026-12-09T07:02:00', lapTotalsMs: const [12300, 24400]);
+      api.on('PUT /workouts/w3', [
+        FakeReply.error(409, 'VERSION_CONFLICT', details: workoutView(id: 'w3', date: '2026-12-09T07:02:00', version: 4)),
+        FakeReply(200, workoutView(id: 'w3', date: '2026-12-09T07:02:00', version: 5)),
+      ]);
+      await engine.push('u1');
+      await engine.push('u1');
+      expect(await db.select(db.workoutTable).get(), hasLength(1));
+      expect(api.calls('PUT /workouts/w3').last.data as Map, isNot(contains('laps')));
+      expect(await outbox(), isEmpty);
+    });
+
     test('ejecutar uno que ya no está, o que ya se hizo, no escribe nada', () async {
       expect(await workouts.execute('u1', 'nada', date: '2026-12-09T07:00:00', lapTotalsMs: const [1000]), isFalse);
       await seed([workoutChange(id: 'w1')]);
