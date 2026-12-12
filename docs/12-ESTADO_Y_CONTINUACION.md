@@ -15,6 +15,8 @@
 
 **Falta:** la prueba de Luis (compilar, el FID en `echronometer_test`, un solo canal en Android). La llegada real, al desplegar el API 2.0. Después, el tramo 3c (la bandeja) y la fase 7. Bitácora: `sesiones/TRABAJO_20261211.md`.
 
+**11-Dic, 20:55:** API de la bandeja certificado (API e8aed8b; contrato en `api_v2/08-AVISOS.md`). Sigue la pantalla de la bandeja en la app. Al desplegar, con el sí de Luis: migraciones 005 y 005b.
+
 **11-Dic, 20:32:** push real probado por Luis en los dos teléfonos (abierta, segundo plano y cerrada; foto, sonido y toque). Clima de la ubicación hecho (d71b630), falta su prueba en el A34. Sigue la bandeja 3c, aprobada.
 
 **11-Dic, tarde:** `sesiones/360_UBICACION_CLIMA_20261211.md` (los cortes de la ubicación del clima en el A34) y `sesiones/360_BANDEJA_20261211.md` con `maqueta_bandeja_20261211.html` (tramo 3c, 4 abiertos).
