@@ -477,4 +477,65 @@ void main() {
     }
     expect(find.text(l10n.liveStarted(1)), findsNothing);
   });
+
+  // Luis, 12-Dic: terminó con 5 lapsos y el visor se quedó en 4, porque guardó con el envío anterior en camino.
+  testWidgets('guardar con un envío en camino: el último lapso sale antes del cierre', (tester) async {
+    final phone = await open(tester);
+    await pickHorse(tester);
+    await tapLive(tester);
+    onPut = () =>
+        const FakeReply(200, {'notified': 0, 'audience': 1, 'viewers': 1}, delay: Duration(milliseconds: 1500));
+    await run(tester);
+    await swipe(tester, 400);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      await settle(tester, 2);
+    }
+    expect(puts(phone).last['laps'], hasLength(5));
+    expect(puts(phone).last['phase'], 'stopped');
+    final calls = phone.api.matching(r'^(PUT|POST) /live/');
+    expect(calls.last.path, endsWith('/end'), reason: 'el cierre va después de la última foto');
+    expect(ends(phone).single['reason'], 'saved');
+    expect(stored(phone), isNull);
+    await finishToasts(tester);
+  });
+
+  testWidgets('guardar sin red: la última foto queda en el teléfono con su cierre y salen juntas', (tester) async {
+    final phone = await open(tester);
+    await pickHorse(tester);
+    await tapLive(tester);
+    onPut = () => null;
+    onEnd = () => null;
+    await run(tester);
+    await swipe(tester, 400);
+    await settle(tester, 20);
+    final waiting = (stored(phone)!['ends']! as List).single as Map;
+    expect((waiting['last'] as Map)['laps'], hasLength(5));
+    final before = ends(phone).length;
+
+    onPut = () => sent;
+    onEnd = () => const FakeReply(200, {'ended': true});
+    await tester.pump(LiveBroadcast.endRetry);
+    await settle(tester, 6);
+    expect(puts(phone).last['laps'], hasLength(5));
+    expect(ends(phone).length, before + 1);
+    expect(stored(phone), isNull);
+    await finishToasts(tester);
+  });
+
+  testWidgets('si nunca salió, guardar no crea una transmisión a destiempo', (tester) async {
+    final phone = await open(tester);
+    await pickHorse(tester);
+    onPut = () => null;
+    await tapLive(tester);
+    await run(tester);
+    await swipe(tester, 400);
+    final before = puts(phone).length;
+    onPut = () => sent;
+    await settle(tester, 10);
+    await tester.pump(LiveBroadcast.endRetry);
+    await settle(tester, 4);
+    expect(puts(phone), hasLength(before));
+    await finishToasts(tester);
+  });
 }

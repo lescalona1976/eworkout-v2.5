@@ -63,11 +63,14 @@ final class LiveLost extends LiveEvent {
 }
 
 class _Ending {
-  const _Ending(this.id, this.reason, this.workouts);
+  const _Ending(this.id, this.reason, this.workouts, {this.last});
 
   final String id;
   final LiveEnd reason;
   final List<({String idHorse, String idWorkout})> workouts;
+  // La última foto, si al cerrar todavía no había llegado: sale antes que el cierre. Sin ella, quien mira se queda sin el último lapso
+  // (Luis, 12-Dic).
+  final Map<String, Object?>? last;
 
   Map<String, Object?> get body => {
     'reason': reason.name,
@@ -77,7 +80,7 @@ class _Ending {
       ],
   };
 
-  Map<String, Object?> toJson() => {'id': id, ...body};
+  Map<String, Object?> toJson() => {'id': id, ...body, 'last': ?last};
 
   static _Ending? tryParse(Object? json) {
     if (json is! Map) return null;
@@ -86,7 +89,7 @@ class _Ending {
     return _Ending('${json['id']}', reason, [
       for (final item in json['workouts'] as List? ?? const [])
         if (item is Map) (idHorse: '${item['idHorse']}', idWorkout: '${item['idWorkout']}'),
-    ]);
+    ], last: (json['last'] as Map?)?.cast<String, Object?>());
   }
 }
 
@@ -120,6 +123,8 @@ class LiveBroadcast extends Notifier<LiveBroadcastState> {
   bool _announced = false;
   bool _toldOffline = false;
   bool _dirty = false;
+  // Lo último que cambió ya llegó al servidor.
+  bool _delivered = false;
   bool _sending = false;
   bool _uploading = false;
   bool _closing = false;
@@ -290,8 +295,13 @@ class LiveBroadcast extends Notifier<LiveBroadcastState> {
   void discard() => _finish(LiveEnd.discarded, const []);
 
   void _finish(LiveEnd reason, List<({String idHorse, String idWorkout})> workouts) {
-    final ids = [..._used, if (_current != null && _seq > 0) _current!];
-    _endings.addAll([for (final id in ids) _Ending(id, reason, workouts)]);
+    final id = _current;
+    // Descartado no hace falta: se borra.
+    final last = reason == LiveEnd.saved ? _lastFrame() : null;
+    _endings.addAll([
+      for (final used in _used) _Ending(used, reason, workouts),
+      if (id != null && _seq > 0) _Ending(id, reason, workouts, last: last),
+    ]);
     _current = null;
     _used = [];
     _files = {};
@@ -306,10 +316,18 @@ class LiveBroadcast extends Notifier<LiveBroadcastState> {
   // La deja cerrada con lo suyo, por si después se guarda el trabajo.
   void _shelve() {
     final id = _current;
+    final last = _lastFrame();
     _current = null;
     if (id == null || _seq == 0) return;
     _used = [..._used, id];
-    _endings.add(_Ending(id, LiveEnd.stopped, const []));
+    _endings.add(_Ending(id, LiveEnd.stopped, const [], last: last));
+  }
+
+  // La foto de ahora, si lo último no ha llegado. Nada si la transmisión no llegó a existir: no se crea a destiempo.
+  Map<String, Object?>? _lastFrame() {
+    if (!state.on || !_announced || _delivered || _current == null) return null;
+    final frame = _source?.call();
+    return frame == null || frame.horses.isEmpty ? null : frame.toJson(++_seq);
   }
 
   void _off() {
@@ -331,6 +349,7 @@ class LiveBroadcast extends Notifier<LiveBroadcastState> {
   void poke() {
     if (!state.on) return;
     _dirty = true;
+    _delivered = false;
     scheduleMicrotask(() => unawaited(_pump()));
   }
 
@@ -365,6 +384,7 @@ class LiveBroadcast extends Notifier<LiveBroadcastState> {
       final sent = await request.timeout(patience);
       if (!ref.mounted || _current != id || !state.on) return true;
       _retry?.cancel();
+      _delivered = !_dirty;
       state = LiveBroadcastState(on: true, viewers: sent.viewers);
       if (!_announced) {
         _announced = true;
@@ -449,6 +469,16 @@ class LiveBroadcast extends Notifier<LiveBroadcastState> {
 
   // ---------------------------------------------------------------------------------------------- Los cierres
 
+  // Repetirla no hace daño: el servidor ignora un número que ya recibió. Si la rechaza, se cierra igual; sin red, espera con su cierre.
+  Future<void> _sendLast(String id, Map<String, Object?> frame) async {
+    try {
+      await _api.put(id, frame);
+    } on ApiFailure catch (failure) {
+      if (!_final(failure)) rethrow;
+      debugPrint('LiveBroadcast.last => ${failure.status} ${failure.code}');
+    }
+  }
+
   Future<void> _sendEndings() async {
     if (_closing || _endings.isEmpty) return;
     _closing = true;
@@ -460,6 +490,8 @@ class LiveBroadcast extends Notifier<LiveBroadcastState> {
         await _inFlight;
         if (!ref.mounted || idUser != _idUser) return;
         try {
+          if (ending.last case final last?) await _sendLast(ending.id, last);
+          if (!ref.mounted || idUser != _idUser) return;
           await _api.end(ending.id, ending.body);
         } on ApiFailure catch (failure) {
           if (!ref.mounted || idUser != _idUser) return;
