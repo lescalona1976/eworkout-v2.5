@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
@@ -30,7 +31,12 @@ abstract final class FilePurpose {
   static const avatar = 'avatar';
   static const horse = 'horse';
   static const workout = 'workout';
+  // La transmisión en vivo (fase 7): no pasa por esta cola; la sube `live_broadcast.dart`.
+  static const live = 'live';
 }
+
+// Un archivo que ya subió en vivo: de qué transmisión y con qué clave (09-EN_VIVO, 2.4).
+typedef LiveFileRef = ({String idLive, String key});
 
 abstract final class FileOp {
   static const upload = 'upload';
@@ -179,6 +185,8 @@ class FileUploads {
     required String audience,
     String? moment,
     bool move = false,
+    // Ya subió en vivo: el servidor lo copia de ahí. Si no puede, sube este archivo como siempre.
+    LiveFileRef? live,
   }) async {
     final id = _newId();
     final relative = '$folder/$id.$extension';
@@ -202,6 +210,7 @@ class FileUploads {
       size: Value(size),
       audience: Value(audience),
       moment: Value(moment),
+      ref: Value(live == null ? null : jsonEncode({'idLive': live.idLive, 'key': live.key})),
       createdAt: _clock(),
     );
     await db.into(db.fileUploadTable).insert(row);
@@ -236,6 +245,12 @@ class FileUploads {
     return relative;
   }
 
+  // Un archivo de la espera, para subirlo en vivo sin sacarlo de ahí; null si ya no está.
+  Future<File?> heldFile(String relative) async {
+    final file = File(await _absolute(relative));
+    return await file.exists() && await file.length() > 0 ? file : null;
+  }
+
   // La carpeta de la espera, completa: el video de la cámara se graba directo ahí. [chronoRelative] da la ruta que se guarda.
   Future<Directory> chronoDirectory() async {
     final dir = Directory(await _absolute(chronoFolder));
@@ -251,6 +266,7 @@ class FileUploads {
     required String idUser,
     required List<String> idWorkouts,
     required List<({String path, String contentType, bool cellular})> media,
+    Map<String, LiveFileRef> live = const {},
   }) async {
     var queued = 0;
     for (final item in media) {
@@ -265,6 +281,7 @@ class FileUploads {
           contentType: item.contentType,
           extension: extension,
           audience: 'public',
+          live: live[item.path],
         );
         // El video grande que se aprobó subir con datos («Subir ahora» al terminar de grabar).
         if (item.cellular) await allowCellular(row.id);
@@ -281,6 +298,7 @@ class FileUploads {
     required String idUser,
     required List<String> idWorkouts,
     required List<String> notes,
+    Map<String, LiveFileRef> live = const {},
   }) async {
     var queued = 0;
     for (final relative in notes) {
@@ -295,6 +313,7 @@ class FileUploads {
           extension: 'm4a',
           audience: 'team',
           moment: 'during',
+          live: live[relative],
         );
       }
       await held.delete();
@@ -384,6 +403,11 @@ class FileUploads {
   Future<void> saveTicket(String id, String ticket) => (db.update(
     db.fileUploadTable,
   )..where((row) => row.id.equals(id))).write(FileUploadTableCompanion(ticket: Value(ticket)));
+
+  // La copia en vivo no sirvió: desde ahora es una subida normal.
+  Future<void> forgetLive(String id) => (db.update(
+    db.fileUploadTable,
+  )..where((row) => row.id.equals(id))).write(const FileUploadTableCompanion(ref: Value(null)));
 
   // Espera creciente, la misma de la cola de salida.
   Future<void> backoff(String id, String code) async {
@@ -523,6 +547,7 @@ class FileUploadEngine {
       }
       return horses.applyPhoto(idUser, await api.removeHorsePhoto(row.target));
     }
+    if (row.purpose == FilePurpose.workout && await _fromLive(idUser, row)) return;
     final file = await queue.fileOf(row);
     // El archivo ya no está en el teléfono: no hay nada que subir.
     if (file == null) throw const ApiFailure(FailureKind.api, status: 404, code: 'FILE_MISSING');
@@ -545,6 +570,24 @@ class FileUploadEngine {
     if (row.purpose == FilePurpose.avatar) return avatarUploaded(done['profileMedia']);
     if (row.purpose == FilePurpose.workout) return workouts.applyMedia(idUser, done);
     await horses.applyPhoto(idUser, done);
+  }
+
+  // Lo que ya subió en vivo se copia en el servidor (09-EN_VIVO, 2.4). Si la transmisión se descartó o el archivo ya no está ahí,
+  // devuelve false y sube como siempre. Sin red, el error sigue de largo y la fila espera.
+  Future<bool> _fromLive(String idUser, FileUploadRow row) async {
+    final ref = row.ref;
+    if (ref == null || ref.isEmpty) return false;
+    try {
+      final live = jsonDecode(ref) as Map<String, dynamic>;
+      final body = {'idLive': '${live['idLive']}', 'key': '${live['key']}', 'audience': ?row.audience, 'moment': ?row.moment};
+      await workouts.applyMedia(idUser, await api.attachFromLive(row.target, body));
+      return true;
+    } on ApiFailure catch (failure) {
+      if (!const {'FILE_NOT_FOUND', 'LIVE_NOT_FOUND', 'LIVE_ENDED'}.contains(failure.code)) rethrow;
+      debugPrint('FileUploadEngine.fromLive => ${failure.code}: sube como siempre');
+      await queue.forgetLive(row.id);
+      return false;
+    }
   }
 }
 

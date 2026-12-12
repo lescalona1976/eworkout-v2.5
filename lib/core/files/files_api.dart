@@ -80,6 +80,11 @@ class FilesApi {
   Future<Map<String, dynamic>> removeWorkoutFile(String idWorkout, String ref) =>
       _client.delete('/workouts/$idWorkout/files', query: {'ref': ref});
 
+  // Pasa al trabajo una foto o una nota que ya subió en vivo, sin subirla otra vez (09-EN_VIVO, 2.4). Repetirla no duplica.
+  // Devuelve la vista del trabajo, como `complete`.
+  Future<Map<String, dynamic>> attachFromLive(String idWorkout, Map<String, Object> body) =>
+      _client.post('/workouts/$idWorkout/files/from-live', body: body);
+
   // El paso 2: el archivo directo al bucket con la dirección firmada.
   Future<void> _put(
     Map<String, dynamic> request,

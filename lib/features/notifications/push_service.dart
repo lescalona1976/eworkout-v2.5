@@ -12,6 +12,8 @@ enum PushPermission { unknown, granted, denied }
 abstract final class PushType {
   static const scheduled = 'schedule_workout';
   static const executed = 'new_workout';
+  // «En vivo» (fase 7): no queda en la bandeja.
+  static const live = 'live';
 }
 
 /// Lo que trae un aviso del API en `data` (todo en texto), más el título y el cuerpo del sistema (en inglés, del API).
@@ -24,6 +26,8 @@ class PushMessage {
     required this.byName,
     required this.date,
     this.idNotification = '',
+    this.idLive = '',
+    this.timing = false,
     this.title,
     this.body,
   });
@@ -39,11 +43,17 @@ class PushMessage {
       workoutId: text('workoutId'),
       idHorse: text('idHorse'),
       horseName: horse == 'Unassigned' ? '' : horse,
-      byName: text(scheduled ? 'scheduledByName' : 'executedByName'),
+      byName: text(switch (type) {
+        PushType.scheduled => 'scheduledByName',
+        PushType.live => 'startedByName',
+        _ => 'executedByName',
+      }),
       // La hora del lugar del trabajo («2026-12-12 06:30:00»), como la guarda la base.
       date: DateTime.tryParse(text(scheduled ? 'scheduledDate' : 'executedDate').replaceFirst(' ', 'T')),
       // El id de su fila en la bandeja (tramo 3c, 08-AVISOS § 4): con él, tocar el push la marca leída. El API 1 no lo manda.
       idNotification: text('idNotification'),
+      idLive: text('idLive'),
+      timing: text('phase') != 'ready',
       title: title,
       body: body,
     );
@@ -59,11 +69,16 @@ class PushMessage {
   final String byName;
   final DateTime? date;
   final String idNotification;
+  // La transmisión, y si ya había arrancado al avisar.
+  final String idLive;
+  final bool timing;
   final String? title;
   final String? body;
 
-  /// Un aviso de un trabajo que la app sabe abrir; los demás (el panel, el en vivo hasta la fase 7) solo abren la app.
-  bool get known => (type == PushType.scheduled || type == PushType.executed) && workoutId.isNotEmpty;
+  bool get isLive => type == PushType.live && idLive.isNotEmpty;
+
+  /// Un aviso que la app sabe abrir: de un trabajo o en vivo. Los demás (el panel) solo abren la app.
+  bool get known => isLive || ((type == PushType.scheduled || type == PushType.executed) && workoutId.isNotEmpty);
 }
 
 abstract class PushService {

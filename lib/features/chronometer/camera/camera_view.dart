@@ -10,6 +10,7 @@ import '../../../design/tokens.dart';
 import '../../../design/track_tokens.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../live/live_widgets.dart';
 import '../../workouts/workout_models.dart';
 import '../chrono_format.dart';
 import '../chronometer_controller.dart';
@@ -53,6 +54,9 @@ class ChronoCameraView extends ConsumerStatefulWidget {
     this.onBackground,
     this.recordTip,
     this.onRecordTipDone,
+    this.live = false,
+    this.liveViewers = 0,
+    this.onLive,
   });
 
   final ChronometerController chrono;
@@ -98,6 +102,11 @@ class ChronoCameraView extends ConsumerStatefulWidget {
 
   /// «Entendido»: no vuelve a salir.
   final VoidCallback? onRecordTipDone;
+
+  /// En vivo (fase 7, maqueta del 12-Dic, cuadro 8): la marca arriba y el mismo botón, también grabando.
+  final bool live;
+  final int liveViewers;
+  final VoidCallback? onLive;
 
   @override
   ConsumerState<ChronoCameraView> createState() => _ChronoCameraViewState();
@@ -277,7 +286,19 @@ class _ChronoCameraViewState extends ConsumerState<ChronoCameraView> with Widget
                     ),
             ),
           ),
-          Positioned(left: left, top: top, child: const _Logo()),
+          Positioned(
+            left: left,
+            top: top,
+            child: Row(
+              children: [
+                const _Logo(),
+                if (widget.live) ...[
+                  const SizedBox(width: AppSpace.s),
+                  LiveCameraTag(viewers: widget.liveViewers, compact: !landscape),
+                ],
+              ],
+            ),
+          ),
           Positioned(
             left: 0,
             right: 0,
@@ -332,6 +353,8 @@ class _ChronoCameraViewState extends ConsumerState<ChronoCameraView> with Widget
                           child: const Icon(Icons.stop_rounded, color: CameraOverlayColors.ink),
                         ),
                         const SizedBox(height: AppSpace.s),
+                        _LiveRoundButton(on: widget.live, viewers: widget.liveViewers, onPressed: widget.onLive),
+                        const SizedBox(height: AppSpace.s),
                         _RoundButton(
                           semanticLabel: l10n.chronoCameraClose,
                           onPressed: widget.onClose,
@@ -347,6 +370,11 @@ class _ChronoCameraViewState extends ConsumerState<ChronoCameraView> with Widget
                       onToggleAudio: widget.onToggleAudio,
                       onPhoto: _shoot,
                       onClose: widget.onClose,
+                      live: _LiveRoundButton(
+                        on: widget.live,
+                        viewers: widget.liveViewers,
+                        onPressed: widget.onLive,
+                      ),
                     ),
             ),
           ),
@@ -620,10 +648,12 @@ class _Buttons extends StatelessWidget {
     required this.audio,
     required this.onPhoto,
     required this.onClose,
+    required this.live,
     this.onRecord,
     this.onToggleAudio,
   });
 
+  final Widget live;
   final bool shooting;
   final bool ready;
   final bool audio;
@@ -663,6 +693,8 @@ class _Buttons extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpace.s),
+        live,
+        const SizedBox(height: AppSpace.s),
         _RoundButton(
           semanticLabel: l10n.chronoCameraClose,
           onPressed: onClose,
@@ -698,6 +730,33 @@ class _RoundButton extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// «EN VIVO» entre los botones de la cámara: rojo y con aro cuando transmite.
+class _LiveRoundButton extends StatelessWidget {
+  const _LiveRoundButton({required this.on, required this.viewers, required this.onPressed});
+
+  final bool on;
+  final int viewers;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: on ? Border.all(color: CameraOverlayColors.outline, width: AppSize.focusBorderWidth) : null,
+      ),
+      child: _RoundButton(
+        semanticLabel: on ? l10n.liveWithWatching(viewers) : l10n.liveButtonOff,
+        color: on ? AppPalette.live : null,
+        onPressed: onPressed,
+        child: const Icon(liveIcon, color: CameraOverlayColors.ink),
+      ),
+    );
+  }
 }
 
 class _Zoom extends StatelessWidget {

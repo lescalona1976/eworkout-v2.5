@@ -3115,4 +3115,193 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorNotificationNotFound => 'Esta notificación ya no existe.';
+
+  @override
+  String get liveButton => 'EN VIVO';
+
+  @override
+  String get liveButtonOff => 'Transmitir en vivo';
+
+  @override
+  String liveWatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mirando',
+      one: '1 mirando',
+      zero: 'Nadie mirando',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveWithWatching(int count) {
+    return 'EN VIVO · $count mirando';
+  }
+
+  @override
+  String liveStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Estás en vivo. Avisamos a $count personas.',
+      one: 'Estás en vivo. Avisamos a 1 persona.',
+      zero: 'Estás en vivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveOffline => 'Sin conexión. Saldrás en vivo cuando vuelva la señal.';
+
+  @override
+  String get liveLost => 'Se detuvo la transmisión. El cronómetro sigue igual.';
+
+  @override
+  String get liveNoAudienceTitle => 'Nadie más ve este caballo';
+
+  @override
+  String get liveNoAudienceBody =>
+      'En vivo lo ven las personas que tienen acceso al caballo. Por ahora solo lo tienes tú.';
+
+  @override
+  String get liveNoAudienceShare => 'Compartir el caballo';
+
+  @override
+  String get liveNoAudienceAsk => 'Pide a su dueño que lo comparta.';
+
+  @override
+  String get liveNoHorseTitle => 'Elige un caballo para transmitir';
+
+  @override
+  String get liveNoHorseBody => 'En vivo lo ven las personas que tienen acceso al caballo del trabajo.';
+
+  @override
+  String get liveNoHorsePick => 'Elegir caballo';
+
+  @override
+  String get liveStopTitle => '¿Dejar de transmitir?';
+
+  @override
+  String liveStopWatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personas están mirando',
+      one: '1 persona está mirando',
+      zero: 'Nadie está mirando ahora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveStopBody => 'El cronómetro sigue corriendo. Verán el trabajo cuando lo guardes.';
+
+  @override
+  String get liveStopBodyReady => 'Puedes volver a transmitir cuando quieras.';
+
+  @override
+  String get liveStopConfirm => 'Dejar de transmitir';
+
+  @override
+  String get liveStopKeep => 'Seguir en vivo';
+
+  @override
+  String get liveTitle => 'En vivo';
+
+  @override
+  String get liveNowTitle => 'En vivo ahora';
+
+  @override
+  String liveTimedBy(String name) {
+    return 'Cronometra $name';
+  }
+
+  @override
+  String get liveEndedBadge => 'TERMINÓ';
+
+  @override
+  String get liveWaitingStart => 'Esperando la salida';
+
+  @override
+  String liveLastLap(int lap) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lap,
+      locale: localeName,
+      other: 'Último lapso recibido: $lap',
+      zero: 'Todavía sin lapsos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveNoSignal(String time, String name) {
+    return 'Sin señal en la pista desde las $time. Esperando a $name…';
+  }
+
+  @override
+  String liveNewPhoto(String name) {
+    return 'Foto nueva de $name';
+  }
+
+  @override
+  String liveNewNote(String name) {
+    return 'Nota de voz nueva de $name';
+  }
+
+  @override
+  String get liveSee => 'Ver';
+
+  @override
+  String get liveNewTag => 'NUEVA';
+
+  @override
+  String get liveComment => 'Comentario';
+
+  @override
+  String liveNotes(int count) {
+    return 'Notas de voz ($count)';
+  }
+
+  @override
+  String livePhotos(int count) {
+    return 'Fotos ($count)';
+  }
+
+  @override
+  String get liveOpenWorkout => 'Ver el trabajo';
+
+  @override
+  String get liveVideoLater => 'Si grabó un video, aparecerá en el trabajo cuando termine de subir.';
+
+  @override
+  String liveSavingWorkout(String name) {
+    return '$name está guardando el trabajo…';
+  }
+
+  @override
+  String liveStoppedBody(String name) {
+    return '$name dejó de transmitir. Verás el trabajo cuando lo guarde.';
+  }
+
+  @override
+  String liveDiscardedBody(String name) {
+    return '$name descartó este trabajo.';
+  }
+
+  @override
+  String get liveTimeoutBody => 'Se perdió la señal de la pista. Si vuelve, sigue aquí.';
+
+  @override
+  String get liveGoneTitle => 'Esta transmisión ya no está disponible.';
+
+  @override
+  String livePushReady(String name) {
+    return '$name está por cronometrar';
+  }
+
+  @override
+  String livePushRunning(String name) {
+    return '$name está cronometrando';
+  }
 }

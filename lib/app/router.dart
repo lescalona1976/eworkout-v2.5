@@ -10,6 +10,7 @@ import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/verify_email_screen.dart';
 import '../features/chronometer/chronometer_screen.dart';
 import '../features/workouts/screens/workouts_screen.dart';
+import '../features/live/live_viewer_screen.dart';
 import '../features/horses/horses_api.dart';
 import '../features/horses/screens/horse_detail_screen.dart';
 import '../features/horses/screens/horse_form_screen.dart';
@@ -64,6 +65,8 @@ abstract final class AppRoutes {
   static const chronometer = '/chronometer';
   // Ajustes, la última herramienta del cronómetro: las mismas preferencias de Más, encima de todo (navegación v3).
   static const chronometerSettings = '/chronometer/settings';
+  // El visor de una transmisión en vivo (fase 7), encima de todo.
+  static String live(String id) => '/live/$id';
   // Trabajos, el carrusel (maqueta 2.1; navegación v3: sin barra de abajo). Filtrado por un caballo o abierto en un trabajo.
   static const workouts = '/workouts';
   static String workoutsOf({String? idHorse, String? id}) =>
@@ -103,6 +106,13 @@ class _SessionListenable extends ChangeNotifier {
   final Ref _ref;
 
   SessionStatus get status => _ref.read(sessionProvider).status;
+}
+
+// La pantalla de encima. `currentConfiguration.uri` se queda en la de abajo cuando algo se abrió con `push` (el visor en vivo).
+String topPath(GoRouter router) {
+  final config = router.routerDelegate.currentConfiguration;
+  final last = config.matches.lastOrNull;
+  return (last is ImperativeRouteMatch ? last.matches.uri : config.uri).path;
 }
 
 // La llave del navegador raíz: las hojas y los avisos globales se muestran sobre ella.
@@ -228,6 +238,12 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
             WorkoutsScreen(idHorse: state.uri.queryParameters['horse'], initialId: state.uri.queryParameters['id']),
         // «Crear caballo» desde Asignar: el mismo formulario, encima del carrusel y fuera de las pestañas.
         routes: [GoRoute(path: 'horse-new', builder: (context, state) => const HorseFormScreen())],
+      ),
+      GoRoute(
+        path: '/live/:id',
+        // Otro aviso con el visor abierto es otra transmisión: pantalla nueva.
+        builder: (context, state) =>
+            LiveViewerScreen(key: ValueKey(state.pathParameters['id']), idLive: state.pathParameters['id']!),
       ),
       // Recibir un caballo: vista previa y «Aceptar», nunca al abrir (360, 4.6).
       GoRoute(

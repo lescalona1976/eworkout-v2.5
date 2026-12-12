@@ -3121,4 +3121,192 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorNotificationNotFound => 'This notification no longer exists.';
+
+  @override
+  String get liveButton => 'LIVE';
+
+  @override
+  String get liveButtonOff => 'Go live';
+
+  @override
+  String liveWatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count watching',
+      one: '1 watching',
+      zero: 'No one watching',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveWithWatching(int count) {
+    return 'LIVE · $count watching';
+  }
+
+  @override
+  String liveStarted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'You are live. We let $count people know.',
+      one: 'You are live. We let 1 person know.',
+      zero: 'You are live.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveOffline => 'No connection. You will go live when the signal is back.';
+
+  @override
+  String get liveLost => 'The broadcast stopped. The chronometer keeps going.';
+
+  @override
+  String get liveNoAudienceTitle => 'No one else can see this horse';
+
+  @override
+  String get liveNoAudienceBody => 'Only people with access to the horse can watch live. Right now that is only you.';
+
+  @override
+  String get liveNoAudienceShare => 'Share the horse';
+
+  @override
+  String get liveNoAudienceAsk => 'Ask the owner to share it.';
+
+  @override
+  String get liveNoHorseTitle => 'Pick a horse to go live';
+
+  @override
+  String get liveNoHorseBody => 'People with access to the horse in the workout can watch live.';
+
+  @override
+  String get liveNoHorsePick => 'Pick a horse';
+
+  @override
+  String get liveStopTitle => 'Stop broadcasting?';
+
+  @override
+  String liveStopWatching(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people are watching',
+      one: '1 person is watching',
+      zero: 'No one is watching right now',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get liveStopBody => 'The chronometer keeps running. They will see the workout when you save it.';
+
+  @override
+  String get liveStopBodyReady => 'You can go live again whenever you want.';
+
+  @override
+  String get liveStopConfirm => 'Stop broadcasting';
+
+  @override
+  String get liveStopKeep => 'Stay live';
+
+  @override
+  String get liveTitle => 'Live';
+
+  @override
+  String get liveNowTitle => 'Live now';
+
+  @override
+  String liveTimedBy(String name) {
+    return 'Timed by $name';
+  }
+
+  @override
+  String get liveEndedBadge => 'ENDED';
+
+  @override
+  String get liveWaitingStart => 'Waiting for the start';
+
+  @override
+  String liveLastLap(int lap) {
+    String _temp0 = intl.Intl.pluralLogic(
+      lap,
+      locale: localeName,
+      other: 'Last lap received: $lap',
+      zero: 'No laps yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String liveNoSignal(String time, String name) {
+    return 'No signal from the track since $time. Waiting for $name…';
+  }
+
+  @override
+  String liveNewPhoto(String name) {
+    return 'New photo from $name';
+  }
+
+  @override
+  String liveNewNote(String name) {
+    return 'New voice note from $name';
+  }
+
+  @override
+  String get liveSee => 'View';
+
+  @override
+  String get liveNewTag => 'NEW';
+
+  @override
+  String get liveComment => 'Comment';
+
+  @override
+  String liveNotes(int count) {
+    return 'Voice notes ($count)';
+  }
+
+  @override
+  String livePhotos(int count) {
+    return 'Photos ($count)';
+  }
+
+  @override
+  String get liveOpenWorkout => 'View workout';
+
+  @override
+  String get liveVideoLater => 'If there is a video, it will show in the workout once it is uploaded.';
+
+  @override
+  String liveSavingWorkout(String name) {
+    return '$name is saving the workout…';
+  }
+
+  @override
+  String liveStoppedBody(String name) {
+    return '$name stopped broadcasting. You will see the workout once it is saved.';
+  }
+
+  @override
+  String liveDiscardedBody(String name) {
+    return '$name discarded this workout.';
+  }
+
+  @override
+  String get liveTimeoutBody => 'The signal from the track was lost. If it returns, it continues here.';
+
+  @override
+  String get liveGoneTitle => 'This broadcast is no longer available.';
+
+  @override
+  String livePushReady(String name) {
+    return '$name is about to start timing';
+  }
+
+  @override
+  String livePushRunning(String name) {
+    return '$name is timing now';
+  }
 }

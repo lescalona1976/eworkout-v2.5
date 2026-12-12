@@ -40,6 +40,9 @@ import '../horses/horse_labels.dart';
 import '../horses/horse_models.dart';
 import '../horses/horses_providers.dart';
 import '../horses/widgets/horse_widgets.dart';
+import '../live/live_api.dart';
+import '../live/live_broadcast.dart';
+import '../live/live_widgets.dart';
 import '../more/chronometer_preferences.dart';
 import '../workouts/widgets/workout_sheets.dart';
 import '../workouts/workout_labels.dart';
@@ -105,6 +108,9 @@ class ChronometerScreen extends StatelessWidget {
 // a grabar la pantalla, y detener el trabajo detiene la grabación; el cronómetro nunca espera al video. Las fotos y los videos
 // esperan con el cronómetro, como las notas, y van públicos a cada trabajo de la sesión al guardar (la 2.3.1, inventario 02).
 // La cámara se cierra al dejar de verse la pestaña; el botón atrás la cierra antes que nada.
+// Fase 7, en vivo (maqueta del 12-Dic, cuadros 4 a 8; `live/live_broadcast.dart`): el botón junto al clima y en la cámara. Cada cambio
+// avisa a la transmisión, que saca su foto y la manda; el cronómetro nunca la espera. Guardar la apaga sola; descartar borra sus fotos
+// y notas; retomar sigue la misma.
 /// El reloj del cronómetro: en la app, un `Stopwatch` que empieza en [offset] (lo que ya llevaba un trabajo que se
 /// retoma); las pruebas lo cambian por uno falso.
 final chronoClockProvider = Provider<ChronoClock Function(Duration offset)>(
@@ -186,6 +192,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   );
   static const _weatherRetry = Duration(seconds: 30);
 
+  // La transmisión en vivo (fase 7).
+  late final LiveBroadcast _live = ref.read(liveBroadcastProvider.notifier);
+  late final StreamSubscription<LiveEvent> _liveEvents = _live.events.listen(_onLiveEvent);
+
   // La nota y el comentario del trabajo (fase 4): rutas relativas en la espera del cronómetro.
   List<String> _notes = const [];
   ChronoComment? _comment;
@@ -235,10 +245,14 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _lifecycle;
     _volumePrefHold;
     _requestHold;
+    _live.attach(_liveFrame);
+    _liveEvents;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       await _offerResume();
       if (!mounted) return;
+      // Sin nada que retomar ni guardar, la transmisión que quedó abierta se cierra.
+      if (_chrono.phase == ChronometerPhase.ready && !_saving) _live.release();
       _resumeDone = true;
       _takeRequest();
       _weatherArmed = true;
@@ -288,6 +302,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
         await releaseRecorder(note.recorder);
       }());
     }
+    _live.detach();
+    unawaited(_liveEvents.cancel());
     _visible?.removeListener(_onVisibility);
     _weatherTimer?.cancel();
     _networkHold.close();
@@ -312,6 +328,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   void _changed() {
     setState(() {});
     ref.read(chronoPhaseProvider.notifier).set(_chrono.phase);
+    _live.poke();
   }
 
   ChronometerController _newChrono(TrackStart start) =>
@@ -332,6 +349,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
 
   void _onAppState(AppLifecycleState state) {
     _foreground = state == AppLifecycleState.resumed;
+    // En segundo plano los relojes se detienen: al volver, quienes miran se ponen al día ya.
+    if (_foreground) _live.poke();
     _syncVolumeKeys();
   }
 
@@ -548,6 +567,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
   // El borrador para retomar: la foto del reloj y lo elegido. Terminado y aún sin guardar (la hoja de la distancia), queda
   // como detenido con todos sus lapsos. Solo se borra al guardar o descartar.
   void _persist() {
+    // Todo cambio pasa por aquí: también avisa a la transmisión.
+    _live.poke();
     final chrono = _chrono;
     final startedAt = chrono.startedAt;
     final snapshot =
@@ -581,6 +602,84 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     unawaited(_store.setChronoDraftJson(_owner, draft.encode()));
   }
 
+  // Lo que ven quienes miran: la foto de este instante. Terminado y sin guardar todavía, para ellos está detenido.
+  LiveFrame _liveFrame() {
+    final chrono = _chrono;
+    final comment = _comment;
+    return LiveFrame(
+      phase: switch (chrono.phase) {
+        ChronometerPhase.ready => LivePhase.ready,
+        ChronometerPhase.running => LivePhase.running,
+        ChronometerPhase.stopped || ChronometerPhase.finished => LivePhase.stopped,
+      },
+      distance: chrono.start.distance,
+      surface: _surface.code,
+      customColor: '$_raceColor',
+      elapsedMs: chrono.elapsedMs,
+      lapsMs: chrono.totals,
+      horses: [for (final id in _horses) (idHorse: id, idScheduled: _scheduled[id])],
+      weather: chrono.phase == ChronometerPhase.ready ? _weather.result?.data : _workoutWeather,
+      comment: comment?.text.trim() ?? '',
+      commentVisible: comment?.visible ?? false,
+      files: [
+        for (final note in _notes) (path: note, contentType: 'audio/mp4'),
+        // El video no va en vivo: llega al trabajo cuando termina de subir.
+        for (final item in _media)
+          if (item.contentType.startsWith('image/')) (path: item.path, contentType: item.contentType),
+      ],
+    );
+  }
+
+  // «EN VIVO»: encender es un toque; apagar pregunta (cuadro 7).
+  Future<void> _onLive() async {
+    if (_saving) return;
+    final live = ref.read(liveBroadcastProvider);
+    if (!live.on) {
+      _live.turnOn();
+      return;
+    }
+    final stop = await confirmStopLive(
+      context,
+      viewers: live.viewers,
+      timing: _chrono.phase != ChronometerPhase.ready,
+    );
+    if (stop && mounted) _live.turnOff();
+  }
+
+  // Corriendo, solo el aviso corto, y arriba: una hoja taparía los gestos y se perdería un lapso.
+  Future<void> _onLiveEvent(LiveEvent event) async {
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    final running = _chrono.isRunning;
+    void toast(String text, {IconData icon = liveIcon}) =>
+        showAppToast(context, text, icon: icon, long: true, top: running && !_cameraOpen);
+    switch (event) {
+      case LiveStarted(:final notified):
+        toast(l10n.liveStarted(notified));
+      case LiveOffline():
+        toast(l10n.liveOffline, icon: Icons.cloud_off_outlined);
+      case LiveLost():
+        toast(l10n.liveLost, icon: Icons.error_outline_rounded);
+      case LiveNoAudience():
+        if (running) {
+          toast(l10n.liveNoAudienceTitle, icon: Icons.info_outline_rounded);
+          return;
+        }
+        final all = ref.read(horsesProvider).value ?? const <HorseItem>[];
+        await showLiveNoAudience(
+          context,
+          // Compartir es del Owner.
+          shareable: all.where((horse) => _horses.contains(horse.id) && horse.level == AccessLevel.owner).firstOrNull,
+        );
+      case LiveNoHorse():
+        if (!_canPick) {
+          toast(l10n.liveNoHorseTitle, icon: Icons.info_outline_rounded);
+          return;
+        }
+        if (await showLiveNoHorse(context) && mounted) await _pickHorses();
+    }
+  }
+
   // La cuenta que cronometra: cada una tiene su borrador.
   String? get _owner => ref.read(sessionProvider).user?.id;
 
@@ -598,6 +697,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     _notes = const [];
     _comment = null;
     _media = const [];
+    _live.discard();
     await ref.read(fileUploadsProvider).dropChronoFiles(files);
     if (!mounted) return;
     _replaceChrono(_newChrono(_chrono.start));
@@ -775,6 +875,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _workoutWeather = draft.weather;
       if (running) unawaited(_ticker.start());
       _syncAwake();
+      _live.resume();
       return;
     }
     // Guardar lo marcado: se retoma detenido en el último lapso y se guarda como al deslizar hacia abajo.
@@ -1300,14 +1401,19 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
               if (comment != null) ...{'comments': comment.text.trim(), 'isVisibleComments': comment.visible},
             },
           );
+      // En vivo: lo que ya subió lo copia el servidor, y quienes miraban reciben el trabajo. Guardar la apaga, sin preguntar.
+      final uploaded = _live.uploaded;
+      _live.finish([
+        for (final (index, id) in horses.indexed) (idHorse: id, idWorkout: ids[index]),
+      ]);
       // Las notas, a cada trabajo de la sesión por la cola de archivos, que espera a que el trabajo exista en la nube.
       final notes = _notes;
       final idUser = _owner;
       final media = _media;
       if (idUser != null && (notes.isNotEmpty || media.isNotEmpty)) {
         final queue = ref.read(fileUploadsProvider);
-        await queue.queueChronoNotes(idUser: idUser, idWorkouts: ids, notes: notes);
-        await queue.queueChronoMedia(idUser: idUser, idWorkouts: ids, media: media);
+        await queue.queueChronoNotes(idUser: idUser, idWorkouts: ids, notes: notes, live: uploaded);
+        await queue.queueChronoMedia(idUser: idUser, idWorkouts: ids, media: media, live: uploaded);
         ref.read(fileUploadControllerProvider.notifier).kick();
       }
       _notes = const [];
@@ -1343,6 +1449,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     final first = picked.firstOrNull;
     // «Agendados de hoy» (entrega 2, cuadro 5): solo en reposo y sin un agendado cargado.
     final today = ref.watch(todayScheduledProvider);
+    final live = ref.watch(liveBroadcastProvider);
     final tools = <(AppNavItem, VoidCallback)>[
       (
         AppNavItem(
@@ -1434,6 +1541,9 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                 onBackground: () => unawaited(_stopRecording()),
                 recordTip: _recordTip,
                 onRecordTipDone: _dismissRecordTip,
+                live: live.on,
+                liveViewers: live.viewers,
+                onLive: () => unawaited(_onLive()),
               )
             // Sin la cámara va en vertical (opción A). Al cerrar la cámara en horizontal, o al volver de otra pestaña girada, el
             // teléfono tarda un instante en girar: mientras tanto, el fondo vacío y no la pantalla cortada (Luis, 10-Dic, iPhone).
@@ -1495,15 +1605,28 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                               const SizedBox(height: AppSpace.s),
                               ChronoTodayScheduled(entries: today, onPick: _loadScheduled),
                             ],
-                            const SizedBox(height: AppSpace.s),
-                            _WeatherRow(
-                              result: _weather.result,
-                              busy: _weather.busy,
-                              workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
-                              onFix: _fixWeather,
+                            if (chrono.phase == ChronometerPhase.ready && !live.on) const LiveNowCard(),
+                            const SizedBox(height: AppSpace.xs),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: _WeatherRow(
+                                    result: _weather.result,
+                                    busy: _weather.busy,
+                                    workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
+                                    onFix: _fixWeather,
+                                  ),
+                                ),
+                                const SizedBox(width: AppSpace.s),
+                                LiveButton(
+                                  on: live.on,
+                                  viewers: live.viewers,
+                                  onPressed: () => unawaited(_onLive()),
+                                ),
+                              ],
                             ),
                             if (_inlineNote case final note?) ...[
-                              const SizedBox(height: AppSpace.s),
+                              const SizedBox(height: AppSpace.xs),
                               _NoteStrip(
                                 key: ValueKey(note.path),
                                 recorder: note.recorder,
@@ -1511,7 +1634,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                                 onInterrupted: () => unawaited(_stopInlineNote()),
                               ),
                             ],
-                            const SizedBox(height: AppSpace.s),
+                            const SizedBox(height: AppSpace.xs),
                             ConstrainedBox(
                               constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.30),
                               child: TrackView(
@@ -1592,10 +1715,6 @@ class _WeatherRow extends StatelessWidget {
     final style = AppText.label.copyWith(color: colors.muted);
     final data = workout ?? result?.data;
     if (data != null) {
-      String number(String key, [double Function(double)? convert]) => switch (data[key]) {
-        final num value => (convert == null ? value : convert(value.toDouble())).round().toString(),
-        _ => '—',
-      };
       final recordedAt = DateTime.tryParse('${data['recordedAt'] ?? ''}');
       return Row(
         children: [
@@ -1603,14 +1722,9 @@ class _WeatherRow extends StatelessWidget {
           const SizedBox(width: AppSpace.s),
           Expanded(
             child: Text(
-              l10n.chronoWeatherLine(
-                number('temperature', fahrenheit),
-                l10n.chronoWeatherCondition('${data['condition'] ?? ''}'),
-                number('windSpeed', milesPerHour),
-                l10n.chronoWindDirection('${data['windDirection'] ?? ''}'),
-                number('humidity'),
-              ),
-              maxLines: 1,
+              weatherLine(l10n, data),
+              // Junto al botón «EN VIVO» no siempre cabe en una línea: dos, y caben en su alto de 38.
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: style.copyWith(color: colors.ink),
             ),
@@ -1628,7 +1742,9 @@ class _WeatherRow extends StatelessWidget {
         children: [
           if (busy) const AppSpinner() else Icon(Icons.cloud_outlined, size: AppSize.iconM, color: colors.muted),
           const SizedBox(width: AppSpace.s),
-          Text(l10n.chronoWeatherLoading, style: style),
+          Expanded(
+            child: Text(l10n.chronoWeatherLoading, maxLines: 2, overflow: TextOverflow.ellipsis, style: style),
+          ),
         ],
       );
     }

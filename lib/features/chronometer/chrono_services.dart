@@ -21,6 +21,9 @@ abstract class ChronoSounds {
   /// Un lapso nuevo. [more]: si caben más lapsos y el caballo sigue corriendo; si no, no hay galope.
   void lap(ChronometerPreferences prefs, {required bool more});
 
+  /// Se entra a ver una transmisión en vivo: la primera llamada (`isFirstCall`; la 2.3.1, `chronometer_stream_provider.dart:188`).
+  void firstCall(ChronometerPreferences prefs);
+
   /// El trabajo se detuvo, terminó o se sale: se calla el galope.
   void silence();
   Future<void> dispose();
@@ -42,6 +45,7 @@ class AudioChronoSounds implements ChronoSounds {
   late final Future<AudioPool> _beep;
   final _paddock = AudioPlayer();
   final _gallop = AudioPlayer();
+  final _firstCall = AudioPlayer();
   Timer? _gallopTimer;
 
   // Cada sonido, con su error si no suena: antes se perdía en silencio.
@@ -55,6 +59,11 @@ class AudioChronoSounds implements ChronoSounds {
     debugPrint('ChronoSounds => arranque (paddock ${prefs.isPaddock}, galope ${prefs.isHorseRunning})');
     if (prefs.isPaddock) _play('paddock', () => _paddock.play(AssetSource('chronometer/paddock.wav')));
     _scheduleGallop(prefs, const Duration(seconds: 2));
+  }
+
+  @override
+  void firstCall(ChronometerPreferences prefs) {
+    if (prefs.isFirstCall) _play('primera llamada', () => _firstCall.play(AssetSource('chronometer/first_call.mp3')));
   }
 
   @override
@@ -80,6 +89,7 @@ class AudioChronoSounds implements ChronoSounds {
   void silence() {
     _gallopTimer?.cancel();
     unawaited(_gallop.stop());
+    unawaited(_firstCall.stop());
   }
 
   @override
@@ -87,6 +97,7 @@ class AudioChronoSounds implements ChronoSounds {
     silence();
     await _paddock.dispose();
     await _gallop.dispose();
+    await _firstCall.dispose();
     await (await _beep).dispose();
   }
 }
@@ -97,12 +108,20 @@ abstract class ScreenAwake {
   Future<void> disable();
 }
 
+/// Cuenta quién la pide: el visor en vivo se abre encima del cronómetro, que al taparse suelta la suya sin apagar la del visor.
+/// Cada quien llama una vez a cada uno.
 class WakelockScreenAwake implements ScreenAwake {
-  @override
-  Future<void> enable() => WakelockPlus.enable();
+  int _holders = 0;
 
   @override
-  Future<void> disable() => WakelockPlus.disable();
+  Future<void> enable() async {
+    if (++_holders == 1) await WakelockPlus.enable();
+  }
+
+  @override
+  Future<void> disable() async {
+    if (_holders > 0 && --_holders == 0) await WakelockPlus.disable();
+  }
 }
 
 final chronoSoundsProvider = Provider.autoDispose<ChronoSounds>((ref) {

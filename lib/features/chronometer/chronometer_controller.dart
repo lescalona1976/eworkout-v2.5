@@ -198,11 +198,16 @@ class ChronometerController extends ChangeNotifier {
   /// Nunca llega al poste (0,95): encaja en él al marcar el lapso.
   double get progress {
     if (_phase != ChronometerPhase.running || isFull) return 0;
-    final since = laps == 0 ? 0 : _totals.last;
-    final previous = switch (laps) {
+    return lapProgress(_totals, elapsedMs);
+  }
+
+  /// La misma cuenta para quien mira en vivo (fase 7), con los acumulados y el reloj que le llegan.
+  static double lapProgress(List<int> totalsMs, int elapsedMs) {
+    final since = totalsMs.isEmpty ? 0 : totalsMs.last;
+    final previous = switch (totalsMs.length) {
       0 => firstLapEstimateMs,
-      1 => _totals.first,
-      _ => _totals.last - _totals[laps - 2],
+      1 => totalsMs.first,
+      final laps => totalsMs.last - totalsMs[laps - 2],
     };
     if (previous <= 0) return 0;
     return ((elapsedMs - since) / previous).clamp(0.0, 0.95);

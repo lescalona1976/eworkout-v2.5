@@ -40,6 +40,9 @@ class AppPreferences {
   // El trabajo del cronómetro a medias (paso 4, retomar; doc 01, 9-Dic, punto 5): uno por cuenta (Luis, 9-Dic), en
   // `ew2_chronoDraft_<idUser>`. Se escribe en cada lapso y se borra al guardar o descartar.
   static const _chronoDraftKey = 'ew2_chronoDraft';
+  // La transmisión en vivo (fase 7), una por cuenta como el borrador, en `ew2_live_<idUser>`: la que está abierta, su último número,
+  // los archivos que ya subieron y los cierres que esperan la red.
+  static const _liveKey = 'ew2_live';
   // Si ya se mostró la hoja previa de la ubicación (clima, fase 2; doc 01, 9-Dic): sale una sola vez por teléfono, porque el
   // permiso es del teléfono y no de la cuenta.
   static const _locationAskedKey = 'ew2_locationAsked';
@@ -106,6 +109,10 @@ class AppPreferences {
   String? chronoDraftJson(String? idUser) => _prefs.getString(_chronoDraftKeyOf(idUser));
   Future<void> setChronoDraftJson(String? idUser, String? value) =>
       value == null ? _prefs.remove(_chronoDraftKeyOf(idUser)) : _prefs.setString(_chronoDraftKeyOf(idUser), value);
+
+  String? liveJson(String idUser) => _prefs.getString('${_liveKey}_$idUser');
+  Future<void> setLiveJson(String idUser, String? value) =>
+      value == null ? _prefs.remove('${_liveKey}_$idUser') : _prefs.setString('${_liveKey}_$idUser', value);
 
   String? get chronometerJson => _prefs.getString(_chronometerKey);
   DateTime? get chronometerUpdatedAt => DateTime.tryParse(_prefs.getString(_chronometerUpdatedAtKey) ?? '');

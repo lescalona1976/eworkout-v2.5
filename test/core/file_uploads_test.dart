@@ -488,4 +488,56 @@ void main() {
     expect(body(api, 'POST /files/uploads/complete'), {'ticket': 'ticket-1', 'audience': 'public', 'moment': 'after'});
     expect(await rows(), isEmpty);
   });
+
+  group('lo que ya subió en vivo (fase 7)', () {
+    const live = (idLive: 'l1', key: 'app/k/live/foto.jpg');
+    const route = 'POST /workouts/w1/files/from-live';
+
+    Future<void> hold() async {
+      File('${documents.path}/cronometro/foto.jpg')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(photo);
+      await workouts.applyServer('u1', workoutView());
+      await queue.queueChronoMedia(
+        idUser: 'u1',
+        idWorkouts: ['w1'],
+        media: [(path: 'cronometro/foto.jpg', contentType: 'image/jpeg', cellular: false)],
+        live: {'cronometro/foto.jpg': live},
+      );
+    }
+
+    void normalUpload() {
+      api.on('POST /files/uploads', [FakeReply(201, _permit())]);
+      bucket.on('PUT $_bucket', [FakeReply(200, Uint8List(0))]);
+      api.on('POST /files/uploads/complete', [FakeReply(200, workoutView(version: 4))]);
+    }
+
+    test('el servidor lo copia al trabajo, sin subirlo otra vez', () async {
+      await hold();
+      api.on(route, [FakeReply(200, workoutView(version: 4))]);
+      final report = await engine.flush('u1');
+      expect(report.sent, 1);
+      expect(body(api, route), {'idLive': 'l1', 'key': 'app/k/live/foto.jpg', 'audience': 'public'});
+      expect(api.calls('POST /files/uploads'), isEmpty);
+      expect(await rows(), isEmpty);
+    });
+
+    test('si la copia ya no está en el servidor, sube el archivo como siempre', () async {
+      await hold();
+      api.on(route, [FakeReply.error(404, 'FILE_NOT_FOUND')]);
+      normalUpload();
+      expect((await engine.flush('u1')).sent, 1);
+      expect(body(api, 'POST /files/uploads')['purpose'], 'workout');
+      expect(bucket.calls('PUT $_bucket'), hasLength(1));
+      expect(await rows(), isEmpty);
+    });
+
+    test('sin red espera en la cola, con su referencia y su archivo', () async {
+      await hold();
+      await engine.flush('u1');
+      final row = (await rows()).single;
+      expect(row.ref, isNotNull);
+      expect(File('${documents.path}/${row.path}').existsSync(), isTrue);
+    });
+  });
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -181,11 +183,15 @@ Future<void> showWorkoutAudiosSheet(BuildContext context, List<WorkoutMedia> aud
 // Los audios en dos grupos, «durante» y «después» (maqueta 2.1, cuadro 3), cada uno con su reproductor: suena uno a la vez.
 // Como la hoja de notas de voz de eAuction (`voice_notes_sheet.dart`), con `AppAudioRow`.
 class WorkoutAudioList extends StatefulWidget {
-  const WorkoutAudioList({super.key, required this.files, this.tagOf});
+  const WorkoutAudioList({super.key, required this.files, this.tagOf, this.newestFirst = false, this.onPlay});
 
   final List<WorkoutMedia> files;
   // La etiqueta de quién lo ve, debajo del nombre.
   final Widget Function(WorkoutMedia file)? tagOf;
+  // El visor en vivo (fase 7): todas son de durante, en un solo grupo sin título y con la más nueva arriba; el número sigue siendo el
+  // del orden en que se grabaron.
+  final bool newestFirst;
+  final void Function(WorkoutMedia file)? onPlay;
 
   @override
   State<WorkoutAudioList> createState() => _WorkoutAudioListState();
@@ -267,9 +273,9 @@ class _WorkoutAudioListState extends State<WorkoutAudioList> {
     final colors = context.colors;
     final during = widget.files.where((file) => file.during).toList();
     final after = widget.files.where((file) => !file.during).toList();
-    var number = 0;
+    var number = widget.newestFirst ? widget.files.length + 1 : 0;
     Widget row(WorkoutMedia file) {
-      final name = l10n.galleryVoiceNote(++number);
+      final name = l10n.galleryVoiceNote(widget.newestFirst ? --number : ++number);
       final value = _players[file.url]?.value;
       final ready = value != null && value.isInitialized;
       final failed = _failed.contains(file.url);
@@ -293,7 +299,12 @@ class _WorkoutAudioListState extends State<WorkoutAudioList> {
           progress: current && duration > Duration.zero
               ? value.position.inMilliseconds / duration.inMilliseconds
               : null,
-          onPlay: ready ? () => _toggle(file.url) : null,
+          onPlay: ready
+              ? () {
+                  widget.onPlay?.call(file);
+                  unawaited(_toggle(file.url));
+                }
+              : null,
           status: widget.tagOf?.call(file),
           detail: failed ? l10n.voicePlayFailed : null,
         ),
@@ -312,8 +323,9 @@ class _WorkoutAudioListState extends State<WorkoutAudioList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (during.isNotEmpty) group(l10n.galleryAudioDuring, during),
-        if (after.isNotEmpty) group(l10n.galleryAudioAfter, after),
+        if (widget.newestFirst) for (final file in widget.files) row(file),
+        if (!widget.newestFirst && during.isNotEmpty) group(l10n.galleryAudioDuring, during),
+        if (!widget.newestFirst && after.isNotEmpty) group(l10n.galleryAudioAfter, after),
       ],
     );
   }

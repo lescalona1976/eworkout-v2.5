@@ -13,6 +13,7 @@ import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../chronometer/chrono_request.dart';
+import '../../notifications/open_notification.dart';
 import '../../notifications/push_host.dart';
 import '../../chronometer/chronometer_controller.dart';
 import '../../workouts/workout_models.dart';
@@ -22,7 +23,7 @@ import 'reminder_scheduler.dart';
 import 'reminders_controller.dart';
 
 // El anfitrión de los recordatorios (fase 6; maqueta de los recordatorios, 10-Dic), sobre toda la app como `PushHost` de eAuction:
-// - abre el aviso tocado: a quien agendó, el cronómetro; a los demás, el Calendario en su día (Luis, 12-Dic); si ya se hizo, el
+// - abre el aviso tocado: a quien agendó, el cronómetro; a los demás, el Calendario en su día (Luis, 12-Dic), o el visor si ya va en vivo; si ya se hizo, el
 //   trabajo en el carrusel, y si se borró, el Calendario;
 // - con la app abierta, el aviso corto con «Abrir»; con el cronómetro corriendo, arriba (cuadro 5);
 // - la hoja del permiso, una sola para los recordatorios y el push (tramo 3b, decisión 2 del 11-Dic, como eAuction): una vez por
@@ -115,6 +116,7 @@ class _RemindersHostState extends ConsumerState<RemindersHost> {
       _router.go(AppRoutes.home);
       return;
     }
+    if (entry != null && await openScheduledLive(ref, _router, entry, stillHere: () => mounted && _inside)) return;
     final done = entry != null && !entry.scheduled ? entry.first : null;
     if (done != null) {
       // Sin esperar: el futuro de `push` termina al volver.

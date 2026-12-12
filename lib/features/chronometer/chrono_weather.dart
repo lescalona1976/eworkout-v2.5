@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
 
 import '../../core/api/api_failure.dart';
+import '../../l10n/app_localizations.dart';
 import '../workouts/workouts_api.dart';
 
 // El clima del cronómetro (fase 2; doc 01, 9-Dic, «El clima, fase 2»; maqueta `maqueta_clima_entrega1_20261209.html`), el de
@@ -267,3 +268,18 @@ double fahrenheit(double celsius) => celsius * 9 / 5 + 32;
 
 /// km/h a mph.
 double milesPerHour(double kmh) => kmh / 1.609344;
+
+/// El renglón del clima («72 °F · Nublado · viento 6 mph N · humedad 70 %»): el mismo en el cronómetro y en el visor en vivo.
+String weatherLine(AppLocalizations l10n, Map<String, Object?> data) {
+  String number(String key, [double Function(double)? convert]) => switch (data[key]) {
+    final num value => (convert == null ? value : convert(value.toDouble())).round().toString(),
+    _ => '—',
+  };
+  return l10n.chronoWeatherLine(
+    number('temperature', fahrenheit),
+    l10n.chronoWeatherCondition('${data['condition'] ?? ''}'),
+    number('windSpeed', milesPerHour),
+    l10n.chronoWindDirection('${data['windDirection'] ?? ''}'),
+    number('humidity'),
+  );
+}

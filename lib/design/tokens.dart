@@ -43,6 +43,9 @@ abstract final class AppPalette {
   // El velo del login sobre la foto (maqueta 4): el degradado de eAuction en el oscuro cálido del dorado.
   static const veilTop = Color(0x595C4300);
   static const veilMiddle = Color(0x8C17130B);
+  // «EN VIVO» (fase 7, maqueta del 12-Dic): el rojo de eAuction 2.0 (`AppPalette.live`) y su tono claro para el contorno en oscuro.
+  static const live = Color(0xFFC8102E);
+  static const liveSoft = Color(0xFFFFB3B5);
   // Grabar una nota de voz (eAuction 2.0, `voice_widgets.dart`): el rojo del botón que late y su halo.
   static const record = Color(0xFFD92D20);
   static const recordGlow = Color(0x73D92D20);
@@ -561,6 +564,8 @@ abstract final class AppSize {
   static const calendarDot = 5.0;
   static const calendarRing = 6.0;
   static const calendarArrow = 34.0;
+  // El botón «EN VIVO» junto al clima (Luis, 12-Dic): 28 de alto, con el toque de 38 ([control]).
+  static const liveButton = 28.0;
   // El aviso corto arriba (recordatorios con el cronómetro corriendo): el alto desde arriba en que cabe bajo la barra.
   static const toastTopReach = 168.0;
 }

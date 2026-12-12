@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/router.dart';
 import '../../core/sync/sync_controller.dart';
 import '../chronometer/chrono_request.dart';
+import '../live/live_now.dart';
 import '../workouts/workout_models.dart';
 import '../workouts/workouts_providers.dart';
 import '../workouts/workouts_repository.dart';
@@ -20,6 +21,28 @@ import 'push_service.dart';
 
 // Lo que se espera a la sincronización antes de abrir: sin red, se abre lo que el teléfono ya tiene.
 const noticeSyncWait = Duration(seconds: 6);
+
+/// El visor. Si el de arriba ya es ese, no se abre dos veces.
+void openLive(GoRouter router, String idLive) {
+  if (topPath(router) == AppRoutes.live(idLive)) return;
+  unawaited(router.push(AppRoutes.live(idLive)));
+}
+
+/// Un agendado que otra persona ya está transmitiendo (Luis, 12-Dic): abre el visor en vez del Calendario. Devuelve true si ya abrió, o
+/// si no se puede navegar.
+Future<bool> openScheduledLive(
+  WidgetRef ref,
+  GoRouter router,
+  CalendarEntry entry, {
+  required bool Function() stillHere,
+}) async {
+  if (!entry.scheduled) return false;
+  final live = await ref.read(liveNowProvider.notifier).forScheduled({for (final item in entry.items) item.id});
+  if (!stillHere()) return true;
+  if (live == null) return false;
+  openLive(router, live.id);
+  return true;
+}
 
 /// Marca leída la fila del aviso en la bandeja y recuenta. Sin red falla en silencio: sigue sin leer (eAuction, igual).
 Future<void> markNoticeRead(WidgetRef ref, String idNotification) async {
@@ -40,6 +63,11 @@ Future<void> openWorkoutNotice(
   PushMessage message, {
   required bool Function() stillHere,
 }) async {
+  // En vivo (fase 7): el visor, que si ya terminó abre el trabajo.
+  if (message.isLive) {
+    openLive(router, message.idLive);
+    return;
+  }
   try {
     await ref.read(syncControllerProvider.notifier).sync().timeout(noticeSyncWait);
   } on Object catch (error) {
@@ -61,6 +89,7 @@ Future<void> openWorkoutNotice(
       router.go(AppRoutes.home);
       return;
     }
+    if (entry != null && await openScheduledLive(ref, router, entry, stillHere: stillHere)) return;
   }
   // Hecho: el trabajo en el carrusel.
   if (item != null && !WorkoutsRepository.scheduled(item.workout)) {

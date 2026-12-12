@@ -5407,6 +5407,264 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Esta notificación ya no existe.'**
   String get errorNotificationNotFound;
+
+  /// No description provided for @liveButton.
+  ///
+  /// In es, this message translates to:
+  /// **'EN VIVO'**
+  String get liveButton;
+
+  /// No description provided for @liveButtonOff.
+  ///
+  /// In es, this message translates to:
+  /// **'Transmitir en vivo'**
+  String get liveButtonOff;
+
+  /// No description provided for @liveWatching.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nadie mirando} =1{1 mirando} other{{count} mirando}}'**
+  String liveWatching(int count);
+
+  /// No description provided for @liveWithWatching.
+  ///
+  /// In es, this message translates to:
+  /// **'EN VIVO · {count} mirando'**
+  String liveWithWatching(int count);
+
+  /// No description provided for @liveStarted.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Estás en vivo.} =1{Estás en vivo. Avisamos a 1 persona.} other{Estás en vivo. Avisamos a {count} personas.}}'**
+  String liveStarted(int count);
+
+  /// No description provided for @liveOffline.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Saldrás en vivo cuando vuelva la señal.'**
+  String get liveOffline;
+
+  /// No description provided for @liveLost.
+  ///
+  /// In es, this message translates to:
+  /// **'Se detuvo la transmisión. El cronómetro sigue igual.'**
+  String get liveLost;
+
+  /// No description provided for @liveNoAudienceTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nadie más ve este caballo'**
+  String get liveNoAudienceTitle;
+
+  /// No description provided for @liveNoAudienceBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En vivo lo ven las personas que tienen acceso al caballo. Por ahora solo lo tienes tú.'**
+  String get liveNoAudienceBody;
+
+  /// No description provided for @liveNoAudienceShare.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartir el caballo'**
+  String get liveNoAudienceShare;
+
+  /// No description provided for @liveNoAudienceAsk.
+  ///
+  /// In es, this message translates to:
+  /// **'Pide a su dueño que lo comparta.'**
+  String get liveNoAudienceAsk;
+
+  /// No description provided for @liveNoHorseTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige un caballo para transmitir'**
+  String get liveNoHorseTitle;
+
+  /// No description provided for @liveNoHorseBody.
+  ///
+  /// In es, this message translates to:
+  /// **'En vivo lo ven las personas que tienen acceso al caballo del trabajo.'**
+  String get liveNoHorseBody;
+
+  /// No description provided for @liveNoHorsePick.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir caballo'**
+  String get liveNoHorsePick;
+
+  /// No description provided for @liveStopTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Dejar de transmitir?'**
+  String get liveStopTitle;
+
+  /// No description provided for @liveStopWatching.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Nadie está mirando ahora} =1{1 persona está mirando} other{{count} personas están mirando}}'**
+  String liveStopWatching(int count);
+
+  /// No description provided for @liveStopBody.
+  ///
+  /// In es, this message translates to:
+  /// **'El cronómetro sigue corriendo. Verán el trabajo cuando lo guardes.'**
+  String get liveStopBody;
+
+  /// No description provided for @liveStopBodyReady.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes volver a transmitir cuando quieras.'**
+  String get liveStopBodyReady;
+
+  /// No description provided for @liveStopConfirm.
+  ///
+  /// In es, this message translates to:
+  /// **'Dejar de transmitir'**
+  String get liveStopConfirm;
+
+  /// No description provided for @liveStopKeep.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir en vivo'**
+  String get liveStopKeep;
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'En vivo'**
+  String get liveTitle;
+
+  /// No description provided for @liveNowTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'En vivo ahora'**
+  String get liveNowTitle;
+
+  /// No description provided for @liveTimedBy.
+  ///
+  /// In es, this message translates to:
+  /// **'Cronometra {name}'**
+  String liveTimedBy(String name);
+
+  /// No description provided for @liveEndedBadge.
+  ///
+  /// In es, this message translates to:
+  /// **'TERMINÓ'**
+  String get liveEndedBadge;
+
+  /// No description provided for @liveWaitingStart.
+  ///
+  /// In es, this message translates to:
+  /// **'Esperando la salida'**
+  String get liveWaitingStart;
+
+  /// No description provided for @liveLastLap.
+  ///
+  /// In es, this message translates to:
+  /// **'{lap, plural, =0{Todavía sin lapsos} other{Último lapso recibido: {lap}}}'**
+  String liveLastLap(int lap);
+
+  /// No description provided for @liveNoSignal.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin señal en la pista desde las {time}. Esperando a {name}…'**
+  String liveNoSignal(String time, String name);
+
+  /// No description provided for @liveNewPhoto.
+  ///
+  /// In es, this message translates to:
+  /// **'Foto nueva de {name}'**
+  String liveNewPhoto(String name);
+
+  /// No description provided for @liveNewNote.
+  ///
+  /// In es, this message translates to:
+  /// **'Nota de voz nueva de {name}'**
+  String liveNewNote(String name);
+
+  /// No description provided for @liveSee.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver'**
+  String get liveSee;
+
+  /// No description provided for @liveNewTag.
+  ///
+  /// In es, this message translates to:
+  /// **'NUEVA'**
+  String get liveNewTag;
+
+  /// No description provided for @liveComment.
+  ///
+  /// In es, this message translates to:
+  /// **'Comentario'**
+  String get liveComment;
+
+  /// No description provided for @liveNotes.
+  ///
+  /// In es, this message translates to:
+  /// **'Notas de voz ({count})'**
+  String liveNotes(int count);
+
+  /// No description provided for @livePhotos.
+  ///
+  /// In es, this message translates to:
+  /// **'Fotos ({count})'**
+  String livePhotos(int count);
+
+  /// No description provided for @liveOpenWorkout.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver el trabajo'**
+  String get liveOpenWorkout;
+
+  /// No description provided for @liveVideoLater.
+  ///
+  /// In es, this message translates to:
+  /// **'Si grabó un video, aparecerá en el trabajo cuando termine de subir.'**
+  String get liveVideoLater;
+
+  /// No description provided for @liveSavingWorkout.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} está guardando el trabajo…'**
+  String liveSavingWorkout(String name);
+
+  /// No description provided for @liveStoppedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} dejó de transmitir. Verás el trabajo cuando lo guarde.'**
+  String liveStoppedBody(String name);
+
+  /// No description provided for @liveDiscardedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} descartó este trabajo.'**
+  String liveDiscardedBody(String name);
+
+  /// No description provided for @liveTimeoutBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Se perdió la señal de la pista. Si vuelve, sigue aquí.'**
+  String get liveTimeoutBody;
+
+  /// No description provided for @liveGoneTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta transmisión ya no está disponible.'**
+  String get liveGoneTitle;
+
+  /// No description provided for @livePushReady.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} está por cronometrar'**
+  String livePushReady(String name);
+
+  /// No description provided for @livePushRunning.
+  ///
+  /// In es, this message translates to:
+  /// **'{name} está cronometrando'**
+  String livePushRunning(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

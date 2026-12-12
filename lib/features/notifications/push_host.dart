@@ -13,6 +13,8 @@ import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../chronometer/chrono_request.dart';
 import '../chronometer/chronometer_controller.dart';
+import '../live/live_now.dart';
+import '../live/live_widgets.dart';
 import 'app_icon_badge.dart';
 import 'notifications_providers.dart';
 import 'open_notification.dart';
@@ -35,7 +37,7 @@ class PushRecheck extends Notifier<int> {
 // - **Con la app abierta** (cuadro 5): sincroniza ya y muestra el aviso corto en el idioma de la app, con «Abrir»; arriba con el
 //   cronómetro corriendo.
 // - **Al tocar** (cuadros 3 y 4): sincroniza y abre el agendado en el cronómetro, o el trabajo en el carrusel. Antes de entrar,
-//   el toque espera. Abre con `openWorkoutNotice`, lo mismo que la bandeja, y marca leída su fila (tramo 3c).
+//   el toque espera. El «en vivo» (fase 7) abre el visor. Abre con `openWorkoutNotice`, lo mismo que la bandeja, y marca leída su fila (tramo 3c).
 class PushHost extends ConsumerStatefulWidget {
   const PushHost({super.key, required this.child});
 
@@ -153,6 +155,11 @@ class _PushHostState extends ConsumerState<PushHost> {
 
   void _onForeground(PushMessage message) {
     if (!_inside) return;
+    if (message.isLive) {
+      unawaited(ref.read(liveNowProvider.notifier).refresh());
+      // Ya la está mirando.
+      if (topPath(_router) == AppRoutes.live(message.idLive)) return;
+    }
     // Lo nuevo baja ya: el agendado aparece en el Calendario y sus recordatorios se programan.
     unawaited(ref.read(syncControllerProvider.notifier).sync());
     // Y su fila nueva en la bandeja: el número de Más se recuenta (tramo 3c).
@@ -164,7 +171,7 @@ class _PushHostState extends ConsumerState<PushHost> {
     showAppToast(
       context,
       _describe(l10n, Localizations.localeOf(context).toString(), message),
-      icon: Icons.notifications_active_outlined,
+      icon: message.isLive ? liveIcon : Icons.notifications_active_outlined,
       long: true,
       actionLabel: message.known ? l10n.reminderOpen : null,
       onAction: message.known ? () => unawaited(_open(message)) : null,
@@ -177,6 +184,14 @@ class _PushHostState extends ConsumerState<PushHost> {
   static String _describe(AppLocalizations l10n, String locale, PushMessage message) {
     if (!message.known) return [?message.title, ?message.body].where((part) => part.isNotEmpty).join(' · ');
     final who = message.byName.isEmpty ? null : message.byName;
+    // «Iván Solís está por cronometrar · Luna Tormenta».
+    if (message.isLive) {
+      final name = who ?? l10n.pushSomeone;
+      return [
+        message.timing ? l10n.livePushRunning(name) : l10n.livePushReady(name),
+        if (message.horseName.isNotEmpty) message.horseName,
+      ].join(' · ');
+    }
     final date = message.date;
     return [
       message.type == PushType.scheduled

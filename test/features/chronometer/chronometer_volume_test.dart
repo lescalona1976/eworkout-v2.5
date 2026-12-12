@@ -262,5 +262,7 @@ void main() {
     tester.view.physicalSize = const Size(1170, 2532);
     await tester.pump();
     expect(find.byType(LapsTable), findsWidgets);
+    // «En vivo ahora» vuelve a consultar al quedar a la vista: su respuesta termina de llegar.
+    await tester.pump(const Duration(milliseconds: 100));
   });
 }

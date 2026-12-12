@@ -23,6 +23,8 @@ void showAppToast(
     ..showSnackBar(
       SnackBar(
         duration: long ? AppDuration.toastLong : AppDuration.toast,
+        // En Flutter 3.47 un aviso con botón se queda fijo si no se dice lo contrario, y taparía la barra de abajo.
+        persist: false,
         margin: top
             ? EdgeInsets.fromLTRB(
                 AppSpace.l,

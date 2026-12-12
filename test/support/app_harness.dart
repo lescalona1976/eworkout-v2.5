@@ -48,6 +48,10 @@ class TestPhone {
     api.on('GET /notifications/unread-count', [
       const FakeReply(200, {'unread': 0}),
     ]);
+    // «En vivo ahora» (fase 7): por defecto, nadie transmite.
+    api.on('GET /live', [
+      const FakeReply(200, {'data': <Object>[]}),
+    ]);
     // Y baja sus caballos (`/sync/changes`): por defecto, ninguno.
     api.on('GET /sync/changes', [
       const FakeReply(200, {'changes': <Object>[], 'nextCursor': '', 'hasMore': false, 'serverTime': null}),

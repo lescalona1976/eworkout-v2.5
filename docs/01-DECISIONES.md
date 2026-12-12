@@ -100,6 +100,7 @@
 | 12-Dic-2026 | **Las fotos y las notas de voz llegan en vivo al visor,** en cuanto el archivo está en la nube. El único video que llega al final es el de la pantalla completa. | Luis: «tienen que llegar en vivo» |
 | 12-Dic-2026 | **Maqueta del en vivo aprobada (`maqueta_en_vivo_entrega1_20261212.html`).** El botón «EN VIVO» va junto al clima y **menos alto**: 28, con el toque de 38. | Luis: «lo apruebo… tienes que colocarlo como que más pequeño, menos alto» |
 | 12-Dic-2026 | **El número rojo del ícono es el de avisos sin leer:** sin avisos, sin número. Hoy se queda en 1 aunque no haya ninguno. | Luis: «no tengo ninguna notificación sin leer y me está pintando ese número» |
+| 12-Dic-2026 | **La tarjeta «En vivo ahora» se queda en el cronómetro en reposo,** también cuando funcione el push: sirve a quien no vio el aviso o lo tiene apagado. No estaba en la maqueta. | Luis: «Sí, deja la tarjeta» |
 
 ### Resuelto por precedente (eAuction 2.0), salvo que Luis diga otra cosa
 

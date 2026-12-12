@@ -213,6 +213,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ChronoCameraView), findsNothing);
     expect(find.byType(ChronometerHomeScreen), findsOneWidget);
+    // «En vivo ahora» vuelve a consultar al quedar a la vista: su respuesta termina de llegar.
+    await tester.pump(const Duration(milliseconds: 100));
   });
 
   // La ayuda «Para no perder la salida» (maqueta de la cámara, entrega 2; doc 01, 9-Dic).

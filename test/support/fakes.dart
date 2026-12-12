@@ -132,9 +132,15 @@ class FakeApi implements HttpClientAdapter {
   // Respuestas que dependen del cuerpo (los gráficos de Tendencias van todos a `POST /hips/charts`): mandan sobre la cola.
   final Map<String, FakeReply? Function(RequestOptions request)> handlers = {};
 
+  // Las rutas con un id que nace en el teléfono (`PUT /live/:id`): se preguntan después de las exactas.
+  FakeReply? Function(RequestOptions request)? fallback;
+
   void on(String route, List<FakeReply> queue) => replies[route] = [...queue];
 
   void handle(String route, FakeReply? Function(RequestOptions request) handler) => handlers[route] = handler;
+
+  List<RequestOptions> matching(String pattern) =>
+      requests.where((request) => RegExp(pattern).hasMatch('${request.method} ${request.path}')).toList();
 
   List<RequestOptions> calls(String route) =>
       requests.where((request) => '${request.method} ${request.path}' == route).toList();
@@ -147,8 +153,8 @@ class FakeApi implements HttpClientAdapter {
   ) async {
     requests.add(options);
     final route = '${options.method} ${options.path}';
-    final handled = handlers[route]?.call(options);
     final queue = replies[route];
+    final handled = handlers[route]?.call(options) ?? (queue == null ? fallback?.call(options) : null);
     if (handled == null && (queue == null || queue.isEmpty)) {
       throw DioException.connectionError(requestOptions: options, reason: 'Sin respuesta para $route');
     }
@@ -261,6 +267,9 @@ class FakeChronoSounds implements ChronoSounds {
       calls.add('started${prefs.isPaddock ? '+paddock' : ''}${prefs.isHorseRunning ? '+gallop' : ''}');
 
   @override
+  void firstCall(ChronometerPreferences prefs) => calls.add(prefs.isFirstCall ? 'firstCall' : 'firstCall(off)');
+
+  @override
   void lap(ChronometerPreferences prefs, {required bool more}) => calls.add(more ? 'lap' : 'lap(last)');
 
   @override
@@ -270,20 +279,22 @@ class FakeChronoSounds implements ChronoSounds {
   Future<void> dispose() async {}
 }
 
-// La pantalla encendida: solo se anota si quedó encendida.
+// La pantalla encendida: solo se anota si quedó encendida. Cuenta quién la pide, como la de verdad.
 class FakeScreenAwake implements ScreenAwake {
-  bool on = false;
+  int holders = 0;
   int changes = 0;
+
+  bool get on => holders > 0;
 
   @override
   Future<void> enable() async {
-    on = true;
+    holders++;
     changes++;
   }
 
   @override
   Future<void> disable() async {
-    on = false;
+    if (holders > 0) holders--;
     changes++;
   }
 }
