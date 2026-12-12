@@ -44,6 +44,10 @@ class TestPhone {
     api.on('PUT /me/push-token', [
       const FakeReply(200, {'saved': true}),
     ]);
+    // El número de notificaciones sin leer de Más (tramo 3c): por defecto, ninguna.
+    api.on('GET /notifications/unread-count', [
+      const FakeReply(200, {'unread': 0}),
+    ]);
     // Y baja sus caballos (`/sync/changes`): por defecto, ninguno.
     api.on('GET /sync/changes', [
       const FakeReply(200, {'changes': <Object>[], 'nextCursor': '', 'hasMore': false, 'serverTime': null}),

@@ -27,6 +27,7 @@ import '../features/more/screens/support_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/onboarding/splash_screen.dart';
 import '../l10n/app_localizations.dart';
+import '../features/notifications/notification_center_screen.dart';
 import 'shell/home_shell.dart';
 import 'shell/placeholder_screen.dart';
 import '../features/calendar/calendar_screen.dart';
@@ -57,6 +58,8 @@ abstract final class AppRoutes {
   static const morePermissions = '/more/permissions';
   static const moreAbout = '/more/about';
   static const moreSupport = '/more/support';
+  // La bandeja (tramo 3c): Más → Avisos → Notificaciones.
+  static const moreNotifications = '/more/notifications';
   // El cronómetro a pantalla completa, fuera de la barra.
   static const chronometer = '/chronometer';
   // Ajustes, la última herramienta del cronómetro: las mismas preferencias de Más, encima de todo (navegación v3).
@@ -207,6 +210,7 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
                   GoRoute(path: 'permissions', builder: (context, state) => const PermissionsScreen()),
                   GoRoute(path: 'about', builder: (context, state) => const AboutScreen()),
                   GoRoute(path: 'support', builder: (context, state) => const SupportScreen()),
+                  GoRoute(path: 'notifications', builder: (context, state) => const NotificationCenterScreen()),
                 ],
               ),
             ],

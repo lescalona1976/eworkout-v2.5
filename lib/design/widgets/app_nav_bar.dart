@@ -21,6 +21,7 @@ class AppNavItem {
     this.emphasized = false,
     this.badge = 0,
     this.alert = false,
+    this.notice,
   }) : assert(image != null || icon != null, 'AppNavItem lleva imagen de Karelis o ícono');
 
   // La ruta del PNG de Karelis (`AppNavIcons`), o un ícono de Material (las herramientas del cronómetro: Cámara, Nota…).
@@ -35,6 +36,8 @@ class AppNavItem {
   final int badge;
   // En rojo: algo que se está grabando y se detiene con este botón («Detener nota», maqueta 2, cuadro 8).
   final bool alert;
+  // Los avisos sin leer de la bandeja, ya con su tope («99+»), en rojo (tramo 3c, maqueta del 11-Dic). Manda sobre [badge].
+  final String? notice;
 }
 
 // La barra de abajo de 5 botones, como la 2.3.1 (doc 01, 7-Dic), con el dibujo de la maqueta de la entrega 2: la pastilla crema
@@ -98,7 +101,7 @@ class _NavButton extends StatelessWidget {
       button: true,
       selected: active,
       enabled: enabled,
-      label: item.label,
+      label: item.notice == null ? item.label : '${item.label}, ${item.notice}',
       value: '$position / $count',
       excludeSemantics: true,
       child: InkWell(
@@ -129,11 +132,11 @@ class _NavButton extends StatelessWidget {
                         ? AppKarelisIcon(item.image!)
                         : Icon(item.icon, size: AppSize.iconXl, color: iconColor),
                   ),
-                  if (item.badge > 0)
+                  if (item.notice != null || item.badge > 0)
                     Positioned(
                       top: -AppSpace.xs,
                       right: -AppSpace.xxs,
-                      child: _Badge(count: item.badge),
+                      child: _Badge(text: item.notice ?? '${item.badge}', alarm: item.notice != null),
                     ),
                 ],
               ),
@@ -157,11 +160,13 @@ class _NavButton extends StatelessWidget {
   }
 }
 
-// El número sobre el ícono: en el color principal, con el borde de la tarjeta (maqueta 2, `.cnt2`).
+// El número sobre el ícono: en el color principal, con el borde de la tarjeta (maqueta 2, `.cnt2`). Los avisos van en rojo
+// (`alarm`, maqueta de la bandeja, `.bd`).
 class _Badge extends StatelessWidget {
-  const _Badge({required this.count});
+  const _Badge({required this.text, this.alarm = false});
 
-  final int count;
+  final String text;
+  final bool alarm;
 
   @override
   Widget build(BuildContext context) {
@@ -171,11 +176,11 @@ class _Badge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxs),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: colors.primary,
+        color: alarm ? colors.error : colors.primary,
         borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: colors.card, width: AppSize.navBadgeRing),
       ),
-      child: Text('$count', style: AppText.navBadge.copyWith(color: colors.onPrimary)),
+      child: Text(text, style: AppText.navBadge.copyWith(color: alarm ? colors.onError : colors.onPrimary)),
     );
   }
 }

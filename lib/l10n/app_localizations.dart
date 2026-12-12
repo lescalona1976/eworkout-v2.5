@@ -5269,6 +5269,120 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Desliza un agendado a la izquierda para borrarlo'**
   String get chronoScheduledSwipeHint;
+
+  /// No description provided for @moreSectionNotices.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos'**
+  String get moreSectionNotices;
+
+  /// No description provided for @notifTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificaciones'**
+  String get notifTitle;
+
+  /// No description provided for @notifRowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que agendan y terminan en tus caballos'**
+  String get notifRowHint;
+
+  /// No description provided for @notifUnread.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =0{Todo leído} =1{1 sin leer} other{{count} sin leer}}'**
+  String notifUnread(int count);
+
+  /// No description provided for @notifActive.
+  ///
+  /// In es, this message translates to:
+  /// **'Activas'**
+  String get notifActive;
+
+  /// No description provided for @notifArchivedTab.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivadas'**
+  String get notifArchivedTab;
+
+  /// No description provided for @notifReadAll.
+  ///
+  /// In es, this message translates to:
+  /// **'Marcar todas como leídas'**
+  String get notifReadAll;
+
+  /// No description provided for @notifAllRead.
+  ///
+  /// In es, this message translates to:
+  /// **'Todas marcadas como leídas.'**
+  String get notifAllRead;
+
+  /// No description provided for @notifArchive.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivar'**
+  String get notifArchive;
+
+  /// No description provided for @notifArchivedDone.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificación archivada.'**
+  String get notifArchivedDone;
+
+  /// No description provided for @notifUndo.
+  ///
+  /// In es, this message translates to:
+  /// **'Deshacer'**
+  String get notifUndo;
+
+  /// No description provided for @notifRestore.
+  ///
+  /// In es, this message translates to:
+  /// **'Recuperar'**
+  String get notifRestore;
+
+  /// No description provided for @notifRestored.
+  ///
+  /// In es, this message translates to:
+  /// **'Notificación recuperada.'**
+  String get notifRestored;
+
+  /// No description provided for @notifEmpty.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes notificaciones.'**
+  String get notifEmpty;
+
+  /// No description provided for @notifEmptyArchived.
+  ///
+  /// In es, this message translates to:
+  /// **'No tienes notificaciones archivadas.'**
+  String get notifEmptyArchived;
+
+  /// No description provided for @notifTypeGeneral.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso'**
+  String get notifTypeGeneral;
+
+  /// No description provided for @notifUnreadOne.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin leer'**
+  String get notifUnreadOne;
+
+  /// No description provided for @notifYesterday.
+  ///
+  /// In es, this message translates to:
+  /// **'ayer'**
+  String get notifYesterday;
+
+  /// No description provided for @errorNotificationNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta notificación ya no existe.'**
+  String get errorNotificationNotFound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

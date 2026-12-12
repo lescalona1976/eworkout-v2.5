@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../tokens.dart';
 
 // Las filas de Más, las de eAuction 2.0 (`app_menu.dart`, decisión 46): un grupo con su título y filas con el recuadro de su
-// ícono, el nombre, un valor y la flecha (o lo que vaya a la derecha, como un interruptor). Sin la insignia de avisos: llega con
-// el tramo de notificaciones.
+// ícono, el nombre, un valor o el número de avisos y la flecha (o lo que vaya a la derecha, como un interruptor).
 class AppMenuGroup extends StatelessWidget {
   const AppMenuGroup({super.key, this.title, required this.children});
 
@@ -69,6 +68,7 @@ class AppMenuRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.danger = false,
+    this.badge,
   });
 
   final IconData icon;
@@ -82,6 +82,8 @@ class AppMenuRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool danger;
+  // Un número en rojo, ya con su tope (los avisos sin leer, «99+»), como el de la pestaña Más (tramo 3c; eAuction, igual).
+  final String? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -89,9 +91,10 @@ class AppMenuRow extends StatelessWidget {
     final tint = danger ? colors.error : colors.primary;
     final value = this.value;
     final subtitle = this.subtitle;
+    final badge = this.badge;
     return Semantics(
       button: onTap != null,
-      label: [label, ?subtitle, ?value].join(', '),
+      label: [label, ?subtitle, ?value, ?badge].join(', '),
       excludeSemantics: trailing == null,
       child: InkWell(
         onTap: onTap,
@@ -123,6 +126,20 @@ class AppMenuRow extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (badge != null) ...[
+                  const SizedBox(width: AppSpace.s),
+                  Container(
+                    constraints: const BoxConstraints(
+                      minWidth: AppSize.menuBadgeWidth,
+                      minHeight: AppSize.menuBadgeHeight,
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.xs),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: colors.error, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    child: Text(badge, style: AppText.navBadge.copyWith(color: colors.onError)),
+                  ),
+                  const SizedBox(width: AppSpace.xs),
+                ],
                 // El valor ocupa lo que mide (con tope), para que las flechas queden en la misma columna (eAuction, Luis 16-Nov).
                 if (value != null && value.isNotEmpty) ...[
                   const SizedBox(width: AppSpace.s),

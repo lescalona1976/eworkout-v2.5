@@ -3041,4 +3041,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chronoScheduledSwipeHint => 'Swipe a scheduled workout left to delete it';
+
+  @override
+  String get moreSectionNotices => 'Alerts';
+
+  @override
+  String get notifTitle => 'Notifications';
+
+  @override
+  String get notifRowHint => 'What\'s scheduled and finished on your horses';
+
+  @override
+  String notifUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread',
+      one: '1 unread',
+      zero: 'All read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifActive => 'Active';
+
+  @override
+  String get notifArchivedTab => 'Archived';
+
+  @override
+  String get notifReadAll => 'Mark all as read';
+
+  @override
+  String get notifAllRead => 'All marked as read.';
+
+  @override
+  String get notifArchive => 'Archive';
+
+  @override
+  String get notifArchivedDone => 'Notification archived.';
+
+  @override
+  String get notifUndo => 'Undo';
+
+  @override
+  String get notifRestore => 'Restore';
+
+  @override
+  String get notifRestored => 'Notification restored.';
+
+  @override
+  String get notifEmpty => 'You have no notifications.';
+
+  @override
+  String get notifEmptyArchived => 'You have no archived notifications.';
+
+  @override
+  String get notifTypeGeneral => 'Alert';
+
+  @override
+  String get notifUnreadOne => 'Unread';
+
+  @override
+  String get notifYesterday => 'yesterday';
+
+  @override
+  String get errorNotificationNotFound => 'This notification no longer exists.';
 }

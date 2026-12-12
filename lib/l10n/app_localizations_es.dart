@@ -3035,4 +3035,70 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chronoScheduledSwipeHint => 'Desliza un agendado a la izquierda para borrarlo';
+
+  @override
+  String get moreSectionNotices => 'Avisos';
+
+  @override
+  String get notifTitle => 'Notificaciones';
+
+  @override
+  String get notifRowHint => 'Lo que agendan y terminan en tus caballos';
+
+  @override
+  String notifUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sin leer',
+      one: '1 sin leer',
+      zero: 'Todo leído',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notifActive => 'Activas';
+
+  @override
+  String get notifArchivedTab => 'Archivadas';
+
+  @override
+  String get notifReadAll => 'Marcar todas como leídas';
+
+  @override
+  String get notifAllRead => 'Todas marcadas como leídas.';
+
+  @override
+  String get notifArchive => 'Archivar';
+
+  @override
+  String get notifArchivedDone => 'Notificación archivada.';
+
+  @override
+  String get notifUndo => 'Deshacer';
+
+  @override
+  String get notifRestore => 'Recuperar';
+
+  @override
+  String get notifRestored => 'Notificación recuperada.';
+
+  @override
+  String get notifEmpty => 'No tienes notificaciones.';
+
+  @override
+  String get notifEmptyArchived => 'No tienes notificaciones archivadas.';
+
+  @override
+  String get notifTypeGeneral => 'Aviso';
+
+  @override
+  String get notifUnreadOne => 'Sin leer';
+
+  @override
+  String get notifYesterday => 'ayer';
+
+  @override
+  String get errorNotificationNotFound => 'Esta notificación ya no existe.';
 }

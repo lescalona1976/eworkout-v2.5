@@ -39,6 +39,8 @@ String? failureMessage(AppLocalizations l10n, ApiFailure failure, {NetworkStatus
         'STORAGE_UNAVAILABLE' => l10n.errorStorageUnavailable,
         // Trabajos (04-TRABAJOS): compartir, editar y comentar. Antes caían en «Algo salió mal» (prueba de Luis, 8-Dic).
         'WORKOUT_NOT_FOUND' => l10n.errorWorkoutNotFound,
+        // La bandeja (08-AVISOS): una notificación ajena o que ya no está.
+        'NOTIFICATION_NOT_FOUND' => l10n.errorNotificationNotFound,
         // La llamada llegó sin un permiso válido (la renovación de la sesión falló sin cerrarla).
         ApiFailure.unauthorized => l10n.errorSessionCheck,
         'FORBIDDEN' => l10n.errorForbidden,

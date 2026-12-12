@@ -13,9 +13,8 @@ import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../chronometer/chrono_request.dart';
 import '../chronometer/chronometer_controller.dart';
-import '../workouts/workout_models.dart';
-import '../workouts/workouts_repository.dart';
-import '../workouts/workouts_providers.dart';
+import 'notifications_providers.dart';
+import 'open_notification.dart';
 import 'push_service.dart';
 
 /// Vuelve a mirar el permiso y registrar el teléfono: lo pide la hoja «¿Te avisamos?» cuando el usuario dice que sí.
@@ -35,7 +34,7 @@ class PushRecheck extends Notifier<int> {
 // - **Con la app abierta** (cuadro 5): sincroniza ya y muestra el aviso corto en el idioma de la app, con «Abrir»; arriba con el
 //   cronómetro corriendo.
 // - **Al tocar** (cuadros 3 y 4): sincroniza y abre el agendado en el cronómetro, o el trabajo en el carrusel. Antes de entrar,
-//   el toque espera.
+//   el toque espera. Abre con `openWorkoutNotice`, lo mismo que la bandeja, y marca leída su fila (tramo 3c).
 class PushHost extends ConsumerStatefulWidget {
   const PushHost({super.key, required this.child});
 
@@ -54,9 +53,6 @@ class _PushHostState extends ConsumerState<PushHost> {
     AppRoutes.forgotPassword,
     AppRoutes.verifyEmail,
   };
-
-  // Lo que se espera a la sincronización antes de abrir: sin red, se abre lo que el teléfono ya tiene.
-  static const _syncWait = Duration(seconds: 6);
 
   late final GoRouter _router = ref.read(routerProvider);
   final _subscriptions = <StreamSubscription<Object>>[];
@@ -151,6 +147,8 @@ class _PushHostState extends ConsumerState<PushHost> {
     if (!_inside) return;
     // Lo nuevo baja ya: el agendado aparece en el Calendario y sus recordatorios se programan.
     unawaited(ref.read(syncControllerProvider.notifier).sync());
+    // Y su fila nueva en la bandeja: el número de Más se recuenta (tramo 3c).
+    ref.invalidate(unreadNotificationsProvider);
     final context = rootNavigatorKey.currentContext;
     if (context == null || !context.mounted) return;
     final l10n = AppLocalizations.of(context);
@@ -194,39 +192,9 @@ class _PushHostState extends ConsumerState<PushHost> {
   Future<void> _open(PushMessage message) async {
     // Un cuadro más: la navegación del arranque ya terminó.
     await WidgetsBinding.instance.endOfFrame;
-    try {
-      await ref.read(syncControllerProvider.notifier).sync().timeout(_syncWait);
-    } on Object catch (error) {
-      debugPrint('PushHost.open => sin sincronizar: $error');
-    }
-    List<WorkoutItem> items;
-    try {
-      items = await ref.read(calendarProvider.future);
-    } on Object {
-      items = const [];
-    }
-    if (!mounted || !_inside) return;
-    final item = items.where((item) => item.id == message.workoutId).firstOrNull;
-    if (item != null && message.type == PushType.scheduled) {
-      final entry = CalendarEntry.group(items).where((entry) => entry.items.contains(item)).firstOrNull;
-      // Pendiente y lo puedo cronometrar: el cronómetro con el agendado (como el recordatorio).
-      if (entry != null && entry.canRun) {
-        ref.read(chronoRequestProvider.notifier).send(ChronoRequest(scheduled: entry));
-        _router.go(AppRoutes.home);
-        return;
-      }
-    }
-    // Hecho: el trabajo en el carrusel.
-    if (item != null && !WorkoutsRepository.scheduled(item.workout)) {
-      unawaited(_router.push(AppRoutes.workoutsOf(idHorse: item.workout.idHorse, id: item.id)));
-      return;
-    }
-    // Un agendado que no puedo cronometrar, borrado o que todavía no bajó: el Calendario en su día, o el caballo.
-    if (message.type == PushType.executed && message.idHorse.isNotEmpty) {
-      _router.go(AppRoutes.horseDetail(message.idHorse));
-      return;
-    }
-    final date = item?.date ?? message.date;
-    _router.go(AppRoutes.calendarDay(date == null ? null : DateTime(date.year, date.month, date.day)));
+    if (!mounted) return;
+    // Su fila de la bandeja queda leída (tramo 3c), y se abre lo mismo que desde la bandeja.
+    unawaited(markNoticeRead(ref, message.idNotification));
+    await openWorkoutNotice(ref, _router, message, stillHere: () => mounted && _inside);
   }
 }

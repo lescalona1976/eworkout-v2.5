@@ -15,6 +15,7 @@ class AppFormPage extends StatelessWidget {
     required this.onBack,
     required this.children,
     this.action,
+    this.onNearEnd,
   });
 
   final String title;
@@ -24,6 +25,8 @@ class AppFormPage extends StatelessWidget {
   final List<Widget> children;
   // Un botón de 38 en la barra, antes del logo: la ayuda «?» (la ranura de eAuction).
   final Widget? action;
+  // Opcional: se llama al acercarse al final, para pedir la página siguiente (la bandeja, de 50 en 50; eAuction, igual).
+  final VoidCallback? onNearEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -45,25 +48,36 @@ class AppFormPage extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, AppSpace.xl),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: Text(title, style: AppText.headline.copyWith(color: colors.ink)),
-                        ),
-                        if (subtitle != null) ...[
-                          const SizedBox(height: AppSpace.xs),
-                          Text(subtitle!, style: AppText.small.copyWith(color: colors.muted)),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  final metrics = notification.metrics;
+                  if (onNearEnd != null &&
+                      notification.depth == 0 &&
+                      metrics.extentAfter < AppSize.loadMoreViewports * metrics.viewportDimension) {
+                    onNearEnd!();
+                  }
+                  return false;
+                },
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, AppSpace.xl),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Semantics(
+                            header: true,
+                            child: Text(title, style: AppText.headline.copyWith(color: colors.ink)),
+                          ),
+                          if (subtitle != null) ...[
+                            const SizedBox(height: AppSpace.xs),
+                            Text(subtitle!, style: AppText.small.copyWith(color: colors.muted)),
+                          ],
+                          const SizedBox(height: AppSpace.l),
+                          ...children,
                         ],
-                        const SizedBox(height: AppSpace.l),
-                        ...children,
-                      ],
+                      ),
                     ),
                   ),
                 ),

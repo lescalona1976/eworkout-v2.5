@@ -501,6 +501,13 @@ abstract final class AppSize {
   // Los puntos de la bienvenida: el activo, alargado.
   static const dot = 7.0;
   static const dotActive = 22.0;
+  // El punto de un aviso sin leer en la bandeja (maqueta del 11-Dic, `.dot`).
+  static const unreadDot = 8.0;
+  // El número de avisos en la fila de Más (maqueta, `.cnt`: 24 × 22).
+  static const menuBadgeWidth = 24.0;
+  static const menuBadgeHeight = 22.0;
+  // Una lista pide la página siguiente cuando le quedan menos de estas pantallas por bajar (la bandeja; eAuction, igual).
+  static const loadMoreViewports = 2.0;
   // El recuadro del ícono de un aparato en la hoja del límite.
   static const deviceIcon = 40.0;
   // Cada casilla del código de 6 cifras (maqueta 4: 54 de alto).

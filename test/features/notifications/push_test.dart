@@ -69,14 +69,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  PushMessage message(String type, String id, {String date = '2026-12-12 06:30:00'}) => PushMessage.fromData({
-    'typeElement': type,
-    'workoutId': id,
-    'idHorse': 'h1',
-    'horseName': 'Luna Tormenta',
-    type == PushType.scheduled ? 'scheduledByName' : 'executedByName': 'Karla Mora',
-    type == PushType.scheduled ? 'scheduledDate' : 'executedDate': date,
-  }, title: 'Workout Scheduled');
+  PushMessage message(String type, String id, {String date = '2026-12-12 06:30:00', String? idNotification}) =>
+      PushMessage.fromData({
+        'typeElement': type,
+        'idNotification': ?idNotification,
+        'workoutId': id,
+        'idHorse': 'h1',
+        'horseName': 'Luna Tormenta',
+        type == PushType.scheduled ? 'scheduledByName' : 'executedByName': 'Karla Mora',
+        type == PushType.scheduled ? 'scheduledDate' : 'executedDate': date,
+      }, title: 'Workout Scheduled');
 
   String location(WidgetTester tester) =>
       container(tester).read(routerProvider).routerDelegate.currentConfiguration.uri.toString();
@@ -187,5 +189,42 @@ void main() {
     expect(parsed.byName, 'Iván Solís');
     expect(parsed.date, DateTime(2026, 12, 11, 9, 20));
     expect(PushMessage.fromData({'typeElement': 'stream_start', 'workoutId': 'w1'}).known, isFalse);
+  });
+
+  testWidgets('tocar el push marca leída su fila de la bandeja (tramo 3c) y recuenta', (tester) async {
+    final phone = await open(
+      tester,
+      prepare: (phone) {
+        phone.api.on('POST /notifications/notif_abc/read', [const FakeReply(204, <String, Object>{})]);
+      },
+    );
+    await settle(tester);
+    final counts = phone.api.calls('GET /notifications/unread-count').length;
+    phone.push.openedMessages.add(message(PushType.executed, 'w5', idNotification: 'notif_abc'));
+    await tester.pump();
+    await settle(tester);
+    expect(phone.api.calls('POST /notifications/notif_abc/read'), hasLength(1));
+    expect(phone.api.calls('GET /notifications/unread-count').length, greaterThan(counts));
+    // Y abre lo mismo que antes.
+    expect(find.byType(WorkoutsScreen), findsOneWidget);
+  });
+
+  testWidgets('sin `idNotification` (un aviso del API 1) no marca nada', (tester) async {
+    final phone = await open(tester);
+    await settle(tester);
+    phone.push.openedMessages.add(message(PushType.executed, 'w5'));
+    await tester.pump();
+    await settle(tester);
+    expect(phone.api.requests.where((request) => request.path.endsWith('/read')), isEmpty);
+  });
+
+  testWidgets('con la app abierta, el aviso recuenta el número de Más', (tester) async {
+    final phone = await open(tester);
+    await settle(tester);
+    final counts = phone.api.calls('GET /notifications/unread-count').length;
+    phone.push.foregroundMessages.add(message(PushType.scheduled, 'w3'));
+    await tester.pump();
+    await settle(tester);
+    expect(phone.api.calls('GET /notifications/unread-count').length, greaterThan(counts));
   });
 }

@@ -23,6 +23,7 @@ class PushMessage {
     required this.horseName,
     required this.byName,
     required this.date,
+    this.idNotification = '',
     this.title,
     this.body,
   });
@@ -41,6 +42,8 @@ class PushMessage {
       byName: text(scheduled ? 'scheduledByName' : 'executedByName'),
       // La hora del lugar del trabajo («2026-12-12 06:30:00»), como la guarda la base.
       date: DateTime.tryParse(text(scheduled ? 'scheduledDate' : 'executedDate').replaceFirst(' ', 'T')),
+      // El id de su fila en la bandeja (tramo 3c, 08-AVISOS § 4): con él, tocar el push la marca leída. El API 1 no lo manda.
+      idNotification: text('idNotification'),
       title: title,
       body: body,
     );
@@ -55,6 +58,7 @@ class PushMessage {
   final String horseName;
   final String byName;
   final DateTime? date;
+  final String idNotification;
   final String? title;
   final String? body;
 

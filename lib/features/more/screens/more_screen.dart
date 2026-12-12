@@ -24,6 +24,7 @@ import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_models.dart';
 import '../../help/help_viewer.dart';
+import '../../notifications/notifications_providers.dart';
 import '../chronometer_preferences.dart';
 import '../../photos/photo_actions.dart';
 import '../more_actions.dart';
@@ -34,7 +35,8 @@ import 'about_screen.dart';
 // Configuraciones), con todas sus funciones. La tarjeta de tu perfil arriba; Tu cuenta, Cronómetro, La app e Información;
 // Cerrar sesión con contorno y Borrar cuenta en rojo. Sin invitado: sin sesión, la guardia ya lleva al login.
 //
-// Lo que llega con su tramo (360): Sincronizar ahora (sincronización) y Notificaciones (avisos). Retirados por Luis el 8-Dic: la
+// Avisos → Notificaciones llegó con el tramo 3c (la bandeja), con el número de no leídas. Lo que llega con su tramo (360):
+// Sincronizar ahora (sincronización). Retirados por Luis el 8-Dic: la
 // Galería de Arte y el interruptor de Novedades.
 final cacheSizeProvider = FutureProvider.autoDispose<int>((ref) => cacheBytes());
 
@@ -147,6 +149,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     final user = ref.watch(sessionProvider).user;
     final cache = ref.watch(cacheSizeProvider).value;
     final welcome = ref.watch(onboardingEnabledProvider);
+    // Sin red o sin sesión, null: ni número ni cero.
+    final unread = ref.watch(unreadNotificationsProvider).value;
 
     return Scaffold(
       backgroundColor: colors.screen,
@@ -203,6 +207,20 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
                       icon: Icons.smartphone_rounded,
                       label: l10n.moreDevices,
                       onTap: () => context.push(AppRoutes.moreDevices),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.l),
+                // La bandeja, entre la cuenta y el cronómetro (maqueta del 11-Dic, cuadro 1).
+                AppMenuGroup(
+                  title: l10n.moreSectionNotices,
+                  children: [
+                    AppMenuRow(
+                      icon: Icons.notifications_none_rounded,
+                      label: l10n.notifTitle,
+                      subtitle: l10n.notifRowHint,
+                      badge: unreadBadgeText(unread),
+                      onTap: () => context.push(AppRoutes.moreNotifications),
                     ),
                   ],
                 ),
