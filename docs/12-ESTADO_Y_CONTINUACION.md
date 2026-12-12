@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 12-Dic-2026, 11:50 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 12-Dic-2026, 12:12 (Costa Rica).
 
 ## Cierre del 11-Dic y para mañana (12-Dic)
 
@@ -15,7 +15,7 @@
   - Luis la probó en el iPhone con dos push reales (74f722e).
 - **La regla del agendador** («solo quien agenda cronometra»; los demás ven el en vivo) quedó registrada abajo, en «Preguntas abiertas», para la fase 7.
 
-**12-Dic, 10:13:** Luis probó en el A34 la bandeja, los push y el clima: bien; y el canal viejo de avisos está borrado. El punto 1 queda cerrado. **El 360 de la fase 7 está escrito** (`sesiones/360_EN_VIVO_20261212.md`) con las 7 respuestas de Luis (doc 01, 12-Dic) y su maqueta (`sesiones/maqueta_en_vivo_entrega1_20261212.html`). **Maqueta aprobada** a las 11:38: el botón «EN VIVO» junto al clima, de 28 de alto. **Hechos a las 11:50, sin commit:** la regla del agendador (API 219/219; arregla el `FORBIDDEN` del Trainer), los recordatorios para toda la gente del caballo y el número del ícono como avisos sin leer (app 372/372). **Falta:** la prueba de Luis en los teléfonos, recompilando por el paquete nuevo. **Sigue:** el API del en vivo, con `api_v2/09-EN_VIVO.md`. Bitácora: `sesiones/TRABAJO_20261212.md`.
+**12-Dic, 10:13:** Luis probó en el A34 la bandeja, los push y el clima: bien; y el canal viejo de avisos está borrado. El punto 1 queda cerrado. **El 360 de la fase 7 está escrito** (`sesiones/360_EN_VIVO_20261212.md`) con las 7 respuestas de Luis (doc 01, 12-Dic) y su maqueta (`sesiones/maqueta_en_vivo_entrega1_20261212.html`). **Maqueta aprobada** a las 11:38: el botón «EN VIVO» junto al clima, de 28 de alto. **Hechos a las 11:50 (app e046380, API 8232fd3):** la regla del agendador (API 219/219; arregla el `FORBIDDEN` del Trainer), los recordatorios para toda la gente del caballo y el número del ícono como avisos sin leer (app 372/372). **Falta:** la prueba de Luis en los teléfonos, recompilando por el paquete nuevo. **El API del en vivo, hecho a las 12:12** (`api_v2/09-EN_VIVO.md`; 83/83 contra la base de prueba y Spaces; migración 006 solo en test; API cca1777). **Sigue, en orden:** la app de quien transmite; el visor; y la prueba de Luis con su cuenta y la de Karelis (gmail), una en cada teléfono. Bitácora: `sesiones/TRABAJO_20261212.md`.
 
 **Para mañana, en orden:**
 1. **Pruebas de Luis en el A34:**
@@ -25,7 +25,7 @@
 
    Para ver avisos nuevos: `SOLO=<inicio del FID> BANDEJA=1 scripts/droplet/push_prueba/run.sh armar`, luego `ensayo` y `enviar`. Usa la credencial de producción, así que va con el sí de Luis.
 2. **El 360 de la fase 7** (en vivo), con las 4 preguntas de la regla del agendador.
-3. **Al desplegar el API 2.0, con el sí de Luis:** las migraciones 005 y 005b, con la hora real del corte.
+3. **Al desplegar el API 2.0, con el sí de Luis:** las migraciones 005, 005b (con la hora real del corte) y 006.
 4. **Más adelante:**
    - limpiar los registros de depuración;
    - quitar del plist de iOS la red local antes de TestFlight;
