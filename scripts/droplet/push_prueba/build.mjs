@@ -7,6 +7,12 @@
 //
 //   cd ~/Development/APIs/api_echronometer_v2
 //   node --env-file=.env <este archivo> <salida.json> <idUser> <idWorkoutAgendado> <idWorkoutHecho>
+//
+// Opcional (bandeja, tramo 3c):
+// - SOLO=<inicio del FID>: solo a ese teléfono.
+// - BANDEJA=1: además guarda la fila del aviso en `echronometer_test` con el mismo `idNotification` del push, como el API 2.0
+//   (`WorkoutNotices`). Es la única escritura, y solo en la base de prueba.
+import { randomUUID } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
@@ -27,9 +33,11 @@ const db = mysql.createPool({
   password: process.env.DB_PASSWORD, database: 'echronometer_test', connectionLimit: 1,
 });
 try {
-  await db.query('SET SESSION TRANSACTION READ ONLY');
+  const inbox = process.env.BANDEJA === '1';
+  if (!inbox) await db.query('SET SESSION TRANSACTION READ ONLY');
   const repo = new WorkoutsRepository(db);
-  const fids = (await repo.fcmTokens([idUser])).filter(isFid);
+  const only = process.env.SOLO ?? '';
+  const fids = (await repo.fcmTokens([idUser])).filter(isFid).filter((fid) => fid.startsWith(only));
   if (fids.length === 0) throw new Error('El usuario no tiene FID');
 
   const batch = {};
@@ -37,10 +45,17 @@ try {
     const subject = await repo.noticeSubject(idUser, id);
     if (!subject) throw new Error(`No existe el trabajo ${id}`);
     const content = noticeContent(kind, subject, idUser);
+    const data = Object.fromEntries(Object.entries(content.payload).map(([k, v]) => [k, String(v)]));
+    if (inbox) {
+      const idNotification = `notif_${randomUUID()}`;
+      await repo.saveNotices([idUser], idNotification, content.title, content.body, JSON.stringify(content.payload));
+      data.idNotification = idNotification;
+      console.log(`${name}: fila de la bandeja ${idNotification}`);
+    }
     const notice = {
       title: content.title,
       body: content.body,
-      data: Object.fromEntries(Object.entries(content.payload).map(([k, v]) => [k, String(v)])),
+      data,
       threadId: `workout-${subject.idHorse || 'unassigned'}`,
       imageUrl: content.imageUrl,
     };

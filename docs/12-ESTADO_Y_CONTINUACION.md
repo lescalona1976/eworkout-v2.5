@@ -15,7 +15,7 @@
 
 **Falta:** la prueba de Luis (compilar, el FID en `echronometer_test`, un solo canal en Android). La llegada real, al desplegar el API 2.0. Después, el tramo 3c (la bandeja) y la fase 7. Bitácora: `sesiones/TRABAJO_20261211.md`.
 
-**11-Dic, noche:** bandeja hecha en la app (Más → Avisos → Notificaciones, número en Más, tocar el push la marca leída; 364/364). Falta la prueba de Luis contra `echronometer_test` con el API 2.0 local.
+**11-Dic, noche:** bandeja hecha en la app (Más → Avisos → Notificaciones, número en Más, tocar el push la marca leída; 364/364). Probada por Luis en el iPhone (21:37 a 21:44): los dos push llegaron y abrieron lo correcto. Falta el A34.
 
 **11-Dic, 20:55:** API de la bandeja certificado (API e8aed8b; contrato en `api_v2/08-AVISOS.md`). Sigue la pantalla de la bandeja en la app. Al desplegar, con el sí de Luis: migraciones 005 y 005b.
 
