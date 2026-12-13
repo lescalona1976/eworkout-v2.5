@@ -76,17 +76,20 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
           Flexible(
             child: Semantics(
               header: true,
-              child: Text(
-                title,
-                style: AppText.barTitle.copyWith(color: colors.ink),
-                overflow: TextOverflow.ellipsis,
+              // Con la letra grande del teléfono se achica lo justo: nunca se corta.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(title, maxLines: 1, style: AppText.barTitle.copyWith(color: colors.ink)),
               ),
             ),
           ),
         ],
       ),
       actions: [
-        if (action case final action?) ...[action, const SizedBox(width: AppSpace.s)],
+        if (action case final action?) ...[
+          MediaQuery.withClampedTextScaling(maxScaleFactor: AppSize.barTextMaxScale, child: action),
+          const SizedBox(width: AppSpace.s),
+        ],
         AppHelpButton(semanticLabel: helpLabel, onPressed: onHelp),
         const SizedBox(width: AppSpace.l),
       ],

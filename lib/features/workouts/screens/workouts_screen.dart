@@ -419,23 +419,30 @@ class _PagerBar extends StatelessWidget {
         if (leading) ...[const SizedBox(width: AppSpace.xs), label(text, onTap)],
       ],
     );
-    return AppBottomBar(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.xs),
-      child: Row(
-        children: [
-          side(Icons.chevron_left_rounded, l10n.pagerPrevious, onPrevious, leading: true),
-          Expanded(
-            child: Text(
-              l10n.pagerCount(number, total),
-              textAlign: TextAlign.center,
-              style: AppText.link.copyWith(color: colors.primary),
+    // Con la letra grande del teléfono, los textos crecen hasta donde caben los tres: sin tope, la barra tapaba el trabajo.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: AppSize.pagerTextMaxScale,
+      child: AppBottomBar(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.l, vertical: AppSpace.xs),
+        child: Row(
+          children: [
+            side(Icons.chevron_left_rounded, l10n.pagerPrevious, onPrevious, leading: true),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  l10n.pagerCount(number, total),
+                  maxLines: 1,
+                  style: AppText.link.copyWith(color: colors.primary),
+                ),
+              ),
             ),
-          ),
-          if (onNext == null)
-            side(Icons.keyboard_double_arrow_right_rounded, l10n.navChronometer, onChronometer, leading: false)
-          else
-            side(Icons.chevron_right_rounded, l10n.pagerNext, onNext, leading: false),
-        ],
+            if (onNext == null)
+              side(Icons.keyboard_double_arrow_right_rounded, l10n.navChronometer, onChronometer, leading: false)
+            else
+              side(Icons.chevron_right_rounded, l10n.pagerNext, onNext, leading: false),
+          ],
+        ),
       ),
     );
   }

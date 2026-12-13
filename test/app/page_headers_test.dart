@@ -90,8 +90,8 @@ void main() {
         tester.view.devicePixelRatio = 1;
         await tester.pump(AppDuration.splashMinimum);
         await tester.pumpAndSettle();
-        // El teléfono con la letra grande, solo para medir la cabecera.
         tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pumpAndSettle();
 
         for (final (location, es, en) in internal.values) {
           final title = language == 'es' ? es : en;
@@ -100,9 +100,7 @@ void main() {
           for (var i = 0; i < 12; i++) {
             await tester.pump(const Duration(milliseconds: 100));
           }
-          // Con la letra al doble se mide solo la cabecera.
-          final problem = tester.takeException();
-          if (scale == 1) expect(problem, isNull, reason: location);
+          expect(tester.takeException(), isNull, reason: '$location, letra × $scale');
 
           final bar = find.byType(AppPageBar);
           expect(bar, findsOneWidget, reason: location);
@@ -138,7 +136,7 @@ void main() {
         // Fuera de la transmisión, para que no queden relojes corriendo.
         GoRouter.of(tester.element(find.byType(Scaffold).last)).go(AppRoutes.more);
         await tester.pump(const Duration(seconds: 1));
-        tester.takeException();
+        expect(tester.takeException(), isNull);
       });
     }
   }

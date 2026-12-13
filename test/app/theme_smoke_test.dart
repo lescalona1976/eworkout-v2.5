@@ -154,38 +154,44 @@ void main() {
     ('es', ['Cronómetro', 'Trabajos', 'Caballos', 'Tendencias', 'Calendario', 'Más']),
     ('en', ['Chronometer', 'Workouts', 'Horses', 'Trends', 'Calendar', 'More']),
   ]) {
-    testWidgets('la cabecera de las seis pantallas principales, en $language', (tester) async {
-      tester.view.physicalSize = const Size(360, 780);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      await pumpApp(tester, Brightness.light, location: AppRoutes.home, language: language);
-      const routes = [
-        AppRoutes.home,
-        AppRoutes.workouts,
-        AppRoutes.horses,
-        AppRoutes.trends,
-        AppRoutes.calendar,
-        AppRoutes.more,
-      ];
-      for (final (index, title) in titles.indexed) {
-        GoRouter.of(tester.element(find.byType(Scaffold).last)).go(routes[index]);
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('la cabecera de las seis pantallas principales, en $language, letra × $scale', (tester) async {
+        tester.view.physicalSize = const Size(360, 780);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pumpApp(tester, Brightness.light, location: AppRoutes.home, language: language);
+        tester.view.physicalSize = const Size(360, 780);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
         await tester.pumpAndSettle();
-        final bar = find.widgetWithText(AppMenuBar, title);
-        expect(bar, findsOneWidget, reason: title);
-        Finder inBar(Finder finder) => find.descendant(of: bar, matching: finder);
+        const routes = [
+          AppRoutes.home,
+          AppRoutes.workouts,
+          AppRoutes.horses,
+          AppRoutes.trends,
+          AppRoutes.calendar,
+          AppRoutes.more,
+        ];
+        for (final (index, title) in titles.indexed) {
+          GoRouter.of(tester.element(find.byType(Scaffold).last)).go(routes[index]);
+          await tester.pumpAndSettle();
+          final bar = find.widgetWithText(AppMenuBar, title);
+          expect(bar, findsOneWidget, reason: title);
+          Finder inBar(Finder finder) => find.descendant(of: bar, matching: finder);
 
-        final hasMenu = index < 2;
-        expect(inBar(find.byType(AppMenuButton)), hasMenu ? findsOneWidget : findsNothing, reason: title);
-        final scaffold = tester.widget<Scaffold>(find.ancestor(of: bar, matching: find.byType(Scaffold)).first);
-        expect(scaffold.drawer, hasMenu ? isNotNull : isNull, reason: title);
+          final hasMenu = index < 2;
+          expect(inBar(find.byType(AppMenuButton)), hasMenu ? findsOneWidget : findsNothing, reason: title);
+          final scaffold = tester.widget<Scaffold>(find.ancestor(of: bar, matching: find.byType(Scaffold)).first);
+          expect(scaffold.drawer, hasMenu ? isNotNull : isNull, reason: title);
 
-        // 16 de margen; con ☰, 38 más y 8 de aire.
-        expect(tester.getTopLeft(inBar(find.byType(AppHeaderLogo))).dx, hasMenu ? 62 : 16, reason: title);
-        final text = tester.renderObject<RenderBox>(inBar(find.text(title)));
-        expect(text.getMaxIntrinsicWidth(double.infinity), lessThanOrEqualTo(text.size.width), reason: title);
-        expect(tester.takeException(), isNull, reason: title);
-      }
-    });
+          // 16 de margen; con ☰, 38 más y 8 de aire.
+          expect(tester.getTopLeft(inBar(find.byType(AppHeaderLogo))).dx, hasMenu ? 62 : 16, reason: title);
+          final text = tester.renderObject<RenderBox>(inBar(find.text(title)));
+          expect(text.getMaxIntrinsicWidth(double.infinity), lessThanOrEqualTo(text.size.width + 0.01), reason: title);
+          expect(tester.takeException(), isNull, reason: title);
+        }
+      });
+    }
   }
 
   testWidgets('Ajustes del cronómetro abre las preferencias encima de todo', (tester) async {

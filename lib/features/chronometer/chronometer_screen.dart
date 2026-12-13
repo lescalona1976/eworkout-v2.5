@@ -638,11 +638,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       _live.turnOn();
       return;
     }
-    final stop = await confirmStopLive(
-      context,
-      viewers: live.viewers,
-      timing: _chrono.phase != ChronometerPhase.ready,
-    );
+    final stop = await confirmStopLive(context, viewers: live.viewers, timing: _chrono.phase != ChronometerPhase.ready);
     if (stop && mounted) _live.turnOff();
   }
 
@@ -808,9 +804,8 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     }
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
-    final time = MaterialLocalizations.of(
-      context,
-    ).formatTimeOfDay(TimeOfDay.fromDateTime(snapshot.startedAt.toLocal()));
+    final time = MaterialLocalizations.of(context)
+        .formatTimeOfDay(TimeOfDay.fromDateTime(snapshot.startedAt.toLocal()));
     final summary = [
       _horsesLabel(l10n, draft.horses, all),
       l10n.chronoResumeStartedAt(time),
@@ -1403,9 +1398,7 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
           );
       // En vivo: lo que ya subió lo copia el servidor, y quienes miraban reciben el trabajo. Guardar la apaga, sin preguntar.
       final uploaded = _live.uploaded;
-      _live.finish([
-        for (final (index, id) in horses.indexed) (idHorse: id, idWorkout: ids[index]),
-      ]);
+      _live.finish([for (final (index, id) in horses.indexed) (idHorse: id, idWorkout: ids[index])]);
       // Las notas, a cada trabajo de la sesión por la cola de archivos, que espera a que el trabajo exista en la nube.
       final notes = _notes;
       final idUser = _owner;
@@ -1490,6 +1483,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
       ),
     ];
     final unsaved = chrono.hasUnsavedLaps || running;
+    final clockScale = (MediaQuery.textScalerOf(context).scale(AppText.body.fontSize!) / AppText.body.fontSize!).clamp(
+      1.0,
+      chrono.rows.isEmpty ? ChronoText.clockMaxScale : ChronoText.tableMaxScale,
+    );
     final cameraFull = _cameraOpen && MediaQuery.orientationOf(context) == Orientation.landscape;
     return PopScope(
       // Con la cámara abierta, atrás la cierra; si no, pregunta si hay lapsos sin guardar.
@@ -1518,170 +1515,171 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                 menuEnabled: !running,
                 beforeMenu: _confirmExit,
               ),
-        body: _cameraOpen
-            ? ChronoCameraView(
-                chrono: chrono,
-                caption: first == null ? l10n.workoutNoHorse : horseName(l10n, first.name),
-                coat: HorseCoat.fromCoat(first?.coat ?? prefs.unassignedHorseColor),
-                surface: trackSurface(_surface.code),
-                raceColor: AppChronometerPalette.fromArgb(_raceColor),
-                autosave: prefs.isSaveOnStop,
-                onTap: () => _act(chrono.tap),
-                onSwipe: _onSwipe,
-                onPhoto: _onPhoto,
-                onClose: () => unawaited(_closeCamera()),
-                onProblem: (problem) => unawaited(_onCameraProblem(problem)),
-                recording: _recording == _Recording.recording,
-                savingVideo: _recording == _Recording.saving,
-                recordStart: _recordStart,
-                audio: _recordAudio,
-                onRecord: _recording == _Recording.idle ? () => unawaited(_startRecording()) : null,
-                onStopRecord: () => unawaited(_stopRecording()),
-                onToggleAudio: () => setState(() => _recordAudio = !_recordAudio),
-                onBackground: () => unawaited(_stopRecording()),
-                recordTip: _recordTip,
-                onRecordTipDone: _dismissRecordTip,
-                live: live.on,
-                liveViewers: live.viewers,
-                onLive: () => unawaited(_onLive()),
-              )
-            // Sin la cámara va en vertical (opción A). Al cerrar la cámara en horizontal, o al volver de otra pestaña girada, el
-            // teléfono tarda un instante en girar: mientras tanto, el fondo vacío y no la pantalla cortada (Luis, 10-Dic, iPhone).
-            : MediaQuery.orientationOf(context) == Orientation.landscape
-            ? const SizedBox.expand()
-            : GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => _act(chrono.tap),
-                onVerticalDragEnd: _onVerticalDragEnd,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.s),
-                      // Los 8 lapsos se ven sin desplazar (eAuction, Luis, 13-Nov): la pista toma a lo sumo el 30 % del alto, y el
-                      // reloj con la tabla se encoge en proporción si en un teléfono chico no cabe.
-                      child: LayoutBuilder(
-                        builder: (context, constraints) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Wrap(
-                              spacing: AppSpace.s,
-                              runSpacing: AppSpace.xs,
-                              children: [
-                                AppPickChip(
-                                  leading: first == null
-                                      ? Image.asset(AppNavIcons.horse, width: AppSize.iconM, height: AppSize.iconM)
-                                      : HorseAvatar(item: first, size: AppSize.iconM),
-                                  label: first == null
-                                      ? l10n.workoutNoHorse
-                                      : [
-                                          horseName(l10n, first.name),
-                                          if (picked.length > 1) '+${picked.length - 1}',
-                                        ].join(' '),
-                                  onTap: _canPick ? _pickHorses : null,
-                                ),
-                                AppPickChip(
-                                  leading: Icon(Icons.landscape_outlined, size: AppSize.iconM, color: colors.primary),
-                                  label: _surfaceName(l10n, _surface),
-                                  onTap: _canPick ? _pickSurface : null,
-                                ),
-                                AppPickChip(
-                                  leading: AppSwatch(
-                                    color: AppChronometerPalette.fromArgb(_raceColor),
-                                    size: AppSize.iconM,
+        // Todo se ve sin desplazar, así que la letra grande del teléfono va al reloj y los lapsos; lo demás se queda en su tamaño.
+        // Antes crecían los textos de apoyo, le quitaban el lugar al reloj y al doble lo desaparecían (Luis, 13-Dic). La cámara,
+        // igual: sus cuadros son fijos y salen en el video.
+        body: MediaQuery.withNoTextScaling(
+          child: _cameraOpen
+              ? ChronoCameraView(
+                  chrono: chrono,
+                  caption: first == null ? l10n.workoutNoHorse : horseName(l10n, first.name),
+                  coat: HorseCoat.fromCoat(first?.coat ?? prefs.unassignedHorseColor),
+                  surface: trackSurface(_surface.code),
+                  raceColor: AppChronometerPalette.fromArgb(_raceColor),
+                  autosave: prefs.isSaveOnStop,
+                  onTap: () => _act(chrono.tap),
+                  onSwipe: _onSwipe,
+                  onPhoto: _onPhoto,
+                  onClose: () => unawaited(_closeCamera()),
+                  onProblem: (problem) => unawaited(_onCameraProblem(problem)),
+                  recording: _recording == _Recording.recording,
+                  savingVideo: _recording == _Recording.saving,
+                  recordStart: _recordStart,
+                  audio: _recordAudio,
+                  onRecord: _recording == _Recording.idle ? () => unawaited(_startRecording()) : null,
+                  onStopRecord: () => unawaited(_stopRecording()),
+                  onToggleAudio: () => setState(() => _recordAudio = !_recordAudio),
+                  onBackground: () => unawaited(_stopRecording()),
+                  recordTip: _recordTip,
+                  onRecordTipDone: _dismissRecordTip,
+                  live: live.on,
+                  liveViewers: live.viewers,
+                  onLive: () => unawaited(_onLive()),
+                )
+              // Sin la cámara va en vertical (opción A). Al cerrar la cámara en horizontal, o al volver de otra pestaña girada, el
+              // teléfono tarda un instante en girar: mientras tanto, el fondo vacío y no la pantalla cortada (Luis, 10-Dic, iPhone).
+              : MediaQuery.orientationOf(context) == Orientation.landscape
+              ? const SizedBox.expand()
+              : GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _act(chrono.tap),
+                  onVerticalDragEnd: _onVerticalDragEnd,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.s),
+                        // Los 8 lapsos se ven sin desplazar (eAuction, Luis, 13-Nov): la pista toma a lo sumo el 30 % del alto, y el
+                        // reloj con la tabla se encoge en proporción si en un teléfono chico no cabe.
+                        child: LayoutBuilder(
+                          builder: (context, constraints) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Wrap(
+                                spacing: AppSpace.s,
+                                runSpacing: AppSpace.xs,
+                                children: [
+                                  AppPickChip(
+                                    leading: first == null
+                                        ? Image.asset(AppNavIcons.horse, width: AppSize.iconM, height: AppSize.iconM)
+                                        : HorseAvatar(item: first, size: AppSize.iconM),
+                                    label: first == null
+                                        ? l10n.workoutNoHorse
+                                        : [
+                                            horseName(l10n, first.name),
+                                            if (picked.length > 1) '+${picked.length - 1}',
+                                          ].join(' '),
+                                    onTap: _canPick ? _pickHorses : null,
                                   ),
-                                  label: l10n.chronoTraceLabel,
-                                  onTap: _canPick ? _pickColor : null,
-                                ),
-                              ],
-                            ),
-                            if (_scheduledAt case final at?) ...[
-                              const SizedBox(height: AppSpace.s),
-                              ChronoScheduledBand(
-                                when: workoutWhen(context, DateTime.tryParse(at)),
-                                onDrop: _canPick ? _dropScheduled : null,
+                                  AppPickChip(
+                                    leading: Icon(Icons.landscape_outlined, size: AppSize.iconM, color: colors.primary),
+                                    label: _surfaceName(l10n, _surface),
+                                    onTap: _canPick ? _pickSurface : null,
+                                  ),
+                                  AppPickChip(
+                                    leading: AppSwatch(
+                                      color: AppChronometerPalette.fromArgb(_raceColor),
+                                      size: AppSize.iconM,
+                                    ),
+                                    label: l10n.chronoTraceLabel,
+                                    onTap: _canPick ? _pickColor : null,
+                                  ),
+                                ],
                               ),
-                            ] else if (chrono.phase == ChronometerPhase.ready && today.isNotEmpty) ...[
-                              const SizedBox(height: AppSpace.s),
-                              ChronoTodayScheduled(entries: today, onPick: _loadScheduled),
-                            ],
-                            if (chrono.phase == ChronometerPhase.ready && !live.on) const LiveNowCard(),
-                            const SizedBox(height: AppSpace.xs),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _WeatherRow(
-                                    result: _weather.result,
-                                    busy: _weather.busy,
-                                    workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
-                                    onFix: _fixWeather,
-                                  ),
+                              if (_scheduledAt case final at?) ...[
+                                const SizedBox(height: AppSpace.s),
+                                ChronoScheduledBand(
+                                  when: workoutWhen(context, DateTime.tryParse(at)),
+                                  onDrop: _canPick ? _dropScheduled : null,
                                 ),
-                                const SizedBox(width: AppSpace.s),
-                                LiveButton(
-                                  on: live.on,
-                                  viewers: live.viewers,
-                                  onPressed: () => unawaited(_onLive()),
-                                ),
+                              ] else if (chrono.phase == ChronometerPhase.ready && today.isNotEmpty) ...[
+                                const SizedBox(height: AppSpace.s),
+                                ChronoTodayScheduled(entries: today, onPick: _loadScheduled),
                               ],
-                            ),
-                            if (_inlineNote case final note?) ...[
+                              if (chrono.phase == ChronometerPhase.ready && !live.on) const LiveNowCard(),
                               const SizedBox(height: AppSpace.xs),
-                              _NoteStrip(
-                                key: ValueKey(note.path),
-                                recorder: note.recorder,
-                                onLimit: () => unawaited(_stopInlineNote(reachedLimit: true)),
-                                onInterrupted: () => unawaited(_stopInlineNote()),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: _WeatherRow(
+                                      result: _weather.result,
+                                      busy: _weather.busy,
+                                      workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
+                                      onFix: _fixWeather,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpace.s),
+                                  LiveButton(on: live.on, viewers: live.viewers, onPressed: () => unawaited(_onLive())),
+                                ],
                               ),
-                            ],
-                            const SizedBox(height: AppSpace.xs),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.30),
-                              child: TrackView(
-                                start: chrono.start,
-                                laps: chrono.laps,
-                                progress: chrono.progress,
-                                running: running,
-                                coat: HorseCoat.fromCoat(first?.coat ?? prefs.unassignedHorseColor),
-                                surface: trackSurface(_surface.code),
-                                raceColor: AppChronometerPalette.fromArgb(_raceColor),
-                                onStartTap: chrono.canChangeStart ? chrono.nextStart : null,
+                              if (_inlineNote case final note?) ...[
+                                const SizedBox(height: AppSpace.xs),
+                                _NoteStrip(
+                                  key: ValueKey(note.path),
+                                  recorder: note.recorder,
+                                  onLimit: () => unawaited(_stopInlineNote(reachedLimit: true)),
+                                  onInterrupted: () => unawaited(_stopInlineNote()),
+                                ),
+                              ],
+                              const SizedBox(height: AppSpace.xs),
+                              ConstrainedBox(
+                                constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.30),
+                                child: TrackView(
+                                  start: chrono.start,
+                                  laps: chrono.laps,
+                                  progress: chrono.progress,
+                                  running: running,
+                                  coat: HorseCoat.fromCoat(first?.coat ?? prefs.unassignedHorseColor),
+                                  surface: trackSurface(_surface.code),
+                                  raceColor: AppChronometerPalette.fromArgb(_raceColor),
+                                  onStartTap: chrono.canChangeStart ? chrono.nextStart : null,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: AppSpace.xs),
-                            _StartLine(chrono: chrono),
-                            const SizedBox(height: AppSpace.s),
-                            Expanded(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                alignment: Alignment.topCenter,
-                                child: SizedBox(
-                                  width: constraints.maxWidth,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                                    children: [
-                                      _Clock(chrono: chrono),
-                                      const SizedBox(height: AppSpace.s),
-                                      LapsTable(rows: chrono.rows, prefs: prefs, highlightNewest: running),
-                                    ],
+                              const SizedBox(height: AppSpace.xs),
+                              _StartLine(chrono: chrono),
+                              const SizedBox(height: AppSpace.s),
+                              Expanded(
+                                // Se arma más angosto y se agranda entero: nunca queda más chico que con la letra normal.
+                                child: FittedBox(
+                                  alignment: Alignment.topCenter,
+                                  child: SizedBox(
+                                    width: constraints.maxWidth / clockScale,
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                                      children: [
+                                        _Clock(chrono: chrono),
+                                        const SizedBox(height: AppSpace.s),
+                                        LapsTable(rows: chrono.rows, prefs: prefs, highlightNewest: running),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                            GestureStrip(
-                              phase: chrono.phase,
-                              isFull: chrono.isFull,
-                              autosave: prefs.isSaveOnStop,
-                              volumeKeys: prefs.useVolumeButtons,
-                            ),
-                          ],
+                              GestureStrip(
+                                phase: chrono.phase,
+                                isFull: chrono.isFull,
+                                autosave: prefs.isSaveOnStop,
+                                volumeKeys: prefs.useVolumeButtons,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+        ),
         // Con la cámara abierta, la barra de abajo se oculta, como el pie de la 2.3.1.
         bottomNavigationBar: _cameraOpen
             ? null

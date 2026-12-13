@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 15:18 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 15:24 (Costa Rica).
 
 **13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). **La importación de la 2.3.1, hecha en la app** (473 pruebas; `sesiones/360_DATOS_231_20261212.md`, § 8 y 9), con su aviso (opción A de Luis). Bitácora: `sesiones/TRABAJO_20261213.md`.
 
@@ -14,6 +14,7 @@
 
 **Pausa de Luis. Al volver:**
 1. ~~La cabecera~~: hecha en las seis pantallas principales (`AppMenuBar`) y en las páginas internas (`AppPageBar`), 494/494. Logo y título a la izquierda; ☰ solo en Cronómetro y Trabajos (doc 01). Falta verla en los teléfonos.
+   **Letra grande del teléfono:** barras y cronómetro corregidos (501/501; `sesiones/TRABAJO_20261213.md`, 15:24). Falta verlo en los teléfonos, y quedan textos cortados en pestañas, tabla de lapsos y Tendencias.
 2. **Preparar la app para las tiendas** (lista en `sesiones/TRABAJO_20261213.md`, 14:51). Espera el sí de Luis.
 3. **Encender el borrado de archivos en la nube.** Espera el sí de Luis.
 

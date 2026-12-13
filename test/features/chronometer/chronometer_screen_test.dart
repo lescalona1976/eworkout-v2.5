@@ -6,7 +6,7 @@ import 'package:eworkout/features/chronometer/chronometer_screen.dart';
 import 'package:eworkout/features/chronometer/track/track_view.dart';
 import 'package:eworkout/features/chronometer/widgets/gesture_strip.dart';
 import 'package:eworkout/features/chronometer/widgets/laps_table.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/app_harness.dart';
@@ -63,6 +63,44 @@ void main() {
     expect(find.text('hasta 7 lapsos'), findsOneWidget);
     expect(find.text('0:00.00'), findsOneWidget, reason: 'tocar la pista no arranca');
     expect(tester.takeException(), isNull);
+  });
+
+  // Antes los textos de apoyo crecían, le quitaban el lugar al reloj y con la letra al doble lo desaparecían (Luis, 13-Dic).
+  testWidgets('con la letra grande del teléfono, el reloj y los lapsos nunca salen más chicos que con la normal', (
+    tester,
+  ) async {
+    for (final size in const [Size(360, 640), Size(360, 780), Size(390, 844)]) {
+      final heights = <double, List<double>>{};
+      for (final scale in [1.0, 1.3, 2.0, 3.1]) {
+        await open(tester);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        await tester.pump();
+        double heightOf(Finder finder) {
+          final rect = tester.getRect(finder);
+          expect(rect.left, greaterThanOrEqualTo(0));
+          expect(rect.right, lessThanOrEqualTo(size.width));
+          return rect.height;
+        }
+
+        final ready = heightOf(find.text('0:00.00'));
+        await tapBody(tester);
+        for (var lap = 0; lap < 7; lap++) {
+          await lapAfter(tester, 12340);
+        }
+        clock.advance(6000);
+        await tester.pump(const Duration(milliseconds: 100));
+        heights[scale] = [ready, heightOf(find.text('1:32.38')), heightOf(find.byType(LapsTable))];
+        expect(tester.takeException(), isNull, reason: '$size x$scale');
+        await tester.pumpWidget(const SizedBox());
+      }
+      for (final MapEntry(key: scale, value: measured) in heights.entries) {
+        for (final (index, height) in measured.indexed) {
+          expect(height, greaterThanOrEqualTo(heights[1.0]![index] - 0.5), reason: '$size x$scale, medida $index');
+        }
+      }
+    }
   });
 
   testWidgets('corriendo: los lapsos, la tabla B y los botones apagados', (tester) async {

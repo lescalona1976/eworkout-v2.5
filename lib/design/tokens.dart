@@ -385,6 +385,12 @@ abstract final class AppText {
     fontWeight: FontWeight.w600,
     fontSize: 11 * AppFonts.bodyScale,
   );
+  // El nombre en la lupa de la barra, con la letra grande del teléfono (eAuction, 3-Dic).
+  static const navMagnifier = TextStyle(
+    fontFamily: AppFonts.body,
+    fontWeight: FontWeight.w600,
+    fontSize: 24 * AppFonts.bodyScale,
+  );
   // El número de la insignia de la barra (maqueta 2: 10 px, 800).
   static const navBadge = TextStyle(fontFamily: AppFonts.body, fontSize: 10, fontWeight: FontWeight.w800, height: 1.2);
 }
@@ -495,7 +501,12 @@ abstract final class AppSize {
   static const navBadge = 18.0;
   // El aro de la insignia, del color de la tarjeta, para separarla del ícono (maqueta 2: 2).
   static const navBadgeRing = 2.0;
+  // Con la letra grande del teléfono, lo que crecen los textos de una barra de un solo renglón: los de Anterior / Siguiente, y los
+  // botones de la barra de arriba.
+  static const pagerTextMaxScale = 1.15;
+  static const barTextMaxScale = 1.3;
   static const navIcon = 28.0;
+  static const navMagnifierIcon = 40.0;
   // Los PNG de Karelis miden 1080 × 1080: se decodifican a este ancho para no cargar la imagen entera en memoria.
   static const navIconCache = 96;
   // El relleno de la placa clara en oscuro.

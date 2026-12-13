@@ -127,6 +127,10 @@ abstract final class ChronoText {
     color: TrackColors.rail,
     fontFeatures: _tabular,
   );
+  // Con la letra grande del teléfono, el reloj crece hasta aquí; con lapsos, menos, para que la tabla conserve sus columnas.
+  static const clockMaxScale = 1.3;
+  static const tableMaxScale = 1.15;
+
   static const clock = TextStyle(
     fontFamily: AppFonts.body,
     fontWeight: FontWeight.w700,
