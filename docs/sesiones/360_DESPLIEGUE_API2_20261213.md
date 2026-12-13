@@ -1,6 +1,6 @@
 # 360 del despliegue del API 2.0 en producción (13-Dic-2026)
 
-Pedido de Luis: «Sí, empieza con el 360 del despliegue». **En producción solo se leyó: nada se escribió en el droplet ni en su base.**
+Pedido de Luis: «Sí, empieza con el 360 del despliegue». El análisis (§ 1 a 10) fue solo de lectura. **Lo que se ejecutó después, con el sí de Luis, está en § 11.**
 
 ## 1. En pocas palabras
 
@@ -158,3 +158,25 @@ Las columnas y las tablas nuevas no se quitan: no estorban.
 2. **Los 8 usuarios que solo están en la base v1.** Se decidió copiarlos (7-Dic), pero en producción siguen faltando. Recomiendo hacerlo en la fase 2, con el script de ese día. Sin eso, no pueden entrar en la 2.5.
 3. **La llave de ipgeolocation de eAuction.** Da la ciudad de cada entrada. Recomiendo compartirla, como la del clima.
 4. **Permisos de archivos del API 1.** Su `.env`, sus copias, la cuenta de Firebase y dos llaves de Apple los puede leer cualquier usuario del servidor. Recomiendo cerrarlos (`chmod 600`): el API 1 corre con su mismo dueño. Además, su usuario de MySQL tiene permisos de administrador sobre todas las bases. Eso va con la rotación de credenciales.
+
+## 11. Ejecutado (13-Dic, 12:38 a 12:40)
+
+Luis aprobó las recomendaciones y pidió ir directo a producción. El 2.0 nació mirando a la copia unos minutos, cerrado a internet, y pasó a producción al terminar las migraciones.
+
+| Paso | Resultado |
+|---|---|
+| Actividad antes de empezar | Nadie en la 2.3.1 desde el 11-Dic; ninguna transacción abierta |
+| API 2.0 en el 4400 | Encendido; el API 1 respondió igual |
+| Respaldo | `~/backups/echronometer_full.backup_20261213_antes_del_api2.sql.gz` (2,3 MB, 24 tablas) |
+| Ensayo con datos reales | 10 migraciones en 1 s; estructura igual a la certificada; datos viejos idénticos; API 1, 7 de 7 |
+| Migraciones en producción | 1 s; estructura igual a la certificada; datos viejos idénticos en las 9 tablas |
+| Ranuras | 3 excepciones |
+| Usuarios de la v1 | 8 copiados (854 → 862), con otro respaldo completo antes (`…_para_test`, ya migrado) |
+| Usuario `eChronometerV2` | Leer, agregar, cambiar y borrar filas; nada más |
+| Paso a producción | Base, correo y Firebase responden. No se envió ningún correo ni aviso |
+| Permisos del API 1 | 9 archivos a 600, también `nodemailer.js` y su copia. El API 1 sigue respondiendo |
+| Copia del ensayo | Borrada |
+
+**Hallazgo al ejecutar:** para cargar la copia hay que abrir unos segundos `log_bin_trust_function_creators`, como el 7-Dic. Agregado al script; quedó otra vez en 0.
+
+**Falta:** nginx (Luis, con sudo). Un correo, un push y una sesión reales, con la prueba de Luis. `~/api_eauction/.env` también lo puede leer cualquier usuario del servidor: no se tocó, es de eAuction.
