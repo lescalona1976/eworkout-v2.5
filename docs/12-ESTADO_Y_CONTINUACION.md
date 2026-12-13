@@ -1,12 +1,14 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 09:44 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 12:29 (Costa Rica).
 
 **13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). **La importación de la 2.3.1, hecha en la app** (473 pruebas; `sesiones/360_DATOS_231_20261212.md`, § 8 y 9), con su aviso (opción A de Luis). Bitácora: `sesiones/TRABAJO_20261213.md`.
 
 **Falta de la importación:** la prueba en un teléfono con la 2.3.1 de la tienda. **Ese teléfono no se actualiza todavía.** Sigue el despliegue del API 2.0, empezando por su 360.
 
-**Punto exacto (09:44, Luis reinicia la Mac):** todo está en commit y push (importación: app 1735b17, API 23ceac9). El 360 del despliegue no se ha empezado: espera el sí de Luis, y es solo lectura en producción. Después del reinicio, Luis vuelve a levantar `dev.sh` (API local y túnel) si va a probar.
+**Punto exacto (12:29):** el 360 del despliegue está escrito (`sesiones/360_DESPLIEGUE_API2_20261213.md`), con sus scripts probados en seco. **Nada se aplicó en el droplet.** Espera las cuatro respuestas de Luis (§ 10) y su sí para la fase 1. Scripts: `scripts/deploy/` del API 2.0 y `scripts/droplet/nginx_v2_echronometer.sh` de la app (lo ejecuta Luis con sudo).
+
+**Antes de apuntar un teléfono a producción:** borrar la 2.5 e instalarla de nuevo; guarda datos de `echronometer_test`.
 
 ## Cierre del 12-Dic
 
