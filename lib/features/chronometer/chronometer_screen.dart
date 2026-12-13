@@ -42,6 +42,7 @@ import '../horses/horses_providers.dart';
 import '../horses/widgets/horse_widgets.dart';
 import '../live/live_api.dart';
 import '../live/live_broadcast.dart';
+import '../live/live_now.dart';
 import '../live/live_widgets.dart';
 import '../more/chronometer_preferences.dart';
 import '../workouts/widgets/workout_sheets.dart';
@@ -59,6 +60,7 @@ import 'chronometer_controller.dart';
 import 'track/horse_coat.dart';
 import 'track/track_model.dart';
 import 'track/track_view.dart';
+import 'widgets/chrono_layout.dart';
 import 'widgets/chrono_note_sheets.dart';
 import 'widgets/chrono_scheduled.dart';
 import 'widgets/chrono_sheets.dart';
@@ -1335,9 +1337,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     final start = TrackStart.fromDistance(first.workout.distance);
     if (start != _chrono.start) _replaceChrono(_newChrono(start));
     _persist();
+    showAppToast(context, AppLocalizations.of(context).chronoScheduledBandHint);
   }
 
-  // La ✕ de la franja: queda un trabajo normal, con lo elegido.
+  // La ✕ del botón: queda un trabajo normal, con lo elegido.
   void _dropScheduled() {
     setState(() {
       _scheduled = const {};
@@ -1443,6 +1446,10 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
     // «Agendados de hoy» (entrega 2, cuadro 5): solo en reposo y sin un agendado cargado.
     final today = ref.watch(todayScheduledProvider);
     final live = ref.watch(liveBroadcastProvider);
+    final resting = chrono.phase == ChronometerPhase.ready;
+    // «En vivo ahora»: en reposo y sin transmitir yo.
+    final watching = resting && !live.on;
+    final lives = watching ? ref.watch(liveNowProvider).length : 0;
     final tools = <(AppNavItem, VoidCallback)>[
       (
         AppNavItem(
@@ -1559,81 +1566,101 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                       constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.s),
-                        // Los 8 lapsos se ven sin desplazar (eAuction, Luis, 13-Nov): la pista toma a lo sumo el 30 % del alto, y el
-                        // reloj con la tabla se encoge en proporción si en un teléfono chico no cabe.
+                        // Los 8 lapsos se ven sin desplazar (eAuction, Luis, 13-Nov). El reloj pide su lugar primero (maqueta del reloj,
+                        // 13-Dic): si falta, cede la pista y después la tabla (`ChronoLayout`).
                         child: LayoutBuilder(
-                          builder: (context, constraints) => Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                          builder: (context, constraints) => CustomMultiChildLayout(
+                            delegate: ChronoLayout(
+                              tableHeight: resting ? 0 : LapsTable.heightOf(chrono.lapsMax) * clockScale,
+                            ),
                             children: [
-                              Wrap(
-                                spacing: AppSpace.s,
-                                runSpacing: AppSpace.xs,
-                                children: [
-                                  AppPickChip(
-                                    leading: first == null
-                                        ? Image.asset(AppNavIcons.horse, width: AppSize.iconM, height: AppSize.iconM)
-                                        : HorseAvatar(item: first, size: AppSize.iconM),
-                                    label: first == null
-                                        ? l10n.workoutNoHorse
-                                        : [
-                                            horseName(l10n, first.name),
-                                            if (picked.length > 1) '+${picked.length - 1}',
-                                          ].join(' '),
-                                    onTap: _canPick ? _pickHorses : null,
-                                  ),
-                                  AppPickChip(
-                                    leading: Icon(Icons.landscape_outlined, size: AppSize.iconM, color: colors.primary),
-                                    label: _surfaceName(l10n, _surface),
-                                    onTap: _canPick ? _pickSurface : null,
-                                  ),
-                                  AppPickChip(
-                                    leading: AppSwatch(
-                                      color: AppChronometerPalette.fromArgb(_raceColor),
-                                      size: AppSize.iconM,
+                              LayoutId(
+                                id: ChronoSlot.top,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    Wrap(
+                                      spacing: AppSpace.s,
+                                      runSpacing: AppSpace.xs,
+                                      children: [
+                                        AppPickChip(
+                                          leading: first == null
+                                              ? Image.asset(
+                                                  AppNavIcons.horse,
+                                                  width: AppSize.iconM,
+                                                  height: AppSize.iconM,
+                                                )
+                                              : HorseAvatar(item: first, size: AppSize.iconM),
+                                          label: first == null
+                                              ? l10n.workoutNoHorse
+                                              : [
+                                                  horseName(l10n, first.name),
+                                                  if (picked.length > 1) '+${picked.length - 1}',
+                                                ].join(' '),
+                                          onTap: _canPick ? _pickHorses : null,
+                                        ),
+                                        AppPickChip(
+                                          leading: Icon(
+                                            Icons.landscape_outlined,
+                                            size: AppSize.iconM,
+                                            color: colors.primary,
+                                          ),
+                                          label: _surfaceName(l10n, _surface),
+                                          onTap: _canPick ? _pickSurface : null,
+                                        ),
+                                        AppPickChip(
+                                          leading: AppSwatch(
+                                            color: AppChronometerPalette.fromArgb(_raceColor),
+                                            size: AppSize.iconM,
+                                          ),
+                                          label: l10n.chronoTraceLabel,
+                                          onTap: _canPick ? _pickColor : null,
+                                        ),
+                                        if (_scheduledAt case final at?)
+                                          ChronoScheduledChip(
+                                            date: DateTime.tryParse(at),
+                                            onDrop: _canPick ? _dropScheduled : null,
+                                          )
+                                        else if (resting && today.isNotEmpty)
+                                          ChronoTodayChip(count: today.length, onPick: _loadScheduled),
+                                        if (lives > 0) LiveNowChip(count: lives),
+                                      ],
                                     ),
-                                    label: l10n.chronoTraceLabel,
-                                    onTap: _canPick ? _pickColor : null,
-                                  ),
-                                ],
-                              ),
-                              if (_scheduledAt case final at?) ...[
-                                const SizedBox(height: AppSpace.s),
-                                ChronoScheduledBand(
-                                  when: workoutWhen(context, DateTime.tryParse(at)),
-                                  onDrop: _canPick ? _dropScheduled : null,
-                                ),
-                              ] else if (chrono.phase == ChronometerPhase.ready && today.isNotEmpty) ...[
-                                const SizedBox(height: AppSpace.s),
-                                ChronoTodayScheduled(entries: today, onPick: _loadScheduled),
-                              ],
-                              if (chrono.phase == ChronometerPhase.ready && !live.on) const LiveNowCard(),
-                              const SizedBox(height: AppSpace.xs),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _WeatherRow(
-                                      result: _weather.result,
-                                      busy: _weather.busy,
-                                      workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
-                                      onFix: _fixWeather,
+                                    if (watching) const LiveNowPoller(),
+                                    const SizedBox(height: AppSpace.xs),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _WeatherRow(
+                                            result: _weather.result,
+                                            busy: _weather.busy,
+                                            workout: chrono.phase == ChronometerPhase.ready ? null : _workoutWeather,
+                                            onFix: _fixWeather,
+                                          ),
+                                        ),
+                                        const SizedBox(width: AppSpace.s),
+                                        LiveButton(
+                                          on: live.on,
+                                          viewers: live.viewers,
+                                          onPressed: () => unawaited(_onLive()),
+                                        ),
+                                      ],
                                     ),
-                                  ),
-                                  const SizedBox(width: AppSpace.s),
-                                  LiveButton(on: live.on, viewers: live.viewers, onPressed: () => unawaited(_onLive())),
-                                ],
-                              ),
-                              if (_inlineNote case final note?) ...[
-                                const SizedBox(height: AppSpace.xs),
-                                _NoteStrip(
-                                  key: ValueKey(note.path),
-                                  recorder: note.recorder,
-                                  onLimit: () => unawaited(_stopInlineNote(reachedLimit: true)),
-                                  onInterrupted: () => unawaited(_stopInlineNote()),
+                                    if (_inlineNote case final note?) ...[
+                                      const SizedBox(height: AppSpace.xs),
+                                      _NoteStrip(
+                                        key: ValueKey(note.path),
+                                        recorder: note.recorder,
+                                        onLimit: () => unawaited(_stopInlineNote(reachedLimit: true)),
+                                        onInterrupted: () => unawaited(_stopInlineNote()),
+                                      ),
+                                    ],
+                                  ],
                                 ),
-                              ],
-                              const SizedBox(height: AppSpace.xs),
-                              ConstrainedBox(
-                                constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.30),
+                              ),
+                              LayoutId(
+                                id: ChronoSlot.track,
                                 child: TrackView(
                                   start: chrono.start,
                                   laps: chrono.laps,
@@ -1645,32 +1672,35 @@ class _ChronometerHomeScreenState extends ConsumerState<ChronometerHomeScreen> w
                                   onStartTap: chrono.canChangeStart ? chrono.nextStart : null,
                                 ),
                               ),
-                              const SizedBox(height: AppSpace.xs),
-                              _StartLine(chrono: chrono),
-                              const SizedBox(height: AppSpace.s),
-                              Expanded(
-                                // Se arma más angosto y se agranda entero: nunca queda más chico que con la letra normal.
-                                child: FittedBox(
-                                  alignment: Alignment.topCenter,
-                                  child: SizedBox(
-                                    width: constraints.maxWidth / clockScale,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                                      children: [
-                                        _Clock(chrono: chrono),
-                                        const SizedBox(height: AppSpace.s),
-                                        LapsTable(rows: chrono.rows, prefs: prefs, highlightNewest: running),
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                              LayoutId(
+                                id: ChronoSlot.line,
+                                child: _StartLine(chrono: chrono),
                               ),
-                              GestureStrip(
-                                phase: chrono.phase,
-                                isFull: chrono.isFull,
-                                autosave: prefs.isSaveOnStop,
-                                volumeKeys: prefs.useVolumeButtons,
+                              LayoutId(
+                                id: ChronoSlot.clock,
+                                child: _Clock(chrono: chrono, scale: clockScale),
+                              ),
+                              LayoutId(
+                                id: ChronoSlot.table,
+                                child: chrono.rows.isEmpty
+                                    ? LapsTable(rows: chrono.rows, prefs: prefs)
+                                    // Se arma más angosta y se agranda entera con la letra grande del teléfono.
+                                    : FittedBox(
+                                        alignment: Alignment.topCenter,
+                                        child: SizedBox(
+                                          width: constraints.maxWidth / clockScale,
+                                          child: LapsTable(rows: chrono.rows, prefs: prefs, highlightNewest: running),
+                                        ),
+                                      ),
+                              ),
+                              LayoutId(
+                                id: ChronoSlot.strip,
+                                child: GestureStrip(
+                                  phase: chrono.phase,
+                                  isFull: chrono.isFull,
+                                  autosave: prefs.isSaveOnStop,
+                                  volumeKeys: prefs.useVolumeButtons,
+                                ),
                               ),
                             ],
                           ),
@@ -1862,8 +1892,8 @@ class _NoteStripState extends State<_NoteStrip> {
   }
 }
 
-/// La salida y lo que falta para la raya: «Salida: 5F · 5 lapsos hasta la raya», y a la derecha «hasta 8 lapsos». Antes de
-/// arrancar, debajo, cómo moverla.
+/// La salida y lo que falta para la raya: «Salida: 5F · 5 lapsos hasta la raya». Antes de arrancar, debajo, cómo moverla y «hasta 8
+/// lapsos»; corriendo, eso ya lo dice «Lapso 4 de 8».
 class _StartLine extends StatelessWidget {
   const _StartLine({required this.chrono});
 
@@ -1873,60 +1903,88 @@ class _StartLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    final hint = AppText.label.copyWith(color: colors.muted);
     final start = chrono.start;
     final where = start == TrackStart.wire ? '' : ' · ${l10n.chronoLapsToWire(start.wireLaps)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: '${l10n.chronoStartLabel}: '),
-                    TextSpan(
-                      text: trackStartText(l10n, start),
-                      style: const TextStyle(fontWeight: FontWeight.w800),
-                    ),
-                    TextSpan(text: where),
-                  ],
-                ),
-                style: AppText.small.copyWith(color: colors.ink),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(text: '${l10n.chronoStartLabel}: '),
+              TextSpan(
+                text: trackStartText(l10n, start),
+                style: const TextStyle(fontWeight: FontWeight.w800),
               ),
-            ),
-            Text(l10n.chronoLapsMax(start.lapsMax), style: AppText.label.copyWith(color: colors.muted)),
-          ],
+              TextSpan(text: where),
+            ],
+          ),
+          style: AppText.small.copyWith(color: colors.ink),
         ),
-        if (chrono.canChangeStart) Text(l10n.chronoStartHint, style: AppText.label.copyWith(color: colors.muted)),
+        if (chrono.canChangeStart)
+          Row(
+            children: [
+              Expanded(child: Text(l10n.chronoStartHint, style: hint)),
+              Text(l10n.chronoLapsMax(start.lapsMax), style: hint),
+            ],
+          ),
       ],
     );
   }
 }
 
-/// El reloj en centésimas, debajo en quintos, y el estado.
+/// El reloj en centésimas, con los quintos y el estado. En reposo, centrado; desde que arranca, a la izquierda con lo demás a su
+/// derecha, para dejarle lugar a los lapsos (maqueta del reloj, 13-Dic). [scale] es la letra grande del teléfono.
 class _Clock extends StatelessWidget {
-  const _Clock({required this.chrono});
+  const _Clock({required this.chrono, required this.scale});
 
   final ChronometerController chrono;
+  final double scale;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final elapsed = chrono.elapsedMs;
+    final scaler = TextScaler.linear(scale);
+    final clock = Text(
+      clockText(elapsed),
+      textScaler: scaler,
+      style: ChronoText.clock.copyWith(color: colors.ink),
+    );
+    // «1:16 2⁄5»: la fracción va aparte, con la función `frac` de la fuente.
+    final fifths = FifthsText(elapsed, style: ChronoText.fifths.copyWith(color: colors.muted));
     final status = switch (chrono.phase) {
       ChronometerPhase.ready => null,
       ChronometerPhase.running => l10n.chronoLapOf((chrono.laps + 1).clamp(1, chrono.lapsMax), chrono.lapsMax),
-      ChronometerPhase.stopped => l10n.chronoStoppedAt(clockText(elapsed)),
-      ChronometerPhase.finished => l10n.chronoFinishedIn(clockText(elapsed)),
+      ChronometerPhase.stopped => l10n.chronoStopped,
+      ChronometerPhase.finished => l10n.chronoFinished,
     };
-    return Column(
+    if (status == null) {
+      return Center(
+        heightFactor: 1,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [clock, fifths]),
+        ),
+      );
+    }
+    return Row(
       children: [
-        Text(clockText(elapsed), style: ChronoText.clock.copyWith(color: colors.ink)),
-        // «1:16 2⁄5»: la fracción va aparte, con la función `frac` de la fuente.
-        FifthsText(elapsed, style: ChronoText.fifths.copyWith(color: colors.muted)),
-        if (status != null) Text(status, style: AppText.label.copyWith(color: colors.primary)),
+        // Pasada una hora, o con la letra muy grande, se ajusta a su lugar en vez de cortarse.
+        Expanded(
+          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: clock),
+        ),
+        const SizedBox(width: AppSpace.m),
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            fifths,
+            Text(status, style: AppText.label.copyWith(color: colors.primary)),
+          ],
+        ),
       ],
     );
   }

@@ -149,7 +149,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(find.byType(CalendarScreen), findsOneWidget);
-    expect(find.byType(ChronoScheduledBand), findsNothing);
+    expect(find.byType(ChronoScheduledChip), findsNothing);
 
     // Tocarlo en el Calendario pregunta; «Cancelar» no hace nada y «Sí, cronometrar» lo abre.
     await tester.tap(find.textContaining('Luna Tormenta').last);
@@ -163,7 +163,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.scheduledRunConfirm));
     await tester.pumpAndSettle();
-    expect(find.byType(ChronoScheduledBand), findsOneWidget);
+    expect(find.byType(ChronoScheduledChip), findsOneWidget);
   });
 
   testWidgets('quien no agenda: la hoja sale una vez, con el cronómetro en reposo; «Permitir» pide el permiso', (
@@ -204,6 +204,6 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
     await tester.pumpAndSettle();
     expect(find.byType(ChronometerHomeScreen), findsOneWidget);
-    expect(find.byType(ChronoScheduledBand), findsOneWidget);
+    expect(find.byType(ChronoScheduledChip), findsOneWidget);
   });
 }

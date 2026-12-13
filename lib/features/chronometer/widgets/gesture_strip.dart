@@ -91,6 +91,7 @@ class GestureStrip extends StatelessWidget {
                   gesture: gesture,
                   label: label,
                   hint: hint,
+                  alone: items.length == 1,
                   volume: !volumeKeys
                       ? null
                       : gesture == ChronoGesture.tap
@@ -110,11 +111,20 @@ class GestureStrip extends StatelessWidget {
 // hacerlo, cada uno con su dibujo a la izquierda. Los dibujos van en una misma columna, y el título y los textos empiezan en
 // la misma línea.
 class _GestureCell extends StatelessWidget {
-  const _GestureCell({required this.gesture, required this.label, required this.hint, this.volume});
+  const _GestureCell({
+    required this.gesture,
+    required this.label,
+    required this.hint,
+    required this.alone,
+    this.volume,
+  });
 
   final ChronoGesture gesture;
   final String label;
   final String hint;
+
+  /// El único gesto: tiene todo el ancho, y sus dos maneras van en un renglón (maqueta del reloj, 13-Dic).
+  final bool alone;
   final (IconData, String)? volume;
 
   static const _iconColumn = AppSize.iconXl;
@@ -127,12 +137,22 @@ class _GestureCell extends StatelessWidget {
     Widget row(Widget icon, String text) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(width: _iconColumn, height: _iconColumn, child: Center(child: icon)),
+        SizedBox(
+          width: _iconColumn,
+          height: _iconColumn,
+          child: Center(child: icon),
+        ),
         const SizedBox(width: _gap),
-        Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: hintStyle)),
+        Flexible(
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: hintStyle),
+        ),
       ],
     );
     final volume = this.volume;
+    final ways = [
+      row(GestureIcon(gesture, size: _iconColumn), hint),
+      if (volume != null) row(Icon(volume.$1, size: AppSize.iconSmall, color: colors.primary), volume.$2),
+    ];
     return Semantics(
       label: [label, hint, ?volume?.$2].join(', '),
       excludeSemantics: true,
@@ -153,11 +173,10 @@ class _GestureCell extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpace.xxs),
-              row(GestureIcon(gesture, size: _iconColumn), hint),
-              if (volume != null) ...[
-                const SizedBox(height: AppSpace.xxs),
-                row(Icon(volume.$1, size: AppSize.iconSmall, color: colors.primary), volume.$2),
-              ],
+              if (alone)
+                Wrap(spacing: AppSpace.m, runSpacing: AppSpace.xxs, children: ways)
+              else
+                for (final (index, way) in ways.indexed) ...[if (index > 0) const SizedBox(height: AppSpace.xxs), way],
             ],
           ),
         ),

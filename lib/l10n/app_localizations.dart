@@ -2834,11 +2834,17 @@ abstract class AppLocalizations {
   /// **'Detenido en {time}'**
   String chronoStoppedAt(String time);
 
-  /// No description provided for @chronoFinishedIn.
+  /// No description provided for @chronoStopped.
   ///
   /// In es, this message translates to:
-  /// **'Terminó en {time}'**
-  String chronoFinishedIn(String time);
+  /// **'Detenido'**
+  String get chronoStopped;
+
+  /// No description provided for @chronoFinished.
+  ///
+  /// In es, this message translates to:
+  /// **'Terminado'**
+  String get chronoFinished;
 
   /// No description provided for @chronoTraceLabel.
   ///
@@ -5174,11 +5180,17 @@ abstract class AppLocalizations {
   /// **'Agendado borrado.'**
   String get scheduledDeleted;
 
-  /// No description provided for @chronoScheduledBand.
+  /// No description provided for @chronoScheduledFor.
   ///
   /// In es, this message translates to:
-  /// **'Agendado para {when}'**
-  String chronoScheduledBand(String when);
+  /// **'Agendado: {when}'**
+  String chronoScheduledFor(String when);
+
+  /// No description provided for @chronoScheduledForToday.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendado: hoy {time}'**
+  String chronoScheduledForToday(String time);
 
   /// No description provided for @chronoScheduledBandHint.
   ///
@@ -5197,6 +5209,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Agendados de hoy'**
   String get chronoTodayScheduled;
+
+  /// No description provided for @chronoTodayScheduledCount.
+  ///
+  /// In es, this message translates to:
+  /// **'Agendados de hoy: {count}'**
+  String chronoTodayScheduledCount(int count);
+
+  /// No description provided for @chronoTodayPickHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca uno para cronometrarlo.'**
+  String get chronoTodayPickHint;
+
+  /// No description provided for @chronoTodayDeleteHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Deslízalo a la izquierda para borrarlo.'**
+  String get chronoTodayDeleteHint;
 
   /// No description provided for @chronoBusy.
   ///
@@ -5305,12 +5335,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Alguien'**
   String get pushSomeone;
-
-  /// No description provided for @chronoScheduledSwipeHint.
-  ///
-  /// In es, this message translates to:
-  /// **'Desliza un agendado a la izquierda para borrarlo'**
-  String get chronoScheduledSwipeHint;
 
   /// No description provided for @moreSectionNotices.
   ///
@@ -5557,6 +5581,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'En vivo ahora'**
   String get liveNowTitle;
+
+  /// No description provided for @liveNowCount.
+  ///
+  /// In es, this message translates to:
+  /// **'En vivo ahora: {count}'**
+  String liveNowCount(int count);
+
+  /// No description provided for @liveNowHint.
+  ///
+  /// In es, this message translates to:
+  /// **'Toca uno para verlo.'**
+  String get liveNowHint;
 
   /// No description provided for @liveTimedBy.
   ///

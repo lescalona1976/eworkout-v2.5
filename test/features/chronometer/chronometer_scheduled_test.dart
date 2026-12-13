@@ -69,7 +69,12 @@ void main() {
     // Se lanza en la zona de la prueba y se deja correr con vueltas reales: drift escribe fuera del reloj falso.
     final pending = container(tester)
         .read(workoutsActionsProvider)
-        .schedule(at: DateTime(now.year, now.month, now.day, 12), horses: horses, distance: '04 Furlongs', comment: 'Suave');
+        .schedule(
+          at: DateTime(now.year, now.month, now.day, 12),
+          horses: horses,
+          distance: '04 Furlongs',
+          comment: 'Suave',
+        );
     List<String>? ids;
     unawaited(pending.then((value) => ids = value));
     for (var i = 0; i < 100 && ids == null; i++) {
@@ -103,18 +108,21 @@ void main() {
     () async => [for (final row in await phone.database.select(phone.database.workoutTable).get()) row.toJson()],
   ))!;
 
-  testWidgets('«Agendados de hoy»: tocar uno lo carga con la franja; guardar deja hecho el mismo trabajo', (tester) async {
+  testWidgets('«Agendados de hoy»: tocar uno lo carga con la franja; guardar deja hecho el mismo trabajo', (
+    tester,
+  ) async {
     final phone = await open(tester);
     final ids = await schedule(tester, ['h1', 'h2']);
-    expect(find.byType(ChronoTodayScheduled), findsOneWidget);
+    expect(find.byType(ChronoTodayChip), findsOneWidget);
+    await tester.tap(find.text(l10n.chronoTodayScheduledCount(1)));
+    await tester.pumpAndSettle();
     expect(find.text(l10n.chronoTodayScheduled), findsOneWidget);
-
     await tester.tap(find.text('Luna Tormenta, Rayo del Bajío'));
     await tester.pumpAndSettle();
-    expect(find.byType(ChronoScheduledBand), findsOneWidget);
-    expect(find.byType(ChronoTodayScheduled), findsNothing);
+    expect(find.byType(ChronoScheduledChip), findsOneWidget);
+    expect(find.byType(ChronoTodayChip), findsNothing);
     expect(find.text('Luna Tormenta +1'), findsOneWidget);
-    expect(find.text(l10n.chronoScheduledBandHint), findsOneWidget);
+    expect(find.text(l10n.chronoScheduledBandHint), findsOneWidget, reason: 'el aviso corto');
 
     await runAndSave(tester);
     final saved = await rows(tester, phone);
@@ -126,8 +134,8 @@ void main() {
       expect(row['distance'], '04 Furlongs');
       expect(row['comments'], 'Suave');
     }
-    expect(find.byType(ChronoScheduledBand), findsNothing);
-    expect(find.byType(ChronoTodayScheduled), findsNothing, reason: 'ya no quedan agendados de hoy');
+    expect(find.byType(ChronoScheduledChip), findsNothing);
+    expect(find.byType(ChronoTodayChip), findsNothing, reason: 'ya no quedan agendados de hoy');
     await tester.pumpAndSettle(const Duration(seconds: 10));
     await settle(tester);
   });
@@ -139,12 +147,12 @@ void main() {
         .read(chronoRequestProvider.notifier)
         .send(ChronoRequest(scheduled: container(tester).read(todayScheduledProvider).single));
     await tester.pumpAndSettle();
-    expect(find.byType(ChronoScheduledBand), findsOneWidget);
+    expect(find.byType(ChronoScheduledChip), findsOneWidget);
 
     await tester.tap(find.bySemanticsLabel(l10n.chronoScheduledDrop));
     await tester.pumpAndSettle();
-    expect(find.byType(ChronoScheduledBand), findsNothing);
-    expect(find.byType(ChronoTodayScheduled), findsOneWidget);
+    expect(find.byType(ChronoScheduledChip), findsNothing);
+    expect(find.byType(ChronoTodayChip), findsOneWidget);
 
     await runAndSave(tester);
     final saved = await rows(tester, phone);
@@ -173,30 +181,45 @@ void main() {
     expect(container(tester).read(chronoRequestProvider), isNull);
   });
 
-  testWidgets('deslizar un agendado de hoy lo borra con la hoja roja; la pista sale las 3 primeras veces', (tester) async {
-    final phone = await open(tester);
+  testWidgets('deslizar un agendado de hoy en su hoja lo borra con la hoja roja; la hoja se cierra y avisa', (
+    tester,
+  ) async {
+    await open(tester);
     await schedule(tester, ['h1']);
-    expect(find.byType(ChronoTodayScheduled), findsOneWidget);
-    expect(find.text(l10n.chronoScheduledSwipeHint), findsOneWidget);
-    expect(phone.preferences.scheduledSwipeHintShown, 1);
+    await schedule(tester, ['h2']);
+    await tester.tap(find.text(l10n.chronoTodayScheduledCount(2)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining(l10n.chronoTodayDeleteHint), findsOneWidget);
+
+    // Cancelar no borra y la hoja sigue.
+    await tester.drag(find.text('Luna Tormenta'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+    expect(find.byType(ChronoTodaySheet), findsOneWidget);
 
     await tester.drag(find.text('Luna Tormenta'), const Offset(-500, 0));
     await tester.pumpAndSettle();
     expect(find.text(l10n.scheduledDeleteTitle), findsOneWidget);
     await tester.tap(find.text(l10n.delete).last);
     await tester.pumpAndSettle();
-    expect(find.byType(ChronoTodayScheduled), findsNothing, reason: 'era el único de hoy');
+    expect(find.byType(ChronoTodaySheet), findsNothing);
     expect(find.text(l10n.scheduledDeleted), findsOneWidget);
-    expect(phone.preferences.scheduledSwipeHintShown, 3, reason: 'quien ya borró deslizando no necesita la pista');
+    expect(find.text(l10n.chronoTodayScheduledCount(1)), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 10));
     await settle(tester);
-  });
 
-  testWidgets('pasadas las 3 veces, la pista ya no sale', (tester) async {
-    await open(tester, preferences: {'ew2_scheduledSwipeHint': 3});
-    await schedule(tester, ['h1']);
-    expect(find.byType(ChronoTodayScheduled), findsOneWidget);
-    expect(find.text(l10n.chronoScheduledSwipeHint), findsNothing);
+    // Al borrar el último, el botón se va.
+    await tester.tap(find.byType(ChronoTodayChip));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Rayo del Bajío'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.delete).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(ChronoTodaySheet), findsNothing);
+    expect(find.byType(ChronoTodayChip), findsNothing);
+    expect(find.text(l10n.scheduledDeleted), findsOneWidget);
+    expect(find.byType(ChronometerHomeScreen), findsOneWidget);
     await tester.pumpAndSettle(const Duration(seconds: 10));
     await settle(tester);
   });

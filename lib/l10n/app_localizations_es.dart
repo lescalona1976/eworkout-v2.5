@@ -1541,9 +1541,10 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String chronoFinishedIn(String time) {
-    return 'Terminó en $time';
-  }
+  String get chronoStopped => 'Detenido';
+
+  @override
+  String get chronoFinished => 'Terminado';
 
   @override
   String get chronoTraceLabel => 'Trazado';
@@ -2991,8 +2992,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get scheduledDeleted => 'Agendado borrado.';
 
   @override
-  String chronoScheduledBand(String when) {
-    return 'Agendado para $when';
+  String chronoScheduledFor(String when) {
+    return 'Agendado: $when';
+  }
+
+  @override
+  String chronoScheduledForToday(String time) {
+    return 'Agendado: hoy $time';
   }
 
   @override
@@ -3003,6 +3009,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chronoTodayScheduled => 'Agendados de hoy';
+
+  @override
+  String chronoTodayScheduledCount(int count) {
+    return 'Agendados de hoy: $count';
+  }
+
+  @override
+  String get chronoTodayPickHint => 'Toca uno para cronometrarlo.';
+
+  @override
+  String get chronoTodayDeleteHint => 'Deslízalo a la izquierda para borrarlo.';
 
   @override
   String get chronoBusy => 'Termina el trabajo en curso.';
@@ -3063,9 +3080,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pushSomeone => 'Alguien';
-
-  @override
-  String get chronoScheduledSwipeHint => 'Desliza un agendado a la izquierda para borrarlo';
 
   @override
   String get moreSectionNotices => 'Avisos';
@@ -3228,6 +3242,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get liveNowTitle => 'En vivo ahora';
+
+  @override
+  String liveNowCount(int count) {
+    return 'En vivo ahora: $count';
+  }
+
+  @override
+  String get liveNowHint => 'Toca uno para verlo.';
 
   @override
   String liveTimedBy(String name) {

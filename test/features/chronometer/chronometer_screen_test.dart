@@ -126,7 +126,7 @@ void main() {
     await tester.tap(find.byType(TrackView));
     await tester.pump();
     expect(find.text('Lapso 4 de 8'), findsOneWidget);
-    expect(find.text('hasta 8 lapsos'), findsOneWidget);
+    expect(find.text('hasta 8 lapsos'), findsNothing, reason: 'ya lo dice «Lapso 4 de 8»');
     expect(tester.takeException(), isNull);
   });
 
@@ -136,17 +136,17 @@ void main() {
     await lapAfter(tester, 12400);
     clock.advance(12100);
     await swipe(tester, -400);
-    expect(find.text('Detenido en 0:24.50'), findsOneWidget);
+    expect(find.text('Detenido'), findsOneWidget);
     expect(find.text('Guardar'), findsOneWidget);
     expect(find.text('desliza abajo'), findsOneWidget);
     expect(tool(tester, 'Trabajos').enabled, isTrue);
 
     clock.advance(5000);
     await tapBody(tester);
-    expect(find.text('Detenido en 0:24.50'), findsOneWidget);
+    expect(find.text('Detenido'), findsOneWidget);
 
     await swipe(tester, 400);
-    expect(find.text('Terminó en 0:24.50'), findsOneWidget);
+    expect(find.text('Terminado'), findsOneWidget);
     expect(find.byType(GestureIcon), findsNothing);
     // Dos lapsos desde 5F: antes de guardar, la distancia (paso 3).
     await tester.pumpAndSettle();
@@ -161,7 +161,7 @@ void main() {
     await lapAfter(tester, 12400);
     clock.advance(12000);
     await swipe(tester, -400);
-    expect(find.text('Terminó en 0:24.40'), findsOneWidget);
+    expect(find.text('Terminado'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('¿Qué distancia hizo?'), findsOneWidget);
     expect(tester.takeException(), isNull);

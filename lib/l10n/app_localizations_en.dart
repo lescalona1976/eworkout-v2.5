@@ -1547,9 +1547,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String chronoFinishedIn(String time) {
-    return 'Finished in $time';
-  }
+  String get chronoStopped => 'Stopped';
+
+  @override
+  String get chronoFinished => 'Finished';
 
   @override
   String get chronoTraceLabel => 'Line';
@@ -2997,8 +2998,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scheduledDeleted => 'Scheduled workout deleted.';
 
   @override
-  String chronoScheduledBand(String when) {
-    return 'Scheduled for $when';
+  String chronoScheduledFor(String when) {
+    return 'Scheduled: $when';
+  }
+
+  @override
+  String chronoScheduledForToday(String time) {
+    return 'Scheduled: $time';
   }
 
   @override
@@ -3009,6 +3015,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chronoTodayScheduled => 'Scheduled today';
+
+  @override
+  String chronoTodayScheduledCount(int count) {
+    return 'Scheduled today: $count';
+  }
+
+  @override
+  String get chronoTodayPickHint => 'Tap one to time it.';
+
+  @override
+  String get chronoTodayDeleteHint => 'Swipe it left to delete it.';
 
   @override
   String get chronoBusy => 'Finish the current workout first.';
@@ -3069,9 +3086,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushSomeone => 'Someone';
-
-  @override
-  String get chronoScheduledSwipeHint => 'Swipe a scheduled workout left to delete it';
 
   @override
   String get moreSectionNotices => 'Alerts';
@@ -3233,6 +3247,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveNowTitle => 'Live now';
+
+  @override
+  String liveNowCount(int count) {
+    return 'Live now: $count';
+  }
+
+  @override
+  String get liveNowHint => 'Tap one to watch it.';
 
   @override
   String liveTimedBy(String name) {

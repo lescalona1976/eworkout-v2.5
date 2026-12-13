@@ -41,6 +41,24 @@ class LapsTable extends StatelessWidget {
   static const _figureFlex = 3;
   static const _totalFlex = _lapFlex + _figureFlex * 3;
 
+  /// El alto de la tabla con [count] lapsos y la letra normal: el cronómetro le reserva su lugar desde que arranca, y así la pista
+  /// no cambia de tamaño con cada lapso.
+  static double heightOf(int count) {
+    double line(TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: '0', style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final height = painter.height;
+      painter.dispose();
+      return height;
+    }
+
+    final head = line(ChronoText.tableHead) + AppSpace.xs + AppSpace.xs;
+    final row = line(ChronoText.tableCell) + AppSpace.xs + AppSpace.xs + AppSize.hairline;
+    return head + row * count;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) return const SizedBox.shrink();

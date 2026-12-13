@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>El reloj con su lugar</title>
+<meta name="claude:search" content="Maqueta del cronómetro de Equitime Chronometer, antes y después, en teléfonos. Los agendados de hoy, el agendado cargado y las transmisiones en vivo pasan a botones de un renglón para que el reloj conserve su tamaño. Incluye la hoja de agendados, los lapsos, un teléfono chico y el modo oscuro.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+/* Entrega 1. Las pantallas son de la app de verdad, pintadas en las pruebas con letra normal: «hoy» es el código en 8da8d2d y la
+   propuesta, un prototipo fuera del proyecto. Teléfono de 360 de ancho, con 28 arriba y 24 abajo del sistema. */
+:root{color-scheme:light dark;--page:light-dark(#EFE9E0,#0F0C07);--card:light-dark(#fff,#241F17);--ink:light-dark(#1F1B13,#EBE1D4);--muted:light-dark(#4D4639,#D0C5B4);--line:light-dark(#D0C5B4,#4D4639);--primary:light-dark(#78590C,#EAC16C);--onp:light-dark(#fff,#402D00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:32px 16px 56px}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px}h2{font-size:22px;line-height:1.2;margin:48px 0 4px}p{margin:0;max-width:68ch;color:var(--muted)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 24px;margin-top:18px}
+figure{margin:0;max-width:360px;width:100%}
+#e{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+figcaption{min-height:46px;font-size:15px;margin-bottom:10px;line-height:1.4}
+figcaption b{display:inline-block;font-size:14px;font-weight:600;border-radius:99px;padding:2px 12px;margin-right:6px;border:1.5px solid var(--line)}
+.new figcaption b{background:var(--primary);color:var(--onp);border-color:var(--primary)}
+img{display:block;width:100%;height:auto;border-radius:26px;border:1px solid var(--line)}
+.end{margin-top:48px;background:var(--card);border-radius:20px;padding:22px}.end h2{margin-top:0}.end ul{margin:8px 0 0;padding-left:20px;display:grid;gap:8px;max-width:74ch}
+.note{font-size:14px;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>El reloj siempre en su tamaño</h1>
+<p>Los avisos de arriba del cronómetro pasan a botones de un renglón, junto a «Trazado». Lo que abren se ve en una hoja. Así el reloj conserva su tamaño completo.</p>
+
+<h2>Con agendados de hoy</h2>
+<p>Se toca «Agendados de hoy: 3» y sale la hoja. Ahí se elige uno para cronometrarlo, o se desliza para borrarlo, igual que ahora.</p>
+<div class="row" id="a"></div>
+
+<h2>Con alguien en vivo</h2>
+<p>«En vivo ahora: 1» abre una hoja con quién cronometra y a qué caballo; al tocar uno se entra a verlo.</p>
+<div class="row" id="b"></div>
+
+<h2>Con un agendado cargado</h2>
+<p>La ✕ sigue ahí para soltarlo. «Al guardar, queda hecho» sale como aviso corto al cargarlo.</p>
+<div class="row" id="c"></div>
+
+<h2>Con los lapsos puestos</h2>
+<p>Al arrancar, el reloj va a la izquierda, y los quintos y el número de lapso, a su derecha. Los lapsos se siguen viendo todos sin desplazar, y más grandes que ahora.</p>
+<div class="row" id="d"></div>
+
+<h2>En un teléfono chico y en oscuro</h2>
+<p>Si falta lugar se achica la pista, no el reloj.</p>
+<div class="row" id="e"></div>
+
+<section class="end">
+<h2>Qué más se mueve</h2>
+<ul>
+<li>«Hasta 8 lapsos» baja al renglón de «Toca la pista para moverla». Corriendo no sale, porque ya se lee «Lapso 4 de 8».</li>
+<li>Cuando hay un solo gesto posible (Comenzar o Guardar), tocar o deslizar y el volumen van en el mismo renglón.</li>
+<li>Cargar un agendado pide un toque más que hoy: el botón y después el caballo.</li>
+<li>En la hoja salen todos los agendados de hoy. Hoy el recuadro muestra tres.</li>
+<li>Queda un límite: en un teléfono muy chico (640 de alto), sin señal y con un agendado cargado, el reloj se ve completo pero los lapsos quedan diminutos. Ahí mismo, hoy no se ve ninguno de los dos.</li>
+</ul>
+</section>
+<p class="note">Pantallas de la app pintadas en las pruebas, en un teléfono de 360 de ancho; no son fotos de un teléfono. Caballos y tiempos de muestra. El cuadrito vacío junto a «+» es «+⅛»: en el teléfono sí se lee. Las rayas amarillas las ponen las pruebas donde falta lugar; en el teléfono se ve cortado.</p>
+</main>
+<script>
+{
+const show=(id,list)=>{document.getElementById(id).innerHTML=list.map(([f,t,now])=>`<figure class="${now?'':'new'}"><figcaption><b>${now?'Hoy':'Propuesta'}</b>${t}</figcaption><img src="maqueta_assets/reloj_${f}.webp" alt="${t}"></figure>`).join('')};
+show('a',[['antes_agendados','El reloj no se ve: la pantalla se queda sin lugar',1],['agendados','Reloj completo'],['hoja','La hoja que abre el botón']]);
+show('b',[['antes_vivo','El reloj queda a la mitad',1],['vivo','Reloj completo'],['ambos','Con agendados y en vivo a la vez']]);
+show('c',[['antes_cargado','Corriendo: reloj y lapsos al 42 %',1],['cargado_corre','Corriendo'],['cargado','Listo para comenzar']]);
+show('d',[['antes_lapsos','Reloj y lapsos al 58 %',1],['lapsos','Reloj completo, lapsos al 69 %'],['detenido','Detenido, con un agendado cargado']]);
+show('e',[['chico','Teléfono de 640 de alto, con los dos botones'],['chico_lapsos','El mismo, con 7 lapsos'],['oscuro','En oscuro'],['oscuro_lapsos','En oscuro, con 7 lapsos']]);
+}
+</script>
+</body>
+</html>

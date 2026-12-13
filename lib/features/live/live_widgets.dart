@@ -8,7 +8,9 @@ import '../../app/router.dart';
 import '../../design/tokens.dart';
 import '../../design/track_tokens.dart';
 import '../../design/widgets/app_button.dart';
+import '../../design/widgets/app_pick_chip.dart';
 import '../../design/widgets/app_sheet.dart';
+import '../../design/widgets/app_text_fit.dart';
 import '../../l10n/app_localizations.dart';
 import '../horses/horse_actions.dart';
 import '../horses/horse_labels.dart';
@@ -101,10 +103,7 @@ class LiveBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!ended) ...[
-            Icon(Icons.circle, size: AppSize.unreadDot, color: ink),
-            const SizedBox(width: AppSpace.xs),
-          ],
+          if (!ended) ...[Icon(Icons.circle, size: AppSize.unreadDot, color: ink), const SizedBox(width: AppSpace.xs)],
           Text(ended ? l10n.liveEndedBadge : l10n.liveButton, style: AppText.counter.copyWith(color: ink)),
         ],
       ),
@@ -223,19 +222,18 @@ Future<bool> showLiveNoHorse(BuildContext context) {
 String liveHorseNames(AppLocalizations l10n, LiveView live) =>
     [for (final horse in live.horses) horseName(l10n, horse.name)].join(' + ');
 
-/// «En vivo ahora»: las transmisiones de otros que puedo ver, arriba del cronómetro en reposo. Mientras se ve, pregunta cada 15 s; sin
-/// ninguna, no ocupa lugar.
-class LiveNowCard extends ConsumerStatefulWidget {
-  const LiveNowCard({super.key});
+/// Pregunta cada 15 s quién transmite («En vivo ahora»), mientras el cronómetro en reposo está a la vista. No ocupa lugar: lo que
+/// encuentra lo muestra [LiveNowChip].
+class LiveNowPoller extends ConsumerStatefulWidget {
+  const LiveNowPoller({super.key});
 
   static const every = Duration(seconds: 15);
-  static const maxRows = 3;
 
   @override
-  ConsumerState<LiveNowCard> createState() => _LiveNowCardState();
+  ConsumerState<LiveNowPoller> createState() => _LiveNowPollerState();
 }
 
-class _LiveNowCardState extends ConsumerState<LiveNowCard> {
+class _LiveNowPollerState extends ConsumerState<LiveNowPoller> {
   Timer? _timer;
   bool _visible = false;
   bool _foreground = true;
@@ -263,7 +261,7 @@ class _LiveNowCardState extends ConsumerState<LiveNowCard> {
   void _sync() {
     final wanted = _visible && _foreground;
     if (wanted && _timer == null) {
-      _timer = Timer.periodic(LiveNowCard.every, (_) => _refresh());
+      _timer = Timer.periodic(LiveNowPoller.every, (_) => _refresh());
       // Consultar cambia el provider: después de construir.
       scheduleMicrotask(_refresh);
     } else if (!wanted) {
@@ -284,34 +282,60 @@ class _LiveNowCardState extends ConsumerState<LiveNowCard> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final lives = ref.watch(liveNowProvider);
-    if (lives.isEmpty) return const SizedBox.shrink();
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+/// «En vivo ahora: 1», entre los botones de arriba del cronómetro (maqueta del reloj, 13-Dic): las transmisiones de otros que puedo
+/// ver. Abre la hoja con la lista.
+class LiveNowChip extends StatelessWidget {
+  const LiveNowChip({super.key, required this.count});
+
+  final int count;
+
+  Future<void> _open(BuildContext context) async {
+    final id = await showAppSheet<String>(context: context, builder: (_) => const LiveNowSheet());
+    if (id != null && context.mounted) unawaited(context.push(AppRoutes.live(id)));
+  }
+
+  @override
+  Widget build(BuildContext context) => AppNoticeChip(
+    leading: const Icon(liveIcon, size: AppSize.iconM, color: AppPalette.live),
+    label: AppLocalizations.of(context).liveNowCount(count),
+    fill: context.colors.card,
+    line: AppPalette.live,
+    onTap: () => unawaited(_open(context)),
+  );
+}
+
+/// La hoja de quién transmite: tocar uno lo devuelve para abrir su visor. Si todos terminan, se cierra.
+class LiveNowSheet extends ConsumerWidget {
+  const LiveNowSheet({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.s),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpace.s),
-        decoration: BoxDecoration(
-          color: colors.surfaceMid,
-          borderRadius: BorderRadius.circular(AppRadius.card),
-          border: Border.all(color: AppPalette.live, width: AppSize.borderWidth),
+    ref.listen(liveNowProvider, (_, next) {
+      if (next.isEmpty && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.of(context).pop();
+    });
+    return AppSheetBody(
+      title: l10n.liveNowTitle,
+      message: l10n.liveNowHint,
+      leading: const AppSheetIcon(liveIcon),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(AppSpace.s),
+          decoration: BoxDecoration(
+            color: colors.surfaceMid,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: AppPalette.live, width: AppSize.borderWidth),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final live in ref.watch(liveNowProvider)) _LiveNowRow(live: live)],
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Icon(liveIcon, size: AppSize.iconM, color: AppPalette.live),
-                const SizedBox(width: AppSpace.s),
-                Text(l10n.liveNowTitle, style: AppText.label.copyWith(color: colors.ink)),
-              ],
-            ),
-            for (final live in lives.take(LiveNowCard.maxRows)) _LiveNowRow(live: live),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }
@@ -325,6 +349,8 @@ class _LiveNowRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
+    // Con la letra grande, la marca va debajo: al lado no dejaba leer el nombre.
+    final large = hasLargeText(context);
     final names = liveHorseNames(l10n, live);
     final by = live.createdByName.isEmpty ? '' : l10n.liveTimedBy(live.createdByName);
     return Semantics(
@@ -333,7 +359,7 @@ class _LiveNowRow extends StatelessWidget {
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => unawaited(context.push(AppRoutes.live(live.id))),
+        onTap: () => Navigator.of(context).pop(live.id),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSize.control),
           child: Row(
@@ -343,17 +369,20 @@ class _LiveNowRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    AppWordText(
                       names,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: AppText.body.copyWith(fontWeight: FontWeight.w700, color: colors.ink),
                     ),
                     if (by.isNotEmpty) Text(by, style: AppText.small.copyWith(color: colors.muted)),
+                    if (large)
+                      const Padding(
+                        padding: EdgeInsets.only(top: AppSpace.xs),
+                        child: LiveBadge(),
+                      ),
                   ],
                 ),
               ),
-              const LiveBadge(),
+              if (!large) const LiveBadge(),
               Icon(Icons.chevron_right_rounded, size: AppSize.iconL, color: colors.muted),
             ],
           ),

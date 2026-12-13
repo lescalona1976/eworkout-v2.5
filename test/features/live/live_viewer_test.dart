@@ -95,6 +95,9 @@ void main() {
         liveJson(id: 'l2', mine: true, horses: ['Caballo Mío']),
       ],
     );
+    expect(find.text(l10n.liveNowCount(1)), findsOneWidget, reason: 'la mía no cuenta');
+    await tester.tap(find.text(l10n.liveNowCount(1)));
+    await frames(tester);
     expect(find.text(l10n.liveNowTitle), findsOneWidget);
     expect(find.text('Luna Tormenta'), findsOneWidget);
     expect(find.text('Caballo Mío'), findsNothing);
@@ -104,18 +107,33 @@ void main() {
     expect(path(tester), AppRoutes.live('l1'));
   });
 
-  testWidgets('sin transmisiones, la tarjeta no ocupa lugar; la siguiente consulta la muestra', (tester) async {
-    final phone = await open(tester);
-    expect(find.text(l10n.liveNowTitle), findsNothing);
-    phone.api.on('GET /live', [
-      FakeReply(200, {
-        'data': [liveJson()],
-      }),
-    ]);
-    await tester.pump(LiveNowCard.every);
-    await frames(tester, 3);
-    expect(find.text(l10n.liveNowTitle), findsOneWidget);
-  });
+  testWidgets(
+    'sin transmisiones, el botón no sale; la siguiente consulta lo muestra y, si terminan, la hoja se cierra',
+    (tester) async {
+      final phone = await open(tester);
+      expect(find.byType(LiveNowChip), findsNothing);
+      phone.api.on('GET /live', [
+        FakeReply(200, {
+          'data': [liveJson()],
+        }),
+      ]);
+      await tester.pump(LiveNowPoller.every);
+      await frames(tester, 3);
+      expect(find.byType(LiveNowChip), findsOneWidget);
+
+      // Con la hoja abierta, si el último termina, se cierra sola.
+      await tester.tap(find.byType(LiveNowChip));
+      await frames(tester);
+      expect(find.byType(LiveNowSheet), findsOneWidget);
+      phone.api.on('GET /live', [
+        const FakeReply(200, {'data': <Object>[]}),
+      ]);
+      await tester.pump(LiveNowPoller.every);
+      await frames(tester);
+      expect(find.byType(LiveNowSheet), findsNothing);
+      expect(find.byType(LiveNowChip), findsNothing);
+    },
+  );
 
   testWidgets('entra a la mitad: el reloj ya va donde va la pista y sigue solo, con sus lapsos', (tester) async {
     final phone = await open(

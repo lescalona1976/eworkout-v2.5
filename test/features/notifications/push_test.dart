@@ -136,7 +136,7 @@ void main() {
     await tester.pump();
     await settle(tester);
     expect(location(tester), startsWith(AppRoutes.calendar));
-    expect(find.byType(ChronoScheduledBand), findsNothing);
+    expect(find.byType(ChronoScheduledChip), findsNothing);
   });
 
   testWidgets('tocar «Workout Completed» abre ese trabajo en el carrusel', (tester) async {
