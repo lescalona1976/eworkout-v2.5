@@ -2168,6 +2168,12 @@ abstract class AppLocalizations {
   /// **'Este caballo ya no está en tu lista.'**
   String get horseGone;
 
+  /// No description provided for @horseDetailTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Caballo'**
+  String get horseDetailTitle;
+
   /// No description provided for @horseNewTitle.
   ///
   /// In es, this message translates to:

@@ -111,6 +111,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     return AppFormPage(
       title: l10n.createAccount,
       subtitle: l10n.registerSubtitle,
+      titleInBody: true,
       backLabel: l10n.back,
       onBack: _back,
       action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.register)),

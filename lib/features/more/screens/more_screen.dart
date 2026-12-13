@@ -5,7 +5,6 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config.dart';
 import '../../../app/router.dart';
-import '../../../app/shell/app_menu_drawer.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/storage/preferences.dart';
@@ -155,10 +154,8 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
     return Scaffold(
       backgroundColor: colors.screen,
       // La barra de todas las pantallas principales, con el ☰ (Luis, 13-Dic).
-      drawer: const AppMenuDrawer(current: AppMenuDestination.more),
       appBar: AppMenuBar(
         title: l10n.navMore,
-        menuLabel: l10n.menuOpen,
         helpLabel: l10n.help,
         onHelp: () => openHelp(context, HelpTopic.settings),
       ),

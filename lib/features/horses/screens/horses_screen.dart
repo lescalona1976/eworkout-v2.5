@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
-import '../../../app/shell/app_menu_drawer.dart';
 import '../../../core/network/connectivity_controller.dart';
 import '../../../core/sync/sync_controller.dart';
 import '../../../design/tokens.dart';
@@ -137,10 +136,8 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
 
     return Scaffold(
       backgroundColor: colors.screen,
-      drawer: const AppMenuDrawer(current: AppMenuDestination.horses),
       appBar: AppMenuBar(
         title: l10n.navHorses,
-        menuLabel: l10n.menuOpen,
         helpLabel: l10n.help,
         onHelp: () => openHelp(context, HelpTopic.horses),
         action: AppButton(

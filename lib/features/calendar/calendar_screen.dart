@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../app/router.dart';
-import '../../app/shell/app_menu_drawer.dart';
 import '../../core/storage/preferences.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
@@ -133,10 +132,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     final entries = CalendarEntry.group(ofDay)..sort((a, b) => (a.date ?? today).compareTo(b.date ?? today));
     return Scaffold(
       backgroundColor: colors.screen,
-      drawer: const AppMenuDrawer(current: AppMenuDestination.calendar),
       appBar: AppMenuBar(
         title: l10n.navCalendar,
-        menuLabel: l10n.menuOpen,
         helpLabel: l10n.help,
         onHelp: () => openHelp(context, HelpTopic.calendar),
         action: canSchedule

@@ -4,6 +4,7 @@ import 'package:eworkout/app/shell/app_menu_drawer.dart';
 import 'package:eworkout/design/widgets/app_bar_back_button.dart';
 import 'package:eworkout/design/widgets/app_bottom_bar.dart';
 import 'package:eworkout/design/widgets/app_button.dart';
+import 'package:eworkout/design/widgets/app_logo.dart';
 import 'package:eworkout/design/widgets/app_menu_bar.dart';
 import 'package:eworkout/design/widgets/app_menu_button.dart';
 import 'package:eworkout/design/widgets/app_nav_bar.dart';
@@ -22,12 +23,17 @@ import '../support/app_harness.dart';
 void main() {
   // Directo a las pestañas (Caballos: el cronómetro no lleva la barra): el arranque y el acceso tienen sus propias pruebas. En
   // inglés, como antes del selector.
-  Future<void> pumpApp(WidgetTester tester, Brightness brightness, {String location = AppRoutes.horses}) async {
+  Future<void> pumpApp(
+    WidgetTester tester,
+    Brightness brightness, {
+    String location = AppRoutes.horses,
+    String language = 'en',
+  }) async {
     await TestPhone().pump(
       tester,
       brightness: brightness,
       initialLocation: location,
-      preferenceValues: {'ew2_language': 'en'},
+      preferenceValues: {'ew2_language': language},
     );
     await tester.pumpAndSettle();
   }
@@ -142,30 +148,45 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('el ☰ está en las seis pantallas principales y su menú marca la actual (Luis, 13-Dic)', (tester) async {
-    // El teléfono más angosto: la cabecera de Caballos lleva ☰, logo, título, «Agregar» y ayuda.
-    tester.view.physicalSize = const Size(360, 780);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await pumpApp(tester, Brightness.light, location: AppRoutes.home);
-    for (final name in ['Horses', 'Trends', 'Calendar', 'More', 'Workouts', 'Chronometer']) {
-      await tester.tap(find.byType(AppMenuButton));
-      await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(AppMenuDrawer), matching: find.text(name)));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(AppMenuBar, name), findsOneWidget, reason: name);
-      await tester.tap(find.byType(AppMenuButton));
-      await tester.pumpAndSettle();
-      expect(
-        find.descendant(of: selectedRow(), matching: find.text(name)),
-        findsOneWidget,
-        reason: name,
-      );
-      await tester.tapAt(const Offset(350, 400));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull, reason: name);
-    }
-  });
+  // La cabecera de la maqueta (entrega 2, Luis 13-Dic), en el teléfono más angosto: todo a la izquierda, ningún título cortado, y el
+  // ☰ solo donde no está la barra de abajo.
+  for (final (language, titles) in [
+    ('es', ['Cronómetro', 'Trabajos', 'Caballos', 'Tendencias', 'Calendario', 'Más']),
+    ('en', ['Chronometer', 'Workouts', 'Horses', 'Trends', 'Calendar', 'More']),
+  ]) {
+    testWidgets('la cabecera de las seis pantallas principales, en $language', (tester) async {
+      tester.view.physicalSize = const Size(360, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpApp(tester, Brightness.light, location: AppRoutes.home, language: language);
+      const routes = [
+        AppRoutes.home,
+        AppRoutes.workouts,
+        AppRoutes.horses,
+        AppRoutes.trends,
+        AppRoutes.calendar,
+        AppRoutes.more,
+      ];
+      for (final (index, title) in titles.indexed) {
+        GoRouter.of(tester.element(find.byType(Scaffold).last)).go(routes[index]);
+        await tester.pumpAndSettle();
+        final bar = find.widgetWithText(AppMenuBar, title);
+        expect(bar, findsOneWidget, reason: title);
+        Finder inBar(Finder finder) => find.descendant(of: bar, matching: finder);
+
+        final hasMenu = index < 2;
+        expect(inBar(find.byType(AppMenuButton)), hasMenu ? findsOneWidget : findsNothing, reason: title);
+        final scaffold = tester.widget<Scaffold>(find.ancestor(of: bar, matching: find.byType(Scaffold)).first);
+        expect(scaffold.drawer, hasMenu ? isNotNull : isNull, reason: title);
+
+        // 16 de margen; con ☰, 38 más y 8 de aire.
+        expect(tester.getTopLeft(inBar(find.byType(AppHeaderLogo))).dx, hasMenu ? 62 : 16, reason: title);
+        final text = tester.renderObject<RenderBox>(inBar(find.text(title)));
+        expect(text.getMaxIntrinsicWidth(double.infinity), lessThanOrEqualTo(text.size.width), reason: title);
+        expect(tester.takeException(), isNull, reason: title);
+      }
+    });
+  }
 
   testWidgets('Ajustes del cronómetro abre las preferencias encima de todo', (tester) async {
     await pumpApp(tester, Brightness.light, location: AppRoutes.home);

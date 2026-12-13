@@ -5,14 +5,15 @@ import 'app_help_button.dart';
 import 'app_logo.dart';
 import 'app_menu_button.dart';
 
-// La barra de arriba de las seis pantallas principales (navegación v3, Luis 8-Dic; en todas, 13-Dic): ☰ a la izquierda, el logo y el nombre de la
-// pantalla al centro y la ayuda a la derecha. Es la de las pestañas (fondo de tarjeta y esquinas de abajo redondeadas, como
-// eAuction), con el ☰ en lugar de Volver. El ☰ abre el `drawer` del `Scaffold` que la lleva.
+// La barra de arriba de las seis pantallas principales: el logo y el nombre de la pantalla a la izquierda, y la acción y la ayuda a
+// la derecha (maqueta de la cabecera, entrega 2, Luis 13-Dic; centrado, el nombre se cortaba en Caballos y Calendario). El ☰ va
+// primero y solo en Cronómetro y Trabajos, que no llevan la barra de abajo: abre el `drawer` del `Scaffold` que la lleva. El fondo
+// de tarjeta y las esquinas de abajo redondeadas son los de las pestañas, como eAuction.
 class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
   const AppMenuBar({
     super.key,
     required this.title,
-    required this.menuLabel,
+    this.menuLabel,
     required this.helpLabel,
     required this.onHelp,
     this.menuEnabled = true,
@@ -21,7 +22,8 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
   });
 
   final String title;
-  final String menuLabel;
+  // Sin él, la pantalla no lleva ☰.
+  final String? menuLabel;
   final String helpLabel;
   final VoidCallback onHelp;
   // Apagado con el trabajo corriendo (navegación v3).
@@ -44,25 +46,31 @@ class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final menuLabel = this.menuLabel;
     return AppBar(
       backgroundColor: colors.card,
       surfaceTintColor: colors.card,
       automaticallyImplyLeading: false,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.bar))),
-      centerTitle: true,
-      leadingWidth: AppSize.control + AppSpace.l + AppSpace.xs,
-      leading: Padding(
-        padding: const EdgeInsetsDirectional.only(start: AppSpace.l),
-        child: Center(
-          child: Builder(
-            builder: (context) =>
-                AppMenuButton(semanticLabel: menuLabel, onPressed: menuEnabled ? () => _openMenu(context) : null),
-          ),
-        ),
-      ),
+      centerTitle: false,
+      titleSpacing: AppSpace.s,
+      leadingWidth: AppSize.control + AppSpace.l,
+      leading: menuLabel == null
+          ? null
+          : Padding(
+              padding: const EdgeInsetsDirectional.only(start: AppSpace.l),
+              child: Center(
+                child: Builder(
+                  builder: (context) =>
+                      AppMenuButton(semanticLabel: menuLabel, onPressed: menuEnabled ? () => _openMenu(context) : null),
+                ),
+              ),
+            ),
       title: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Sin el ☰, el logo empieza en el margen de la pantalla.
+          if (menuLabel == null) const SizedBox(width: AppSpace.l - AppSpace.s),
           const AppHeaderLogo(),
           const SizedBox(width: AppSpace.s),
           Flexible(

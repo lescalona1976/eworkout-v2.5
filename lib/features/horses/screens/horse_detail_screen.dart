@@ -5,11 +5,10 @@ import '../../../core/network/connectivity_controller.dart';
 import '../../../design/widgets/app_help_button.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_async_view.dart';
-import '../../../design/widgets/app_bar_back_button.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_card_tabs.dart';
-import '../../../design/widgets/app_logo.dart';
 import '../../../design/widgets/app_nav_bar.dart';
+import '../../../design/widgets/app_page_bar.dart';
 import '../../../design/widgets/app_spinner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_models.dart';
@@ -59,40 +58,28 @@ class _HorseDetailScreenState extends ConsumerState<HorseDetailScreen> {
 
     return Scaffold(
       backgroundColor: colors.screen,
+      // «Caballo»: el nombre ya va grande sobre la portada (maqueta de la cabecera, entrega 3, Luis 13-Dic).
+      appBar: AppPageBar(
+        title: l10n.horseDetailTitle,
+        backLabel: l10n.back,
+        actions: [
+          // La estrella de favorito va sobre la portada (entrega 3, Luis 9-Dic).
+          if (item != null)
+            AppIconButton(
+              icon: Icons.more_horiz_rounded,
+              semanticLabel: l10n.horseMoreActions,
+              onPressed: () => showHorseMoreSheet(context, ref, item),
+            ),
+          // «Funciones para caballos» (maqueta de la ayuda, 9-Dic).
+          AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.horse)),
+        ],
+      ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpace.m, AppSpace.xs, AppSpace.l, AppSpace.xs),
-              child: Row(
-                children: [
-                  AppBarBackButton(onPressed: () => Navigator.of(context).maybePop(), label: l10n.back),
-                  const Spacer(),
-                  // La estrella de favorito va sobre la portada (entrega 3, Luis 9-Dic).
-                  if (item != null) ...[
-                    AppIconButton(
-                      icon: Icons.more_horiz_rounded,
-                      semanticLabel: l10n.horseMoreActions,
-                      onPressed: () => showHorseMoreSheet(context, ref, item),
-                    ),
-                    const SizedBox(width: AppSpace.m),
-                  ],
-                  // La ayuda, antes del logo (doc 01, 7-Dic): «Funciones para caballos» (maqueta de la ayuda, 9-Dic).
-                  AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.horse)),
-                  const SizedBox(width: AppSpace.m),
-                  const AppHeaderLogo(),
-                ],
-              ),
-            ),
-            Expanded(
-              child: switch (horse) {
-                AsyncValue(hasValue: false) => const Center(child: AppSpinner()),
-                _ when item == null => AppStateMessage(icon: Icons.search_off_rounded, title: l10n.horseGone),
-                _ => _Body(item: item, initialTab: _initialTab),
-              },
-            ),
-          ],
-        ),
+        child: switch (horse) {
+          AsyncValue(hasValue: false) => const Center(child: AppSpinner()),
+          _ when item == null => AppStateMessage(icon: Icons.search_off_rounded, title: l10n.horseGone),
+          _ => _Body(item: item, initialTab: _initialTab),
+        },
       ),
     );
   }
@@ -125,7 +112,7 @@ class _Body extends ConsumerWidget {
         builder: (context) {
           final controller = DefaultTabController.of(context);
           return ListView(
-            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.xs, AppSpace.l, AppSpace.xl),
+            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.l, AppSpace.l, AppSpace.xl),
             children: [
               // La ficha de la entrega 3 (Luis, 9-Dic): portada, accesos directos, tres cifras y pestañas.
               HorseCover(item: item),

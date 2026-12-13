@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
-import '../../app/shell/app_menu_drawer.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_menu_bar.dart';
@@ -32,10 +31,8 @@ class TrendsScreen extends ConsumerWidget {
     final summary = ref.watch(trendSummaryProvider).value;
     return Scaffold(
       backgroundColor: context.colors.screen,
-      drawer: const AppMenuDrawer(current: AppMenuDestination.trends),
       appBar: AppMenuBar(
         title: l10n.navTrends,
-        menuLabel: l10n.menuOpen,
         helpLabel: l10n.help,
         onHelp: () => openHelp(context, HelpTopic.trends),
       ),

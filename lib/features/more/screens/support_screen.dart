@@ -75,7 +75,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
     );
     return AppFormPage(
       title: l10n.supportTitle,
-      subtitle: l10n.supportSubtitle,
+      intro: l10n.supportSubtitle,
       backLabel: l10n.back,
       onBack: () => Navigator.of(context).maybePop(),
       children: [

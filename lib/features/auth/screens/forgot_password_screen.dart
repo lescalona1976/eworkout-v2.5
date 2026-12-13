@@ -73,6 +73,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     return AppFormPage(
       title: l10n.forgotPassword,
       subtitle: l10n.forgotBody,
+      titleInBody: true,
       backLabel: l10n.back,
       onBack: _back,
       action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.forgot)),

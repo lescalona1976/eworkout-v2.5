@@ -1153,6 +1153,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get horseGone => 'Este caballo ya no está en tu lista.';
 
   @override
+  String get horseDetailTitle => 'Caballo';
+
+  @override
   String get horseNewTitle => 'Nuevo caballo';
 
   @override

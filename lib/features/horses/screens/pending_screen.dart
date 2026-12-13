@@ -70,7 +70,7 @@ class PendingScreen extends ConsumerWidget {
     final list = changes.value ?? const <PendingChange>[];
     return AppFormPage(
       title: l10n.pendingTitle,
-      subtitle: l10n.pendingSubtitle,
+      intro: l10n.pendingSubtitle,
       backLabel: l10n.back,
       onBack: () => Navigator.of(context).maybePop(),
       children: [

@@ -148,6 +148,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
     return AppFormPage(
       title: l10n.verifyTitle,
       subtitle: l10n.verifyBody(_pending.email),
+      titleInBody: true,
       backLabel: l10n.back,
       onBack: _back,
       action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.register)),

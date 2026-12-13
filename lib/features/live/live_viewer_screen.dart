@@ -11,13 +11,12 @@ import '../../core/sync/sync_controller.dart';
 import '../../design/tokens.dart';
 import '../../design/track_tokens.dart';
 import '../../design/widgets/app_async_view.dart';
-import '../../design/widgets/app_bar_back_button.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_help_button.dart';
 import '../../design/widgets/app_initials_circle.dart';
-import '../../design/widgets/app_logo.dart';
 import '../../design/widgets/app_message.dart';
 import '../../design/widgets/app_network_image.dart';
+import '../../design/widgets/app_page_bar.dart';
 import '../../design/widgets/app_spinner.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
@@ -189,9 +188,7 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> with Single
     _sound(before?.live, live, running: running);
     setState(() {
       _data = data;
-      _signalLostAt = lost
-          ? _signalLostAt ?? DateTime.now().subtract(Duration(milliseconds: live.signalAgeMs))
-          : null;
+      _signalLostAt = lost ? _signalLostAt ?? DateTime.now().subtract(Duration(milliseconds: live.signalAgeMs)) : null;
     });
     if (running && !_ticker.isActive) unawaited(_ticker.start());
     if (!running && _ticker.isActive) _ticker.stop();
@@ -292,40 +289,10 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> with Single
     final data = _data;
     return Scaffold(
       backgroundColor: colors.screen,
-      appBar: AppBar(
-        backgroundColor: colors.card,
-        surfaceTintColor: colors.card,
-        automaticallyImplyLeading: false,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.bar)),
-        ),
-        centerTitle: true,
-        leadingWidth: AppSize.control + AppSpace.l + AppSpace.xs,
-        leading: Padding(
-          padding: const EdgeInsetsDirectional.only(start: AppSpace.l),
-          child: Center(child: AppBarBackButton(onPressed: _leave)),
-        ),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const AppHeaderLogo(),
-            const SizedBox(width: AppSpace.s),
-            Flexible(
-              child: Semantics(
-                header: true,
-                child: Text(
-                  l10n.liveTitle,
-                  style: AppText.barTitle.copyWith(color: colors.ink),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.chronometer)),
-          const SizedBox(width: AppSpace.l),
-        ],
+      appBar: AppPageBar(
+        title: l10n.liveTitle,
+        onBack: _leave,
+        actions: [AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.chronometer))],
       ),
       body: _gone
           ? AppStateMessage(
@@ -563,10 +530,8 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> with Single
           children: [
             ValueListenableBuilder(
               valueListenable: _frame,
-              builder: (context, _, _) => Text(
-                clockText(_clock.ms),
-                style: ChronoText.workoutTotal.copyWith(color: colors.ink),
-              ),
+              builder: (context, _, _) =>
+                  Text(clockText(_clock.ms), style: ChronoText.workoutTotal.copyWith(color: colors.ink)),
             ),
             const SizedBox(width: AppSpace.s),
             Expanded(
@@ -654,10 +619,7 @@ class _SignalLost extends StatelessWidget {
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.s),
-        decoration: BoxDecoration(
-          color: colors.primaryContainer,
-          borderRadius: BorderRadius.circular(AppRadius.field),
-        ),
+        decoration: BoxDecoration(color: colors.primaryContainer, borderRadius: BorderRadius.circular(AppRadius.field)),
         child: Row(
           children: [
             Icon(Icons.wifi_off_rounded, size: AppSize.iconSmall, color: colors.onPrimaryContainer),
@@ -716,10 +678,7 @@ class _NewTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.hair),
     decoration: BoxDecoration(color: AppPalette.live, borderRadius: BorderRadius.circular(AppRadius.xs)),
-    child: Text(
-      AppLocalizations.of(context).liveNewTag,
-      style: AppText.counter.copyWith(color: AppPalette.white),
-    ),
+    child: Text(AppLocalizations.of(context).liveNewTag, style: AppText.counter.copyWith(color: AppPalette.white)),
   );
 }
 

@@ -355,6 +355,7 @@
   "horseBirthValue": "{date} ({age})",
   "horseGuestNotice": "You see the workouts from {date}, when it was shared with you. Earlier ones aren't shown.",
   "horseGone": "This horse is no longer on your list.",
+  "horseDetailTitle": "Horse",
   "horseNewTitle": "New horse",
   "horseEditTitle": "Edit horse",
   "horseFormSubtitle": "Your horse's details",

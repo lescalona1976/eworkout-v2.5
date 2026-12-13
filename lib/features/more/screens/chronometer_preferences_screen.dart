@@ -143,7 +143,7 @@ class ChronometerPreferencesScreen extends ConsumerWidget {
 
     return AppFormPage(
       title: l10n.moreChronometer,
-      subtitle: l10n.prefSubtitle,
+      intro: l10n.prefSubtitle,
       backLabel: l10n.back,
       onBack: () => Navigator.of(context).maybePop(),
       children: [

@@ -616,6 +616,7 @@
     }
   },
   "horseGone": "Este caballo ya no está en tu lista.",
+  "horseDetailTitle": "Caballo",
   "horseNewTitle": "Nuevo caballo",
   "horseEditTitle": "Editar caballo",
   "horseFormSubtitle": "Los datos de tu caballo",

@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 14:55 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 15:18 (Costa Rica).
 
 **13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). **La importación de la 2.3.1, hecha en la app** (473 pruebas; `sesiones/360_DATOS_231_20261212.md`, § 8 y 9), con su aviso (opción A de Luis). Bitácora: `sesiones/TRABAJO_20261213.md`.
 
@@ -10,10 +10,10 @@
 
 **Páginas públicas, vigentes desde el 13-Dic** (portada, privacidad, términos y borrar cuenta; sin la marca de borrador). **Los textos prometen tres cosas que faltan:** borrar los archivos al borrar la cuenta, borrar la copia del teléfono al borrar la cuenta y la página `/w/:código`. Van antes de las tiendas. 360 escrito: `sesiones/360_PROMESAS_LEGALES_20261213.md`; las tres recomendaciones, aprobadas. **La limpieza del teléfono, hecha** (13:16; § 9); el API, certificado y en producción; falta probarla en los teléfonos con una cuenta nueva. Sigue la página `/w/` y los archivos en la nube.
 
-**La página `/w/:código`, en producción desde el 13-Dic, 14:01** (`api_v2/05-PAGINAS.md`, § 6). Falta abrir un enlace real en un teléfono. También el ☰ en las seis pantallas principales y las notas de voz viejas como voz (app, 486/486); piden compilar la 2.5 de nuevo. **Borrar los archivos de la nube al borrar la cuenta:** en producción desde las 14:51, **apagado** (`sesiones/360_PROMESAS_LEGALES_20261213.md`, § 10). Las fotos viejas unidas por comas ya abren (app, 488/488). **Sigue:** compilar la 2.5 en los teléfonos y el sí de Luis para encender el borrado.
+**La página `/w/:código`, en producción desde el 13-Dic, 14:01** (`api_v2/05-PAGINAS.md`, § 6). Falta abrir un enlace real en un teléfono. También las notas de voz viejas como voz (app, 486/486); piden compilar la 2.5 de nuevo. **Borrar los archivos de la nube al borrar la cuenta:** en producción desde las 14:51, **apagado** (`sesiones/360_PROMESAS_LEGALES_20261213.md`, § 10). Las fotos viejas unidas por comas ya abren (app, 488/488). **Sigue:** compilar la 2.5 en los teléfonos y el sí de Luis para encender el borrado.
 
 **Pausa de Luis. Al volver:**
-1. **La cabecera de las seis pantallas principales:** Luis propone pasar el logo junto al ☰, porque centrado se ve mal en Caballos. Claude recomienda lo mismo, con el nombre de la pantalla a continuación. Es un solo componente (`AppMenuBar`, `centerTitle`). Espera el sí de Luis.
+1. ~~La cabecera~~: hecha en las seis pantallas principales (`AppMenuBar`) y en las páginas internas (`AppPageBar`), 494/494. Logo y título a la izquierda; ☰ solo en Cronómetro y Trabajos (doc 01). Falta verla en los teléfonos.
 2. **Preparar la app para las tiendas** (lista en `sesiones/TRABAJO_20261213.md`, 14:51). Espera el sí de Luis.
 3. **Encender el borrado de archivos en la nube.** Espera el sí de Luis.
 
