@@ -11,6 +11,7 @@ import '../../../core/sync/sync_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_async_view.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_button_pair.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_nav_bar.dart';
@@ -162,26 +163,19 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
                     AppMessage(text: _error!, kind: AppMessageKind.error),
                   ],
                   const SizedBox(height: AppSpace.xl),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: l10n.shareReceiveLater,
-                          icon: Icons.close_rounded,
-                          variant: AppButtonVariant.outline,
-                          onPressed: _busy ? null : _leave,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpace.m),
-                      Expanded(
-                        child: AppButton(
-                          label: l10n.shareReceiveAccept,
-                          icon: Icons.check_rounded,
-                          loading: _busy,
-                          onPressed: blocked || expired ? null : () => _accept(data),
-                        ),
-                      ),
-                    ],
+                  AppButtonPair(
+                    secondary: AppButton(
+                      label: l10n.shareReceiveLater,
+                      icon: Icons.close_rounded,
+                      variant: AppButtonVariant.outline,
+                      onPressed: _busy ? null : _leave,
+                    ),
+                    primary: AppButton(
+                      label: l10n.shareReceiveAccept,
+                      icon: Icons.check_rounded,
+                      loading: _busy,
+                      onPressed: blocked || expired ? null : () => _accept(data),
+                    ),
                   ),
                 ],
               );

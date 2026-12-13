@@ -112,6 +112,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
                 errorBorder: border(colors.error, AppSize.borderWidth),
                 focusedErrorBorder: border(colors.error, AppSize.focusBorderWidth),
                 errorStyle: AppText.small.copyWith(color: colors.error),
+                errorMaxLines: 3,
                 counterStyle: AppText.small.copyWith(color: colors.muted),
               ),
             ),

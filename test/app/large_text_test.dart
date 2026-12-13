@@ -3,9 +3,7 @@ import 'dart:convert';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_card_tabs.dart';
-import 'package:eworkout/design/widgets/app_text_fit.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
@@ -13,6 +11,7 @@ import '../support/app_harness.dart';
 import '../support/fakes.dart';
 import '../support/horses_fixtures.dart';
 import '../support/live_fixtures.dart';
+import '../support/text_problems.dart';
 import '../support/workouts_fixtures.dart';
 
 // La letra grande del teléfono (Luis, 13-Dic): en el teléfono más angosto, con la letra normal, al 130 % y al doble, ninguna pantalla
@@ -24,30 +23,8 @@ void main() {
       text.startsWith(RegExp('Nombre, registro|Name, registration')) ||
       (scale == 1 && text.startsWith(RegExp('Hijo de|By |Último trabajo:|Last workout:')));
 
-  Set<String> problemsIn(WidgetTester tester, double scale) {
-    final problems = <String>{};
-    void visit(RenderObject object) {
-      if (object is RenderOffstage && object.offstage) return;
-      if (object is RenderParagraph && object.hasSize) {
-        final text = object.text.toPlainText();
-        if (object.didExceedMaxLines && !allowed(text, scale)) problems.add('cortado: $text');
-        final longest = wordsOf(text).fold('', (longest, word) => word.length > longest.length ? word : longest);
-        final painter = TextPainter(
-          text: TextSpan(text: longest, style: object.text.style),
-          textScaler: object.textScaler,
-          textDirection: TextDirection.ltr,
-        )..layout();
-        if (painter.width > object.size.width + 0.6 && object.size.width > 0 && !allowed(text, scale)) {
-          problems.add('partido: $longest');
-        }
-        painter.dispose();
-      }
-      object.visitChildren(visit);
-    }
-
-    visit(tester.renderObject(find.byType(MaterialApp).first));
-    return problems;
-  }
+  Set<String> problemsIn(WidgetTester tester, double scale) =>
+      textProblems(tester, find.byType(MaterialApp).first, allowed: (text) => allowed(text, scale));
 
   const routes = [
     '/workouts',

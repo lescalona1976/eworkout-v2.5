@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../tokens.dart';
 import 'app_button.dart';
+import 'app_button_pair.dart';
+import 'app_text_fit.dart';
 
 // La hoja inferior única (CLAUDE.md: toda selección va en hoja, nunca en combo). La de eAuction 2.0.
 Future<T?> showAppSheet<T>({required BuildContext context, required WidgetBuilder builder, bool isDismissible = true}) {
@@ -77,6 +79,33 @@ class AppSheetBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    // Con la letra grande del teléfono, el título y su mensaje corren con el contenido: fijos no dejarían lugar a lo demás.
+    final headScrolls = hasLargeText(context);
+    final head = Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.m),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          leading,
+          const SizedBox(width: AppSpace.m),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: AppWordText(title, style: AppText.title.copyWith(color: colors.ink)),
+                ),
+                if (message != null) ...[
+                  const SizedBox(height: AppSpace.s),
+                  AppWordText(message!, style: AppText.small.copyWith(color: colors.muted)),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: Column(
@@ -84,50 +113,27 @@ class AppSheetBody extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.m),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: AppSize.grabWidth,
-                    height: AppSize.grabHeight,
-                    decoration: BoxDecoration(color: colors.line, borderRadius: BorderRadius.circular(AppRadius.pill)),
-                  ),
-                ),
-                const SizedBox(height: AppSpace.m),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    leading,
-                    const SizedBox(width: AppSpace.m),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Semantics(
-                            header: true,
-                            child: Text(title, style: AppText.title.copyWith(color: colors.ink)),
-                          ),
-                          if (message != null) ...[
-                            const SizedBox(height: AppSpace.s),
-                            Text(message!, style: AppText.small.copyWith(color: colors.muted)),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+            padding: const EdgeInsets.only(top: AppSpace.s, bottom: AppSpace.m),
+            child: Center(
+              child: Container(
+                width: AppSize.grabWidth,
+                height: AppSize.grabHeight,
+                decoration: BoxDecoration(color: colors.line, borderRadius: BorderRadius.circular(AppRadius.pill)),
+              ),
             ),
           ),
+          if (!headScrolls)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
+              child: head,
+            ),
           Flexible(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(AppSpace.l, 0, AppSpace.l, AppSpace.m),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
-                children: children,
+                children: [if (headScrolls) head, ...children],
               ),
             ),
           ),
@@ -176,27 +182,20 @@ class AppSheetActions extends StatelessWidget {
   final bool loading;
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: AppButton(
-          label: cancelLabel,
-          icon: Icons.close_rounded,
-          variant: AppButtonVariant.outline,
-          onPressed: loading ? null : onCancel,
-        ),
-      ),
-      const SizedBox(width: AppSpace.m),
-      Expanded(
-        child: AppButton(
-          label: confirmLabel,
-          icon: confirmIcon,
-          variant: destructive ? AppButtonVariant.danger : AppButtonVariant.primary,
-          loading: loading,
-          onPressed: onConfirm,
-        ),
-      ),
-    ],
+  Widget build(BuildContext context) => AppButtonPair(
+    secondary: AppButton(
+      label: cancelLabel,
+      icon: Icons.close_rounded,
+      variant: AppButtonVariant.outline,
+      onPressed: loading ? null : onCancel,
+    ),
+    primary: AppButton(
+      label: confirmLabel,
+      icon: confirmIcon,
+      variant: destructive ? AppButtonVariant.danger : AppButtonVariant.primary,
+      loading: loading,
+      onPressed: onConfirm,
+    ),
   );
 }
 

@@ -11,6 +11,7 @@ import '../../core/network/connectivity_controller.dart';
 import '../../core/session/profile_photo.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
+import '../../design/widgets/app_button_pair.dart';
 import '../../design/widgets/app_menu.dart';
 import '../../design/widgets/app_message.dart';
 import '../../design/widgets/app_segmented.dart';
@@ -364,30 +365,23 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
             ),
           ],
           const SizedBox(height: AppSpace.m),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: l10n.horseShareCopy,
-                  icon: Icons.copy_rounded,
-                  variant: AppButtonVariant.outline,
-                  onPressed: () async {
-                    await Clipboard.setData(ClipboardData(text: link.url));
-                    if (context.mounted) showAppToast(context, l10n.horseShareCopied);
-                  },
-                ),
+          AppButtonPair(
+            secondary: AppButton(
+              label: l10n.horseShareCopy,
+              icon: Icons.copy_rounded,
+              variant: AppButtonVariant.outline,
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: link.url));
+                if (context.mounted) showAppToast(context, l10n.horseShareCopied);
+              },
+            ),
+            primary: AppButton(
+              label: l10n.horseShareSend,
+              icon: Icons.ios_share_rounded,
+              onPressed: () => SharePlus.instance.share(
+                ShareParams(text: l10n.horseShareText(name, accessLabel(l10n, link.level), link.url)),
               ),
-              const SizedBox(width: AppSpace.m),
-              Expanded(
-                child: AppButton(
-                  label: l10n.horseShareSend,
-                  icon: Icons.ios_share_rounded,
-                  onPressed: () => SharePlus.instance.share(
-                    ShareParams(text: l10n.horseShareText(name, accessLabel(l10n, link.level), link.url)),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ],
         if (_error != null) ...[

@@ -5,11 +5,13 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
+import '../../design/widgets/app_button_pair.dart';
 import '../../design/widgets/app_menu.dart';
 import '../../design/widgets/app_message.dart';
 import '../../design/widgets/app_pager.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_spinner.dart';
+import '../../design/widgets/app_text_fit.dart';
 import '../../design/widgets/app_viewer_scaffold.dart';
 import '../../design/widgets/video/app_video_player.dart';
 import '../../l10n/app_localizations.dart';
@@ -167,6 +169,29 @@ class _HelpPagesState extends State<_HelpPages> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final total = _items.length;
+    // Con la letra grande del teléfono, los tres no caben en un renglón: «Todas» baja al suyo.
+    final large = hasLargeText(context);
+    final previous = AppButton(
+      label: l10n.helpPrevious,
+      icon: Icons.chevron_left_rounded,
+      variant: AppButtonVariant.outline,
+      size: AppButtonSize.compact,
+      onPressed: _index > 0 ? () => _go(_index - 1) : null,
+    );
+    final all = AppButton(
+      label: l10n.helpAll,
+      icon: Icons.format_list_bulleted_rounded,
+      variant: AppButtonVariant.outline,
+      size: AppButtonSize.compact,
+      onPressed: _showIndex,
+    );
+    final next = AppButton(
+      label: l10n.helpNext,
+      icon: Icons.chevron_right_rounded,
+      variant: AppButtonVariant.outline,
+      size: AppButtonSize.compact,
+      onPressed: _index < total - 1 ? () => _go(_index + 1) : null,
+    );
     return AppViewerScaffold(
       title: _items[_index].title(_language),
       subtitle: l10n.helpCount(_index + 1, total),
@@ -217,39 +242,30 @@ class _HelpPagesState extends State<_HelpPages> {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(AppSpace.l, AppSpace.s, AppSpace.l, AppSpace.m),
-            child: Row(
-              children: [
-                Expanded(
-                  child: AppButton(
-                    label: l10n.helpPrevious,
-                    icon: Icons.chevron_left_rounded,
-                    variant: AppButtonVariant.outline,
-                    size: AppButtonSize.compact,
-                    onPressed: _index > 0 ? () => _go(_index - 1) : null,
+            child: large
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(child: previous),
+                          const SizedBox(width: AppSpace.s),
+                          Expanded(child: next),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpace.s),
+                      all,
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: previous),
+                      const SizedBox(width: AppSpace.s),
+                      Expanded(child: all),
+                      const SizedBox(width: AppSpace.s),
+                      Expanded(child: next),
+                    ],
                   ),
-                ),
-                const SizedBox(width: AppSpace.s),
-                Expanded(
-                  child: AppButton(
-                    label: l10n.helpAll,
-                    icon: Icons.format_list_bulleted_rounded,
-                    variant: AppButtonVariant.outline,
-                    size: AppButtonSize.compact,
-                    onPressed: _showIndex,
-                  ),
-                ),
-                const SizedBox(width: AppSpace.s),
-                Expanded(
-                  child: AppButton(
-                    label: l10n.helpNext,
-                    icon: Icons.chevron_right_rounded,
-                    variant: AppButtonVariant.outline,
-                    size: AppButtonSize.compact,
-                    onPressed: _index < total - 1 ? () => _go(_index + 1) : null,
-                  ),
-                ),
-              ],
-            ),
           ),
         ],
       ),
@@ -270,6 +286,12 @@ class _NextCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final next = this.next;
+    final replay = AppButton(
+      label: l10n.helpReplay,
+      icon: Icons.replay_rounded,
+      variant: AppButtonVariant.outline,
+      onPressed: onReplay,
+    );
     return Padding(
       padding: const EdgeInsets.all(AppSpace.m),
       child: Material(
@@ -283,27 +305,17 @@ class _NextCard extends StatelessWidget {
             children: [
               if (next != null) ...[
                 Text(l10n.helpNext, style: AppText.label.copyWith(color: colors.muted)),
-                Text(next, style: AppText.title.copyWith(color: colors.ink)),
+                AppWordText(next, style: AppText.title.copyWith(color: colors.ink)),
                 const SizedBox(height: AppSpace.m),
               ],
-              Row(
-                children: [
-                  Expanded(
-                    child: AppButton(
-                      label: l10n.helpReplay,
-                      icon: Icons.replay_rounded,
-                      variant: AppButtonVariant.outline,
-                      onPressed: onReplay,
-                    ),
-                  ),
-                  if (next != null) ...[
-                    const SizedBox(width: AppSpace.s),
-                    Expanded(
-                      child: AppButton(label: l10n.helpNext, icon: Icons.play_arrow_rounded, onPressed: onNext),
-                    ),
-                  ],
-                ],
-              ),
+              if (next == null)
+                replay
+              else
+                AppButtonPair(
+                  gap: AppSpace.s,
+                  secondary: replay,
+                  primary: AppButton(label: l10n.helpNext, icon: Icons.play_arrow_rounded, onPressed: onNext),
+                ),
             ],
           ),
         ),

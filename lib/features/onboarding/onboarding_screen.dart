@@ -16,6 +16,7 @@ import '../../design/widgets/app_logo.dart';
 import '../../design/widgets/app_pager.dart';
 import '../../design/widgets/app_spinner.dart';
 import '../../design/widgets/app_switch.dart';
+import '../../design/widgets/app_text_fit.dart';
 import '../../l10n/app_localizations.dart';
 
 // La bienvenida (maqueta 5), la de eAuction (`onboarding_screen.dart`): los 7 videos de la 2.3.1. Sale en cada arranque mientras
@@ -68,7 +69,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     Expanded(
                       child: Semantics(
                         header: true,
-                        child: Text(l10n.welcomeTitle, style: AppText.barTitle.copyWith(color: AppPalette.white)),
+                        child: AppWordText(
+                          l10n.welcomeTitle,
+                          style: AppText.barTitle.copyWith(color: AppPalette.white),
+                        ),
                       ),
                     ),
                     AppLanguageSwitch(

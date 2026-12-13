@@ -36,6 +36,8 @@ class AppInitialsCircle extends StatelessWidget {
       child: Center(
         child: Text(
           initials,
+          // Son parte del dibujo: su tamaño sale del círculo, no de la letra del teléfono.
+          textScaler: TextScaler.noScaling,
           style: AppText.title.copyWith(color: ink, fontSize: size * AppSize.avatarInitialsFactor),
         ),
       ),

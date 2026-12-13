@@ -34,6 +34,8 @@ class AppAvatar extends StatelessWidget {
             ? Icon(Icons.person_outline_rounded, color: colors.onPrimaryContainer, size: AppSize.iconXl)
             : Text(
                 initials,
+                // Son parte del dibujo: su tamaño sale del círculo, no de la letra del teléfono.
+                textScaler: TextScaler.noScaling,
                 style: AppText.title.copyWith(
                   color: colors.onPrimaryContainer,
                   fontSize: size * AppSize.avatarInitialsFactor,

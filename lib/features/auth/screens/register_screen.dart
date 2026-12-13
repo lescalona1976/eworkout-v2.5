@@ -19,6 +19,7 @@ import '../../../design/widgets/app_link_button.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/app_text_fit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_models.dart';
 import '../../help/help_viewer.dart';
@@ -122,29 +123,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: AppTextField(
-                        label: l10n.firstName,
-                        controller: _firstName,
-                        kind: AppFieldKind.name,
-                        enabled: !_busy,
-                        validator: (value) => AuthRules.required(l10n, value),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.s),
-                    Expanded(
-                      child: AppTextField(
-                        label: l10n.lastName,
-                        controller: _lastName,
-                        kind: AppFieldKind.name,
-                        enabled: !_busy,
-                        validator: (value) => AuthRules.required(l10n, value),
-                      ),
-                    ),
-                  ],
+                AppSideBySide(
+                  first: AppTextField(
+                    label: l10n.firstName,
+                    controller: _firstName,
+                    kind: AppFieldKind.name,
+                    enabled: !_busy,
+                    validator: (value) => AuthRules.required(l10n, value),
+                  ),
+                  second: AppTextField(
+                    label: l10n.lastName,
+                    controller: _lastName,
+                    kind: AppFieldKind.name,
+                    enabled: !_busy,
+                    validator: (value) => AuthRules.required(l10n, value),
+                  ),
                 ),
                 const SizedBox(height: AppSpace.m),
                 AppTextField(

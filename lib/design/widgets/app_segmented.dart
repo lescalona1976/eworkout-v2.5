@@ -13,7 +13,7 @@ class AppSegmented<T> extends StatelessWidget {
   final T value;
   final ValueChanged<T> onChanged;
 
-  Widget _label(String label, bool selected, AppColors colors, TextScaler scaler) => Text(
+  Widget _label(String label, bool selected, AppColors colors, TextScaler? scaler) => Text(
     label,
     maxLines: 1,
     textScaler: scaler,
@@ -36,52 +36,52 @@ class AppSegmented<T> extends StatelessWidget {
           room: cell - icon - AppSpace.xs - AppSpace.hair,
           min: AppSize.rowTextMinScale,
         );
+        // Con la letra grande y sin lugar ni para la normal, una opción sobre otra («Solo con Wi-Fi»).
+        final stacked = hasIcon && hasLargeText(context) && scaler.scale(1) < 1;
+        Widget option((T, IconData?, String) entry) {
+          final (option, icon, label) = entry;
+          return Semantics(
+            button: true,
+            selected: option == value,
+            label: label,
+            excludeSemantics: true,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(option),
+              child: AnimatedContainer(
+                duration: AppDuration.quick,
+                height: AppSize.segmented,
+                decoration: BoxDecoration(
+                  color: option == value ? colors.card : null,
+                  borderRadius: BorderRadius.circular(AppRadius.s),
+                  border: option == value ? Border.all(color: colors.primary, width: AppSize.borderWidth) : null,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (icon != null) ...[
+                      Icon(icon, size: AppSize.iconL, color: option == value ? colors.primary : colors.muted),
+                      const SizedBox(width: AppSpace.sm),
+                    ],
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: _label(label, option == value, colors, stacked ? null : scaler),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
         return Container(
           padding: const EdgeInsets.all(AppSpace.xxs),
           decoration: BoxDecoration(color: colors.surfaceMid, borderRadius: BorderRadius.circular(AppRadius.field)),
-          child: Row(
-            children: [
-              for (final (option, icon, label) in options)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: option == value,
-                    label: label,
-                    excludeSemantics: true,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => onChanged(option),
-                      child: AnimatedContainer(
-                        duration: AppDuration.quick,
-                        height: AppSize.segmented,
-                        decoration: BoxDecoration(
-                          color: option == value ? colors.card : null,
-                          borderRadius: BorderRadius.circular(AppRadius.s),
-                          border: option == value
-                              ? Border.all(color: colors.primary, width: AppSize.borderWidth)
-                              : null,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (icon != null) ...[
-                              Icon(icon, size: AppSize.iconL, color: option == value ? colors.primary : colors.muted),
-                              const SizedBox(width: AppSpace.sm),
-                            ],
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: _label(label, option == value, colors, scaler),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          child: stacked
+              ? Column(mainAxisSize: MainAxisSize.min, children: [for (final entry in options) option(entry)])
+              : Row(children: [for (final entry in options) Expanded(child: option(entry))]),
         );
       },
     );

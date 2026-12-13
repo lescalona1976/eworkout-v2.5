@@ -8,6 +8,7 @@ import '../../design/tokens.dart';
 import '../../design/widgets/app_avatar.dart';
 import '../../design/widgets/app_logo.dart';
 import '../../design/widgets/app_nav_bar.dart';
+import '../../design/widgets/app_text_fit.dart';
 import '../../features/photos/photo_actions.dart';
 import '../../l10n/app_localizations.dart';
 import '../config.dart';
@@ -142,12 +143,17 @@ class _Cover extends StatelessWidget {
                     child: Semantics(
                       label: 'Equitime Chronometer',
                       excludeSemantics: true,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.menuBrand, style: AppText.brandWord.copyWith(color: colors.ink)),
-                          Text(l10n.menuBrandLine, style: AppText.brandLine.copyWith(color: colors.primary)),
-                        ],
+                      // La marca va en un renglón cada línea: si no cabe, se achica entera.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.menuBrand, style: AppText.brandWord.copyWith(color: colors.ink)),
+                            Text(l10n.menuBrandLine, style: AppText.brandLine.copyWith(color: colors.primary)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -195,15 +201,19 @@ class _Cover extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              AppWordText(
                                 name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: hasLargeText(context) ? 3 : 1,
                                 style: AppText.button.copyWith(color: colors.ink),
                               ),
                               Row(
                                 children: [
-                                  Text(l10n.menuViewProfile, style: AppText.link.copyWith(color: colors.primary)),
+                                  Flexible(
+                                    child: AppWordText(
+                                      l10n.menuViewProfile,
+                                      style: AppText.link.copyWith(color: colors.primary),
+                                    ),
+                                  ),
                                   Icon(Icons.chevron_right_rounded, size: AppSize.iconL, color: colors.primary),
                                 ],
                               ),
@@ -286,14 +296,14 @@ class _DestinationRow extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppWordText(
                           label,
                           style: AppText.button.copyWith(
                             color: ink,
                             fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                           ),
                         ),
-                        Text(
+                        AppWordText(
                           hint,
                           style: AppText.label.copyWith(
                             color: selected ? colors.onPrimaryContainer : colors.muted,

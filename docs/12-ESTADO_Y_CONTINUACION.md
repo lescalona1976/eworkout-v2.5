@@ -14,7 +14,8 @@
 
 **Pausa de Luis. Al volver:**
 1. ~~La cabecera~~: hecha en las seis pantallas principales (`AppMenuBar`) y en las páginas internas (`AppPageBar`), 494/494. Logo y título a la izquierda; ☰ solo en Cronómetro y Trabajos (doc 01). Falta verla en los teléfonos.
-   **Letra grande del teléfono:** barras, cronómetro y textos cortados, corregidos (507/507; `sesiones/TRABAJO_20261213.md`, 15:24 y 15:34). Falta verlo en los teléfonos, y revisar las hojas, el acceso y la ayuda.
+   **Letra grande del teléfono:** barras, cronómetro, pantallas, hojas, acceso, ayuda y menú ☰, corregidos (519/519; `sesiones/TRABAJO_20261213.md`, 15:24 a 15:53). Falta verlo en los teléfonos.
+   **Abierto, con maqueta:** en pantallas de 360 de ancho, los agendados de hoy, la franja del agendado o «En vivo ahora» dejan el reloj del cronómetro muy chico o sin lugar (cifras en la bitácora, 15:53).
 2. **Preparar la app para las tiendas** (lista en `sesiones/TRABAJO_20261213.md`, 14:51). Espera el sí de Luis.
 3. **Encender el borrado de archivos en la nube.** Espera el sí de Luis.
 

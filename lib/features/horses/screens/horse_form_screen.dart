@@ -10,6 +10,7 @@ import '../../../core/files/file_uploads.dart';
 import '../../../core/session/profile_photo.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_button_pair.dart';
 import '../../../design/widgets/app_collapse.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_help_button.dart';
@@ -20,6 +21,7 @@ import '../../../design/widgets/app_photo_status.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../design/widgets/app_swatch.dart';
 import '../../../design/widgets/app_text_field.dart';
+import '../../../design/widgets/app_text_fit.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../help/help_models.dart';
@@ -414,52 +416,38 @@ class _HorseFormScreenState extends ConsumerState<HorseFormScreen> {
                   visible: _moreData,
                   child: Padding(
                     padding: const EdgeInsets.only(top: AppSpace.m),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: AppTextField(
-                            label: l10n.horseWeight,
-                            controller: _weight,
-                            kind: AppFieldKind.decimal,
-                            validator: (text) => _validateNumber(text, 9999.99, l10n.horseWeightInvalid),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpace.m),
-                        Expanded(
-                          child: AppTextField(
-                            label: l10n.horseHeight,
-                            controller: _height,
-                            kind: AppFieldKind.decimal,
-                            textInputAction: TextInputAction.done,
-                            validator: (text) => _validateNumber(text, 99.99, l10n.horseHeightInvalid),
-                          ),
-                        ),
-                      ],
+                    child: AppSideBySide(
+                      gap: AppSpace.m,
+                      first: AppTextField(
+                        label: l10n.horseWeight,
+                        controller: _weight,
+                        kind: AppFieldKind.decimal,
+                        validator: (text) => _validateNumber(text, 9999.99, l10n.horseWeightInvalid),
+                      ),
+                      second: AppTextField(
+                        label: l10n.horseHeight,
+                        controller: _height,
+                        kind: AppFieldKind.decimal,
+                        textInputAction: TextInputAction.done,
+                        validator: (text) => _validateNumber(text, 99.99, l10n.horseHeightInvalid),
+                      ),
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpace.xl),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppButton(
-                        label: l10n.cancel,
-                        icon: Icons.close_rounded,
-                        variant: AppButtonVariant.outline,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpace.m),
-                    Expanded(
-                      child: AppButton(
-                        label: l10n.horseSave,
-                        icon: Icons.check_rounded,
-                        loading: _busy,
-                        onPressed: _save,
-                      ),
-                    ),
-                  ],
+                AppButtonPair(
+                  secondary: AppButton(
+                    label: l10n.cancel,
+                    icon: Icons.close_rounded,
+                    variant: AppButtonVariant.outline,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  primary: AppButton(
+                    label: l10n.horseSave,
+                    icon: Icons.check_rounded,
+                    loading: _busy,
+                    onPressed: _save,
+                  ),
                 ),
               ],
             ),

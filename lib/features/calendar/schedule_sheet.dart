@@ -4,9 +4,11 @@ import 'package:intl/intl.dart';
 
 import '../../design/tokens.dart';
 import '../../design/widgets/app_button.dart';
+import '../../design/widgets/app_button_pair.dart';
 import '../../design/widgets/app_month_calendar.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_text_field.dart';
+import '../../design/widgets/app_text_fit.dart';
 import '../../l10n/app_localizations.dart';
 import '../chronometer/track/track_model.dart';
 import '../chronometer/widgets/chrono_sheets.dart';
@@ -143,26 +145,19 @@ class _ScheduleSheetState extends ConsumerState<_ScheduleSheet> {
       ),
       children: [
         _Label(l10n.scheduleWhen),
-        Row(
-          children: [
-            Expanded(
-              child: _Tile(
-                icon: Icons.event_outlined,
-                title: scheduleDayLabel(l10n, locale, _at),
-                subtitle: DateFormat.MMMEd(locale).format(_at),
-                onTap: _pickWhen,
-              ),
-            ),
-            const SizedBox(width: AppSpace.s),
-            Expanded(
-              child: _Tile(
-                icon: Icons.schedule_rounded,
-                title: DateFormat.jm(locale).format(_at),
-                subtitle: l10n.scheduleHour,
-                onTap: _pickWhen,
-              ),
-            ),
-          ],
+        AppSideBySide(
+          first: _Tile(
+            icon: Icons.event_outlined,
+            title: scheduleDayLabel(l10n, locale, _at),
+            subtitle: DateFormat.MMMEd(locale).format(_at),
+            onTap: _pickWhen,
+          ),
+          second: _Tile(
+            icon: Icons.schedule_rounded,
+            title: DateFormat.jm(locale).format(_at),
+            subtitle: l10n.scheduleHour,
+            onTap: _pickWhen,
+          ),
         ),
         const SizedBox(height: AppSpace.m),
         _Label(l10n.scheduleHorses, trailing: l10n.scheduleHorsesCount(horses.length, chronoMaxHorses)),
@@ -244,25 +239,18 @@ class _WhenSheetState extends State<_WhenSheet> {
     return AppSheetBody(
       title: l10n.schedulePickTitle,
       leading: const AppSheetIcon(Icons.event_outlined),
-      footer: Row(
-        children: [
-          Expanded(
-            child: AppButton(
-              label: l10n.scheduleOtherHour,
-              icon: Icons.schedule_rounded,
-              variant: AppButtonVariant.outline,
-              onPressed: _otherTime,
-            ),
-          ),
-          const SizedBox(width: AppSpace.m),
-          Expanded(
-            child: AppButton(
-              label: l10n.scheduleReady,
-              icon: Icons.check_rounded,
-              onPressed: chosen.isAfter(now) ? () => Navigator.of(context).pop(chosen) : null,
-            ),
-          ),
-        ],
+      footer: AppButtonPair(
+        secondary: AppButton(
+          label: l10n.scheduleOtherHour,
+          icon: Icons.schedule_rounded,
+          variant: AppButtonVariant.outline,
+          onPressed: _otherTime,
+        ),
+        primary: AppButton(
+          label: l10n.scheduleReady,
+          icon: Icons.check_rounded,
+          onPressed: chosen.isAfter(now) ? () => Navigator.of(context).pop(chosen) : null,
+        ),
       ),
       children: [
         AppMonthCalendar(selected: _day, firstDay: now, onSelected: (day) => setState(() => _day = day)),
@@ -304,8 +292,8 @@ class _Label extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpace.sm),
       child: Row(
         children: [
-          Expanded(child: Text(text, style: style)),
-          if (trailing != null) Text(trailing!, style: style),
+          Expanded(child: AppWordText(text, style: style)),
+          if (trailing != null) ...[const SizedBox(width: AppSpace.s), Text(trailing!, style: style)],
         ],
       ),
     );
@@ -344,16 +332,14 @@ class _Tile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppWordText(
                       title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: hasLargeText(context) ? 3 : 1,
                       style: AppText.label.copyWith(color: colors.ink),
                     ),
-                    Text(
+                    AppWordText(
                       subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: hasLargeText(context) ? 3 : 1,
                       style: AppText.small.copyWith(color: colors.muted),
                     ),
                   ],
@@ -390,7 +376,9 @@ class _HorseChip extends StatelessWidget {
         children: [
           HorseAvatar(item: horse, size: AppSize.iconXl),
           const SizedBox(width: AppSpace.sm),
-          Text(name, style: AppText.chip.copyWith(color: colors.ink)),
+          Flexible(
+            child: AppWordText(name, style: AppText.chip.copyWith(color: colors.ink)),
+          ),
           Semantics(
             button: true,
             label: l10n.scheduleRemoveHorse(name),
@@ -445,28 +433,29 @@ class _AddChip extends StatelessWidget {
   }
 }
 
-// Una cuadrícula de 4 columnas: las distancias y las horas.
+// Una cuadrícula de 4 columnas: las distancias y las horas. Con la letra grande del teléfono, de 2.
 class _Grid extends StatelessWidget {
   const _Grid({required this.children});
 
   final List<Widget> children;
 
-  static const _columns = 4;
-
   @override
-  Widget build(BuildContext context) => Column(
-    spacing: AppSpace.sm,
-    children: [
-      for (var i = 0; i < children.length; i += _columns)
-        Row(
-          spacing: AppSpace.sm,
-          children: [
-            for (var j = i; j < i + _columns; j++)
-              Expanded(child: j < children.length ? children[j] : const SizedBox()),
-          ],
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final columns = hasLargeText(context) ? 2 : 4;
+    return Column(
+      spacing: AppSpace.sm,
+      children: [
+        for (var i = 0; i < children.length; i += columns)
+          Row(
+            spacing: AppSpace.sm,
+            children: [
+              for (var j = i; j < i + columns; j++)
+                Expanded(child: j < children.length ? children[j] : const SizedBox()),
+            ],
+          ),
+      ],
+    );
+  }
 }
 
 class _Choice extends StatelessWidget {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_button_pair.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_record.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -113,21 +114,14 @@ class _VoiceNoteRecordingState extends State<VoiceNoteRecording> with WidgetsBin
       title: l10n.voiceRecording,
       message: widget.subtitle,
       leading: const AppSheetIcon(Icons.mic_rounded, destructive: true),
-      footer: Row(
-        children: [
-          Expanded(
-            child: AppButton(
-              label: l10n.voiceDiscard,
-              icon: Icons.close_rounded,
-              variant: AppButtonVariant.outline,
-              onPressed: () => _finish(discard: true),
-            ),
-          ),
-          const SizedBox(width: AppSpace.m),
-          Expanded(
-            child: AppButton(label: l10n.voiceDone, icon: Icons.check_rounded, onPressed: _finish),
-          ),
-        ],
+      footer: AppButtonPair(
+        secondary: AppButton(
+          label: l10n.voiceDiscard,
+          icon: Icons.close_rounded,
+          variant: AppButtonVariant.outline,
+          onPressed: () => _finish(discard: true),
+        ),
+        primary: AppButton(label: l10n.voiceDone, icon: Icons.check_rounded, onPressed: _finish),
       ),
       children: [
         const SizedBox(height: AppSpace.s),

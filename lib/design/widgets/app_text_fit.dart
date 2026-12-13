@@ -68,3 +68,33 @@ class AppWordText extends StatelessWidget {
     ),
   );
 }
+
+/// Dos piezas lado a lado, a medias (nombre y apellido, el día y la hora). Con la letra grande del teléfono, una sobre otra.
+class AppSideBySide extends StatelessWidget {
+  const AppSideBySide({super.key, required this.first, required this.second, this.gap = AppSpace.s});
+
+  final Widget first;
+  final Widget second;
+  // Entre las dos: a lo ancho o, una sobre otra, a lo alto.
+  final double gap;
+
+  @override
+  Widget build(BuildContext context) => hasLargeText(context)
+      ? Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            first,
+            SizedBox(height: gap),
+            second,
+          ],
+        )
+      : Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: first),
+            SizedBox(width: gap),
+            Expanded(child: second),
+          ],
+        );
+}

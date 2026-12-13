@@ -31,7 +31,8 @@ Future<bool> showAppDialog({
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.sheet)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
-            child: Padding(
+            // Con la letra grande del teléfono, en uno chico, el contenido corre en vez de desbordarse.
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpace.xl),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

@@ -10,6 +10,7 @@ import '../../../core/api/failure_messages.dart';
 import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_button_pair.dart';
 import '../../../design/widgets/app_initials_circle.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_message.dart';
@@ -283,42 +284,35 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
         const SizedBox(height: AppSpace.s),
         AppMessage(text: l10n.shareNote),
         const SizedBox(height: AppSpace.m),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                label: l10n.shareCopy,
-                icon: Icons.copy_rounded,
-                variant: AppButtonVariant.outline,
-                loading: _busy == _ShareAction.copy,
-                onPressed: _busy != null
-                    ? null
-                    : () => _run(_ShareAction.copy, (url) async {
-                        await Clipboard.setData(ClipboardData(text: url));
-                        if (context.mounted) showAppToast(context, l10n.shareCopied);
-                      }),
-              ),
-            ),
-            const SizedBox(width: AppSpace.m),
-            Expanded(
-              child: AppButton(
-                label: l10n.shareSend,
-                icon: Icons.send_rounded,
-                loading: _busy == _ShareAction.send,
-                onPressed: _busy != null
-                    ? null
-                    : () => _run(
-                        _ShareAction.send,
-                        (url) => SharePlus.instance.share(
-                          ShareParams(
-                            text:
-                                '${l10n.shareWorkoutText(name, workoutWhen(context, item.date, utcOffset: item.workout.utcOffset), formatLapTime(item.totalMs))}\n$url',
-                          ),
-                        ),
+        AppButtonPair(
+          secondary: AppButton(
+            label: l10n.shareCopy,
+            icon: Icons.copy_rounded,
+            variant: AppButtonVariant.outline,
+            loading: _busy == _ShareAction.copy,
+            onPressed: _busy != null
+                ? null
+                : () => _run(_ShareAction.copy, (url) async {
+                    await Clipboard.setData(ClipboardData(text: url));
+                    if (context.mounted) showAppToast(context, l10n.shareCopied);
+                  }),
+          ),
+          primary: AppButton(
+            label: l10n.shareSend,
+            icon: Icons.send_rounded,
+            loading: _busy == _ShareAction.send,
+            onPressed: _busy != null
+                ? null
+                : () => _run(
+                    _ShareAction.send,
+                    (url) => SharePlus.instance.share(
+                      ShareParams(
+                        text:
+                            '${l10n.shareWorkoutText(name, workoutWhen(context, item.date, utcOffset: item.workout.utcOffset), formatLapTime(item.totalMs))}\n$url',
                       ),
-              ),
-            ),
-          ],
+                    ),
+                  ),
+          ),
         ),
         if (_error != null) ...[
           const SizedBox(height: AppSpace.m),
@@ -481,30 +475,23 @@ class _FilterSheetState extends ConsumerState<_FilterSheet> {
               onTap: () => setState(() => _filter = _filter.copyWith(window: window)),
             ),
         ]),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                label: l10n.filterClear,
-                icon: Icons.clear_all_rounded,
-                variant: AppButtonVariant.outline,
-                onPressed: () => setState(() => _filter = WorkoutFilter.none),
-              ),
-            ),
-            const SizedBox(width: AppSpace.m),
-            Expanded(
-              child: AppButton(
-                label: l10n.filterApply(count),
-                icon: Icons.check_rounded,
-                onPressed: count == 0
-                    ? null
-                    : () {
-                        ref.read(workoutFilterProvider.notifier).set(_filter);
-                        Navigator.of(context).pop();
-                      },
-              ),
-            ),
-          ],
+        AppButtonPair(
+          secondary: AppButton(
+            label: l10n.filterClear,
+            icon: Icons.clear_all_rounded,
+            variant: AppButtonVariant.outline,
+            onPressed: () => setState(() => _filter = WorkoutFilter.none),
+          ),
+          primary: AppButton(
+            label: l10n.filterApply(count),
+            icon: Icons.check_rounded,
+            onPressed: count == 0
+                ? null
+                : () {
+                    ref.read(workoutFilterProvider.notifier).set(_filter);
+                    Navigator.of(context).pop();
+                  },
+          ),
         ),
       ],
     );
@@ -552,25 +539,18 @@ class _HorsesPickSheetState extends State<_HorsesPickSheet> {
       title: l10n.filterHorses,
       message: l10n.filterHorsesHint,
       leading: const AppSheetIcon(Icons.checklist_rounded),
-      footer: Row(
-        children: [
-          Expanded(
-            child: AppButton(
-              label: l10n.filterClear,
-              icon: Icons.clear_all_rounded,
-              variant: AppButtonVariant.outline,
-              onPressed: _picked.isEmpty ? null : () => setState(_picked.clear),
-            ),
-          ),
-          const SizedBox(width: AppSpace.m),
-          Expanded(
-            child: AppButton(
-              label: l10n.filterHorsesDone(_picked.length),
-              icon: Icons.check_rounded,
-              onPressed: () => Navigator.of(context).pop(_picked),
-            ),
-          ),
-        ],
+      footer: AppButtonPair(
+        secondary: AppButton(
+          label: l10n.filterClear,
+          icon: Icons.clear_all_rounded,
+          variant: AppButtonVariant.outline,
+          onPressed: _picked.isEmpty ? null : () => setState(_picked.clear),
+        ),
+        primary: AppButton(
+          label: l10n.filterHorsesDone(_picked.length),
+          icon: Icons.check_rounded,
+          onPressed: () => Navigator.of(context).pop(_picked),
+        ),
       ),
       children: [
         AppSearchField(controller: _search, hint: l10n.assignSearch, onChanged: (_) => setState(() {})),

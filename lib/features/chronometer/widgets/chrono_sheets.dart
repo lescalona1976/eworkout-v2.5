@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_button_pair.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_search_field.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -78,25 +79,18 @@ class _HorsesSheetState extends ConsumerState<_HorsesSheet> {
       title: l10n.chronoHorsesTitle,
       message: full ? l10n.chronoHorsesMax(chronoMaxHorses) : l10n.chronoHorsesHint(chronoMaxHorses),
       leading: const AppSheetIcon(Icons.checklist_rounded),
-      footer: Row(
-        children: [
-          Expanded(
-            child: AppButton(
-              label: l10n.assignCreate,
-              icon: Icons.add_rounded,
-              variant: AppButtonVariant.outline,
-              onPressed: full ? null : () => Navigator.of(context).pop(_HorsesPick(_picked, create: true)),
-            ),
-          ),
-          const SizedBox(width: AppSpace.m),
-          Expanded(
-            child: AppButton(
-              label: l10n.chronoHorsesDone(_picked.length),
-              icon: Icons.check_rounded,
-              onPressed: () => Navigator.of(context).pop(_HorsesPick(_picked)),
-            ),
-          ),
-        ],
+      footer: AppButtonPair(
+        secondary: AppButton(
+          label: l10n.assignCreate,
+          icon: Icons.add_rounded,
+          variant: AppButtonVariant.outline,
+          onPressed: full ? null : () => Navigator.of(context).pop(_HorsesPick(_picked, create: true)),
+        ),
+        primary: AppButton(
+          label: l10n.chronoHorsesDone(_picked.length),
+          icon: Icons.check_rounded,
+          onPressed: () => Navigator.of(context).pop(_HorsesPick(_picked)),
+        ),
       ),
       children: [
         AppSearchField(controller: _search, hint: l10n.assignSearch, onChanged: (_) => setState(() {})),
