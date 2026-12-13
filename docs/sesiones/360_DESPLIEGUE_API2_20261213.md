@@ -179,4 +179,6 @@ Luis aprobó las recomendaciones y pidió ir directo a producción. El 2.0 naci�
 
 **Hallazgo al ejecutar:** para cargar la copia hay que abrir unos segundos `log_bin_trust_function_creators`, como el 7-Dic. Agregado al script; quedó otra vez en 0.
 
-**Falta:** nginx (Luis, con sudo). Un correo, un push y una sesión reales, con la prueba de Luis. `~/api_eauction/.env` también lo puede leer cualquier usuario del servidor: no se tocó, es de eAuction.
+**nginx:** aplicado por Luis (respaldo `…backup_20261213_134604_v2`) y comprobado desde fuera a las 12:46. `/v2/health` y las páginas legales, 200; lo privado sin sesión, 401; una versión vieja, 426; los archivos ocultos, 403; el puerto 4400 no se alcanza desde internet. El API 1, sus enlaces y sus páginas, 200.
+
+**Falta:** Un correo, un push y una sesión reales, con la prueba de Luis. `~/api_eauction/.env` también lo puede leer cualquier usuario del servidor: no se tocó, es de eAuction.
