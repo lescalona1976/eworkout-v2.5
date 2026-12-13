@@ -3,14 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../app/shell/app_menu_drawer.dart';
 import '../../../core/network/connectivity_controller.dart';
 import '../../../core/sync/sync_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_async_view.dart';
 import '../../../design/widgets/app_button.dart';
-import '../../../design/widgets/app_help_button.dart';
-import '../../../design/widgets/app_logo.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_menu_bar.dart';
 import '../../../design/widgets/app_pill_chip.dart';
 import '../../../design/widgets/app_search_field.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -137,37 +137,19 @@ class _HorsesScreenState extends ConsumerState<HorsesScreen> {
 
     return Scaffold(
       backgroundColor: colors.screen,
-      appBar: AppBar(
-        backgroundColor: colors.card,
-        surfaceTintColor: colors.card,
-        automaticallyImplyLeading: false,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.bar)),
+      drawer: const AppMenuDrawer(current: AppMenuDestination.horses),
+      appBar: AppMenuBar(
+        title: l10n.navHorses,
+        menuLabel: l10n.menuOpen,
+        helpLabel: l10n.help,
+        onHelp: () => openHelp(context, HelpTopic.horses),
+        action: AppButton(
+          label: l10n.horsesAdd,
+          icon: Icons.add_rounded,
+          size: AppButtonSize.compact,
+          expand: false,
+          onPressed: () => context.push(AppRoutes.horseNew),
         ),
-        title: Row(
-          children: [
-            const AppHeaderLogo(),
-            const SizedBox(width: AppSpace.s),
-            Flexible(
-              child: Semantics(
-                header: true,
-                child: Text(l10n.navHorses, style: AppText.barTitle.copyWith(color: colors.ink)),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.horses)),
-          const SizedBox(width: AppSpace.s),
-          AppButton(
-            label: l10n.horsesAdd,
-            icon: Icons.add_rounded,
-            size: AppButtonSize.compact,
-            expand: false,
-            onPressed: () => context.push(AppRoutes.horseNew),
-          ),
-          const SizedBox(width: AppSpace.l),
-        ],
       ),
       body: SafeArea(
         child: Center(

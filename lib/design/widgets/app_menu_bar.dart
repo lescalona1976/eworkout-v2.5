@@ -5,7 +5,7 @@ import 'app_help_button.dart';
 import 'app_logo.dart';
 import 'app_menu_button.dart';
 
-// La barra de arriba del cronómetro y de Trabajos (navegación v3, Luis 8-Dic): ☰ a la izquierda, el logo y el nombre de la
+// La barra de arriba de las seis pantallas principales (navegación v3, Luis 8-Dic; en todas, 13-Dic): ☰ a la izquierda, el logo y el nombre de la
 // pantalla al centro y la ayuda a la derecha. Es la de las pestañas (fondo de tarjeta y esquinas de abajo redondeadas, como
 // eAuction), con el ☰ en lugar de Volver. El ☰ abre el `drawer` del `Scaffold` que la lleva.
 class AppMenuBar extends StatelessWidget implements PreferredSizeWidget {

@@ -142,6 +142,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('el ☰ está en las seis pantallas principales y su menú marca la actual (Luis, 13-Dic)', (tester) async {
+    // El teléfono más angosto: la cabecera de Caballos lleva ☰, logo, título, «Agregar» y ayuda.
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpApp(tester, Brightness.light, location: AppRoutes.home);
+    for (final name in ['Horses', 'Trends', 'Calendar', 'More', 'Workouts', 'Chronometer']) {
+      await tester.tap(find.byType(AppMenuButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(AppMenuDrawer), matching: find.text(name)));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppMenuBar, name), findsOneWidget, reason: name);
+      await tester.tap(find.byType(AppMenuButton));
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: selectedRow(), matching: find.text(name)),
+        findsOneWidget,
+        reason: name,
+      );
+      await tester.tapAt(const Offset(350, 400));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: name);
+    }
+  });
+
   testWidgets('Ajustes del cronómetro abre las preferencias encima de todo', (tester) async {
     await pumpApp(tester, Brightness.light, location: AppRoutes.home);
     await tester.tap(find.descendant(of: find.byType(AppNavBar), matching: find.text('Settings')));

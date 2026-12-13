@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 12:53 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 13:56 (Costa Rica).
 
 **13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). **La importación de la 2.3.1, hecha en la app** (473 pruebas; `sesiones/360_DATOS_231_20261212.md`, § 8 y 9), con su aviso (opción A de Luis). Bitácora: `sesiones/TRABAJO_20261213.md`.
 
@@ -9,6 +9,8 @@
 **Punto exacto (12:40): el API 2.0 corre en el droplet contra la base de producción `echronometer`.** Migraciones aplicadas, 8 usuarios de la v1 copiados, ranuras puestas, correo y push encendidos, permisos del API 1 cerrados. nginx aplicado por Luis y comprobado desde fuera: `https://api.echronometer.gelfensteinfarm.com/v2/` responde. **Sigue la prueba de Luis con la 2.5 reinstalada,** sin `API_BASE_URL`. Detalle: `sesiones/360_DESPLIEGUE_API2_20261213.md`, § 11. Código nuevo del API: `scripts/deploy/v2-update.sh`.
 
 **Páginas públicas, vigentes desde el 13-Dic** (portada, privacidad, términos y borrar cuenta; sin la marca de borrador). **Los textos prometen tres cosas que faltan:** borrar los archivos al borrar la cuenta, borrar la copia del teléfono al borrar la cuenta y la página `/w/:código`. Van antes de las tiendas. 360 escrito: `sesiones/360_PROMESAS_LEGALES_20261213.md`; las tres recomendaciones, aprobadas. **La limpieza del teléfono, hecha** (13:16; § 9); el API, certificado y en producción; falta probarla en los teléfonos con una cuenta nueva. Sigue la página `/w/` y los archivos en la nube.
+
+**La página `/w/:código`, en producción desde el 13-Dic, 14:01** (`api_v2/05-PAGINAS.md`, § 6). Falta abrir un enlace real en un teléfono. También el ☰ en las seis pantallas principales y las notas de voz viejas como voz (app, 486/486); piden compilar la 2.5 de nuevo. **Sigue:** borrar los archivos de la nube al borrar la cuenta (`sesiones/360_PROMESAS_LEGALES_20261213.md`).
 
 **Antes de apuntar un teléfono a producción:** borrar la 2.5 e instalarla de nuevo; guarda datos de `echronometer_test`.
 
@@ -26,7 +28,7 @@ Las cinco pestañas ya tienen su pantalla.
 1. ~~**API 2.0: no avisar de trabajos viejos**~~ (decisión 2). Hecho el 13-Dic.
 2. **La importación de la 2.3.1 en la app:** hecha el 13-Dic, con su aviso; falta la prueba en un teléfono.
 3. **Con su 360 y el sí de Luis, desplegar el API 2.0 en producción:** todas las migraciones, porque allá no hay ninguna (corregido el 13-Dic), y la ruta de nginx. Orden: 001, 002, 003, **002c/003c**, 002b, 003b, 004, 005, 005b (con la hora real del corte) y 006. Después, la prueba del en vivo sin señal.
-4. **Antes de publicar:** la página `/w/:código`, los enlaces del sistema para los caballos, quitar del plist de iOS la red local, limpiar los registros de depuración y rotar credenciales.
+4. **Antes de publicar:** ~~la página `/w/:código`~~ (hecha el 13-Dic), los enlaces del sistema para los caballos, quitar del plist de iOS la red local, limpiar los registros de depuración y rotar credenciales.
 
 **Por comprobar:**
 - **Los 29 atascados:** el 13-Dic a las 09:05 no había subido ninguno. Cada teléfono tiene que abrir la 2.3.1 con señal. Se mira en producción, solo lectura: `SELECT COUNT(*) FROM workout WHERE distance = '02 Furlongs Plus'`.

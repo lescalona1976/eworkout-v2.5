@@ -155,13 +155,15 @@ MediaKind mediaKindOf(String url, String type) {
   final path = Uri.tryParse(url)?.path ?? url;
   final dot = path.lastIndexOf('.');
   final extension = dot < 0 ? '' : path.substring(dot + 1).toLowerCase();
+  // Lo que dice ser audio es audio, aunque termine en `.mp4`: así guardó la 1.0 sus notas de voz (594 en la base, 13-Dic), sin pista
+  // de video. El API 2.0 hace lo mismo (`mediaFiles.ts`).
+  if (type.trim().toLowerCase().startsWith('audio')) return MediaKind.audio;
   if (_photoExtensions.contains(extension)) return MediaKind.photo;
   if (_videoExtensions.contains(extension)) return MediaKind.video;
   if (_audioExtensions.contains(extension)) return MediaKind.audio;
   final value = type.toLowerCase();
   if (value.startsWith('image')) return MediaKind.photo;
   if (value.startsWith('video')) return MediaKind.video;
-  if (value.startsWith('audio')) return MediaKind.audio;
   return MediaKind.other;
 }
 

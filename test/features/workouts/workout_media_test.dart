@@ -82,6 +82,9 @@ void main() {
     expect(mediaKindOf('https://x/a.m4a', 'video/mp4'), MediaKind.audio);
     expect(mediaKindOf('https://x/a.mov?x=1', 'image'), MediaKind.video);
     expect(mediaKindOf('', 'video/quicktime'), MediaKind.video);
+    // Las notas de voz viejas: tipo de audio y nombre de video.
+    expect(mediaKindOf('https://x/a.mp4', 'audio/mp3'), MediaKind.audio);
+    expect(mediaKindOf('https://x/a.mp4', 'video/mp4'), MediaKind.video);
     expect(mediaKindOf('https://x/a', 'application/pdf'), MediaKind.other);
   });
 }

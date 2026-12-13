@@ -95,7 +95,32 @@ Lo que sirve de la tabla es que las cuatro rutas responden igual, con 200.
 6. Borrar la cuenta: «Más», la clave, lo que se borra y lo que se queda.
 7. Por HTTP: las cuatro rutas, sus cabeceras, el nonce, el idioma y el 404 de siempre.
 
-## 6. Pendiente
+## 6. El enlace de un trabajo (`GET /v2/w/:código`, 13-Dic-2026)
+
+**Estado:** certificada en la base de prueba y **en producción desde el 13-Dic-2026, 14:01**. No lleva migración.
+**Maqueta aprobada:** [../sesiones/maqueta_enlace_trabajo_entrega3_20261213.html](../sesiones/maqueta_enlace_trabajo_entrega3_20261213.html).
+
+| Archivo | Qué hace |
+|---|---|
+| `src/modules/public/workoutPage.ts` | La página, sus textos, la vista previa de WhatsApp y «No encontramos este trabajo» |
+| `src/modules/public/trackDiagram.ts` | El óvalo, con las reglas de la pista de la app (`track_model.dart`, `track_geometry.dart`) |
+| `src/shared/mediaFiles.ts` | Las direcciones de los archivos y su clase (foto, video, voz) |
+| `GET /v2/share-logo.png` | El logo para la vista previa cuando no hay fotos |
+
+**Reglas:**
+- El código es el permiso. Uno mal copiado y uno que ya no sirve dan la misma página, con 404. Una falla de la base sigue siendo un 500.
+- **Archivos:** solo https y solo de nuestro bucket. Se entienden el nombre solo, la URL con `:443`, la URL sin `https://` y varios nombres separados por comas. Uno que ya no está en el bucket se quita solo de la página.
+- **Voz:** lo que dice ser `audio/…` es voz, aunque termine en `.mp4`. Hay 594 así en la copia (2023 a 2025); en una muestra de 8, ninguno tenía pista de video.
+- **Tiempo:** si el caballo siguió después de la meta, dice «Tiempo total», y la tabla marca la meta, +1F y +2F. La vista previa da el tiempo a la meta, y nunca dice «5F en…» si la meta no se marcó.
+- **Velocidad máxima:** no cuenta lapsos de menos de 9 s, como Tendencias. Con la distancia confirmada, se corrige por ella, como la app.
+- **Sin óvalo:** un trabajo sin distancia o de más de 6 furlongs.
+- `GET /share-links/workout/:code` ahora devuelve las direcciones completas, `kind` en cada archivo y `actualDistanceFurlongs`. Ya no devuelve `uploadedAt`. Ninguna app lo usa todavía.
+
+**Comprobado:** 257 pruebas del API (20 nuevas), `certify-pages` 65/65 y `certify-workouts` 257/257, con los datos de los demás intactos. En Chrome, con trabajos reales de la copia: cargan foto, video y voz, sin desbordes ni bloqueos de la política. **No se probó en Safari.**
+
+**Límites:** WhatsApp decide el idioma de su vista previa; si no pide español, sale en inglés. Una foto muy pesada puede salir sin imagen en la vista previa.
+
+## 7. Pendiente
 
 1. ~~**Publicar en el droplet**~~ Hecho el 13-Dic con el API 2.0. La carpeta `assets/` va junto a `dist/`: las páginas leen de ahí los textos, el logo y las insignias.
 2. ~~**Quitar la marca de borrador**~~ Hecho el 13-Dic, a pedido de Luis. El texto ya está vigente y promete tres cosas que faltan: borrar los archivos y borrar la copia del teléfono al borrar la cuenta (punto 4), y la página `/w/:código`.

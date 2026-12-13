@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config.dart';
 import '../../../app/router.dart';
+import '../../../app/shell/app_menu_drawer.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../core/storage/preferences.dart';
@@ -13,9 +14,8 @@ import '../../../core/sync/sync_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_avatar.dart';
 import '../../../design/widgets/app_button.dart';
-import '../../../design/widgets/app_help_button.dart';
-import '../../../design/widgets/app_logo.dart';
 import '../../../design/widgets/app_menu.dart';
+import '../../../design/widgets/app_menu_bar.dart';
 import '../../../design/widgets/app_nav_bar.dart';
 import '../../../design/widgets/app_segmented.dart';
 import '../../../design/widgets/app_sheet.dart';
@@ -154,31 +154,13 @@ class _MoreScreenState extends ConsumerState<MoreScreen> {
 
     return Scaffold(
       backgroundColor: colors.screen,
-      appBar: AppBar(
-        backgroundColor: colors.card,
-        surfaceTintColor: colors.card,
-        automaticallyImplyLeading: false,
-        // Las esquinas de abajo redondeadas, como todas las barras de arriba de eAuction.
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.bar)),
-        ),
-        // La barra de las pestañas de eAuction (decisión 32): el logo de 38 y el título; a la derecha, la ayuda.
-        title: Row(
-          children: [
-            const AppHeaderLogo(),
-            const SizedBox(width: AppSpace.s),
-            Flexible(
-              child: Semantics(
-                header: true,
-                child: Text(l10n.navMore, style: AppText.barTitle.copyWith(color: colors.ink)),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.settings)),
-          const SizedBox(width: AppSpace.l),
-        ],
+      // La barra de todas las pantallas principales, con el ☰ (Luis, 13-Dic).
+      drawer: const AppMenuDrawer(current: AppMenuDestination.more),
+      appBar: AppMenuBar(
+        title: l10n.navMore,
+        menuLabel: l10n.menuOpen,
+        helpLabel: l10n.help,
+        onHelp: () => openHelp(context, HelpTopic.settings),
       ),
       body: SafeArea(
         child: Center(

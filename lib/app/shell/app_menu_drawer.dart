@@ -16,7 +16,7 @@ import '../router.dart';
 // Los destinos del menú lateral, en el orden de la maqueta de navegación v3 (cuadro 4).
 enum AppMenuDestination { chronometer, workouts, horses, trends, calendar, more }
 
-// El menú lateral del cronómetro y de Trabajos (navegación v3, Luis 8-Dic), con el dibujo de la propuesta A de la maqueta del
+// El menú lateral de las seis pantallas principales (navegación v3, Luis 8-Dic; en todas, 13-Dic), con el dibujo de la propuesta A de la maqueta del
 // menú (Luis, 9-Dic): una portada dorada con la marca completa y tu perfil; los destinos en dos grupos, cada uno con una línea que
 // dice para qué sirve, y el actual en la pastilla crema; la versión al pie. «Notificaciones» y el número de avisos llegan con su
 // tramo.
