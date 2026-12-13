@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
+import '../../../design/widgets/app_text_fit.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../l10n/app_localizations.dart';
 import '../horse_actions.dart';
@@ -30,6 +31,8 @@ class HorseCard extends ConsumerWidget {
     final colors = context.colors;
     final level = item.level;
     final blocked = level == AccessLevel.blocked;
+    // Con la letra grande del teléfono, los renglones que pida: nada se corta.
+    final large = hasLargeText(context);
     final pedigreeText = blocked ? null : pedigree(l10n, item.horse.sire, item.horse.dame);
     final shortcuts = cardShortcuts(level);
     final offline = ref.watch(connectivityProvider).isDown;
@@ -59,17 +62,16 @@ class HorseCard extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppWordText(
                           horseName(l10n, item.name),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines: large ? null : 2,
                           style: AppText.title.copyWith(color: colors.ink),
                         ),
                         if (pedigreeText != null)
                           Text(
                             pedigreeText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: large ? null : 1,
+                            overflow: large ? null : TextOverflow.ellipsis,
                             style: AppText.small.copyWith(color: colors.muted),
                           ),
                         if (!blocked)
@@ -85,8 +87,8 @@ class HorseCard extends ConsumerWidget {
                                 if (last.totalMs > 0) formatLapTime(last.totalMs),
                               ].join(' · '),
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: large ? null : 1,
+                            overflow: large ? null : TextOverflow.ellipsis,
                             style: AppText.small.copyWith(color: colors.ink),
                           ),
                         const SizedBox(height: AppSpace.xs),

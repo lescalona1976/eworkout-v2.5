@@ -45,8 +45,7 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
 
   DateTime get _today => DateUtils.dateOnly(widget.today ?? DateTime.now());
 
-  DateTime _anchorOf(DateTime day) =>
-      widget.week ? _monday(DateUtils.dateOnly(day)) : DateTime(day.year, day.month);
+  DateTime _anchorOf(DateTime day) => widget.week ? _monday(DateUtils.dateOnly(day)) : DateTime(day.year, day.month);
 
   static DateTime _monday(DateTime day) => DateTime(day.year, day.month, day.day - (day.weekday - DateTime.monday));
 
@@ -120,29 +119,34 @@ class _AppMonthCalendarState extends State<AppMonthCalendar> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Row(
-              children: [
-                _Arrow(icon: Icons.chevron_left_rounded, label: l10n.calendarPrevious, onTap: () => _move(-1)),
-                Expanded(
-                  child: Text(
-                    toBeginningOfSentenceCase(title),
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.label.copyWith(color: colors.ink),
+            // Con la letra grande del teléfono, con tope: el mes va entero junto a «Hoy» y «Mes».
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: AppSize.pagerTextMaxScale,
+              child: Row(
+                children: [
+                  _Arrow(icon: Icons.chevron_left_rounded, label: l10n.calendarPrevious, onTap: () => _move(-1)),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        toBeginningOfSentenceCase(title),
+                        maxLines: 1,
+                        style: AppText.label.copyWith(color: colors.ink),
+                      ),
+                    ),
                   ),
-                ),
-                _Arrow(icon: Icons.chevron_right_rounded, label: l10n.calendarNext, onTap: () => _move(1)),
-                const SizedBox(width: AppSpace.xs),
-                _Chip(label: l10n.calendarToday, onTap: _goToday, accent: true),
-                if (widget.onWeekChanged case final onWeek?) ...[
+                  _Arrow(icon: Icons.chevron_right_rounded, label: l10n.calendarNext, onTap: () => _move(1)),
                   const SizedBox(width: AppSpace.xs),
-                  _Chip(
-                    label: widget.week ? l10n.calendarWeek : l10n.calendarMonth,
-                    onTap: () => onWeek(!widget.week),
-                  ),
+                  _Chip(label: l10n.calendarToday, onTap: _goToday, accent: true),
+                  if (widget.onWeekChanged case final onWeek?) ...[
+                    const SizedBox(width: AppSpace.xs),
+                    _Chip(
+                      label: widget.week ? l10n.calendarWeek : l10n.calendarMonth,
+                      onTap: () => onWeek(!widget.week),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
             const SizedBox(height: AppSpace.xs),
             Row(

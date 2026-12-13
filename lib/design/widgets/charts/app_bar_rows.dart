@@ -25,11 +25,14 @@ class AppBarRows extends StatelessWidget {
               children: [
                 SizedBox(
                   width: AppSize.countBarLabel,
-                  child: Text(
-                    row.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.label.copyWith(color: colors.ink),
+                  // El nombre y la cantidad tienen su columna: con la letra grande del teléfono se achican lo justo.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: AppSpace.xs),
+                      child: Text(row.label, maxLines: 1, style: AppText.label.copyWith(color: colors.ink)),
+                    ),
                   ),
                 ),
                 Expanded(
@@ -50,11 +53,10 @@ class AppBarRows extends StatelessWidget {
                 ),
                 SizedBox(
                   width: AppSize.countBarValue,
-                  child: Text(
-                    '${row.count}',
-                    maxLines: 1,
-                    textAlign: TextAlign.end,
-                    style: AppText.label.copyWith(color: colors.ink),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerRight,
+                    child: Text('${row.count}', maxLines: 1, style: AppText.label.copyWith(color: colors.ink)),
                   ),
                 ),
               ],

@@ -9,6 +9,7 @@ import '../../app/router.dart';
 import '../../core/api/api_failure.dart';
 import '../../core/sync/sync_controller.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_text_fit.dart';
 import '../../design/track_tokens.dart';
 import '../../design/widgets/app_async_view.dart';
 import '../../design/widgets/app_button.dart';
@@ -394,7 +395,11 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> with Single
                   valueListenable: _frame,
                   builder: (context, _, _) => Column(
                     children: [
-                      Text(clockText(_clock.ms), style: ChronoText.clock.copyWith(color: colors.ink)),
+                      // Con la letra grande del teléfono, hasta el ancho de la pantalla: nunca en dos renglones.
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(clockText(_clock.ms), style: ChronoText.clock.copyWith(color: colors.ink)),
+                      ),
                       FifthsText(_clock.ms, style: ChronoText.fifths.copyWith(color: colors.muted)),
                       Text(_status(l10n, live), style: AppText.label.copyWith(color: colors.primary)),
                     ],
@@ -569,6 +574,7 @@ class _Horses extends StatelessWidget {
       if (first != null && first.coat != UnassignedCoat.unassigned) coatLabel(l10n, first.coat),
     ].join(' · ');
     final small = AppText.small.copyWith(color: colors.muted);
+    final nameStyle = AppText.body.copyWith(color: colors.ink, fontWeight: FontWeight.w700);
     return Row(
       children: [
         AppInitialsCircle(
@@ -582,26 +588,37 @@ class _Horses extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: name),
-                    if (others.isNotEmpty)
-                      TextSpan(
-                        text: ' + ${others.join(' + ')}',
-                        style: TextStyle(color: colors.muted, fontWeight: FontWeight.w600),
-                      ),
-                  ],
+              LayoutBuilder(
+                builder: (context, constraints) => Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: name),
+                      if (others.isNotEmpty)
+                        TextSpan(
+                          text: ' + ${others.join(' + ')}',
+                          style: TextStyle(color: colors.muted, fontWeight: FontWeight.w600),
+                        ),
+                    ],
+                  ),
+                  textScaler: fitTextScaler(
+                    context,
+                    texts: [name, ...others].expand(wordsOf),
+                    style: nameStyle,
+                    room: constraints.maxWidth - AppSpace.hair,
+                  ),
+                  style: nameStyle,
                 ),
-                style: AppText.body.copyWith(color: colors.ink, fontWeight: FontWeight.w700),
               ),
-              if (details.isNotEmpty) Text(details, style: small),
-              if (live.createdByName.isNotEmpty) Text(l10n.liveTimedBy(live.createdByName), style: small),
+              if (details.isNotEmpty) AppWordText(details, style: small),
+              if (live.createdByName.isNotEmpty) AppWordText(l10n.liveTimedBy(live.createdByName), style: small),
             ],
           ),
         ),
         const SizedBox(width: AppSpace.s),
-        LiveBadge(ended: live.ended),
+        MediaQuery.withClampedTextScaling(
+          maxScaleFactor: AppSize.barTextMaxScale,
+          child: LiveBadge(ended: live.ended),
+        ),
       ],
     );
   }

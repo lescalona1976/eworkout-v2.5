@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../tokens.dart';
 import 'app_bottom_bar.dart';
+import 'app_text_fit.dart';
 
 // Los íconos de Karelis de la barra de abajo (no se negocian, doc 01, 7-Dic). Son PNG de 1080 × 1080 de la 2.3.1.
 abstract final class AppNavIcons {
@@ -104,21 +105,16 @@ class NavLabelScale {
       return size;
     }
 
-    final widest = labels.fold<double>(0, (widest, label) {
-      final width = measure(label, TextScaler.noScaling).width;
-      return width > widest ? width : widest;
-    });
     // Un punto de holgura, para que el redondeo no achique la más larga.
     final cell = labels.isEmpty ? width : width / labels.length;
     final room = cell - AppSpace.xxs - AppSpace.xxs - AppSpace.hair;
-    final fit = widest <= 0 || room >= widest * wanted ? wanted : room / widest;
-    final factor = wanted <= 1 ? wanted : fit.clamp(1.0, wanted);
-    final grow = measure('Ag', TextScaler.linear(factor)).height - measure('Ag', TextScaler.noScaling).height;
+    final scaler = fitTextScaler(context, texts: labels, style: AppText.navLabel, room: room);
+    final grow = measure('Ag', scaler).height - measure('Ag', TextScaler.noScaling).height;
     return NavLabelScale._(
-      scaler: TextScaler.linear(factor),
+      scaler: scaler,
       barHeight: AppSize.navBar + (grow > 0 ? grow : 0),
       // La letra del teléfono es más grande que la que cabe: la lupa muestra el nombre entero en grande.
-      capped: wanted > factor + 0.01,
+      capped: wanted > scaler.scale(base) / base + 0.01,
     );
   }
 

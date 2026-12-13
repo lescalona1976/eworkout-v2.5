@@ -504,6 +504,10 @@ abstract final class AppSize {
   // Con la letra grande del teléfono, lo que crecen los textos de una barra de un solo renglón: los de Anterior / Siguiente, y los
   // botones de la barra de arriba.
   static const pagerTextMaxScale = 1.15;
+  // Desde aquí la letra del teléfono cuenta como grande (`hasLargeText`).
+  static const largeTextFrom = 1.1;
+  // Lo más que se achican juntos los textos de una fila (pestañas, opciones, cifras) para que quepa el más largo.
+  static const rowTextMinScale = 0.8;
   static const barTextMaxScale = 1.3;
   static const navIcon = 28.0;
   static const navMagnifierIcon = 40.0;

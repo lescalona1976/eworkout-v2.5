@@ -60,18 +60,31 @@ class AppPageBar extends StatelessWidget implements PreferredSizeWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Semantics(
-                        header: true,
-                        child: Text(title, maxLines: 1, style: AppText.barTitle.copyWith(color: colors.ink)),
+                      ConstrainedBox(
+                        constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Semantics(
+                            header: true,
+                            child: Text(title, maxLines: 1, style: AppText.barTitle.copyWith(color: colors.ink)),
+                          ),
+                        ),
                       ),
+                      // La frase también se achica; solo el nombre muy largo de un caballo termina en «…».
                       if (subtitle case final subtitle?)
                         ConstrainedBox(
                           constraints: BoxConstraints(maxWidth: constraints.maxWidth),
-                          child: Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.label.copyWith(color: colors.muted),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: constraints.maxWidth * AppSize.barTextMaxScale),
+                              child: Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.label.copyWith(color: colors.muted),
+                              ),
+                            ),
                           ),
                         ),
                     ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../design/tokens.dart';
 import '../../../design/track_tokens.dart';
+import '../../../design/widgets/app_text_fit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../more/chronometer_preferences.dart';
 import '../../workouts/workout_models.dart';
@@ -35,6 +36,11 @@ class LapsTable extends StatelessWidget {
   /// Bajo este parcial la velocidad no se muestra (N8).
   static const minSpeedMs = 5000;
 
+  // El reparto del ancho: el número del lapso, con su etiqueta, y las tres cifras.
+  static const _lapFlex = 4;
+  static const _figureFlex = 3;
+  static const _totalFlex = _lapFlex + _figureFlex * 3;
+
   @override
   Widget build(BuildContext context) {
     if (rows.isEmpty) return const SizedBox.shrink();
@@ -51,56 +57,83 @@ class LapsTable extends StatelessWidget {
 
     Widget line(List<Widget> cells) => Row(
       children: [
-        Expanded(flex: 4, child: cells.first),
+        Expanded(flex: _lapFlex, child: cells.first),
         for (final child in cells.skip(1))
           Expanded(
-            flex: 3,
+            flex: _figureFlex,
             child: Align(alignment: Alignment.centerRight, child: child),
           ),
       ],
     );
 
-    return Container(
-      decoration: BoxDecoration(color: colors.card, borderRadius: BorderRadius.circular(AppRadius.field)),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
-            child: line([
-              Text(l10n.lapsHeaderLap.toUpperCase(), style: head),
-              Text(l10n.lapsHeaderPartial.toUpperCase(), style: head),
-              Text(l10n.lapsHeaderTotal.toUpperCase(), style: head),
-              Text(l10n.lapsHeaderMph.toUpperCase(), style: head),
-            ]),
-          ),
-          for (final (index, row) in rows.indexed)
-            Container(
-              decoration: BoxDecoration(
-                color: highlightNewest && index == 0
-                    ? colors.primaryContainer
-                    : row.mark != null
-                    ? colors.surfaceMid
-                    : null,
-                border: Border(top: BorderSide(color: colors.line)),
-              ),
-              // Filas bajas: los 8 lapsos caben con la pista sin desplazar (Luis, 8-Dic).
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
-              child: line([
-                Row(
-                  children: [
-                    Text('${row.number}', style: cell.copyWith(color: tone(prefs.lapFontColor))),
-                    if (row.mark != null) ...[const SizedBox(width: AppSpace.xs), LapTag(mark: row.mark!)],
-                  ],
+    // Con la letra grande del teléfono, las cifras y los títulos crecen hasta donde cabe la más larga en su columna: ninguna se
+    // parte. En el cronómetro el tamaño lo pone la pantalla (`ChronoText.tableMaxScale`).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final room = (constraints.maxWidth - AppSpace.m - AppSpace.m) * _figureFlex / _totalFlex - AppSpace.s;
+        final headScaler = fitTextScaler(
+          context,
+          texts: [
+            for (final text in [l10n.lapsHeaderPartial, l10n.lapsHeaderTotal, l10n.lapsHeaderMph]) text.toUpperCase(),
+          ],
+          style: head,
+          room: room,
+        );
+        final cellScaler = fitTextScaler(
+          context,
+          texts: [
+            for (final row in rows) ...[formatLapTime(row.splitMs), formatLapTime(row.totalMs)],
+          ],
+          style: cell,
+          room: room,
+        );
+        Text title(String text) => Text(text.toUpperCase(), style: head, textScaler: headScaler);
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: cellScaler),
+          child: Container(
+            decoration: BoxDecoration(color: colors.card, borderRadius: BorderRadius.circular(AppRadius.field)),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
+                  child: line([
+                    title(l10n.lapsHeaderLap),
+                    title(l10n.lapsHeaderPartial),
+                    title(l10n.lapsHeaderTotal),
+                    title(l10n.lapsHeaderMph),
+                  ]),
                 ),
-                Text(formatLapTime(row.splitMs), style: cell.copyWith(color: tone(prefs.partialFontColor))),
-                Text(formatLapTime(row.totalMs), style: cell.copyWith(color: tone(prefs.totalFontColor))),
-                Text(speed(row), style: cell.copyWith(color: tone(prefs.speedFontColor))),
-              ]),
+                for (final (index, row) in rows.indexed)
+                  Container(
+                    decoration: BoxDecoration(
+                      color: highlightNewest && index == 0
+                          ? colors.primaryContainer
+                          : row.mark != null
+                          ? colors.surfaceMid
+                          : null,
+                      border: Border(top: BorderSide(color: colors.line)),
+                    ),
+                    // Filas bajas: los 8 lapsos caben con la pista sin desplazar (Luis, 8-Dic).
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.m, vertical: AppSpace.xs),
+                    child: line([
+                      Row(
+                        children: [
+                          Text('${row.number}', style: cell.copyWith(color: tone(prefs.lapFontColor))),
+                          if (row.mark != null) ...[const SizedBox(width: AppSpace.xs), LapTag(mark: row.mark!)],
+                        ],
+                      ),
+                      Text(formatLapTime(row.splitMs), style: cell.copyWith(color: tone(prefs.partialFontColor))),
+                      Text(formatLapTime(row.totalMs), style: cell.copyWith(color: tone(prefs.totalFontColor))),
+                      Text(speed(row), style: cell.copyWith(color: tone(prefs.speedFontColor))),
+                    ]),
+                  ),
+              ],
             ),
-        ],
-      ),
+          ),
+        );
+      },
     );
   }
 }

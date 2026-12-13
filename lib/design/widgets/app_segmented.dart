@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../tokens.dart';
+import 'app_text_fit.dart';
 
 // Elegir una de pocas opciones, lado a lado, cada una con su ícono y su nombre: la apariencia, el idioma y la superficie. El de
 // eAuction 2.0 (`app_segmented.dart`), sin sus variantes de la galería. Sin ícono, solo la palabra: el periodo de Tendencias, cinco
@@ -12,59 +13,77 @@ class AppSegmented<T> extends StatelessWidget {
   final T value;
   final ValueChanged<T> onChanged;
 
-  Widget _label(String label, bool selected, AppColors colors) => Text(
+  Widget _label(String label, bool selected, AppColors colors, TextScaler scaler) => Text(
     label,
     maxLines: 1,
-    overflow: TextOverflow.ellipsis,
+    textScaler: scaler,
     style: AppText.chip.copyWith(color: selected ? colors.primary : colors.muted),
   );
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(AppSpace.xxs),
-      decoration: BoxDecoration(color: colors.surfaceMid, borderRadius: BorderRadius.circular(AppRadius.field)),
-      child: Row(
-        children: [
-          for (final (option, icon, label) in options)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: option == value,
-                label: label,
-                excludeSemantics: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(option),
-                  child: AnimatedContainer(
-                    duration: AppDuration.quick,
-                    height: AppSize.segmented,
-                    decoration: BoxDecoration(
-                      color: option == value ? colors.card : null,
-                      borderRadius: BorderRadius.circular(AppRadius.s),
-                      border: option == value ? Border.all(color: colors.primary, width: AppSize.borderWidth) : null,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (icon != null) ...[
-                          Icon(icon, size: AppSize.iconL, color: option == value ? colors.primary : colors.muted),
-                          const SizedBox(width: AppSpace.sm),
-                        ],
-                        Flexible(
-                          child: icon == null
-                              ? FittedBox(fit: BoxFit.scaleDown, child: _label(label, option == value, colors))
-                              : _label(label, option == value, colors),
+    // Una sola letra para todas: con la grande del teléfono crecen juntas, hasta donde cabe la más larga junto a su ícono.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cell = (constraints.maxWidth - AppSpace.xs) / options.length;
+        final hasIcon = options.any((option) => option.$2 != null);
+        final icon = hasIcon ? AppSize.iconL + AppSpace.sm : 0.0;
+        final scaler = fitTextScaler(
+          context,
+          texts: [for (final (_, _, label) in options) label],
+          style: AppText.chip,
+          room: cell - icon - AppSpace.xs - AppSpace.hair,
+          min: AppSize.rowTextMinScale,
+        );
+        return Container(
+          padding: const EdgeInsets.all(AppSpace.xxs),
+          decoration: BoxDecoration(color: colors.surfaceMid, borderRadius: BorderRadius.circular(AppRadius.field)),
+          child: Row(
+            children: [
+              for (final (option, icon, label) in options)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: option == value,
+                    label: label,
+                    excludeSemantics: true,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => onChanged(option),
+                      child: AnimatedContainer(
+                        duration: AppDuration.quick,
+                        height: AppSize.segmented,
+                        decoration: BoxDecoration(
+                          color: option == value ? colors.card : null,
+                          borderRadius: BorderRadius.circular(AppRadius.s),
+                          border: option == value
+                              ? Border.all(color: colors.primary, width: AppSize.borderWidth)
+                              : null,
                         ),
-                      ],
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (icon != null) ...[
+                              Icon(icon, size: AppSize.iconL, color: option == value ? colors.primary : colors.muted),
+                              const SizedBox(width: AppSpace.sm),
+                            ],
+                            Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _label(label, option == value, colors, scaler),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-        ],
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

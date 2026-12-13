@@ -7,6 +7,7 @@ import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_initials_circle.dart';
 import '../../../design/widgets/app_pick_group.dart';
 import '../../../design/widgets/app_swatch.dart';
+import '../../../design/widgets/app_text_fit.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
@@ -228,7 +229,8 @@ class WorkoutWeatherGrid extends StatelessWidget {
         children: [
           for (final (icon, tone, label, value) in cells)
             FractionallySizedBox(
-              widthFactor: 0.5,
+              // De dos en dos; con la letra grande del teléfono, uno por renglón.
+              widthFactor: hasLargeText(context) ? 1 : 0.5,
               child: Row(
                 children: [
                   Container(
@@ -243,8 +245,8 @@ class WorkoutWeatherGrid extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(label, style: AppText.label.copyWith(color: colors.muted)),
-                        Text(
+                        AppWordText(label, style: AppText.label.copyWith(color: colors.muted)),
+                        AppWordText(
                           value,
                           style: AppText.small.copyWith(color: colors.ink, fontWeight: FontWeight.w700),
                         ),

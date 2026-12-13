@@ -11,6 +11,7 @@ import '../../../core/storage/preferences.dart';
 import '../../../core/sync/outbox.dart';
 import '../../../core/sync/sync_controller.dart';
 import '../../../design/tokens.dart';
+import '../../../design/widgets/app_text_fit.dart';
 import '../../../design/widgets/app_avatar.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_menu.dart';
@@ -347,8 +348,8 @@ class _ProfileCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, style: AppText.title.copyWith(color: colors.ink)),
-                    Text(email, style: AppText.small.copyWith(color: colors.muted)),
+                    AppWordText(name, style: AppText.title.copyWith(color: colors.ink)),
+                    AppWordText(email, style: AppText.small.copyWith(color: colors.muted)),
                   ],
                 ),
               ),

@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../app/router.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_text_fit.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_nav_bar.dart';
 import '../../design/widgets/app_segmented.dart';
@@ -198,8 +199,8 @@ class _BestCell extends ConsumerWidget {
               if (withHorse)
                 Text(
                   trendHorseName(l10n, work),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: hasLargeText(context) ? null : 1,
+                  overflow: hasLargeText(context) ? null : TextOverflow.ellipsis,
                   style: AppText.label.copyWith(color: colors.ink),
                 ),
               Text(

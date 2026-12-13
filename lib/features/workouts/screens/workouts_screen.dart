@@ -6,6 +6,7 @@ import '../../../app/router.dart';
 import '../../../app/shell/app_menu_drawer.dart';
 import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
+import '../../../design/widgets/app_text_fit.dart';
 import '../../../design/widgets/app_bottom_bar.dart';
 import '../../../design/widgets/app_menu_bar.dart';
 import '../../../design/widgets/app_async_view.dart';
@@ -259,7 +260,7 @@ class _WorkoutPage extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Flexible(
-                                child: Text(name, style: AppText.title.copyWith(color: colors.ink)),
+                                child: AppWordText(name, style: AppText.title.copyWith(color: colors.ink)),
                               ),
                               if (_HorseLink.opens(item))
                                 Icon(Icons.chevron_right_rounded, size: AppSize.iconXl, color: colors.muted),

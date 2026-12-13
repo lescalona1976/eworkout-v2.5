@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../../../app/router.dart';
 import '../../../design/tokens.dart';
+import '../../../design/widgets/app_text_fit.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_nav_bar.dart';
@@ -51,142 +52,147 @@ class HorseCover extends ConsumerWidget {
     final age = item.ageAt(DateTime.now());
     final line = [genderLabel(l10n, item.gender), if (age != null) l10n.horseAge(age), coatLabel(l10n, item.coat)];
     final favoriteLabel = item.isFavorite ? l10n.horseFavoriteRemove : l10n.horseFavoriteAdd;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.cover),
-      child: SizedBox(
-        height: AppSize.horseCover,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (photo.isNotEmpty)
-              AppNetworkImage(photo, semanticLabel: item.name)
-            else
-              DecoratedBox(
+    // El alto de la portada es fijo: la letra grande del teléfono, con tope.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: AppSize.barTextMaxScale,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.cover),
+        child: SizedBox(
+          height: AppSize.horseCover,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (photo.isNotEmpty)
+                AppNetworkImage(photo, semanticLabel: item.name)
+              else
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [coat, Color.lerp(coat, AppPalette.black, 0.55)!],
+                    ),
+                  ),
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpace.l),
+                      child: Image.asset(
+                        AppNavIcons.horse,
+                        width: AppSize.horseCoverSilhouette,
+                        color: AppPalette.coverSilhouette,
+                        colorBlendMode: BlendMode.srcIn,
+                        excludeFromSemantics: true,
+                      ),
+                    ),
+                  ),
+                ),
+              const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [coat, Color.lerp(coat, AppPalette.black, 0.55)!],
-                  ),
-                ),
-                child: Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: AppSpace.l),
-                    child: Image.asset(
-                      AppNavIcons.horse,
-                      width: AppSize.horseCoverSilhouette,
-                      color: AppPalette.coverSilhouette,
-                      colorBlendMode: BlendMode.srcIn,
-                      excludeFromSemantics: true,
-                    ),
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.35, 1],
+                    colors: [Colors.transparent, AppPalette.coverShade],
                   ),
                 ),
               ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0.35, 1],
-                  colors: [Colors.transparent, AppPalette.coverShade],
-                ),
-              ),
-            ),
-            Positioned(
-              top: AppSpace.s,
-              left: AppSpace.s,
-              child: AccessBadge(level: item.level),
-            ),
-            if (item.level.canSee)
               Positioned(
                 top: AppSpace.s,
-                right: AppSpace.s,
-                child: Semantics(
-                  button: true,
-                  label: favoriteLabel,
-                  child: Material(
-                    color: AppPalette.coverGlass,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      onTap: () => toggleFavorite(context, ref, item),
-                      child: SizedBox.square(
-                        dimension: AppSize.control,
-                        child: Icon(
-                          item.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
-                          color: AppPalette.gold,
-                          size: AppSize.iconXl,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            if (view.status != AppPhotoStatus.none)
-              Positioned(
-                top: AppSpace.s + AppSize.control,
                 left: AppSpace.s,
-                right: AppSpace.s,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppPhotoStatusChip(
-                    status: view.status,
-                    uploadingLabel: l10n.photoUploading,
-                    notUploadedLabel: l10n.photoNotUploaded,
-                  ),
-                ),
+                child: AccessBadge(level: item.level),
               ),
-            if (canEdit && photo.isEmpty)
-              Align(
-                alignment: Alignment.center,
-                child: _CoverButton(
-                  label: l10n.horsePhotoAdd,
-                  showLabel: true,
-                  onTap: () => changeHorsePhoto(context, ref, item),
-                ),
-              ),
-            if (canEdit && photo.isNotEmpty)
-              Positioned(
-                right: AppSpace.s,
-                bottom: AppSpace.m,
-                child: _CoverButton(label: l10n.horsePhotoChange, onTap: () => changeHorsePhoto(context, ref, item)),
-              ),
-            Positioned(
-              left: AppSpace.m,
-              right: canEdit && photo.isNotEmpty ? AppSpace.m + AppSize.control + AppSpace.s : AppSpace.m,
-              bottom: AppSpace.m,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      horseName(l10n, item.name),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.headline.copyWith(color: AppPalette.white),
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.xxs),
-                  Row(
-                    children: [
-                      HorseGenderIcon(item.gender, size: AppSize.iconM),
-                      const SizedBox(width: AppSpace.xs),
-                      Flexible(
-                        child: Text(
-                          line.join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.small.copyWith(color: AppPalette.white),
+              if (item.level.canSee)
+                Positioned(
+                  top: AppSpace.s,
+                  right: AppSpace.s,
+                  child: Semantics(
+                    button: true,
+                    label: favoriteLabel,
+                    child: Material(
+                      color: AppPalette.coverGlass,
+                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        onTap: () => toggleFavorite(context, ref, item),
+                        child: SizedBox.square(
+                          dimension: AppSize.control,
+                          child: Icon(
+                            item.isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
+                            color: AppPalette.gold,
+                            size: AppSize.iconXl,
+                          ),
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ],
+                ),
+              if (view.status != AppPhotoStatus.none)
+                Positioned(
+                  top: AppSpace.s + AppSize.control,
+                  left: AppSpace.s,
+                  right: AppSpace.s,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: AppPhotoStatusChip(
+                      status: view.status,
+                      uploadingLabel: l10n.photoUploading,
+                      notUploadedLabel: l10n.photoNotUploaded,
+                    ),
+                  ),
+                ),
+              if (canEdit && photo.isEmpty)
+                Align(
+                  // Con la letra grande sube, para no tapar el nombre.
+                  alignment: Alignment(0, hasLargeText(context) ? -0.5 : 0),
+                  child: _CoverButton(
+                    label: l10n.horsePhotoAdd,
+                    showLabel: true,
+                    onTap: () => changeHorsePhoto(context, ref, item),
+                  ),
+                ),
+              if (canEdit && photo.isNotEmpty)
+                Positioned(
+                  right: AppSpace.s,
+                  bottom: AppSpace.m,
+                  child: _CoverButton(label: l10n.horsePhotoChange, onTap: () => changeHorsePhoto(context, ref, item)),
+                ),
+              Positioned(
+                left: AppSpace.m,
+                right: canEdit && photo.isNotEmpty ? AppSpace.m + AppSize.control + AppSpace.s : AppSpace.m,
+                bottom: AppSpace.m,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        horseName(l10n, item.name),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.headline.copyWith(color: AppPalette.white),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.xxs),
+                    Row(
+                      children: [
+                        HorseGenderIcon(item.gender, size: AppSize.iconM),
+                        const SizedBox(width: AppSpace.xs),
+                        Flexible(
+                          child: Text(
+                            line.join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.small.copyWith(color: AppPalette.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -404,8 +410,8 @@ class _Fact extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label, style: AppText.counter.copyWith(color: colors.muted)),
-                Text(value, style: AppText.label.copyWith(color: colors.ink)),
+                AppWordText(label, style: AppText.counter.copyWith(color: colors.muted)),
+                AppWordText(value, style: AppText.label.copyWith(color: colors.ink)),
               ],
             ),
           ),
@@ -437,7 +443,11 @@ class _Pedigree extends StatelessWidget {
         children: [
           SizedBox(
             width: AppSize.pedigreeMark,
-            child: Text(label.toUpperCase(), style: AppText.counter.copyWith(color: colors.muted)),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(label.toUpperCase(), style: AppText.counter.copyWith(color: colors.muted)),
+            ),
           ),
           HorseGenderIcon(gender, size: AppSize.iconM),
           const SizedBox(width: AppSpace.xs),

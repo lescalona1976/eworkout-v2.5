@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/router.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_text_fit.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_menu_bar.dart';
 import '../../design/widgets/app_spinner.dart';
@@ -149,8 +150,8 @@ class _ByDistance extends ConsumerWidget {
                         children: [
                           Text(
                             trendHorseName(l10n, entry.work),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                            maxLines: hasLargeText(context) ? null : 1,
+                            overflow: hasLargeText(context) ? null : TextOverflow.ellipsis,
                             style: AppText.label.copyWith(color: colors.ink),
                           ),
                           Text(trendDay(context, entry.work.date), style: AppText.small.copyWith(color: colors.muted)),
