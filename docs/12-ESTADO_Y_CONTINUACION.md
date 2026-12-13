@@ -1,12 +1,14 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 12:47 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 12:53 (Costa Rica).
 
 **13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). **La importación de la 2.3.1, hecha en la app** (473 pruebas; `sesiones/360_DATOS_231_20261212.md`, § 8 y 9), con su aviso (opción A de Luis). Bitácora: `sesiones/TRABAJO_20261213.md`.
 
 **Falta de la importación:** la prueba en un teléfono con la 2.3.1 de la tienda. **Ese teléfono no se actualiza todavía.** Sigue el despliegue del API 2.0, empezando por su 360.
 
 **Punto exacto (12:40): el API 2.0 corre en el droplet contra la base de producción `echronometer`.** Migraciones aplicadas, 8 usuarios de la v1 copiados, ranuras puestas, correo y push encendidos, permisos del API 1 cerrados. nginx aplicado por Luis y comprobado desde fuera: `https://api.echronometer.gelfensteinfarm.com/v2/` responde. **Sigue la prueba de Luis con la 2.5 reinstalada,** sin `API_BASE_URL`. Detalle: `sesiones/360_DESPLIEGUE_API2_20261213.md`, § 11. Código nuevo del API: `scripts/deploy/v2-update.sh`.
+
+**Páginas públicas, vigentes desde el 13-Dic** (portada, privacidad, términos y borrar cuenta; sin la marca de borrador). **Los textos prometen tres cosas que faltan:** borrar los archivos al borrar la cuenta, borrar la copia del teléfono al borrar la cuenta y la página `/w/:código`. Van antes de las tiendas.
 
 **Antes de apuntar un teléfono a producción:** borrar la 2.5 e instalarla de nuevo; guarda datos de `echronometer_test`.
 

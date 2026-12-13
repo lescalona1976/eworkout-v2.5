@@ -1,6 +1,6 @@
 # API 2.0: las páginas públicas (portada, privacidad, términos y borrar cuenta)
 
-**Estado:** implementado y certificado el 8-Dic-2026: 62/62 y 168 pruebas. Los textos salen como borrador.
+**Estado:** implementado y certificado el 8-Dic-2026: 62/62 y 168 pruebas. **Publicado y vigente desde el 13-Dic-2026** en `https://api.echronometer.gelfensteinfarm.com/v2/`, sin la marca de borrador.
 **Decisión:** 01-DECISIONES, 8-Dic: «Portada, privacidad, términos y borrar cuenta en el API 2.0, como eAuction».
 **Maqueta aprobada:** [../sesiones/maqueta_paginas_legales_entrega1_20261208.html](../sesiones/maqueta_paginas_legales_entrega1_20261208.html).
 **Textos y sus cambios:** [../legal/CAMBIOS_TEXTOS_LEGALES_20261208.md](../legal/CAMBIOS_TEXTOS_LEGALES_20261208.md).
@@ -25,7 +25,7 @@ Son las mismas del API 1, sin sesión. nginx quita el prefijo `/v2`, como en tod
 | `src/modules/public/page.ts` | El marco común, que también usará la página del enlace de un trabajo (`/w/`):<br>- `pageLang`, `brand` y `storeBadges`;<br>- `layout`, `pageSecurityPolicy` y `sendPage`;<br>- los colores dorados, claros y oscuros | `sharePage.ts` y `public.routes.ts` |
 | `src/modules/public/infoPages.ts` | Las cuatro páginas y sus textos fijos. Lee los textos legales de `assets/legal/` | `infoPages.ts` |
 | `src/modules/public/public.routes.ts` | Las cuatro rutas | `public.routes.ts` |
-| `assets/legal/{privacy,terms}.{en,es}.json` | Los textos, con `status: "draft"` y la fecha 2026-12-08 | `assets/legal/` |
+| `assets/legal/{privacy,terms}.{en,es}.json` | Los textos, con la fecha 2026-12-13 (sin `status`: vigentes) | `assets/legal/` |
 | `assets/page-logo.png` | El ícono de la app a 192 px | `mail-logo.png` |
 | `assets/store-*` | Las insignias oficiales de las tiendas | Las mismas |
 
@@ -64,7 +64,7 @@ En cada página comprueba:
 - el nonce;
 - que no quede nada de eAuction (subastas, dossiers, Deepgram, Stellis Solutions);
 - el correo de soporte;
-- en privacidad y términos, que digan «borrador del 8-Dic».
+- en privacidad y términos, que digan que rigen desde el 13-Dic-2026.
 
 Además confirma que el 404 y `/health` siguen igual.
 
@@ -85,7 +85,7 @@ Lo que sirve de la tabla es que las cuatro rutas responden igual, con 200.
 
 1. La marca, el logo, el favicon y las tiendas de eWorkout, en los dos idiomas, sin restos de eAuction.
 2. Los enlaces completos de la portada y el correo con «Copiar».
-3. Todas las secciones en el índice, en los dos idiomas, y la marca de borrador.
+3. Todas las secciones en el índice, en los dos idiomas, la fecha del 13-Dic y ninguna marca de borrador.
 4. Solo lo que hace eWorkout:
    - nada de Deepgram;
    - sí OpenWeatherMap;
@@ -97,8 +97,8 @@ Lo que sirve de la tabla es que las cuatro rutas responden igual, con 200.
 
 ## 6. Pendiente
 
-1. **Publicar en el droplet** junto con el API 2.0, con el sí de Luis. Hoy `/v2/` responde 404 en producción. El despliegue tiene que llevar la carpeta `assets/` junto a `dist/`: las páginas leen de ahí los textos, el logo y las insignias.
-2. **Quitar la marca de borrador** (`status` en los cuatro JSON) cuando Luis lea el texto completo.
+1. ~~**Publicar en el droplet**~~ Hecho el 13-Dic con el API 2.0. La carpeta `assets/` va junto a `dist/`: las páginas leen de ahí los textos, el logo y las insignias.
+2. ~~**Quitar la marca de borrador**~~ Hecho el 13-Dic, a pedido de Luis. El texto ya está vigente y promete tres cosas que faltan: borrar los archivos y borrar la copia del teléfono al borrar la cuenta (punto 4), y la página `/w/:código`.
 3. **Las consolas de las tiendas:** cambiar los enlaces de privacidad y de borrado a `…/v2/privacypolicy` y `…/v2/deleteaccount`. Sus
    secciones de datos tienen que coincidir con el texto (ver la lista de cambios).
 4. **Los compromisos de la 2.5** (aprobados el 8-Dic):

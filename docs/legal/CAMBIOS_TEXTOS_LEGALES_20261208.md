@@ -2,7 +2,7 @@
 
 **Para:** quien haga la revisión legal, y Luis.
 **Fecha:** 8 de diciembre de 2026.
-**Estado:** borrador. **Todavía no está vigente.**
+**Estado:** vigente desde el 13 de diciembre de 2026, por decisión de Luis. La revisión legal no consta.
 
 ## Por qué se cambian
 
