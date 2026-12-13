@@ -251,6 +251,11 @@ copia del droplet:
   - **destinatarios:** quien ve el trabajo según la sección 3, con la cuenta activa y sin quien lo hizo. El API 1 avisaba a todo el caballo, también al bloqueado y al Guest que no lo ve;
   - **una sola vez:** al crearlo y al ejecutar un agendado. El API 1 avisaba en cada PUT con lapsos;
   - **la imagen:** solo de los archivos públicos.
+- **Lo viejo no avisa (Luis, 12-Dic; hecho el 13-Dic):** ni fila en la bandeja ni push. El trabajo se guarda igual.
+  - **No avisa:** uno hecho hace más de 24 horas, ni un agendado cuya hora ya pasó. Es lo que sube tarde: días sin señal o la importación de la 2.3.1.
+  - **Un agendado que se cronometra** cuenta con la fecha de los lapsos, no con la de cuando se agendó: cronometrado hoy, avisa.
+  - **La hora** es la del lugar con su `utcOffset` (§ 7.5). Sin él, la zona de la base (−300).
+  - **Dónde:** `isOldNews` (`workouts.model.ts`), que usa `workouts.notices.ts` al enviar.
 - **Sin hacer esperar:** va después de responder, como el push del API 1. Un error solo queda en el registro.
 - **El push real se enciende solo en producción**, como el correo:
   - `PUSH_ENABLED=true` y `FIREBASE_SERVICE_ACCOUNT_PATH`, la ruta de la cuenta de servicio que ya está en el droplet;
@@ -894,6 +899,12 @@ Pruebas del API: 184/184.
 
 **219/219** contra la base de copia, con 23 casos nuevos: «4.2c» (22) y el número del ícono (08-AVISOS, § 4). Las huellas de los
 datos de otros usuarios, sin cambios. `npm run check`: 212/212.
+
+### Lo viejo no avisa: `certify-workouts.mjs` (13-Dic-2026, 09:11)
+
+**247/247** contra la base de copia, con la sección «4.2 viejos»: hechos de hace 30 días, 20 días y 25 horas, y un agendado vencido,
+sin aviso; hechos de hace 20 y 23 horas y un agendado para dentro de una hora, con aviso. La misma hora de reloj cae de un lado u
+otro según su desfase. `npm run check`: 235/235. Las huellas de los datos de otros usuarios, sin cambios.
 
 ### Lo que falta
 
