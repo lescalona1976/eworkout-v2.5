@@ -168,9 +168,11 @@ MediaKind mediaKindOf(String url, String type) {
 }
 
 // Los archivos de `workout.media`, en cualquiera de sus formas (P11), sin las rutas del teléfono que guardó la 2.3.1.
+// Cada nombre de un grupo separado por comas es un archivo aparte, con su propio `ref`: así se quita uno y los demás se quedan.
 List<WorkoutMedia> decodeMedia(String? raw) => [
   for (final item in mediaItemsOf(raw))
-    if (!isLocalPath('${item['filename'] ?? item['url'] ?? ''}')) WorkoutMedia.fromJson(item),
+    for (final name in mediaNames('${item['filename'] ?? item['url'] ?? ''}'))
+      WorkoutMedia.fromJson({...item, 'filename': name}),
 ].where((media) => media.url.isNotEmpty).toList();
 
 // El clima al tomarlo, con las claves de la 2.3.1. Solo lectura.

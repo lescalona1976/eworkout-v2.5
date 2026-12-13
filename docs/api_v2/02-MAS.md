@@ -204,7 +204,18 @@ Responde 200 `{ "deleted": true }`.
 - **Los trabajos suyos que otro usuario tiene:** son de ese otro también, porque los ve y los califica. Quedan con `createdBy` apuntando al id borrado. La columna no tiene llave; hoy ya hay 8 trabajos así.
 - **Las referencias sin llave** en filas de otros: `userhorse.createdBy`, `workout.updatedBy` y `workoutstream.updatedBy`. Las listas `idUserShared` ya no: se limpian en el paso 10 b.
 - **Las copias `user_backup_*`**, que son respaldos de migraciones de Luis (abierto 4).
-- **Sus archivos en Spaces** (foto y medios de trabajos y caballos): no se borra nada del bucket sin el sí de Luis (abierto 1).
+- **Los archivos que otra fila todavía nombra** (pasos 15 y 16).
+
+**Pasos 15 y 16 (13-Dic): las copias y los archivos.** En producción; el paso 16, **apagado** hasta el sí de Luis (`SPACES_ACCOUNT_DELETE_ENABLED=false`).
+- **15.** Las copias de sus caballos y trabajos borrados (`sync_tombstone.payload`) quedan vacías, también las que dejan los triggers en este borrado. La fila se queda: con ella los demás teléfonos quitan el trabajo. Esto no depende del interruptor.
+- **16.** Antes de borrar, se anotan los archivos que nombran las filas que se van: perfil, caballos, trabajos, `workoutstream`, `shareworkout.surfaceUrl`, `livefile` y las copias. Con las filas ya borradas, se conserva todo archivo que nombre alguna fila de las que quedan. Los demás se borran del bucket, y la transacción se confirma al final.
+- **También la carpeta de la 2.5** (`app/<HMAC del usuario>/`): las fotos que cambió o quitó y que ya no nombra ninguna fila.
+- **Si el bucket falla:** 503 `STORAGE_UNAVAILABLE`, y la cuenta sigue viva.
+- **No se borra** lo que no tiene forma de archivo de usuario. `galleryrating.photo` no entra: son números del catálogo de la galería (`46.jpg`).
+- **Fuera de producción** el API se niega a borrar algo que no esté en `app/qa-v2/`: la base de prueba nombra archivos reales.
+- **Con el interruptor apagado,** el registro anota cuántos se habrían borrado.
+- **Lotes de 100, diez a la vez:** Spaces borra de uno en uno por dentro. Mil archivos tardan 1,3 s; en un solo lote, 9 s.
+- Código: `modules/me/accountFiles.ts`. Certificación: `scripts/certify-account-files.mjs`, 37/37 con el bucket real. Ensayo: `scripts/rehearse-account-files.mjs`.
 
 **Los teléfonos de la cuenta (13-Dic):** queda una fila `account` en `sync_tombstone` por sesión abierta. Quien la presenta recibe 401 `ACCOUNT_DELETED` y quita su copia (`sesiones/360_PROMESAS_LEGALES_20261213.md`, § 9).
 

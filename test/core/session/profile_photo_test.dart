@@ -68,4 +68,8 @@ void main() {
     expect(isLocalPath('content://media/external/images/1'), isTrue);
     expect(isLocalPath(file), isFalse);
   });
+
+  test('varios nombres separados por comas: la primera que se puede abrir', () {
+    expect(profilePhotoUrl([item('/var/mobile/x.jpg,$file,otra.jpg')]), '$base/$file');
+  });
 }

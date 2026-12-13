@@ -412,7 +412,7 @@ Cada cambio en `media` sube la versión del trabajo, y el teléfono lo recibe po
   - **agrega** quien edita el trabajo;
   - **cambia o quita** quien subió el archivo o el Owner;
   - en un trabajo sin caballo, el creador.
-- **`ref`** puede ser la clave (`key`) o la URL (`filename`). Quitar algo que ya no está responde 200 `{ removed: false, … }`.
+- **`ref`** puede ser la clave (`key`), la URL (`filename`) o, desde el 13-Dic, uno de los nombres de un `filename` con varios separados por comas (215 en la copia): sale ese y los demás se quedan. Quitar algo que ya no está responde 200 `{ removed: false, … }`.
 - **Al quitar, solo se manda a borrar del bucket lo que subió la 2.5** (bajo `app/`), y con el borrado apagado eso solo se anota. Antes de encender `SPACES_DELETE_ENABLED` hay que agregar la comprobación de eAuction de que ninguna otra fila nombre el archivo.
 - **El almacenamiento** es `SpacesFileStore`, el de eAuction sin réplica, con la llave propia del API 2.0 que pone Luis.
 - **Certificado el 9-Dic, 11:08, con el sí de Luis** (`scripts/certify-files.mjs`, 55/55), contra `echronometer_test` y el bucket real, en `app/qa-v2/`:

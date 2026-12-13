@@ -1,6 +1,6 @@
 # 360: las tres promesas de los textos legales
 
-**Fecha:** 13-Dic-2026, 12:57 (Costa Rica). **Estado:** las tres recomendaciones (§ 7), aprobadas por Luis. La limpieza del teléfono (§ 4), hecha en la app y en el API (13:16); el API, en producción desde el 13-Dic; falta probarla en los teléfonos. Siguen la página y los archivos.
+**Fecha:** 13-Dic-2026, 12:57 (Costa Rica). **Estado:** las tres recomendaciones (§ 7), aprobadas por Luis. La limpieza del teléfono (§ 4), hecha en la app y en el API (13:16); el API, en producción desde el 13-Dic; falta probarla en los teléfonos. La página, en producción; los archivos, en producción y apagados (§ 10).
 
 Los textos vigentes desde hoy prometen tres cosas que no se cumplen:
 1. al borrar la cuenta se borran sus archivos en la nube (privacidad, 6);
@@ -130,3 +130,29 @@ Cada subida a producción lleva su script y el sí de Luis.
 **Pruebas:** app 485/485, API 237/237. Certificado contra la base de prueba: `certify-more.mjs` 86/86, con las filas de los demás usuarios sin cambios, y `certify-access.mjs` 83/83.
 
 **Para el tramo de los archivos:** `sync_tombstone.payload` guarda copias de los caballos y trabajos borrados. Al borrar la cuenta también hay que vaciarlas.
+
+## 10. Los archivos en la nube, como quedó (13-Dic, 14:49)
+
+**Hecho en el API y en producción desde las 14:51, apagado.** El detalle, en `api_v2/02-MAS.md`, 3.8, pasos 15 y 16.
+
+**Dos correcciones a este 360:**
+1. `galleryrating` **no** lleva archivos del usuario: son los números del catálogo de la galería (`46.jpg`). Queda fuera.
+2. `sync_tombstone` sí nombra archivos de trabajos y caballos ya borrados. Se incluyen.
+
+**Certificado** con el bucket real, solo bajo `app/qa-v2/`: `certify-account-files.mjs` 37/37 y `certify-more.mjs` 86/86. Pruebas del API: 267/267.
+
+**Ensayo en la copia** (`rehearse-account-files.mjs`: el borrado de verdad, deshecho; no toca el bucket ni la base). Qué pasaría si cada cuenta borrara la suya, de una en una:
+
+| Dato | Valor |
+|---|---|
+| Cuentas probadas; con error | 289; 0 |
+| Con archivos | 92 |
+| Archivos que se borrarían, sumando todas | 1.852 |
+| Archivos que se conservan porque otra fila los nombra | 80 |
+| La que más borraría | 589 |
+| Nombres sin forma de archivo de usuario | 0 |
+
+Los archivos de los trabajos que otra persona también tiene no entran en la cuenta: esos trabajos no se borran.
+
+**Falta, con el sí de Luis:** encenderlo (`SPACES_ACCOUNT_DELETE_ENABLED=true` en el `.env` del droplet y reiniciar el proceso) y probarlo con una cuenta nueva.
+

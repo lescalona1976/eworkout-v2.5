@@ -10,9 +10,11 @@ import '../../app/config.dart';
 String profilePhotoUrl(Object? profileMedia) {
   for (final item in mediaItemsOf(profileMedia)) {
     final filename = item['filename'];
-    if (filename is! String || isLocalPath(filename)) continue;
-    final url = mediaUrl(filename);
-    if (url.isNotEmpty) return url;
+    if (filename is! String) continue;
+    for (final name in mediaNames(filename)) {
+      final url = mediaUrl(name);
+      if (url.isNotEmpty) return url;
+    }
   }
   return '';
 }
@@ -38,6 +40,13 @@ List<Map<String, dynamic>> mediaItemsOf(Object? media) {
       if (item is Map) Map<String, dynamic>.from(item),
   ];
 }
+
+// Los nombres de un `filename`: casi siempre uno, pero la base tiene 215 con varios separados por comas (medido el 13-Dic), que sin
+// separar no abrían. Las claves del bucket no llevan comas. Sin las rutas del teléfono. El API 2.0 hace lo mismo (`mediaFiles.ts`).
+List<String> mediaNames(String filename) => [
+  for (final part in filename.split(','))
+    if (part.trim().isNotEmpty && !isLocalPath(part)) part.trim(),
+];
 
 // Una ruta del teléfono que guardó la 2.3.1 por error (`/var/mobile/…`, `/data/user/…`, `file://…`): no está en el bucket y
 // nunca abre. Las claves del bucket nunca empiezan con `/`.

@@ -78,6 +78,23 @@ void main() {
     expect(decodeMedia('no es json'), isEmpty);
   });
 
+  test('varios nombres separados por comas son varios archivos, cada uno con su nombre para quitarlo', () {
+    final media = decodeMedia(
+      jsonEncode([
+        {'type': 'image', 'filename': 'a.jpg, b.MOV,/var/mobile/x.jpg,,c.jpg', 'uploadedBy': 'u1'},
+        {
+          'type': 'image/jpeg',
+          'filename': 'https://eworkoutspace.sfo3.digitaloceanspaces.com/app/k/d.jpg',
+          'key': 'app/k/d.jpg',
+        },
+      ]),
+    );
+    expect(media.map((file) => file.ref), ['a.jpg', 'b.MOV', 'c.jpg', 'app/k/d.jpg']);
+    expect(media.map((file) => file.kind), [MediaKind.photo, MediaKind.video, MediaKind.photo, MediaKind.photo]);
+    expect(media.every((file) => Uri.parse(file.url).host == 'eworkoutspace.sfo3.digitaloceanspaces.com'), isTrue);
+    expect(media.take(3).every((file) => file.uploadedBy == 'u1'), isTrue);
+  });
+
   test('el tipo por la extensión manda sobre el que dice la base; sin extensión, manda el tipo', () {
     expect(mediaKindOf('https://x/a.m4a', 'video/mp4'), MediaKind.audio);
     expect(mediaKindOf('https://x/a.mov?x=1', 'image'), MediaKind.video);
