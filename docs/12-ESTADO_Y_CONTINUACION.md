@@ -1,8 +1,10 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 09:11 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 13-Dic-2026, 09:43 (Costa Rica).
 
-**13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). Sigue la importación de la 2.3.1 en la app. Bitácora: `sesiones/TRABAJO_20261213.md`.
+**13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). **La importación de la 2.3.1, hecha en la app** (473 pruebas; `sesiones/360_DATOS_231_20261212.md`, § 8 y 9), con su aviso (opción A de Luis). Bitácora: `sesiones/TRABAJO_20261213.md`.
+
+**Falta de la importación:** la prueba en un teléfono con la 2.3.1 de la tienda. **Ese teléfono no se actualiza todavía.** Sigue el despliegue del API 2.0, empezando por su 360.
 
 ## Cierre del 12-Dic
 
@@ -16,8 +18,8 @@ Las cinco pestañas ya tienen su pantalla.
 
 **Sigue, en orden:**
 1. ~~**API 2.0: no avisar de trabajos viejos**~~ (decisión 2). Hecho el 13-Dic.
-2. **La importación de la 2.3.1 en la app** (360, § 2): bajar todo, comparar por id y poner en las colas lo que falte. Pruebas con una base v13 armada desde el esquema.
-3. **Con su 360 y el sí de Luis, desplegar el API 2.0 en producción:** migraciones 005, 005b (con la hora real del corte) y 006, y la ruta de nginx. Después, la prueba del en vivo sin señal.
+2. **La importación de la 2.3.1 en la app:** hecha el 13-Dic, con su aviso; falta la prueba en un teléfono.
+3. **Con su 360 y el sí de Luis, desplegar el API 2.0 en producción:** todas las migraciones, porque allá no hay ninguna (corregido el 13-Dic), y la ruta de nginx. Orden: 001, 002, 003, **002c/003c**, 002b, 003b, 004, 005, 005b (con la hora real del corte) y 006. Después, la prueba del en vivo sin señal.
 4. **Antes de publicar:** la página `/w/:código`, los enlaces del sistema para los caballos, quitar del plist de iOS la red local, limpiar los registros de depuración y rotar credenciales.
 
 **Por comprobar:**

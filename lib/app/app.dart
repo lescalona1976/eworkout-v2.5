@@ -13,6 +13,7 @@ import '../design/theme.dart';
 import '../design/widgets/app_dialog.dart';
 import '../core/sync/sync_controller.dart';
 import '../features/calendar/reminders/reminders_host.dart';
+import '../features/legacy/legacy_notice.dart';
 import '../features/notifications/push_host.dart';
 import '../features/more/chronometer_preferences.dart';
 import '../l10n/app_localizations.dart';
@@ -50,7 +51,9 @@ class EworkoutApp extends ConsumerWidget {
       // Dentro, los recordatorios del agendado (fase 6): el aviso tocado, el aviso corto y la hoja del permiso.
       builder: (context, child) => ConnectivityHost(
         child: AppNoticeHost(
-          child: RemindersHost(child: PushHost(child: child ?? const SizedBox.shrink())),
+          child: RemindersHost(
+            child: PushHost(child: LegacyNoticeHost(child: child ?? const SizedBox.shrink())),
+          ),
         ),
       ),
     );

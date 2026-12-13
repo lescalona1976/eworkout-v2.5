@@ -24,6 +24,7 @@ Future<void> main() async {
   // de la 2.5 se trae, una sola vez, lo que dejó la 2.3.1 en el teléfono: el idioma y si la introducción estaba apagada.
   final preferences = AppPreferences(await SharedPreferences.getInstance());
   await LegacyV231.importOnce(preferences, const SecureLegacyReader());
+  await LegacyV231.forgetPassword(preferences, const SecureLegacyReader());
   // Sin reintentos automáticos de Riverpod 3, como en eAuction: lo que falla por red se recarga al volver la conexión.
   runApp(
     ProviderScope(

@@ -250,3 +250,23 @@ class FileUploadTable extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+// ------------------------------------------------------------------------------------------------------------ Lo de la 2.3.1
+// Esquema 7 (360_DATOS_231_20261212, 13-Dic): qué cuentas ya recuperaron lo que la 2.3.1 dejó sin subir en este teléfono. Una fila
+// por cuenta; se escribe en la misma transacción que lo recuperado, así nunca se importa dos veces.
+
+@DataClassName('LegacyImportRow')
+class LegacyImportTable extends Table {
+  @override
+  String get tableName => 'legacy_import';
+
+  TextColumn get idUser => text()();
+  DateTimeColumn get importedAt => dateTime()();
+  // Cuántos trabajos se recuperaron.
+  IntColumn get workouts => integer().withDefault(const Constant(0))();
+  // Cuándo terminó de subir todo: 90 días después se borra el archivo viejo.
+  DateTimeColumn get uploadedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {idUser};
+}

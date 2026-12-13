@@ -2906,6 +2906,12 @@ abstract class AppLocalizations {
   /// **'Ver'**
   String get chronoView;
 
+  /// No description provided for @legacyRecovered.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{Recuperamos 1 trabajo de este teléfono} other{Recuperamos {count} trabajos de este teléfono}}'**
+  String legacyRecovered(int count);
+
   /// No description provided for @chronoExitTitle.
   ///
   /// In es, this message translates to:

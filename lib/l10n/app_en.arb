@@ -489,6 +489,8 @@
   "chronoWorkoutSaved": "{count, plural, =1{Workout saved} other{{count} workouts saved}}",
   "@chronoWorkoutSaved": {"placeholders": {"count": {"type": "int"}}},
   "chronoView": "View",
+  "legacyRecovered": "{count, plural, =1{We recovered 1 workout from this phone} other{We recovered {count} workouts from this phone}}",
+  "@legacyRecovered": {"placeholders": {"count": {"type": "int"}}},
   "chronoExitTitle": "Save the workout?",
   "chronoExitBody": "If you leave without saving, these times are lost.",
   "chronoExitSave": "Save and leave",

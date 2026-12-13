@@ -10,6 +10,8 @@ import 'preferences.dart';
 // lee una sola vez, en el primer arranque de la 2.5. Lo que el usuario ya eligió en la 2.5 manda.
 abstract interface class LegacyReader {
   Future<String?> read(String key);
+  // Devuelve si quedó borrada.
+  Future<bool> delete(String key);
 }
 
 // La 2.3.1 escribió con estas opciones (`general_provider.dart:16`): en Android, `encryptedSharedPreferences`, que
@@ -27,6 +29,17 @@ class SecureLegacyReader implements LegacyReader {
       // Leer lo viejo nunca impide arrancar.
       debugPrint('SecureLegacyReader.read $key => $error');
       return null;
+    }
+  }
+
+  @override
+  Future<bool> delete(String key) async {
+    try {
+      await _storage.delete(key: key);
+      return true;
+    } catch (error) {
+      debugPrint('SecureLegacyReader.delete $key => ${error.runtimeType}');
+      return false;
     }
   }
 }
@@ -49,6 +62,15 @@ abstract final class LegacyV231 {
     'isSaveOnStop',
     'useVolumeButtons',
   ];
+
+  // La 2.3.1 guardaba la contraseña en claro para entrar con Face ID; la 2.5 guarda la sesión, nunca la clave. Se borra sin leerla,
+  // como hizo eAuction 2.0 con la suya (doc 01, 12-Dic). Si el teléfono no deja, se intenta en el próximo arranque.
+  static const biometricPasswordKey = 'wa_biometric_password';
+
+  static Future<void> forgetPassword(AppPreferences preferences, LegacyReader reader) async {
+    if (preferences.legacyPasswordForgotten) return;
+    if (await reader.delete(biometricPasswordKey)) await preferences.setLegacyPasswordForgotten();
+  }
 
   static Future<void> importOnce(AppPreferences preferences, LegacyReader reader) async {
     if (preferences.legacyImported) return;

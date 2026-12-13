@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../features/horses/horses_api.dart';
 import '../../features/horses/horses_repository.dart';
 import '../../features/horses/horses_sync.dart';
+import '../../features/legacy/legacy_import.dart';
+import '../../features/legacy/legacy_notice.dart';
 import '../../features/workouts/workouts_api.dart';
 import '../../features/workouts/workouts_repository.dart';
 import '../../features/workouts/workouts_sync.dart';
@@ -136,6 +138,16 @@ class SyncController extends Notifier<SyncStatus> {
       if (!report.stopped) {
         await engine.pull(idUser);
         if (ref.mounted) state = SyncStatus(running: true, lastPullAt: DateTime.now());
+        // Lo que la 2.3.1 dejó sin subir en este teléfono, una vez por cuenta: con la nube ya bajada se sabe qué le falta. Lo
+        // recuperado sube en la vuelta siguiente.
+        final recovered = ref.mounted ? await ref.read(legacyImporterProvider).run(idUser) : null;
+        if (recovered != null && ref.mounted) {
+          _again = true;
+          // Si en medio salió de la cuenta, no se anuncia.
+          if (ref.read(sessionProvider).user?.id == idUser) {
+            ref.read(legacyNoticeProvider.notifier).recovered(recovered);
+          }
+        }
       }
       _pullFailed = report.stopped;
     } on ApiFailure catch (failure) {

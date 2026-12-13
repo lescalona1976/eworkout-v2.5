@@ -86,6 +86,9 @@ String shownPhoto(String serverUrl, PendingPhoto? pending) {
 
 typedef DocumentsDirectory = Future<Directory> Function();
 
+// Un archivo ya copiado en `pendientes/` que todavía no está en la cola (lo que se recupera de la 2.3.1).
+typedef StagedFile = ({String id, String path, String contentType, int size});
+
 class FileUploads {
   FileUploads(this.db, {required this.documents, DateTime Function()? clock, String Function()? newId})
     : _clock = clock ?? DateTime.now,
@@ -215,6 +218,51 @@ class FileUploads {
     );
     await db.into(db.fileUploadTable).insert(row);
     return (db.select(db.fileUploadTable)..where((r) => r.id.equals(id))).getSingle();
+  }
+
+  // Copiar primero y anotar después: lo que se recupera de la 2.3.1 entra a la cola en una sola transacción con sus trabajos, y
+  // un video no la puede detener. [id] lo da quien llama: repetir la copia cae en el mismo archivo.
+  Future<StagedFile> stage(
+    File source, {
+    required String id,
+    required String contentType,
+    required String extension,
+  }) async {
+    final relative = '$folder/$id.$extension';
+    final target = File(await _absolute(relative));
+    await target.parent.create(recursive: true);
+    await source.copy(target.path);
+    return (id: id, path: relative, contentType: contentType, size: await target.length());
+  }
+
+  Future<void> queueStaged(
+    StagedFile staged, {
+    required String idUser,
+    required String idWorkout,
+    required String audience,
+    String? moment,
+  }) => db
+      .into(db.fileUploadTable)
+      .insert(
+        FileUploadTableCompanion.insert(
+          id: staged.id,
+          idUser: idUser,
+          purpose: FilePurpose.workout,
+          target: idWorkout,
+          op: FileOp.upload,
+          path: Value(staged.path),
+          contentType: Value(staged.contentType),
+          size: Value(staged.size),
+          audience: Value(audience),
+          moment: Value(moment),
+          createdAt: _clock(),
+        ),
+        mode: InsertMode.insertOrIgnore,
+      );
+
+  Future<void> dropStaged(StagedFile staged) async {
+    final file = File(await _absolute(staged.path));
+    if (await file.exists()) await file.delete();
   }
 
   // Dónde grabar una nota de voz nueva. Lo que quedó de una grabación cortada (la app se cerró) se borra antes.

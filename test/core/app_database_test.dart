@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 // La base local abre, declara su versión de esquema y migra. El esquema 2 trae Caballos (360, § 5.1); el 3, Trabajos;
 // el 5, la cola de archivos.
 void main() {
-  test('la base local abre en memoria con el esquema 6', () async {
+  test('la base local abre en memoria con el esquema 7', () async {
     final database = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(database.close);
-    expect(database.schemaVersion, 6);
+    expect(database.schemaVersion, 7);
     final row = await database.customSelect('SELECT 1 AS one').getSingle();
     expect(row.read<int>('one'), 1);
   });
@@ -130,5 +130,20 @@ void main() {
     final row = await database.customSelect('SELECT id, ref FROM file_upload').getSingle();
     expect(row.read<String>('id'), 'f1');
     expect(row.read<String?>('ref'), isNull);
+  });
+
+  test('de la 6 a la 7: crea legacy_import sin tocar lo demás', () async {
+    final database = AppDatabase.forTesting(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute('CREATE TABLE sync_state ("idUser" TEXT NOT NULL PRIMARY KEY, cursor TEXT NOT NULL DEFAULT \'\')')
+          ..execute("INSERT INTO sync_state VALUES ('u1', 'cursor-al-dia')")
+          ..execute('PRAGMA user_version = 6'),
+      ),
+    );
+    addTearDown(database.close);
+    expect(await database.select(database.legacyImportTable).get(), isEmpty);
+    final cursor = await database.customSelect('SELECT cursor FROM sync_state').getSingle();
+    expect(cursor.read<String>('cursor'), 'cursor-al-dia');
   });
 }

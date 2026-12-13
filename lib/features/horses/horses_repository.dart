@@ -141,8 +141,9 @@ class HorsesRepository {
   String _iso(DateTime at) => at.toUtc().toIso8601String();
 
   // Un caballo nuevo: el caballo, mi acceso de Owner (el id nace aquí, § 5.2) y su anotación en la cola.
-  Future<String> create(String idUser, HorseDraft draft) async {
-    final id = _newId();
+  // Con [id], uno que la 2.3.1 creó en este teléfono y nunca subió: conserva el suyo.
+  Future<String> create(String idUser, HorseDraft draft, {String? id}) async {
+    final idHorse = id ?? _newId();
     final now = _now;
     await db.transaction(() async {
       final fields = draft.toFields();
@@ -150,7 +151,7 @@ class HorsesRepository {
           .into(db.horseTable)
           .insert(
             HorseTableCompanion.insert(
-              id: id,
+              id: idHorse,
               name: Value(draft.name),
               registrationNumber: Value(draft.registrationNumber),
               gender: Value(draft.gender),
@@ -174,7 +175,7 @@ class HorsesRepository {
             UserHorseTableCompanion.insert(
               id: _newId(),
               idUser: idUser,
-              idHorse: id,
+              idHorse: idHorse,
               accessType: AccessLevel.owner.code,
               firstAccessAt: Value(_iso(now)),
               accessChangedAt: Value(_iso(now)),
@@ -184,9 +185,9 @@ class HorsesRepository {
               // Lo crea el servidor con el alta (idAccess): no lleva fila propia en la cola.
             ),
           );
-      await db.enqueue(entity: OutboxEntity.horse, entityId: id, op: OutboxOp.upsert, idUser: idUser, now: now);
+      await db.enqueue(entity: OutboxEntity.horse, entityId: idHorse, op: OutboxOp.upsert, idUser: idUser, now: now);
     });
-    return id;
+    return idHorse;
   }
 
   // Editar: solo se anotan los campos que cambiaron, para la fusión por campos de un 409.

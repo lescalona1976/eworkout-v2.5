@@ -164,7 +164,7 @@ script revisado y el sí de Luis.
 
 Es el mismo id de app, así que la 2.5 encuentra `eworkout_local.db`, sqflite v13 (inventario 05, «Esquema local v13»).
 
-1. **No se toca el archivo viejo.** Se renombra como respaldo y no se borra hasta que todo lo pendiente esté confirmado.
+1. **No se toca el archivo viejo.** Se lee una copia. Se borra 90 días después de que suba todo lo pendiente (doc 01, 12-Dic).
 2. **Se entra una vez.** El token del API 1 no sirve en el API 2.0. Precedente: eAuction conserva `ea_deviceId` para no ocupar otra ranura.
 3. **Lo ya sincronizado no se importa: se descarga del API 2.0.** Así llega limpio y normalizado, sin los dos formatos de lapso.
 4. **Lo pendiente de la cuenta que entra se importa:**
@@ -173,6 +173,8 @@ Es el mismo id de app, así que la 2.5 encuentra `eworkout_local.db`, sqflite v1
    - la cola envenenada (`workoutEvent`, 400 y 409 eternos) va a cuarentena, con su registro.
 5. **Lo pendiente de otras cuentas** que pasaron por ese teléfono se queda en el archivo viejo, intacto. Se importa si esa cuenta entra en ese teléfono.
 6. **Se borra del Keychain la clave en claro** de la biometría de la 2.3.1, como eAuction con `ea_password`.
+
+**Hecho en la app el 13-Dic** (`lib/features/legacy/`); cómo quedó, en el 360, § 8 y 9.
 
 ## 10. 360
 

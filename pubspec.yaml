@@ -68,6 +68,8 @@ dependencies:
   uuid: ^4.6.0
   # Los 7 videos de la bienvenida (maqueta 5).
   video_player: ^2.14.1
+  # Leer la base que dejó la 2.3.1 en el teléfono (360_DATOS_231): el mismo SQLite que ya trae drift, sin otro paquete.
+  sqlite3: ^3.5.2
   # La pantalla encendida con el cronómetro a la vista (paso 4), como eAuction 2.0 (la misma 1.8.2) y la 2.3.1.
   wakelock_plus: ^1.8.2
   # La miniatura de un video en la galería: el cuadro del segundo 3, sin reproducirlo (plugin propio de eAuction 2.0,

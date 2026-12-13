@@ -5686,6 +5686,274 @@ class FileUploadTableCompanion extends UpdateCompanion<FileUploadRow> {
   }
 }
 
+class $LegacyImportTableTable extends LegacyImportTable with TableInfo<$LegacyImportTableTable, LegacyImportRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LegacyImportTableTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idUserMeta = const VerificationMeta('idUser');
+  @override
+  late final GeneratedColumn<String> idUser = GeneratedColumn<String>(
+    'idUser',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _importedAtMeta = const VerificationMeta('importedAt');
+  @override
+  late final GeneratedColumn<DateTime> importedAt = GeneratedColumn<DateTime>(
+    'importedAt',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workoutsMeta = const VerificationMeta('workouts');
+  @override
+  late final GeneratedColumn<int> workouts = GeneratedColumn<int>(
+    'workouts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _uploadedAtMeta = const VerificationMeta('uploadedAt');
+  @override
+  late final GeneratedColumn<DateTime> uploadedAt = GeneratedColumn<DateTime>(
+    'uploadedAt',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [idUser, importedAt, workouts, uploadedAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'legacy_import';
+  @override
+  VerificationContext validateIntegrity(Insertable<LegacyImportRow> instance, {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('idUser')) {
+      context.handle(_idUserMeta, idUser.isAcceptableOrUnknown(data['idUser']!, _idUserMeta));
+    } else if (isInserting) {
+      context.missing(_idUserMeta);
+    }
+    if (data.containsKey('importedAt')) {
+      context.handle(_importedAtMeta, importedAt.isAcceptableOrUnknown(data['importedAt']!, _importedAtMeta));
+    } else if (isInserting) {
+      context.missing(_importedAtMeta);
+    }
+    if (data.containsKey('workouts')) {
+      context.handle(_workoutsMeta, workouts.isAcceptableOrUnknown(data['workouts']!, _workoutsMeta));
+    }
+    if (data.containsKey('uploadedAt')) {
+      context.handle(_uploadedAtMeta, uploadedAt.isAcceptableOrUnknown(data['uploadedAt']!, _uploadedAtMeta));
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {idUser};
+  @override
+  LegacyImportRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LegacyImportRow(
+      idUser: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}idUser'])!,
+      importedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}importedAt'])!,
+      workouts: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}workouts'])!,
+      uploadedAt: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}uploadedAt']),
+    );
+  }
+
+  @override
+  $LegacyImportTableTable createAlias(String alias) {
+    return $LegacyImportTableTable(attachedDatabase, alias);
+  }
+}
+
+class LegacyImportRow extends DataClass implements Insertable<LegacyImportRow> {
+  final String idUser;
+  final DateTime importedAt;
+  final int workouts;
+  final DateTime? uploadedAt;
+  const LegacyImportRow({required this.idUser, required this.importedAt, required this.workouts, this.uploadedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['idUser'] = Variable<String>(idUser);
+    map['importedAt'] = Variable<DateTime>(importedAt);
+    map['workouts'] = Variable<int>(workouts);
+    if (!nullToAbsent || uploadedAt != null) {
+      map['uploadedAt'] = Variable<DateTime>(uploadedAt);
+    }
+    return map;
+  }
+
+  LegacyImportTableCompanion toCompanion(bool nullToAbsent) {
+    return LegacyImportTableCompanion(
+      idUser: Value(idUser),
+      importedAt: Value(importedAt),
+      workouts: Value(workouts),
+      uploadedAt: uploadedAt == null && nullToAbsent ? const Value.absent() : Value(uploadedAt),
+    );
+  }
+
+  factory LegacyImportRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LegacyImportRow(
+      idUser: serializer.fromJson<String>(json['idUser']),
+      importedAt: serializer.fromJson<DateTime>(json['importedAt']),
+      workouts: serializer.fromJson<int>(json['workouts']),
+      uploadedAt: serializer.fromJson<DateTime?>(json['uploadedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'idUser': serializer.toJson<String>(idUser),
+      'importedAt': serializer.toJson<DateTime>(importedAt),
+      'workouts': serializer.toJson<int>(workouts),
+      'uploadedAt': serializer.toJson<DateTime?>(uploadedAt),
+    };
+  }
+
+  LegacyImportRow copyWith({
+    String? idUser,
+    DateTime? importedAt,
+    int? workouts,
+    Value<DateTime?> uploadedAt = const Value.absent(),
+  }) => LegacyImportRow(
+    idUser: idUser ?? this.idUser,
+    importedAt: importedAt ?? this.importedAt,
+    workouts: workouts ?? this.workouts,
+    uploadedAt: uploadedAt.present ? uploadedAt.value : this.uploadedAt,
+  );
+  LegacyImportRow copyWithCompanion(LegacyImportTableCompanion data) {
+    return LegacyImportRow(
+      idUser: data.idUser.present ? data.idUser.value : this.idUser,
+      importedAt: data.importedAt.present ? data.importedAt.value : this.importedAt,
+      workouts: data.workouts.present ? data.workouts.value : this.workouts,
+      uploadedAt: data.uploadedAt.present ? data.uploadedAt.value : this.uploadedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LegacyImportRow(')
+          ..write('idUser: $idUser, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('workouts: $workouts, ')
+          ..write('uploadedAt: $uploadedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(idUser, importedAt, workouts, uploadedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LegacyImportRow &&
+          other.idUser == this.idUser &&
+          other.importedAt == this.importedAt &&
+          other.workouts == this.workouts &&
+          other.uploadedAt == this.uploadedAt);
+}
+
+class LegacyImportTableCompanion extends UpdateCompanion<LegacyImportRow> {
+  final Value<String> idUser;
+  final Value<DateTime> importedAt;
+  final Value<int> workouts;
+  final Value<DateTime?> uploadedAt;
+  final Value<int> rowid;
+  const LegacyImportTableCompanion({
+    this.idUser = const Value.absent(),
+    this.importedAt = const Value.absent(),
+    this.workouts = const Value.absent(),
+    this.uploadedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LegacyImportTableCompanion.insert({
+    required String idUser,
+    required DateTime importedAt,
+    this.workouts = const Value.absent(),
+    this.uploadedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : idUser = Value(idUser),
+       importedAt = Value(importedAt);
+  static Insertable<LegacyImportRow> custom({
+    Expression<String>? idUser,
+    Expression<DateTime>? importedAt,
+    Expression<int>? workouts,
+    Expression<DateTime>? uploadedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (idUser != null) 'idUser': idUser,
+      if (importedAt != null) 'importedAt': importedAt,
+      if (workouts != null) 'workouts': workouts,
+      if (uploadedAt != null) 'uploadedAt': uploadedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LegacyImportTableCompanion copyWith({
+    Value<String>? idUser,
+    Value<DateTime>? importedAt,
+    Value<int>? workouts,
+    Value<DateTime?>? uploadedAt,
+    Value<int>? rowid,
+  }) {
+    return LegacyImportTableCompanion(
+      idUser: idUser ?? this.idUser,
+      importedAt: importedAt ?? this.importedAt,
+      workouts: workouts ?? this.workouts,
+      uploadedAt: uploadedAt ?? this.uploadedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (idUser.present) {
+      map['idUser'] = Variable<String>(idUser.value);
+    }
+    if (importedAt.present) {
+      map['importedAt'] = Variable<DateTime>(importedAt.value);
+    }
+    if (workouts.present) {
+      map['workouts'] = Variable<int>(workouts.value);
+    }
+    if (uploadedAt.present) {
+      map['uploadedAt'] = Variable<DateTime>(uploadedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LegacyImportTableCompanion(')
+          ..write('idUser: $idUser, ')
+          ..write('importedAt: $importedAt, ')
+          ..write('workouts: $workouts, ')
+          ..write('uploadedAt: $uploadedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5697,6 +5965,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $WorkoutMarkTableTable workoutMarkTable = $WorkoutMarkTableTable(this);
   late final $WorkoutCommentTableTable workoutCommentTable = $WorkoutCommentTableTable(this);
   late final $FileUploadTableTable fileUploadTable = $FileUploadTableTable(this);
+  late final $LegacyImportTableTable legacyImportTable = $LegacyImportTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables => allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
@@ -5709,6 +5978,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     workoutMarkTable,
     workoutCommentTable,
     fileUploadTable,
+    legacyImportTable,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -8487,6 +8757,160 @@ typedef $$FileUploadTableTableProcessedTableManager =
       FileUploadRow,
       PrefetchHooks Function()
     >;
+typedef $$LegacyImportTableTableCreateCompanionBuilder = LegacyImportTableCompanion Function({
+  required String idUser,
+  required DateTime importedAt,
+  Value<int> workouts,
+  Value<DateTime?> uploadedAt,
+  Value<int> rowid,
+});
+typedef $$LegacyImportTableTableUpdateCompanionBuilder = LegacyImportTableCompanion Function({
+  Value<String> idUser,
+  Value<DateTime> importedAt,
+  Value<int> workouts,
+  Value<DateTime?> uploadedAt,
+  Value<int> rowid,
+});
+
+class $$LegacyImportTableTableFilterComposer extends Composer<_$AppDatabase, $LegacyImportTableTable> {
+  $$LegacyImportTableTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get importedAt =>
+      $composableBuilder(column: $table.importedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get workouts =>
+      $composableBuilder(column: $table.workouts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get uploadedAt =>
+      $composableBuilder(column: $table.uploadedAt, builder: (column) => ColumnFilters(column));
+}
+
+class $$LegacyImportTableTableOrderingComposer extends Composer<_$AppDatabase, $LegacyImportTableTable> {
+  $$LegacyImportTableTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get idUser =>
+      $composableBuilder(column: $table.idUser, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get importedAt =>
+      $composableBuilder(column: $table.importedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get workouts =>
+      $composableBuilder(column: $table.workouts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get uploadedAt =>
+      $composableBuilder(column: $table.uploadedAt, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LegacyImportTableTableAnnotationComposer extends Composer<_$AppDatabase, $LegacyImportTableTable> {
+  $$LegacyImportTableTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get idUser => $composableBuilder(column: $table.idUser, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get importedAt =>
+      $composableBuilder(column: $table.importedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get workouts => $composableBuilder(column: $table.workouts, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get uploadedAt =>
+      $composableBuilder(column: $table.uploadedAt, builder: (column) => column);
+}
+
+class $$LegacyImportTableTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LegacyImportTableTable,
+          LegacyImportRow,
+          $$LegacyImportTableTableFilterComposer,
+          $$LegacyImportTableTableOrderingComposer,
+          $$LegacyImportTableTableAnnotationComposer,
+          $$LegacyImportTableTableCreateCompanionBuilder,
+          $$LegacyImportTableTableUpdateCompanionBuilder,
+          (LegacyImportRow, BaseReferences<_$AppDatabase, $LegacyImportTableTable, LegacyImportRow>),
+          LegacyImportRow,
+          PrefetchHooks Function()
+        > {
+  $$LegacyImportTableTableTableManager(_$AppDatabase db, $LegacyImportTableTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LegacyImportTableTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LegacyImportTableTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () => $$LegacyImportTableTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> idUser = const Value.absent(),
+                Value<DateTime> importedAt = const Value.absent(),
+                Value<int> workouts = const Value.absent(),
+                Value<DateTime?> uploadedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LegacyImportTableCompanion(
+                idUser: idUser,
+                importedAt: importedAt,
+                workouts: workouts,
+                uploadedAt: uploadedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String idUser,
+                required DateTime importedAt,
+                Value<int> workouts = const Value.absent(),
+                Value<DateTime?> uploadedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LegacyImportTableCompanion.insert(
+                idUser: idUser,
+                importedAt: importedAt,
+                workouts: workouts,
+                uploadedAt: uploadedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LegacyImportTableTable, LegacyImportRow>(table),
+                  BaseReferences<_$AppDatabase, $LegacyImportTableTable, LegacyImportRow>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LegacyImportTableTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LegacyImportTableTable,
+      LegacyImportRow,
+      $$LegacyImportTableTableFilterComposer,
+      $$LegacyImportTableTableOrderingComposer,
+      $$LegacyImportTableTableAnnotationComposer,
+      $$LegacyImportTableTableCreateCompanionBuilder,
+      $$LegacyImportTableTableUpdateCompanionBuilder,
+      (LegacyImportRow, BaseReferences<_$AppDatabase, $LegacyImportTableTable, LegacyImportRow>),
+      LegacyImportRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -8502,4 +8926,6 @@ class $AppDatabaseManager {
       $$WorkoutCommentTableTableTableManager(_db, _db.workoutCommentTable);
   $$FileUploadTableTableTableManager get fileUploadTable =>
       $$FileUploadTableTableTableManager(_db, _db.fileUploadTable);
+  $$LegacyImportTableTableTableManager get legacyImportTable =>
+      $$LegacyImportTableTableTableManager(_db, _db.legacyImportTable);
 }

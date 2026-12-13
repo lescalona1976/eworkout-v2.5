@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
+import 'package:eworkout/features/legacy/legacy_database.dart';
 import 'package:eworkout/features/calendar/reminders/reminder_plan.dart';
 import 'package:eworkout/features/calendar/reminders/reminder_scheduler.dart';
 import 'package:eworkout/core/network/connectivity_controller.dart';
@@ -199,12 +200,32 @@ Map<String, Object> authResultJson({String firstName = 'Luis', String refreshTok
 
 // Lo que dejó la 2.3.1 en el teléfono.
 class FakeLegacyReader implements LegacyReader {
-  FakeLegacyReader([this.values = const {}]);
+  FakeLegacyReader([this.values = const {}, this.locked = false]);
 
   final Map<String, String> values;
+  // El llavero no deja borrar.
+  final bool locked;
+  final List<String> deleted = [];
 
   @override
   Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<bool> delete(String key) async {
+    if (!locked) deleted.add(key);
+    return !locked;
+  }
+}
+
+// Un teléfono donde nunca estuvo la 2.3.1.
+class NoLegacySource implements LegacySource {
+  const NoLegacySource();
+
+  @override
+  Future<bool> exists() async => false;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 // El micrófono de las pruebas: «graba» unos bytes en la ruta pedida y avisa lo que le hicieron.

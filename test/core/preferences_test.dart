@@ -38,6 +38,20 @@ void main() {
       expect(preferences.onboardingEnabled, isTrue);
     });
 
+    test(
+      'borra su contraseña guardada, una sola vez; si el teléfono no deja, se intenta en el próximo arranque',
+      () async {
+        final preferences = await prefs();
+        await LegacyV231.forgetPassword(preferences, FakeLegacyReader(const {}, true));
+        expect(preferences.legacyPasswordForgotten, isFalse);
+        final reader = FakeLegacyReader();
+        await LegacyV231.forgetPassword(preferences, reader);
+        await LegacyV231.forgetPassword(preferences, reader);
+        expect(reader.deleted, ['wa_biometric_password']);
+        expect(preferences.legacyPasswordForgotten, isTrue);
+      },
+    );
+
     test('no pisa lo que ya se eligió en la 2.5', () async {
       final preferences = await prefs({'ew2_language': 'en', 'ew2_onboarding': true});
       await LegacyV231.importOnce(preferences, FakeLegacyReader({'wa_language': 'es', 'wa_isonboarding': 'false'}));

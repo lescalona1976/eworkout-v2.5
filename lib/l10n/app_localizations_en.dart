@@ -1605,6 +1605,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chronoView => 'View';
 
   @override
+  String legacyRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'We recovered $count workouts from this phone',
+      one: 'We recovered 1 workout from this phone',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chronoExitTitle => 'Save the workout?';
 
   @override

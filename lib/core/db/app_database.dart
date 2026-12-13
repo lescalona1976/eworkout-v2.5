@@ -13,6 +13,7 @@ part 'app_database.g.dart';
 // Esquema 3 (tramo 4, Trabajos; 04-TRABAJOS § 4.1): `workout`, `userhorseworkout` y `workoutcomment`.
 // Esquema 5 (tramo de archivos, 9-Dic): `file_upload`, la cola de las fotos y los archivos.
 // Esquema 6 (la galería del trabajo, 9-Dic): `file_upload.ref`, qué archivo quitar.
+// Esquema 7 (lo que dejó la 2.3.1, 13-Dic): `legacy_import`.
 @DriftDatabase(
   tables: [
     HorseTable,
@@ -23,6 +24,7 @@ part 'app_database.g.dart';
     WorkoutMarkTable,
     WorkoutCommentTable,
     FileUploadTable,
+    LegacyImportTable,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -38,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   static QueryExecutor _openDefault() => driftDatabase(name: fileName);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -68,6 +70,8 @@ class AppDatabase extends _$AppDatabase {
       if (from < 5) await m.createTable(fileUploadTable);
       // De la 5 a la 6 (9-Dic): la columna `ref`. Desde antes de la 5, la tabla ya nace con ella.
       if (from == 5) await m.addColumn(fileUploadTable, fileUploadTable.ref);
+      // De la 6 a la 7 (13-Dic): qué cuentas ya recuperaron lo de la 2.3.1. Solo se agrega una tabla.
+      if (from < 7) await m.createTable(legacyImportTable);
     },
     // Las llaves foráneas activas (§ 5.1): borrar un caballo borra sus accesos.
     beforeOpen: (details) async => customStatement('PRAGMA foreign_keys = ON'),

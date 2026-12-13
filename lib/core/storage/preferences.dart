@@ -16,6 +16,8 @@ class AppPreferences {
   static const _biometricKey = 'ew2_biometric';
   // Si ya se leyó lo que dejó la 2.3.1 en este teléfono: se hace una sola vez.
   static const _legacyImportedKey = 'ew2_legacyImported';
+  // Si ya se borró la contraseña que guardaba la 2.3.1.
+  static const _legacyPasswordForgottenKey = 'ew2_legacyPasswordForgotten';
   // Sistema, claro u oscuro (Más, como eAuction `ea2_themeMode`).
   static const _themeModeKey = 'ew2_themeMode';
   // El orden de la lista de Caballos (Luis, 8-Dic), como eAuction guarda el suyo (`ea2_hipSort`).
@@ -73,6 +75,9 @@ class AppPreferences {
 
   bool get legacyImported => _prefs.getBool(_legacyImportedKey) ?? false;
   Future<void> setLegacyImported() => _prefs.setBool(_legacyImportedKey, true);
+
+  bool get legacyPasswordForgotten => _prefs.getBool(_legacyPasswordForgottenKey) ?? false;
+  Future<void> setLegacyPasswordForgotten() => _prefs.setBool(_legacyPasswordForgottenKey, true);
 
   String? get themeMode => _prefs.getString(_themeModeKey);
   Future<void> setThemeMode(String value) => _prefs.setString(_themeModeKey, value);

@@ -877,6 +877,8 @@
   "chronoWorkoutSaved": "{count, plural, =1{Trabajo guardado} other{{count} trabajos guardados}}",
   "@chronoWorkoutSaved": {"placeholders": {"count": {"type": "int"}}},
   "chronoView": "Ver",
+  "legacyRecovered": "{count, plural, =1{Recuperamos 1 trabajo de este teléfono} other{Recuperamos {count} trabajos de este teléfono}}",
+  "@legacyRecovered": {"placeholders": {"count": {"type": "int"}}},
   "chronoExitTitle": "¿Guardar el trabajo?",
   "chronoExitBody": "Si sales sin guardar, estos tiempos se pierden.",
   "chronoExitSave": "Guardar y salir",

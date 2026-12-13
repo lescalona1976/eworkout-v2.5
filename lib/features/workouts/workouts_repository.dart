@@ -262,15 +262,17 @@ class WorkoutsRepository {
   String _iso(DateTime at) => at.toUtc().toIso8601String();
 
   // Un trabajo nuevo (lo crea el cronómetro): el id nace aquí, con sus lapsos (los acumulados, en milisegundos).
+  // Con [id], uno que la 2.3.1 guardó en este teléfono y nunca subió: conserva el suyo.
   Future<String> create(
     String idUser, {
+    String? id,
     required String date,
     required List<int> lapTotalsMs,
     String? idHorse,
     String createdByName = '',
     Map<String, Object?> fields = const {},
   }) async {
-    final id = _newId();
+    final idWorkout = id ?? _newId();
     final now = _now;
     // El desfase de este teléfono al cronometrar, salvo que venga en los campos.
     fields = {'utcOffset': _utcOffset(), ...fields};
@@ -280,7 +282,7 @@ class WorkoutsRepository {
           .insert(
             _apply(
               WorkoutTableCompanion.insert(
-                id: id,
+                id: idWorkout,
                 idHorse: Value(idHorse),
                 date: date,
                 laps: Value(jsonEncode([for (final lap in lapsFromTotals(lapTotalsMs)) lap.toJson()])),
@@ -295,9 +297,9 @@ class WorkoutsRepository {
               fields,
             ),
           );
-      await db.enqueue(entity: WorkoutEntity.workout, entityId: id, op: OutboxOp.upsert, idUser: idUser, now: now);
+      await db.enqueue(entity: WorkoutEntity.workout, entityId: idWorkout, op: OutboxOp.upsert, idUser: idUser, now: now);
     });
-    return id;
+    return idWorkout;
   }
 
   // Los lapsos desde los acumulados, con la velocidad de la 2.3.1 y del API (200 m por lapso; null bajo 5 s, que se muestra «—»).

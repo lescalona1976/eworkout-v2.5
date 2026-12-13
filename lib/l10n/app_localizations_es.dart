@@ -1599,6 +1599,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get chronoView => 'Ver';
 
   @override
+  String legacyRecovered(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Recuperamos $count trabajos de este teléfono',
+      one: 'Recuperamos 1 trabajo de este teléfono',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get chronoExitTitle => '¿Guardar el trabajo?';
 
   @override
