@@ -195,6 +195,9 @@
   "updateAction": "Actualizar",
   "kickedTitle": "Sesión cerrada desde otro teléfono",
   "kickedBody": "Tu cuenta entró en otro teléfono y esta sesión se cerró. Lo guardado aquí no se pierde. Inicia sesión de nuevo para seguir.",
+  "accountDeletedTitle": "Tu cuenta se borró",
+  "accountDeletedBody": "Esta cuenta ya no existe. Sus datos también se quitaron de este teléfono.",
+  "accountDeletedAction": "Entendido",
   "notNow": "Ahora no",
   "devCodeHint": "Código de prueba (solo en desarrollo): {code}",
   "@devCodeHint": {
@@ -333,7 +336,7 @@
   "moreChronometerHint": "Superficie, colores, sonidos y botones",
   "moreSupport": "Soporte y sugerencias",
   "profileEmailReadOnly": "El correo es con lo que entras y no se cambia aquí. Si lo necesitas, escríbenos desde «Soporte y sugerencias».",
-  "deleteAccountHint": "Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. No se puede deshacer.",
+  "deleteAccountHint": "Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. También se borra la copia de este teléfono, con lo que falte por subir. No se puede deshacer.",
   "signOutPendingTitle": "Hay cambios sin subir",
   "signOutPendingBody": "Tienes cambios que aún no llegan a tu cuenta porque no hay conexión: preferencias del cronómetro o caballos. Se quedan en este teléfono y suben cuando vuelvas a entrar con esta cuenta. Si entra otra cuenta, las preferencias serán las de esa cuenta, y tus caballos sin subir se guardan aparte, sin mezclarse.",
   "errorStorageUnavailable": "Todavía no se pueden subir fotos. Prueba más adelante.",

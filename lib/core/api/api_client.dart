@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -15,6 +17,7 @@ abstract interface class ApiSessionHooks {
   // Renueva el token de acceso. Devuelve false si no hubo forma.
   Future<bool> refreshAccess();
   void onSessionKicked();
+  void onAccountDeleted();
   void onUpdateRequired();
   Future<String> userAgent();
 }
@@ -101,6 +104,7 @@ class ApiClient {
           if (await _hooks.refreshAccess()) continue;
         }
         if (authenticated && failure.hasCode(ApiFailure.sessionKicked)) _hooks.onSessionKicked();
+        if (authenticated && failure.hasCode(ApiFailure.accountDeleted)) _hooks.onAccountDeleted();
         throw failure;
       }
     }
@@ -139,6 +143,9 @@ class _RiverpodHooks implements ApiSessionHooks {
 
   @override
   void onSessionKicked() => _ref.read(sessionProvider.notifier).onKicked();
+
+  @override
+  void onAccountDeleted() => unawaited(_ref.read(sessionProvider.notifier).accountDeleted());
 
   @override
   void onUpdateRequired() => _ref.read(appNoticeProvider.notifier).show(AppNotice.updateRequired);

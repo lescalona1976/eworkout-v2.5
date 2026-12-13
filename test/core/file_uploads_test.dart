@@ -31,6 +31,9 @@ class _Hooks implements ApiSessionHooks {
   void onSessionKicked() {}
 
   @override
+  void onAccountDeleted() {}
+
+  @override
   void onUpdateRequired() {}
 
   @override
@@ -396,7 +399,15 @@ void main() {
       expect(api.requests, isEmpty);
       expect(await rows(), hasLength(1));
 
+      // Entró otra cuenta y esta volvió: hasta bajar lo suyo no se sabe si el trabajo existe, y su archivo espera (13-Dic).
       await workouts.forget('w1');
+      await engine.flush('u1');
+      expect(await rows(), hasLength(1));
+      expect(await queue.fileOf((await rows()).single), isNotNull);
+
+      await db
+          .into(db.syncStateTable)
+          .insert(SyncStateTableCompanion.insert(idUser: 'u1', initialSyncCompleted: const Value(true)));
       await engine.flush('u1');
       expect(await rows(), isEmpty);
     },

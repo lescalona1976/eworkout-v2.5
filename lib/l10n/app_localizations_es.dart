@@ -405,6 +405,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Tu cuenta entró en otro teléfono y esta sesión se cerró. Lo guardado aquí no se pierde. Inicia sesión de nuevo para seguir.';
 
   @override
+  String get accountDeletedTitle => 'Tu cuenta se borró';
+
+  @override
+  String get accountDeletedBody => 'Esta cuenta ya no existe. Sus datos también se quitaron de este teléfono.';
+
+  @override
+  String get accountDeletedAction => 'Entendido';
+
+  @override
   String get notNow => 'Ahora no';
 
   @override
@@ -693,7 +702,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get deleteAccountHint =>
-      'Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. No se puede deshacer.';
+      'Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. También se borra la copia de este teléfono, con lo que falte por subir. No se puede deshacer.';
 
   @override
   String get signOutPendingTitle => 'Hay cambios sin subir';

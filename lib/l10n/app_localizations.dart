@@ -818,6 +818,24 @@ abstract class AppLocalizations {
   /// **'Tu cuenta entró en otro teléfono y esta sesión se cerró. Lo guardado aquí no se pierde. Inicia sesión de nuevo para seguir.'**
   String get kickedBody;
 
+  /// No description provided for @accountDeletedTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta se borró'**
+  String get accountDeletedTitle;
+
+  /// No description provided for @accountDeletedBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta cuenta ya no existe. Sus datos también se quitaron de este teléfono.'**
+  String get accountDeletedBody;
+
+  /// No description provided for @accountDeletedAction.
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get accountDeletedAction;
+
   /// No description provided for @notNow.
   ///
   /// In es, this message translates to:
@@ -1349,7 +1367,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteAccountHint.
   ///
   /// In es, this message translates to:
-  /// **'Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. No se puede deshacer.'**
+  /// **'Se borran tu perfil, tus caballos que nadie más usa, tus trabajos y tus aparatos. Lo que compartiste con otros se queda para ellos. También se borra la copia de este teléfono, con lo que falte por subir. No se puede deshacer.'**
   String get deleteAccountHint;
 
   /// No description provided for @signOutPendingTitle.

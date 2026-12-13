@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../core/files/file_uploads.dart';
 import '../core/session/app_notices.dart';
+import '../core/session/session_controller.dart';
 import '../core/storage/preferences.dart';
 import '../design/theme.dart';
 import '../design/widgets/app_dialog.dart';
@@ -78,22 +79,35 @@ class AppNoticeHost extends ConsumerWidget {
 
   Future<void> _show(WidgetRef ref, AppNotice notice) async {
     await _pastSplash(ref.read(routerProvider));
+    if (notice != AppNotice.updateRequired) await _pastGuard(ref.read(routerProvider));
     switch (notice) {
       case AppNotice.updateRequired:
         await _showUpdate();
       case AppNotice.sessionKicked:
         await _showKicked(ref);
+      case AppNotice.accountDeleted:
+        await _showAccountDeleted(ref);
     }
   }
 
   // Un aviso que llega durante el arranque espera a que termine: la navegación del arranque reemplaza la pantalla y se llevaría
   // el diálogo con ella.
-  static Future<void> _pastSplash(GoRouter router) async {
-    bool onSplash() => router.routerDelegate.currentConfiguration.uri.path == AppRoutes.splash;
-    if (!onSplash()) return;
+  static Future<void> _pastSplash(GoRouter router) => _waitForPath(router, (path) => path != AppRoutes.splash);
+
+  // Igual al quedar sin sesión: la guardia cambia la pantalla un instante después, y el aviso que saliera antes se iría con ella
+  // (13-Dic: el de «Sesión cerrada desde otro teléfono» no se veía estando dentro de la app).
+  static Future<void> _pastGuard(GoRouter router) async {
+    await _waitForPath(router, (path) => AppRoutes.guard(SessionStatus.signedOut, path) == null);
+    // La ruta cambia antes que la pantalla: un cuadro más, aunque ya hubiera llegado.
+    await WidgetsBinding.instance.endOfFrame;
+  }
+
+  static Future<void> _waitForPath(GoRouter router, bool Function(String path) ready) async {
+    bool arrived() => ready(router.routerDelegate.currentConfiguration.uri.path);
+    if (arrived()) return;
     final done = Completer<void>();
     void check() {
-      if (!onSplash() && !done.isCompleted) done.complete();
+      if (arrived() && !done.isCompleted) done.complete();
     }
 
     router.routerDelegate.addListener(check);
@@ -120,6 +134,21 @@ class AppNoticeHost extends ConsumerWidget {
       final store = Uri.parse(Platform.isIOS ? AppConfig.appStoreUrl : AppConfig.playStoreUrl);
       await launchUrl(store, mode: LaunchMode.externalApplication);
     }
+  }
+
+  static Future<void> _showAccountDeleted(WidgetRef ref) async {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null || !context.mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await showAppDialog(
+      context: context,
+      title: l10n.accountDeletedTitle,
+      message: l10n.accountDeletedBody,
+      primaryLabel: l10n.accountDeletedAction,
+      primaryIcon: Icons.check_rounded,
+    );
+    ref.read(appNoticeProvider.notifier).dismiss();
+    ref.read(routerProvider).go(AppRoutes.welcome);
   }
 
   // Sin invitado, la guardia del router ya llevó al login: el aviso solo explica por qué.

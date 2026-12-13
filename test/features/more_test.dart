@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:eworkout/app/router.dart';
+import 'package:eworkout/core/api/api_client.dart';
 import 'package:eworkout/core/session/session_controller.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/design/widgets/app_menu_button.dart';
@@ -185,6 +186,33 @@ void main() {
     expect(phone.api.calls('POST /auth/logout'), isEmpty);
     expect(phone.preferences.onboardingEnabled, isTrue);
     expect(location(tester), AppRoutes.welcome);
+  });
+
+  testWidgets('la cuenta se borró desde otro teléfono: lo dice y lleva a la bienvenida', (tester) async {
+    final (phone, container) = await openMore(tester);
+    phone.api.on('GET /me/devices', [FakeReply.error(401, 'ACCOUNT_DELETED')]);
+    final call = expectLater(container.read(apiClientProvider).get('/me/devices'), throwsA(anything));
+    await tester.pumpAndSettle();
+    await call;
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.accountDeletedTitle), findsOneWidget);
+    expect(find.text(l10n.accountDeletedBody), findsOneWidget);
+    expect(container.read(sessionProvider).isSignedIn, isFalse);
+    await tester.tap(find.text(l10n.accountDeletedAction));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.accountDeletedTitle), findsNothing);
+    expect(location(tester), AppRoutes.welcome);
+  });
+
+  testWidgets('la ranura se liberó desde otro teléfono estando dentro: el aviso se ve sobre el login', (tester) async {
+    final (phone, container) = await openMore(tester);
+    phone.api.on('GET /me/devices', [FakeReply.error(401, 'SESSION_KICKED')]);
+    final call = expectLater(container.read(apiClientProvider).get('/me/devices'), throwsA(anything));
+    await tester.pumpAndSettle();
+    await call;
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.kickedTitle), findsOneWidget);
+    expect(location(tester), AppRoutes.login);
   });
 
   testWidgets('borrar la cuenta sin red: no se borra nada en el teléfono y lo dice', (tester) async {

@@ -37,6 +37,9 @@ class _Hooks implements ApiSessionHooks {
   void onSessionKicked() {}
 
   @override
+  void onAccountDeleted() {}
+
+  @override
   void onUpdateRequired() {}
 
   @override

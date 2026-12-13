@@ -122,6 +122,9 @@
   "updateAction": "Update",
   "kickedTitle": "Signed out from another phone",
   "kickedBody": "Your account signed in on another phone and this session was closed. What is saved here is not lost. Sign in again to continue.",
+  "accountDeletedTitle": "Your account was deleted",
+  "accountDeletedBody": "This account no longer exists. Its data was also removed from this phone.",
+  "accountDeletedAction": "Got it",
   "notNow": "Not now",
   "devCodeHint": "Test code (development only): {code}",
   "@devCodeHint": {
@@ -218,7 +221,7 @@
   "moreChronometerHint": "Surface, colors, sounds and buttons",
   "moreSupport": "Support and suggestions",
   "profileEmailReadOnly": "Your email is how you sign in and is not changed here. If you need to, write to us from \"Support and suggestions\".",
-  "deleteAccountHint": "Your profile, the horses nobody else uses, your workouts and your devices will be deleted. What you shared with others stays for them. This cannot be undone.",
+  "deleteAccountHint": "Your profile, the horses nobody else uses, your workouts and your devices will be deleted. What you shared with others stays for them. The copy on this phone is deleted too, with anything not uploaded yet. This cannot be undone.",
   "signOutPendingTitle": "Some changes are not uploaded",
   "signOutPendingBody": "You have changes that haven't reached your account because there's no connection: chronometer preferences or horses. They stay on this phone and upload when you sign in again with this account. If another account signs in, the preferences will be that account's, and your unsent horses are kept apart, without mixing.",
   "errorStorageUnavailable": "Photos cannot be uploaded yet. Try again later.",

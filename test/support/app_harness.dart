@@ -80,6 +80,7 @@ class TestPhone {
   // Los botones de volumen (fase 3): la prueba pulsa con `volume.add`; `volume.hasListener` dice si el cronómetro escucha.
   final StreamController<VolumeKey> volume = StreamController<VolumeKey>.broadcast();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
+  LegacySource legacy = const NoLegacySource();
   late AppPreferences preferences;
 
   Future<List<Override>> overrides({
@@ -112,7 +113,7 @@ class TestPhone {
       // La cola de archivos guarda en una carpeta temporal, nunca en la del teléfono.
       documentsDirectoryProvider.overrideWithValue(() async => documents),
       // Un teléfono donde nunca estuvo la 2.3.1, salvo en las pruebas que la ponen.
-      legacySourceProvider.overrideWithValue(const NoLegacySource()),
+      legacySourceProvider.overrideWithValue(legacy),
       routerProvider.overrideWith((ref) {
         final router = buildRouter(initialLocation: initialLocation, ref: ref);
         ref.onDispose(router.dispose);

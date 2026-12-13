@@ -8,7 +8,7 @@
 
 **Punto exacto (12:40): el API 2.0 corre en el droplet contra la base de producción `echronometer`.** Migraciones aplicadas, 8 usuarios de la v1 copiados, ranuras puestas, correo y push encendidos, permisos del API 1 cerrados. nginx aplicado por Luis y comprobado desde fuera: `https://api.echronometer.gelfensteinfarm.com/v2/` responde. **Sigue la prueba de Luis con la 2.5 reinstalada,** sin `API_BASE_URL`. Detalle: `sesiones/360_DESPLIEGUE_API2_20261213.md`, § 11. Código nuevo del API: `scripts/deploy/v2-update.sh`.
 
-**Páginas públicas, vigentes desde el 13-Dic** (portada, privacidad, términos y borrar cuenta; sin la marca de borrador). **Los textos prometen tres cosas que faltan:** borrar los archivos al borrar la cuenta, borrar la copia del teléfono al borrar la cuenta y la página `/w/:código`. Van antes de las tiendas.
+**Páginas públicas, vigentes desde el 13-Dic** (portada, privacidad, términos y borrar cuenta; sin la marca de borrador). **Los textos prometen tres cosas que faltan:** borrar los archivos al borrar la cuenta, borrar la copia del teléfono al borrar la cuenta y la página `/w/:código`. Van antes de las tiendas. 360 escrito: `sesiones/360_PROMESAS_LEGALES_20261213.md`; las tres recomendaciones, aprobadas. **La limpieza del teléfono, hecha** (13:16; § 9); el API, certificado y en producción; falta probarla en los teléfonos con una cuenta nueva. Sigue la página `/w/` y los archivos en la nube.
 
 **Antes de apuntar un teléfono a producción:** borrar la 2.5 e instalarla de nuevo; guarda datos de `echronometer_test`.
 

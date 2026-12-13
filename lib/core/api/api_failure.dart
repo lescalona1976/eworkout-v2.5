@@ -29,6 +29,8 @@ class ApiFailure implements Exception {
   static const unauthorized = 'UNAUTHORIZED';
   static const tokenExpired = 'TOKEN_EXPIRED';
   static const accountDisabled = 'ACCOUNT_DISABLED';
+  // La cuenta se borró: solo lo dice a quien tenía una sesión abierta en ella. Este teléfono quita su copia.
+  static const accountDeleted = 'ACCOUNT_DELETED';
   static const deviceLimit = 'DEVICE_LIMIT';
   static const updateRequired = 'UPDATE_REQUIRED';
   // El acceso del API 2.0 (01-ACCESO.md, messages.ts).

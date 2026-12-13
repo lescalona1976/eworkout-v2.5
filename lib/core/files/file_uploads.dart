@@ -426,6 +426,14 @@ class FileUploads {
     );
   }
 
+  // ¿La cuenta ya bajó todo lo suyo? Si en medio entró otra, sus trabajos salieron del teléfono y vuelven con la próxima bajada: que
+  // ahora no estén no quiere decir que los borraran. Lo que espera por ellos, espera (13-Dic: la foto se perdía).
+  Future<bool> downloaded(String idUser) async =>
+      (await (db.select(
+        db.syncStateTable,
+      )..where((row) => row.idUser.equals(idUser))).getSingleOrNull())?.initialSyncCompleted ??
+      false;
+
   // Lo que puede salir ya, primero lo más viejo.
   Future<List<FileUploadRow>> ready(String idUser) {
     final now = _clock();
@@ -481,6 +489,23 @@ class FileUploads {
   Future<void> finish(FileUploadRow row) async {
     await (db.delete(db.fileUploadTable)..where((r) => r.id.equals(row.id))).go();
     await _deleteFile(row);
+  }
+
+  // La cuenta se borró: todo lo que esperaba, con sus archivos. Aquí un archivo que no se deja borrar sí es un fallo: su fila se
+  // queda, para intentarlo en el próximo arranque.
+  Future<void> forgetAccount(String idUser) async {
+    final rows = await (db.select(db.fileUploadTable)..where((row) => row.idUser.equals(idUser))).get();
+    for (final row in rows) {
+      final file = await fileOf(row);
+      if (file != null) await file.delete();
+      await (db.delete(db.fileUploadTable)..where((r) => r.id.equals(row.id))).go();
+    }
+  }
+
+  // Lo que quedó de una grabación a medias.
+  Future<void> forgetRecording() async {
+    final dir = Directory(await _absolute(recordingFolder));
+    if (await dir.exists()) await dir.delete(recursive: true);
   }
 
   Future<void> _deleteFile(FileUploadRow row) async {
@@ -540,6 +565,7 @@ class FileUploadEngine {
         final workout = await workouts.workoutRow(row.target);
         // El trabajo ya no está en el teléfono (lo borraron, o ya no lo ves): no tiene a dónde ir.
         if (workout == null) {
+          if (!await queue.downloaded(idUser)) continue;
           await queue.finish(row);
           continue;
         }
@@ -552,6 +578,7 @@ class FileUploadEngine {
         final horse = await horses.horseRow(row.target);
         // El caballo ya no está en el teléfono (te lo quitaron o lo borraron): no tiene a dónde ir.
         if (horse == null) {
+          if (!await queue.downloaded(idUser)) continue;
           await queue.finish(row);
           continue;
         }
@@ -627,7 +654,12 @@ class FileUploadEngine {
     if (ref == null || ref.isEmpty) return false;
     try {
       final live = jsonDecode(ref) as Map<String, dynamic>;
-      final body = {'idLive': '${live['idLive']}', 'key': '${live['key']}', 'audience': ?row.audience, 'moment': ?row.moment};
+      final body = {
+        'idLive': '${live['idLive']}',
+        'key': '${live['key']}',
+        'audience': ?row.audience,
+        'moment': ?row.moment,
+      };
       await workouts.applyMedia(idUser, await api.attachFromLive(row.target, body));
       return true;
     } on ApiFailure catch (failure) {

@@ -206,6 +206,8 @@ Responde 200 `{ "deleted": true }`.
 - **Las copias `user_backup_*`**, que son respaldos de migraciones de Luis (abierto 4).
 - **Sus archivos en Spaces** (foto y medios de trabajos y caballos): no se borra nada del bucket sin el sí de Luis (abierto 1).
 
+**Los teléfonos de la cuenta (13-Dic):** queda una fila `account` en `sync_tombstone` por sesión abierta. Quien la presenta recibe 401 `ACCOUNT_DELETED` y quita su copia (`sesiones/360_PROMESAS_LEGALES_20261213.md`, § 9).
+
 ## 4. Equivalencia con el API 1: qué borra cada uno
 
 | Tabla | API 1 (`DELETE /api/user/me`) | API 2.0 (`DELETE /v2/me`) |

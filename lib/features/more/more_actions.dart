@@ -15,7 +15,6 @@ import '../../design/widgets/app_text_field.dart';
 import '../../design/widgets/app_toast.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/auth_rules.dart';
-import 'chronometer_preferences.dart';
 import 'me_api.dart';
 
 // Las acciones de Más, las de eAuction 2.0 (`more_actions.dart`): cambiar la clave, borrar la cuenta, la foto del perfil y
@@ -136,7 +135,7 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
 }
 
 // Borrar la cuenta (`DELETE /me`): el API comprueba la clave y borra todo lo suyo (02-MAS, 3.8); aquí queda olvidar la sesión y
-// devolver las preferencias del cronómetro a las de fábrica. Devuelve true si se borró. Pide red.
+// quitar su copia del teléfono (`AccountWiper`). Devuelve true si se borró. Pide red.
 Future<bool> showDeleteAccountSheet(BuildContext context) async =>
     await showAppSheet<bool>(context: context, builder: (_) => const _DeleteAccountSheet()) ?? false;
 
@@ -167,9 +166,9 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
       _error = null;
     });
     try {
-      await ref.read(meApiProvider).deleteAccount(_password.text);
-      await ref.read(chronometerPreferencesProvider.notifier).reset();
-      await ref.read(sessionProvider.notifier).accountDeleted();
+      await ref
+          .read(sessionProvider.notifier)
+          .deleteAccount(() => ref.read(meApiProvider).deleteAccount(_password.text));
       if (mounted) Navigator.of(context).pop(true);
     } on ApiFailure catch (failure) {
       if (mounted) {

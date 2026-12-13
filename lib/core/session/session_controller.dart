@@ -9,6 +9,7 @@ import '../api/api_client.dart';
 import '../api/api_failure.dart';
 import '../storage/preferences.dart';
 import '../storage/secure_store.dart';
+import 'account_wiper.dart';
 import 'app_notices.dart';
 import 'biometrics.dart';
 import 'device_identity.dart';
@@ -41,6 +42,11 @@ class SessionController extends Notifier<SessionState> {
   String? _accessToken;
   DateTime? _accessExpiresAt;
   Future<bool>? _refreshing;
+  Future<void>? _removing;
+  // Se está borrando desde este teléfono: lo dice su pantalla, no el aviso.
+  bool _deleting = false;
+  // La última cuenta que el API confirmó borrada.
+  String? _deletedUser;
 
   // Margen para no usar un token a segundos de vencer.
   static const _expiryMargin = Duration(seconds: 30);
@@ -67,6 +73,12 @@ class SessionController extends Notifier<SessionState> {
 
   // Al arrancar, solo con lo guardado en el teléfono: no espera a la red. Sin señal, con sesión guardada, la app abre directo.
   Future<void> restore() async {
+    await _restore();
+    // Una cuenta borrada cuya limpieza se cortó: sigue sola.
+    unawaited(ref.read(accountWiperProvider).run());
+  }
+
+  Future<void> _restore() async {
     final token = await _store.read(SecureStore.refreshTokenKey);
     if (token == null) {
       state = const SessionState(SessionStatus.signedOut);
@@ -127,6 +139,8 @@ class SessionController extends Notifier<SessionState> {
       if (!ref.mounted) return false;
       if (failure.hasCode(ApiFailure.sessionKicked)) {
         await onKicked();
+      } else if (failure.hasCode(ApiFailure.accountDeleted)) {
+        await accountDeleted();
       } else if (failure.hasCode(ApiFailure.invalidRefreshToken) ||
           failure.hasCode(ApiFailure.accountDisabled) ||
           failure.hasCode(ApiFailure.unauthorized)) {
@@ -176,13 +190,46 @@ class SessionController extends Notifier<SessionState> {
     state = SessionState(SessionStatus.signedIn, user);
   }
 
-  // La cuenta se borró (`DELETE /me`): el API ya cerró todo, así que no hay logout que llamar (eAuction `accountDeleted`). Queda
-  // como recién instalada: vuelve la bienvenida y se apaga la biometría.
-  Future<void> accountDeleted() async {
+  // Borrar la cuenta desde este teléfono ([request] es el `DELETE /me`). Si la respuesta se perdió, se pregunta si alcanzó a
+  // borrarse: sin una prueba del API, el fallo sale tal cual y no se toca nada.
+  Future<void> deleteAccount(Future<void> Function() request) async {
+    final idUser = state.user?.id;
+    _deleting = true;
+    try {
+      await request();
+    } on ApiFailure catch (failure) {
+      if (failure.kind == FailureKind.noConnection || failure.kind == FailureKind.timeout) await refreshAccess();
+      await _removing;
+      if (idUser == null || _deletedUser != idUser) rethrow;
+      return;
+    } finally {
+      _deleting = false;
+    }
+    await accountDeleted(notify: false);
+  }
+
+  // La cuenta ya no existe: la borraron aquí o desde otro teléfono (401 `ACCOUNT_DELETED`). El API ya cerró todo, así que no hay
+  // logout que llamar (eAuction `accountDeleted`). Queda como recién instalada: vuelve la bienvenida, se apaga la biometría y se
+  // quita su copia del teléfono (`AccountWiper`). Varias peticiones pueden decirlo a la vez: cuenta una.
+  Future<void> accountDeleted({bool? notify}) {
+    if (_removing != null) return _removing!;
+    if (state.status == SessionStatus.signedOut) return Future.value();
+    final show = notify ?? !_deleting;
+    return _removing = _removeAccount(show).whenComplete(() => _removing = null);
+  }
+
+  Future<void> _removeAccount(bool notify) async {
+    final idUser = state.user?.id;
+    final wiper = ref.read(accountWiperProvider);
+    if (idUser != null) await wiper.schedule(idUser);
+    _deletedUser = idUser;
     await _clear();
     await ref.read(onboardingEnabledProvider.notifier).set(true);
     await ref.read(biometricEnabledProvider.notifier).set(false);
     state = const SessionState(SessionStatus.signedOut);
+    if (notify) ref.read(appNoticeProvider.notifier).show(AppNotice.accountDeleted);
+    // Sigue sola, con la pantalla ya fuera de la cuenta: puede esperar a que termine una sincronía.
+    unawaited(wiper.run());
   }
 
   Future<void> _save(AuthResult result) async {

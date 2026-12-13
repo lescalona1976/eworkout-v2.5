@@ -101,6 +101,9 @@ class SyncController extends Notifier<SyncStatus> {
   // Tras guardar algo: sube ya, sin esperar a nadie.
   void kick() => unawaited(sync());
 
+  // Cuando termine la vuelta en marcha; al instante si no hay ninguna.
+  Future<void> get idle => _syncing ?? Future.value();
+
   Future<void> sync() {
     if (_syncing != null) _again = true;
     return _syncing ??= _loop().whenComplete(() => _syncing = null);

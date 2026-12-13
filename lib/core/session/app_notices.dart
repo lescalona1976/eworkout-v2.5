@@ -6,6 +6,8 @@ enum AppNotice {
   updateRequired,
   // 401 SESSION_KICKED: una vez, y a iniciar sesión. No reactiva la bienvenida.
   sessionKicked,
+  // 401 ACCOUNT_DELETED: la cuenta se borró desde otro teléfono. Una vez, y a la bienvenida.
+  accountDeleted,
 }
 
 class AppNoticeController extends Notifier<AppNotice?> {

@@ -59,6 +59,8 @@ class AppPreferences {
   // Los videos grandes (más de 25 MB) sin Wi-Fi: preguntar, subir siempre con datos o solo con Wi-Fi (doc 01, 9-Dic). Es de
   // este teléfono, no de la cuenta: el plan de datos es de cada teléfono.
   static const _bigVideoUploadKey = 'ew2_bigVideoUpload';
+  // Las cuentas borradas cuya copia falta quitar de este teléfono (`AccountWiper`): se vacía al terminar.
+  static const _accountsToWipeKey = 'ew2_accountsToWipe';
   static String _chronoDraftKeyOf(String? idUser) => idUser == null ? _chronoDraftKey : '${_chronoDraftKey}_$idUser';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
@@ -123,6 +125,10 @@ class AppPreferences {
   String? liveJson(String idUser) => _prefs.getString('${_liveKey}_$idUser');
   Future<void> setLiveJson(String idUser, String? value) =>
       value == null ? _prefs.remove('${_liveKey}_$idUser') : _prefs.setString('${_liveKey}_$idUser', value);
+
+  List<String> get accountsToWipe => _prefs.getStringList(_accountsToWipeKey) ?? const [];
+  Future<void> setAccountsToWipe(List<String> value) =>
+      value.isEmpty ? _prefs.remove(_accountsToWipeKey) : _prefs.setStringList(_accountsToWipeKey, value);
 
   String? get chronometerJson => _prefs.getString(_chronometerKey);
   DateTime? get chronometerUpdatedAt => DateTime.tryParse(_prefs.getString(_chronometerUpdatedAtKey) ?? '');

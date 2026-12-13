@@ -406,6 +406,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account signed in on another phone and this session was closed. What is saved here is not lost. Sign in again to continue.';
 
   @override
+  String get accountDeletedTitle => 'Your account was deleted';
+
+  @override
+  String get accountDeletedBody => 'This account no longer exists. Its data was also removed from this phone.';
+
+  @override
+  String get accountDeletedAction => 'Got it';
+
+  @override
   String get notNow => 'Not now';
 
   @override
@@ -694,7 +703,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountHint =>
-      'Your profile, the horses nobody else uses, your workouts and your devices will be deleted. What you shared with others stays for them. This cannot be undone.';
+      'Your profile, the horses nobody else uses, your workouts and your devices will be deleted. What you shared with others stays for them. The copy on this phone is deleted too, with anything not uploaded yet. This cannot be undone.';
 
   @override
   String get signOutPendingTitle => 'Some changes are not uploaded';
