@@ -2,7 +2,7 @@
 
 **Para retomar, empieza aquí.** Actualizado: 14-Dic-2026 (Costa Rica).
 
-**14-Dic, el panel PHP:** escrito el traspaso para su sesión (`sesiones/HANDOFF_PANEL_API2_20261214.md`) y el script que lo sube (`scripts/droplet/subir_docs_panel.sh`). **Subido a las 14:20** a `docs/` del panel, 17 archivos. Sigue: validar aquí el plan que entregue esa sesión. **De nuestro lado:** un trabajo dado de baja en el panel no desaparece de la 2.5 (`sesiones/TRABAJO_20261214.md`); falta su 360.
+**14-Dic, el panel PHP:** escrito el traspaso para su sesión (`sesiones/HANDOFF_PANEL_API2_20261214.md`) y el script que lo sube (`scripts/droplet/subir_docs_panel.sh`). **Subido a las 14:20** a `docs/` del panel, 17 archivos. **Plan revisado y aprobado por Luis** con tres correcciones; respuesta subida a las 15:32 (`sesiones/RESPUESTA_PLAN_PANEL_20261214.md`). La sesión del panel ya hizo S1, S2, A1, B1 y C4. Sigue: A2 antes de cualquier aviso general, y el resto por entregas. **De nuestro lado:** un trabajo dado de baja en el panel no desaparece de la 2.5 (`sesiones/TRABAJO_20261214.md`); falta su 360.
 
 **13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). **La importación de la 2.3.1, hecha en la app** (473 pruebas; `sesiones/360_DATOS_231_20261212.md`, § 8 y 9), con su aviso (opción A de Luis). Bitácora: `sesiones/TRABAJO_20261213.md`.
 

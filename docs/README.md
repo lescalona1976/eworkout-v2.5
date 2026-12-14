@@ -18,7 +18,8 @@ La numeración sigue la de eAuction 2.0, para que cada documento tenga su par.
 | [api_v2/05-PAGINAS.md](api_v2/05-PAGINAS.md) | API 2.0, páginas públicas: portada, privacidad, términos y borrar cuenta, como eAuction; textos en `assets/legal/` (borrador) y su lista de cambios en `legal/` | Certificado, 8-Dic-2026: 62/62, 168 pruebas |
 | [api_v2/09-EN_VIVO.md](api_v2/09-EN_VIVO.md) | API 2.0, la transmisión en vivo (fase 7): la foto completa del cronómetro, quien mira, las fotos y notas de voz en vivo y su paso al trabajo, el aviso, la migración 006 y la equivalencia con el API 1 | Certificado, 12-Dic-2026: 83/83 en `echronometer_test` y Spaces |
 | [06-SINCRONIZACION.md](06-SINCRONIZACION.md) | Local primero: base drift, outbox, contrato con el API 2.0, conflictos, sesión y cuenta, base aditiva (A11: registro de bajas), paso desde la 2.3.1. Propio de eWorkout | Propuesta, 7-Dic-2026 |
-| [sesiones/HANDOFF_PANEL_API2_20261214.md](sesiones/HANDOFF_PANEL_API2_20261214.md) | Traspaso para la sesión del panel PHP: qué cambia con la 2.5 y el API 2.0, por fases; pide un plan | Subido al droplet, 14-Dic-2026; se espera el plan de esa sesión |
+| [sesiones/HANDOFF_PANEL_API2_20261214.md](sesiones/HANDOFF_PANEL_API2_20261214.md) | Traspaso para la sesión del panel PHP: qué cambia con la 2.5 y el API 2.0, por fases; pide un plan | Subido al droplet, 14-Dic-2026; plan recibido |
+| [sesiones/RESPUESTA_PLAN_PANEL_20261214.md](sesiones/RESPUESTA_PLAN_PANEL_20261214.md) | Respuesta al plan del panel: tres correcciones, 7 preguntas y las decisiones de Luis | Subida al droplet, 14-Dic-2026 |
 | [12-ESTADO_Y_CONTINUACION.md](12-ESTADO_Y_CONTINUACION.md) | Dónde estamos, cómo retomar, pendientes y riesgos | Vivo |
 | [lectura_231/](lectura_231/) | Síntesis de la lectura completa de la documentación de la 2.3.1 (Mac y droplet), en 12 lotes | Hecho, 7-Dic-2026 |
 | [sesiones/](sesiones/) | Una bitácora por jornada: `TRABAJO_YYYYMMDD.md` | Vivo |

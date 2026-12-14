@@ -115,8 +115,8 @@ Por eso, para alguien que usa la 2.5:
 - Al borrar en cascada MySQL no ejecuta los triggers, así que los teléfonos no se enteran. La 2.5 tampoco sabe que la cuenta se
   borró: cree que le liberaron el aparato.
 
-**Cómo, propuesto:** que el panel **desactive** (`status = 0`) en vez de borrar. El API 2.0 revisa el estado en cada petición: el
-efecto es inmediato. El borrado completo lo hace la persona desde la app. Si el panel lo necesita, pídelo: se haría una ruta en el
+**Cómo, propuesto:** que el panel **desactive** (`status = 0`) en vez de borrar. *(Corregido el 14-Dic, 15:23: el API 2.0 revisa el
+estado al entrar y al renovar la sesión, no en cada petición; el efecto puede tardar hasta una hora.)* El borrado completo lo hace la persona desde la app. Si el panel lo necesita, pídelo: se haría una ruta en el
 API 2.0, que ya reparte los caballos compartidos y borra en orden. **No lo copies en PHP.**
 
 ### B2. Contraseña nueva
