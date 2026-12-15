@@ -2,11 +2,22 @@
 
 **Para retomar, empieza aquí.** Actualizado: 14-Dic-2026 (Costa Rica).
 
+**14-Dic, noche: cierre (21:40).** Todo con commit y push (app `c852a51`; API `a075dd5`). Bitácora: `sesiones/TRABAJO_20261214.md`.
+- **Recibir un trabajo por enlace,** hecho según la maqueta aprobada. En la app (`31a8a46`): la pantalla «Te compartieron un trabajo», que abre directo si ya lo ves; la píldora azul «Compartido · nombre» y «⋯», con favorito y «Quitar de mi cuenta». En el API, la migración 008 (`a075dd5`; certify-workouts 305/305). **En producción desde las 21:15:** la 008 con `scripts/droplet/m008_prod.sh`, el API publicado y `/v2/w/*` en el AASA (la red de Apple puede tardar hasta un día).
+- **La 2.3.1 en iPhone y los enlaces nuevos:** se acepta que no los abra; la gente migra a la 2.5 (doc 01). Obligar a actualizar: la 2.5 ya lo hace con el 426 `UPDATE_REQUIRED` (`app_version_policy`).
+- **Un solo mensaje de «Sin conexión» y «El servidor no responde»** (pedido de Luis, `c852a51`, 557/557). Es el de «Mis dispositivos»: `AppLoadFailure` en las cargas (la bandeja, los inicios de sesión, usuarios del caballo y el impacto de borrar) y su versión compacta `AppErrorMessage` junto al botón, en hojas y formularios. La franja de arriba no cambia. **Luis lo compiló y en teoría funciona;** si ve algo, avisa.
+- **Falta, de Luis en los teléfonos:**
+  - recibir un trabajo, con la app reinstalada;
+  - el enlace del caballo `/v2/h/` y el aviso de subir de nivel;
+  - la baja desde el panel;
+  - el aviso general en Android;
+  - subir el bundle de Android a Play.
+
 **14-Dic, el panel PHP:** escrito el traspaso para su sesión (`sesiones/HANDOFF_PANEL_API2_20261214.md`) y el script que lo sube (`scripts/droplet/subir_docs_panel.sh`). **Subido a las 14:20** a `docs/` del panel, 17 archivos. **Plan revisado y aprobado por Luis** con tres correcciones; respuesta subida a las 15:32 (`sesiones/RESPUESTA_PLAN_PANEL_20261214.md`). **El panel ya tiene en producción** el plan completo (S1 a S4, A, B y C), revisado aquí hasta `3c09dcb`. Aviso real probado en iPhone (2.5) e iPad (2.3.1); **falta Android, y hasta entonces no va ningún aviso general**. Faltan pruebas de Luis: aviso en Android, caballo con dueño y contraseña nueva vistos desde la 2.5. En vivo espera a que haya datos. **De nuestro lado:** un trabajo dado de baja en el panel no desaparecía de la 2.5.
 
 **14-Dic, la baja del panel:** estudiada (`sesiones/360_BAJA_TRABAJO_PANEL_20261214.md`) y resuelta con un trigger en la base, la **migración 007** (`trg_workout_status_off`). No cambian ni la app, ni el API, ni el panel. Certificada en `echronometer_test` (275/275; 268/275 sin ella). **En producción desde las 18:28** (`scripts/droplet/m007_trigger_prod.sh`; se quita con `--undo`). **Falta la prueba real:** dar de baja desde el panel un trabajo de prueba y ver que sale del iPhone.
 
-**14-Dic, el enlace de compartir un caballo** (`sesiones/360_ENLACE_CABALLO_20261214.md`): no había página ni la app lo abría. **Hecho:** la app abre `/v2/h/` y el viejo de la 2.3.1 en «Aceptar» (536/536). **Maqueta de la página aprobada.** **La página `/v2/h/` hecha en el API 2.0 y validado el proceso** (19:12; `api_v2/05-PAGINAS.md` § 6b; 281/281, `certify-horses` 94/94). **En producción desde las 19:37, con `/v2/h/*` en el AASA** (ya en la red de Apple). **Falta:** la prueba de Luis en los teléfonos con la 2.5 recompilada (en Android, build de release o «Abrir enlaces compatibles»). **Aviso de subir de nivel** al aceptar, hecho y certificado (539/539). **Sigue:** el enlace de un trabajo en la app, 360 escrito (`sesiones/360_ENLACE_TRABAJO_20261214.md`), con 5 preguntas para Luis.
+**14-Dic, el enlace de compartir un caballo** (`sesiones/360_ENLACE_CABALLO_20261214.md`): no había página ni la app lo abría. **Hecho:** la app abre `/v2/h/` y el viejo de la 2.3.1 en «Aceptar» (536/536). **Maqueta de la página aprobada.** **La página `/v2/h/` hecha en el API 2.0 y validado el proceso** (19:12; `api_v2/05-PAGINAS.md` § 6b; 281/281, `certify-horses` 94/94). **En producción desde las 19:37, con `/v2/h/*` en el AASA** (ya en la red de Apple). **Falta:** la prueba de Luis en los teléfonos con la 2.5 recompilada (en Android, build de release o «Abrir enlaces compatibles»). **Aviso de subir de nivel** al aceptar, hecho y certificado (539/539). ~~El enlace de un trabajo~~: hecho y en producción el 14-Dic, 21:15 (ver el cierre de arriba).
 
 **14-Dic, la firma para las tiendas:** Android firma `release` con la llave de subida de la 2.3.1 (alias `upload`, SHA1 4A:B9…73:56, la misma de eAuction), copiada a `android/key.properties` y `android/app/upload-keystore.jks`, que git ignora. Sin ellos, el release se detiene (precedente de eAuction). iOS ya tenía el mismo equipo y la firma automática. **Falta:** que Luis compile el bundle y lo suba a Play.
 
@@ -288,7 +299,7 @@ Luis probó en un Samsung A34: el audio del video y lo demás, **bien**. Falla e
        - Caballos sigue en 89/89 y Más en 83/83;
      - **el módulo `workouts` del API 2.0 está hecho y certificado (8-Dic, 18:45):** `certify-workouts.mjs` 85/85; Caballos 89/89 y Más 83/83 tras la mezcla en `/sync/changes`; tiempos contra el API 1 en 04 § 10 (crear −47 %, editar −38 %, descarga −50 %; favorito +121 ms y borrar +392 ms, explicados allí);
      - **compartir (4.7) y el aviso al crear (4.2) están hechos y certificados (8-Dic, 19:05):** Trabajos 128/128, Caballos 89/89 y Más 83/83. Se sumó `PUT /me/push-token` (02, 3.9), que faltaba;
-     - **la página `/w/:código`:** maqueta entrega 2 aprobada (19:25), con las 5 propuestas de «recibir un trabajo»; falta implementarla en el API, sobre el marco `page.ts` de las páginas públicas;
+     - **la página `/w/:código`:** maqueta entrega 2 aprobada (19:25), con las 5 propuestas de «recibir un trabajo»; hecha el 13-Dic, y recibir el trabajo en la app, el 14-Dic;
      - **abierto para Luis:** apuntar el push de producción a la cuenta de servicio del droplet (04 § 9.5);
      - **sigue (Luis, 8-Dic, 20:00):** Postman de Trabajos y, enseguida, **las pantallas de Trabajos en Flutter** con la maqueta 2.1 y la navegación v3 ya aprobadas. Las maquetas de Trabajos no se rehacen.
      - **Postman de Trabajos: 68/68 (20:04).**
