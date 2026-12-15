@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 14-Dic-2026 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 15-Dic-2026 (Costa Rica).
 
 **14-Dic, noche: cierre (22:55).** Todo con commit y push (app hasta el cierre; API `a075dd5`). Bitácora: `sesiones/TRABAJO_20261214.md`.
 - **Recibir un trabajo por enlace,** hecho según la maqueta aprobada. En la app (`31a8a46`): la pantalla «Te compartieron un trabajo», que abre directo si ya lo ves; la píldora azul «Compartido · nombre» y «⋯», con favorito y «Quitar de mi cuenta». En el API, la migración 008 (`a075dd5`; certify-workouts 305/305). **En producción desde las 21:15:** la 008 con `scripts/droplet/m008_prod.sh`, el API publicado y `/v2/w/*` en el AASA (la red de Apple puede tardar hasta un día).
@@ -9,10 +9,7 @@
 - **Recibir un caballo por enlace: probado por Luis** (Dellys en el Samsung → Luis en el iPhone).
 - **Pedir cambios al entrar a Caballos, Trabajos y Calendario** (`a74c2a5`, 558/558), como la 2.3.1, no más de una vez cada 30 s. **Probado por Luis: «sin demora alguna».** Antes, un cambio hecho en otro teléfono tardaba hasta 5 minutos (validado en producción; doc 06 § 7, doc 01).
 - **El enlace de un trabajo abrió Safari en el iPhone (22:52):** la app está bien y el dominio sirve `/v2/w/*` desde las 21:15. La red de Apple (`app-site-association.cdn-apple.com`) todavía tenía la copia anterior: su robot pasó por última vez a las 20:38. **Luis decidió esperar a mañana, sin tocar nada.**
-- **Para mañana, lo primero:**
-  1. revisar la red de Apple: `curl -s https://app-site-association.cdn-apple.com/a/v1/api.echronometer.gelfensteinfarm.com` debe traer `/v2/w/*`;
-  2. si ya lo trae, Luis reinstala la app en el iPhone y prueba recibir un trabajo: un caballo que no ve («Agregar», la píldora azul, el «⋯» y «Quitar de mi cuenta»), uno que ya ve (abre directo) y el sentido contrario en Android;
-  3. si todavía no lo trae, probar mientras tanto en Android, que no depende de Apple.
+- **15-Dic, 15:40: recibir un trabajo por enlace, probado por Luis en el iPhone.** La red de Apple tomó `/v2/w/*` el 14-Dic a las 23:44. Con la app reinstalada, el enlace abre la app directo y pregunta lo esperado (bitácora del 15-Dic, con la lección para futuras rutas de enlaces en iOS). **Falta:** el sentido contrario en Android (Luis comparte y Dellys lo abre en el Samsung).
 - **Falta también, de Luis en los teléfonos:**
   - el aviso de subir de nivel;
   - la baja desde el panel;
