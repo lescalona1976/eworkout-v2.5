@@ -166,6 +166,7 @@ Se amplía el mismo endpoint de Caballos (03-CABALLOS, § 4.1), con el mismo cur
 - **`removed` con `reason: "workout"`:** una baja de `sync_tombstone` que me nombra. Sale de:
   - el borrado, del API 2.0 o del trigger;
   - el cambio de caballo, si no tengo acceso al nuevo (trigger).
+  - la baja del panel, que pone `status = 0` y deja la fila (trigger de la 007, 14-Dic).
 - **`removed` con `reason: "comment"`:** un comentario ajeno que se borró. Trae `idComment`, el id del comentario. Se agregó el 8-Dic al construir la app, porque sin él el teléfono no sabría cuál quitar; certificado 131/131 junto con el nombre del autor del comentario (`firstName` y `lastName`, sin correo) y `createdByName`.
 
 **Cifras:** el que más trabajos ve tiene 991 y 5.400 lapsos (doc 06, § 4.1). Su descarga completa son 5 páginas de 200.
@@ -578,6 +579,7 @@ y la base solo crece. El API 2.0 vive con ellas (4.3 y 7.4).
 | `trg_workouttime_touch_update` (AFTER UPDATE en `workouttime`) | Lo mismo, para un lapso cambiado |
 | `trg_workout_tombstone` (BEFORE DELETE) | Anota la baja con la copia del trabajo **y de sus lapsos**, y una por cada usuario del caballo y el creador |
 | `trg_workout_horse_change` (AFTER UPDATE) | Si el trabajo cambia de caballo, anota la baja a quienes tenían el caballo anterior y no el nuevo |
+| `trg_workout_status_off` (AFTER UPDATE, **migración 007**, 14-Dic) | Si `status` pasa de 1 a otro valor (la baja del panel), anota la baja, sin copia, a los del caballo y al creador. Recuperarlo (`status = 1`) lo vuelve a entregar después de su baja. En `echronometer_test`; en producción, pendiente |
 
 - **No hay trigger en la baja de un lapso, a propósito.** El API actual borra lapsos con
   `DELETE FROM workouttime WHERE idWorkout IN (SELECT id FROM workout …)` (`horse.controller.js:739`, `migration.controller.js:365`).

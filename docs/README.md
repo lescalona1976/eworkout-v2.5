@@ -21,6 +21,7 @@ La numeración sigue la de eAuction 2.0, para que cada documento tenga su par.
 | [sesiones/HANDOFF_PANEL_API2_20261214.md](sesiones/HANDOFF_PANEL_API2_20261214.md) | Traspaso para la sesión del panel PHP: qué cambia con la 2.5 y el API 2.0, por fases; pide un plan | Subido al droplet, 14-Dic-2026; plan recibido |
 | [sesiones/RESPUESTA_PLAN_PANEL_20261214.md](sesiones/RESPUESTA_PLAN_PANEL_20261214.md) | Respuesta al plan del panel: tres correcciones, 7 preguntas y las decisiones de Luis | Subida al droplet, 14-Dic-2026 |
 | [sesiones/RESPUESTA_2_PANEL_20261214.md](sesiones/RESPUESTA_2_PANEL_20261214.md) | Respuesta al estado del panel (su documento 08): C3 bien, 5 preguntas y el borrado de destinos inexistentes | Subida al droplet, 14-Dic-2026 |
+| [sesiones/360_BAJA_TRABAJO_PANEL_20261214.md](sesiones/360_BAJA_TRABAJO_PANEL_20261214.md) | El trabajo dado de baja en el panel sigue en los teléfonos: causa, escenarios y el trigger (migración 007) | Certificado en pruebas; producción espera el sí de Luis, 14-Dic-2026 |
 | [12-ESTADO_Y_CONTINUACION.md](12-ESTADO_Y_CONTINUACION.md) | Dónde estamos, cómo retomar, pendientes y riesgos | Vivo |
 | [lectura_231/](lectura_231/) | Síntesis de la lectura completa de la documentación de la 2.3.1 (Mac y droplet), en 12 lotes | Hecho, 7-Dic-2026 |
 | [sesiones/](sesiones/) | Una bitácora por jornada: `TRABAJO_YYYYMMDD.md` | Vivo |
