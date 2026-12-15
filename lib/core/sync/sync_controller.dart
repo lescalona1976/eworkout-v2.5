@@ -65,6 +65,11 @@ class SyncController extends Notifier<SyncStatus> {
   DateTime? _lastRun;
 
   static const minGapOnRecovery = Duration(seconds: 2);
+  // Al entrar a una pantalla, no más de una vuelta en este lapso: cambiar de pestaña seguido no gasta batería ni datos.
+  static const minGapOnOpen = Duration(seconds: 30);
+  // La hora de los lapsos de arriba. Las pruebas la adelantan: el reloj falso de `testWidgets` no mueve `DateTime.now()`.
+  @visibleForTesting
+  static DateTime Function() now = DateTime.now;
   Timer? _retry;
 
   @override
@@ -95,7 +100,7 @@ class SyncController extends Notifier<SyncStatus> {
     if (idUser == null) return;
     // Una vuelta que acaba de empezar no se repite: una red que parpadea no la encadena.
     final last = _lastRun;
-    if (last != null && DateTime.now().difference(last) < minGapOnRecovery) return;
+    if (last != null && now().difference(last) < minGapOnRecovery) return;
     if (!_pullFailed && await ref.read(appDatabaseProvider).outboxCount(idUser) == 0) return;
     // Lo que esperaba por falta de red sale ya, sin esperar su turno.
     await ref.read(syncEngineProvider).retryNetwork(idUser);
@@ -104,6 +109,16 @@ class SyncController extends Notifier<SyncStatus> {
 
   // Tras guardar algo: sube ya, sin esperar a nadie.
   void kick() => unawaited(sync());
+
+  // Al entrar a Caballos, Trabajos o Calendario baja lo que cambiaron los demás sin esperar los 5 minutos. Es el precedente de
+  // la 2.3.1 (`syncNow()` al abrir cada una, `PULL_SYNC_IMPLEMENTATION_2025_10_18`): un caballo editado en otro teléfono no se
+  // veía hasta el reloj (prueba de Luis y Dellys, 14-Dic). Con una vuelta en marcha o reciente no hace nada.
+  void pullOnOpen() {
+    if (_syncing != null) return;
+    final last = _lastRun;
+    if (last != null && now().difference(last) < minGapOnOpen) return;
+    unawaited(sync());
+  }
 
   // Cuando termine la vuelta en marcha; al instante si no hay ninguna.
   Future<void> get idle => _syncing ?? Future.value();
@@ -131,7 +146,7 @@ class SyncController extends Notifier<SyncStatus> {
     final idUser = session.user?.id;
     if (!session.isSignedIn || idUser == null) return;
     final engine = _engine;
-    _lastRun = DateTime.now();
+    _lastRun = now();
     try {
       if (_preparedFor != idUser) {
         await engine.prepareAccount(idUser);

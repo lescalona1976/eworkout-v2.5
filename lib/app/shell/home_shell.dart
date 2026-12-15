@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/sync/sync_controller.dart';
 import '../../design/tokens.dart';
 import '../../design/widgets/app_nav_bar.dart';
 import '../../features/notifications/notifications_providers.dart';
@@ -31,12 +32,28 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   late final _lifecycle = AppLifecycleListener(onResume: () => ref.invalidate(unreadNotificationsProvider));
 
   StatefulNavigationShell get shell => widget.shell;
+  late int _tab = widget.shell.currentIndex;
 
   @override
   void initState() {
     super.initState();
     // Se crea al empezar: `late` solo lo haría al primer uso.
     _lifecycle;
+  }
+
+  // Al entrar a Caballos o Calendario, por la barra, el ☰ o un enlace, se piden los cambios de los demás (la 2.3.1). Después del
+  // cuadro: la vuelta cambia el estado de la sincronía y no se puede durante la construcción.
+  @override
+  void didUpdateWidget(HomeShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final tab = shell.currentIndex;
+    if (tab == _tab) return;
+    _tab = tab;
+    if (tab == HomeTab.horses || tab == HomeTab.calendar) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(syncControllerProvider.notifier).pullOnOpen();
+      });
+    }
   }
 
   @override

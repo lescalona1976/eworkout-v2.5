@@ -130,6 +130,7 @@ Se sube directo a Spaces con URL firmada y un ticket HMAC, como `api_eauction_v2
 - Al guardar, si hay red.
 - Al volver la señal.
 - Al abrir la app o volver a ella.
+- **Al entrar a Caballos, Trabajos o Calendario,** como la 2.3.1 (`syncNow()` al abrir cada pantalla), no más de una vez cada 30 segundos (`SyncController.pullOnOpen`). Se agregó el 14-Dic, a pedido de Luis: un caballo editado en otro teléfono tardaba hasta 5 minutos en verse.
 - Cada 5 minutos con la app abierta.
 - En segundo plano, con WorkManager en Android y BGTaskScheduler en iOS. iOS decide cuándo corre: es un extra, no la garantía.
 

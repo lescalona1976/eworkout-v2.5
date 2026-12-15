@@ -5,6 +5,7 @@ import 'package:eworkout/app/router.dart';
 import 'package:eworkout/core/db/app_database.dart';
 import 'package:eworkout/core/storage/secure_store.dart';
 import 'package:eworkout/core/sync/outbox.dart';
+import 'package:eworkout/core/sync/sync_controller.dart';
 import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_bar_back_button.dart';
 import 'package:eworkout/design/widgets/app_card_tabs.dart';
@@ -515,6 +516,41 @@ void main() {
     await tester.tap(find.text(l10n.pendingDiscard).last);
     await tester.pumpAndSettle();
     expect(find.text(l10n.pendingEmpty), findsOneWidget);
+  });
+
+  testWidgets('al entrar a Calendario, Caballos o Trabajos pide los cambios de los demás, no más de una vez cada 30 s', (
+    tester,
+  ) async {
+    var shift = Duration.zero;
+    SyncController.now = () => DateTime.now().add(shift);
+    addTearDown(() => SyncController.now = DateTime.now);
+    final phone = await openHorses(tester);
+    int pulls() => phone.api.calls('GET /sync/changes').length;
+    final before = pulls();
+    Future<void> tab(String label) async {
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    // Recién sincronizado: cambiar de pestaña seguido no pide nada.
+    await tab(l10n.navCalendar);
+    await tab(l10n.navHorses);
+    expect(pulls(), before);
+    // Pasados los 30 s, entrar a Calendario pide; volver enseguida a Caballos, no.
+    shift += SyncController.minGapOnOpen + const Duration(seconds: 1);
+    await tab(l10n.navCalendar);
+    expect(pulls(), before + 1);
+    await tab(l10n.navHorses);
+    expect(pulls(), before + 1);
+    // Ni Tendencias ni Más piden.
+    shift += SyncController.minGapOnOpen + const Duration(seconds: 1);
+    await tab(l10n.navTrends);
+    await tab(l10n.navMore);
+    expect(pulls(), before + 1);
+    // Abrir Trabajos también pide.
+    GoRouter.of(tester.element(find.byType(Scaffold).last)).go(AppRoutes.workouts);
+    await tester.pumpAndSettle();
+    expect(pulls(), before + 2);
   });
 
   testWidgets('borrar para todos sin red: el mensaje de Mis dispositivos, sin borrar, y al volver la red carga solo', (

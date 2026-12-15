@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../app/shell/app_menu_drawer.dart';
 import '../../../core/network/connectivity_controller.dart';
+import '../../../core/sync/sync_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_text_fit.dart';
 import '../../../design/widgets/app_bottom_bar.dart';
@@ -55,6 +56,10 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
   void initState() {
     super.initState();
     _currentId = widget.initialId;
+    // Al abrir Trabajos se piden los cambios de los demás, como en la 2.3.1 (`SyncController.pullOnOpen`).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(syncControllerProvider.notifier).pullOnOpen();
+    });
     if (widget.idHorse != null) {
       Future.microtask(() => ref.read(workoutFilterProvider.notifier).set(WorkoutFilter(idHorses: {widget.idHorse!})));
     }
