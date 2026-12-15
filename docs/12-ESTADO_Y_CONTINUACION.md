@@ -6,7 +6,7 @@
 
 **14-Dic, la baja del panel:** estudiada (`sesiones/360_BAJA_TRABAJO_PANEL_20261214.md`) y resuelta con un trigger en la base, la **migración 007** (`trg_workout_status_off`). No cambian ni la app, ni el API, ni el panel. Certificada en `echronometer_test` (275/275; 268/275 sin ella). **En producción desde las 18:28** (`scripts/droplet/m007_trigger_prod.sh`; se quita con `--undo`). **Falta la prueba real:** dar de baja desde el panel un trabajo de prueba y ver que sale del iPhone.
 
-**14-Dic, el enlace de compartir un caballo** (`sesiones/360_ENLACE_CABALLO_20261214.md`): no había página ni la app lo abría. **Hecho:** la app abre `/v2/h/` y el viejo de la 2.3.1 en «Aceptar» (536/536). **Maqueta de la página aprobada.** **La página `/v2/h/` hecha en el API 2.0 y validado el proceso** (19:12; `api_v2/05-PAGINAS.md` § 6b; 281/281, `certify-horses` 94/94). **Falta:** commit, publicarla en el droplet, agregar `/v2/h/*` al AASA (con su sí) y la prueba en los teléfonos.
+**14-Dic, el enlace de compartir un caballo** (`sesiones/360_ENLACE_CABALLO_20261214.md`): no había página ni la app lo abría. **Hecho:** la app abre `/v2/h/` y el viejo de la 2.3.1 en «Aceptar» (536/536). **Maqueta de la página aprobada.** **La página `/v2/h/` hecha en el API 2.0 y validado el proceso** (19:12; `api_v2/05-PAGINAS.md` § 6b; 281/281, `certify-horses` 94/94). **En producción desde las 19:38, con `/v2/h/*` en el AASA** (ya en la red de Apple). **Falta:** la prueba de Luis en los teléfonos con la 2.5 recompilada (en Android, build de release o «Abrir enlaces compatibles»).
 
 **14-Dic, la firma para las tiendas:** Android firma `release` con la llave de subida de la 2.3.1 (alias `upload`, SHA1 4A:B9…73:56, la misma de eAuction), copiada a `android/key.properties` y `android/app/upload-keystore.jks`, que git ignora. Sin ellos, el release se detiene (precedente de eAuction). iOS ya tenía el mismo equipo y la firma automática. **Falta:** que Luis compile el bundle y lo suba a Play.
 
@@ -341,7 +341,7 @@ Luis probó en un Samsung A34: el audio del video y lo demás, **bien**. Falla e
    tarjeta, que ya tenía la 2.3.1.
 
    **Pendiente de Luis:**
-   - el sí para la página `/h/:código` y el AASA en el droplet;
+   - ~~el sí para la página `/h/:código` y el AASA en el droplet~~ (hecho el 14-Dic, 19:38);
    - confirmar el dominio de los enlaces.
 
    **Hecho:** la 002b (5 triggers) se aplicó en `echronometer_test` con root por `~/.my.cnf`, como en eAuction (`ea7be9d`, 89/89).

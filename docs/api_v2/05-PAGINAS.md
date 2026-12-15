@@ -122,7 +122,7 @@ Lo que sirve de la tabla es que las cuatro rutas responden igual, con 200.
 
 ## 6b. El enlace de un caballo (`GET /v2/h/:código`, 14-Dic-2026)
 
-**Estado:** hecha y certificada en la base de prueba. **Falta publicarla en el droplet** (con el sí de Luis) y agregar `/v2/h/*` al AASA. No lleva migración.
+**Estado:** certificada en la base de prueba y **en producción desde el 14-Dic-2026, 19:38**, con `/v2/h/*` en el AASA del dominio (`scripts/droplet/aasa_v2h.sh` del repo de la app; ya en la red de Apple). No lleva migración. Falta abrir un enlace real en los teléfonos.
 **Maqueta aprobada:** [../sesiones/maqueta_enlace_caballo_entrega1_20261214.html](../sesiones/maqueta_enlace_caballo_entrega1_20261214.html), con sus dos propuestas. 360: [../sesiones/360_ENLACE_CABALLO_20261214.md](../sesiones/360_ENLACE_CABALLO_20261214.md).
 
 | Archivo | Qué hace |
