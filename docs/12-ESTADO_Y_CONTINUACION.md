@@ -2,13 +2,19 @@
 
 **Para retomar, empieza aquí.** Actualizado: 14-Dic-2026 (Costa Rica).
 
-**14-Dic, noche: cierre (21:40).** Todo con commit y push (app `c852a51`; API `a075dd5`). Bitácora: `sesiones/TRABAJO_20261214.md`.
+**14-Dic, noche: cierre (22:55).** Todo con commit y push (app hasta el cierre; API `a075dd5`). Bitácora: `sesiones/TRABAJO_20261214.md`.
 - **Recibir un trabajo por enlace,** hecho según la maqueta aprobada. En la app (`31a8a46`): la pantalla «Te compartieron un trabajo», que abre directo si ya lo ves; la píldora azul «Compartido · nombre» y «⋯», con favorito y «Quitar de mi cuenta». En el API, la migración 008 (`a075dd5`; certify-workouts 305/305). **En producción desde las 21:15:** la 008 con `scripts/droplet/m008_prod.sh`, el API publicado y `/v2/w/*` en el AASA (la red de Apple puede tardar hasta un día).
 - **La 2.3.1 en iPhone y los enlaces nuevos:** se acepta que no los abra; la gente migra a la 2.5 (doc 01). Obligar a actualizar: la 2.5 ya lo hace con el 426 `UPDATE_REQUIRED` (`app_version_policy`).
 - **Un solo mensaje de «Sin conexión» y «El servidor no responde»** (pedido de Luis, `c852a51`, 557/557). Es el de «Mis dispositivos»: `AppLoadFailure` en las cargas (la bandeja, los inicios de sesión, usuarios del caballo y el impacto de borrar) y su versión compacta `AppErrorMessage` junto al botón, en hojas y formularios. La franja de arriba no cambia. **Luis lo compiló y en teoría funciona;** si ve algo, avisa.
-- **Falta, de Luis en los teléfonos:**
-  - recibir un trabajo, con la app reinstalada;
-  - el enlace del caballo `/v2/h/` y el aviso de subir de nivel;
+- **Recibir un caballo por enlace: probado por Luis** (Dellys en el Samsung → Luis en el iPhone).
+- **Pedir cambios al entrar a Caballos, Trabajos y Calendario** (`a74c2a5`, 558/558), como la 2.3.1, no más de una vez cada 30 s. **Probado por Luis: «sin demora alguna».** Antes, un cambio hecho en otro teléfono tardaba hasta 5 minutos (validado en producción; doc 06 § 7, doc 01).
+- **El enlace de un trabajo abrió Safari en el iPhone (22:52):** la app está bien y el dominio sirve `/v2/w/*` desde las 21:15. La red de Apple (`app-site-association.cdn-apple.com`) todavía tenía la copia anterior: su robot pasó por última vez a las 20:38. **Luis decidió esperar a mañana, sin tocar nada.**
+- **Para mañana, lo primero:**
+  1. revisar la red de Apple: `curl -s https://app-site-association.cdn-apple.com/a/v1/api.echronometer.gelfensteinfarm.com` debe traer `/v2/w/*`;
+  2. si ya lo trae, Luis reinstala la app en el iPhone y prueba recibir un trabajo: un caballo que no ve («Agregar», la píldora azul, el «⋯» y «Quitar de mi cuenta»), uno que ya ve (abre directo) y el sentido contrario en Android;
+  3. si todavía no lo trae, probar mientras tanto en Android, que no depende de Apple.
+- **Falta también, de Luis en los teléfonos:**
+  - el aviso de subir de nivel;
   - la baja desde el panel;
   - el aviso general en Android;
   - subir el bundle de Android a Play.
