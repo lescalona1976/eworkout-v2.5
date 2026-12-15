@@ -133,3 +133,21 @@ Map<String, Object?> workoutRemoved(String idWorkout, {String reason = 'workout'
   'reason': reason,
   'idComment': ?idComment,
 };
+
+// Un trabajo recibido por enlace (4.7b), como lo manda `GET /workouts/received`: ya recortado a lo que se eligió compartir.
+Map<String, Object?> receivedJson({
+  String id = 'w9',
+  String? idHorse = 'h9',
+  String horse = 'Luna Dorada',
+  String date = '2026-12-05T06:42:10',
+  bool isFavorite = false,
+  bool photos = true,
+  bool details = true,
+}) => {
+  'workout': {...workoutJson(id: id, idHorse: idHorse, date: date, createdBy: 'u7'), 'weatherData': null},
+  'laps': sampleLaps,
+  'me': {'isFavorite': isFavorite, 'isNew': false},
+  'horse': idHorse == null ? null : {'name': horse},
+  'sharedBy': {'firstName': 'Ana', 'lastName': 'Rojas'},
+  'options': {'photos': photos, 'videos': false, 'audios': false, 'details': details},
+};

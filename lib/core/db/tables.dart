@@ -270,3 +270,34 @@ class LegacyImportTable extends Table {
   @override
   Set<Column<Object>> get primaryKey => {idUser};
 }
+
+// -------------------------------------------------------------------------------------------------------- Trabajos recibidos
+// Esquema 8 (04-TRABAJOS 4.7b; decisiones del 14-Dic): lo que me compartieron por enlace sin que vea el caballo. Va aparte de
+// `workout`, por cuenta: es una copia de solo lectura con lo que eligió quien compartió, y nunca pisa la copia completa que baja
+// por la sincronía. La lista del servidor (`GET /workouts/received`) la reemplaza en cada vuelta.
+
+@DataClassName('WorkoutReceivedRow')
+class WorkoutReceivedTable extends Table {
+  @override
+  String get tableName => 'workout_received';
+
+  TextColumn get idUser => text()();
+  TextColumn get idWorkout => text()();
+  // JSON: `{workout, laps}`, la vista del API ya recortada a lo compartido.
+  TextColumn get view => text()();
+  // El nombre del caballo: quien lo recibe puede no tenerlo en el teléfono. Vacío si no tiene caballo.
+  TextColumn get horseName => text().withDefault(const Constant(''))();
+  // Quién lo compartió, para la píldora «Compartido · nombre».
+  TextColumn get sharedBy => text().withDefault(const Constant(''))();
+  // JSON: `{photos, videos, audios, details}`, la suma de mis enlaces.
+  TextColumn get options => text().withDefault(const Constant('{}'))();
+  BoolColumn get isFavorite => boolean().withDefault(const Constant(false))();
+  // El favorito cambió aquí y espera la red: la próxima vuelta lo sube antes de pedir la lista.
+  BoolColumn get favoritePending => boolean().withDefault(const Constant(false))();
+  // «Quitar de mi cuenta» sin red: se esconde ya y se quita en el servidor en la próxima vuelta.
+  BoolColumn get removing => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get receivedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {idUser, idWorkout};
+}

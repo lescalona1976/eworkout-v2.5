@@ -58,6 +58,10 @@ class TestPhone {
     api.on('GET /sync/changes', [
       const FakeReply(200, {'changes': <Object>[], 'nextCursor': '', 'hasMore': false, 'serverTime': null}),
     ]);
+    // Y lo recibido por enlace (4.7b): por defecto, nada.
+    api.on('GET /workouts/received', [
+      const FakeReply(200, {'received': <Object>[]}),
+    ]);
   }
 
   // La base local en memoria (drift). Las consultas que se miran se cierran al instante: sin relojes pendientes al terminar. No

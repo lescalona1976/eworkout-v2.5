@@ -156,11 +156,28 @@ class WorkoutsRepository {
     return (b.workout.registerDate ?? '').compareTo(a.workout.registerDate ?? '');
   }
 
-  Stream<List<WorkoutItem>> watchWorkouts(String idUser) => _joined(idUser).watch().map(
-    (rows) =>
-        rows.map((row) => _item(row, idUser)).whereType<WorkoutItem>().where((item) => executed(item.workout)).toList()
-          ..sort(newestFirst),
-  );
+  // Los míos y los que me compartieron por enlace (4.7b), juntos y en el mismo orden. Si un trabajo me llega por las dos vías
+  // (me dieron acceso al caballo), manda la normal y la píldora se va (reglas del 8-Dic).
+  Stream<List<WorkoutItem>> watchWorkouts(String idUser) =>
+      db.customSelect('SELECT 1', readsFrom: _watched).watch().asyncMap((_) => _workouts(idUser));
+
+  Set<TableInfo<Table, Object?>> get _watched => {
+    db.workoutTable,
+    db.horseTable,
+    db.userHorseTable,
+    db.workoutMarkTable,
+    db.outboxTable,
+    db.workoutReceivedTable,
+  };
+
+  Future<List<WorkoutItem>> _workouts(String idUser) async {
+    final own = (await _joined(
+      idUser,
+    ).get()).map((row) => _item(row, idUser)).whereType<WorkoutItem>().where((item) => executed(item.workout)).toList();
+    final ids = {for (final item in own) item.id};
+    final received = (await receivedItems(idUser)).where((item) => !ids.contains(item.id) && executed(item.workout));
+    return [...own, ...received]..sort(newestFirst);
+  }
 
   // Los agendados de un caballo de hoy en adelante, el más próximo primero (ficha, entrega 3, Luis 9-Dic): con la marca de
   // agendado y sin lapsos. Los viejos que nunca se ejecutaron (162 en la base de prueba) no se muestran.
@@ -198,10 +215,188 @@ class WorkoutsRepository {
           ..sort((a, b) => dbDateTime(a.workout.date).compareTo(dbDateTime(b.workout.date))),
   );
 
-  Stream<WorkoutItem?> watchWorkout(String idUser, String id) {
-    final query = _joined(idUser)..where(db.workoutTable.id.equals(id));
-    return query.watch().map((rows) => rows.isEmpty ? null : _item(rows.first, idUser));
+  Stream<WorkoutItem?> watchWorkout(String idUser, String id) =>
+      db.customSelect('SELECT 1', readsFrom: _watched).watch().asyncMap((_) async {
+        final query = _joined(idUser)..where(db.workoutTable.id.equals(id));
+        final rows = await query.get();
+        final own = rows.isEmpty ? null : _item(rows.first, idUser);
+        return own ?? (await receivedItems(idUser, id: id)).firstOrNull;
+      });
+
+  // -------------------------------------------------------------------------------------------------- Lo recibido (4.7b)
+
+  // Lo que me compartieron por enlace, como trabajos de solo lectura. Lo que quité sin red ya no se ve.
+  Future<List<WorkoutItem>> receivedItems(String idUser, {String? id}) async {
+    final query = db.select(db.workoutReceivedTable)
+      ..where((row) => row.idUser.equals(idUser) & row.removing.equals(false));
+    if (id != null) query.where((row) => row.idWorkout.equals(id));
+    final items = <WorkoutItem>[];
+    for (final row in await query.get()) {
+      final view = _decode(row.view);
+      final json = _map(view?['workout']);
+      if (json == null || json['id'] == null) continue;
+      final workout = receivedRow(json, view?['laps']);
+      final idHorse = workout.idHorse;
+      final horse = idHorse == null ? null : await horseRow(idHorse);
+      final access = idHorse == null
+          ? null
+          : await (db.select(
+              db.userHorseTable,
+            )..where((access) => access.idUser.equals(idUser) & access.idHorse.equals(idHorse))).getSingleOrNull();
+      final options = _decode(row.options) ?? const <String, dynamic>{};
+      items.add(
+        WorkoutItem(
+          workout: workout,
+          horse: horse,
+          access: access,
+          mark: null,
+          idUser: idUser,
+          received: WorkoutReceived(
+            sharedBy: row.sharedBy,
+            horseName: row.horseName,
+            isFavorite: row.isFavorite,
+            photos: _flag(options['photos']),
+            videos: _flag(options['videos']),
+            audios: _flag(options['audios']),
+            details: _flag(options['details']),
+          ),
+        ),
+      );
+    }
+    return items;
   }
+
+  // La fila en memoria, de la vista del API: nunca entra en `workout`, así no pisa la copia completa de otra cuenta.
+  static WorkoutRow receivedRow(Map<String, dynamic> json, Object? laps) => WorkoutRow(
+    version: (json['version'] as num?)?.toInt() ?? 1,
+    serverUpdatedAt: _text(json['updatedAt']),
+    dirtyFields: '[]',
+    syncState: RowSync.synced,
+    id: '${json['id']}',
+    idHorse: _text(json['idHorse']),
+    date: '${json['date'] ?? ''}',
+    trainer: '${json['trainer'] ?? ''}',
+    jockey: '${json['jockey'] ?? ''}',
+    racecourse: '${json['racecourse'] ?? ''}',
+    surface: '${json['surface'] ?? ''}',
+    distance: '${json['distance'] ?? ''}',
+    workoutType: '${json['workoutType'] ?? ''}',
+    workoutTime: '${json['workoutTime'] ?? ''}',
+    trackCondition: '${json['trackCondition'] ?? ''}',
+    weatherData: _json(json['weatherData']),
+    media: _json(json['media']),
+    customColor: '${json['customColor'] ?? ''}',
+    isCalendar: _flag(json['isCalendar']),
+    comments: '',
+    isVisibleComments: false,
+    sessionId: _text(json['sessionId']),
+    actualDistanceFurlongs: (json['actualDistanceFurlongs'] as num?)?.toInt(),
+    utcOffset: (json['utcOffset'] as num?)?.toInt(),
+    laps: laps is List ? jsonEncode(laps) : '[]',
+    registerDate: _text(json['registerDate']),
+    createdBy: _text(json['createdBy']),
+    createdByName: '${json['createdByName'] ?? ''}',
+    updatedBy: _text(json['updatedBy']),
+  );
+
+  static Map<String, dynamic>? _decode(String raw) {
+    try {
+      return _map(jsonDecode(raw));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  // Un elemento de `GET /workouts/received` o de «Agregar»: `{workout, laps, me, horse, sharedBy, options}`.
+  WorkoutReceivedTableCompanion _receivedCompanion(
+    String idUser,
+    Map<String, dynamic> item, {
+    WorkoutReceivedRow? local,
+  }) {
+    final workout = _map(item['workout']) ?? const <String, dynamic>{};
+    final sharedBy = _map(item['sharedBy']) ?? const <String, dynamic>{};
+    final name = [
+      sharedBy['firstName'],
+      sharedBy['lastName'],
+    ].map((part) => '${part ?? ''}'.trim()).where((part) => part.isNotEmpty).join(' ');
+    final keepMine = local?.favoritePending ?? false;
+    return WorkoutReceivedTableCompanion.insert(
+      idUser: idUser,
+      idWorkout: '${workout['id']}',
+      view: jsonEncode({'workout': workout, 'laps': item['laps'] ?? const []}),
+      horseName: Value('${_map(item['horse'])?['name'] ?? ''}'),
+      sharedBy: Value(name),
+      options: Value(jsonEncode(item['options'] ?? const <String, dynamic>{})),
+      // Un favorito que cambié aquí y no ha subido se queda.
+      isFavorite: Value(keepMine ? local!.isFavorite : _flag(_map(item['me'])?['isFavorite'])),
+      favoritePending: Value(keepMine),
+      removing: Value(local?.removing ?? false),
+      receivedAt: local?.receivedAt ?? _now,
+    );
+  }
+
+  // «Agregar»: el trabajo que respondió el servidor entra ya, sin esperar la vuelta.
+  Future<void> addReceived(String idUser, Map<String, dynamic> item) async {
+    final id = '${_map(item['workout'])?['id'] ?? ''}';
+    if (id.isEmpty) return;
+    final local = await receivedRowOf(idUser, id);
+    await db.into(db.workoutReceivedTable).insertOnConflictUpdate(_receivedCompanion(idUser, item, local: local));
+    // Si lo había quitado sin red y lo vuelvo a agregar, ya no se quita.
+    if (local?.removing ?? false) {
+      await (db.update(db.workoutReceivedTable)..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(id)))
+          .write(const WorkoutReceivedTableCompanion(removing: Value(false)));
+    }
+  }
+
+  // La lista del servidor reemplaza la mía. Lo que espera la red (un favorito, un «Quitar») no se toca.
+  Future<void> replaceReceived(String idUser, List<Map<String, dynamic>> items) => db.transaction(() async {
+    final locals = {
+      for (final row in await (db.select(db.workoutReceivedTable)..where((row) => row.idUser.equals(idUser))).get())
+        row.idWorkout: row,
+    };
+    final incoming = <String>{};
+    for (final item in items) {
+      final id = '${_map(item['workout'])?['id'] ?? ''}';
+      if (id.isEmpty) continue;
+      incoming.add(id);
+      await db
+          .into(db.workoutReceivedTable)
+          .insertOnConflictUpdate(_receivedCompanion(idUser, item, local: locals[id]));
+    }
+    for (final local in locals.values) {
+      if (incoming.contains(local.idWorkout) || local.favoritePending || local.removing) continue;
+      await forgetReceived(idUser, local.idWorkout);
+    }
+  });
+
+  Future<WorkoutReceivedRow?> receivedRowOf(String idUser, String idWorkout) => (db.select(
+    db.workoutReceivedTable,
+  )..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout))).getSingleOrNull();
+
+  // Lo que espera la red: el favorito y «Quitar de mi cuenta».
+  Future<List<WorkoutReceivedRow>> pendingReceived(String idUser) => (db.select(
+    db.workoutReceivedTable,
+  )..where((row) => row.idUser.equals(idUser) & (row.favoritePending.equals(true) | row.removing.equals(true)))).get();
+
+  // La estrella de lo recibido: al teléfono ya, y sube en la próxima vuelta (`PUT /workouts/:id/me`).
+  Future<void> setReceivedFavorite(String idUser, String idWorkout, bool value) =>
+      (db.update(db.workoutReceivedTable)..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout)))
+          .write(WorkoutReceivedTableCompanion(isFavorite: Value(value), favoritePending: const Value(true)));
+
+  // Subió el favorito; si lo cambié mientras viajaba, sigue esperando.
+  Future<void> receivedFavoriteSent(String idUser, String idWorkout, bool sent) =>
+      (db.update(db.workoutReceivedTable)
+            ..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout) & row.isFavorite.equals(sent)))
+          .write(const WorkoutReceivedTableCompanion(favoritePending: Value(false)));
+
+  // «Quitar de mi cuenta»: se esconde ya y se quita en el servidor en la próxima vuelta. No lo borra para nadie más.
+  Future<void> removeReceived(String idUser, String idWorkout) =>
+      (db.update(db.workoutReceivedTable)..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout)))
+          .write(const WorkoutReceivedTableCompanion(removing: Value(true)));
+
+  Future<void> forgetReceived(String idUser, String idWorkout) => (db.delete(
+    db.workoutReceivedTable,
+  )..where((row) => row.idUser.equals(idUser) & row.idWorkout.equals(idWorkout))).go();
 
   // Los comentarios que veo (N2): el del creador, que va en el trabajo, y uno por persona. Los privados ajenos no llegan.
   // Vigila las dos tablas: un cambio en cualquiera vuelve a leer.
@@ -297,7 +492,13 @@ class WorkoutsRepository {
               fields,
             ),
           );
-      await db.enqueue(entity: WorkoutEntity.workout, entityId: idWorkout, op: OutboxOp.upsert, idUser: idUser, now: now);
+      await db.enqueue(
+        entity: WorkoutEntity.workout,
+        entityId: idWorkout,
+        op: OutboxOp.upsert,
+        idUser: idUser,
+        now: now,
+      );
     });
     return idWorkout;
   }
@@ -896,7 +1097,12 @@ class WorkoutsRepository {
       'DELETE FROM workoutcomment WHERE "syncState" = \'synced\' '
       'AND NOT EXISTS (SELECT 1 FROM workout w WHERE w.id = workoutcomment."idWorkout")',
     );
-    db.markTablesUpdated([db.workoutMarkTable, db.workoutTable, db.workoutCommentTable]);
+    // Lo recibido de las demás cuentas, salvo lo que espera la red.
+    await db.customStatement(
+      'DELETE FROM workout_received WHERE "idUser" <> ? AND "favoritePending" = 0 AND removing = 0',
+      [idUser],
+    );
+    db.markTablesUpdated([db.workoutMarkTable, db.workoutTable, db.workoutCommentTable, db.workoutReceivedTable]);
   }
 }
 

@@ -89,6 +89,7 @@ class AccountWiper {
       await (_db.delete(_db.workoutMarkTable)..where((row) => row.idUser.equals(idUser))).go();
       await (_db.delete(_db.userHorseTable)..where((row) => row.idUser.equals(idUser))).go();
       await (_db.delete(_db.legacyImportTable)..where((row) => row.idUser.equals(idUser))).go();
+      await (_db.delete(_db.workoutReceivedTable)..where((row) => row.idUser.equals(idUser))).go();
       // Sin nada suyo en la cola, sus caballos y sus trabajos salen como al entrar otra cuenta, que respeta lo pendiente ajeno.
       await engine.prepareAccount(keep);
     });

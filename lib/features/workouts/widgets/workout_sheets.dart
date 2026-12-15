@@ -192,6 +192,48 @@ Future<bool> showDeleteWorkoutSheet(BuildContext context, WidgetRef ref, Workout
   return true;
 }
 
+// El «⋯» de un trabajo recibido por enlace (maqueta del 14-Dic, marco 6): solo lectura, así que solo la estrella y «Quitar de mi
+// cuenta», en rojo. Las dos van al teléfono ya y suben solas.
+Future<void> showReceivedWorkoutMenu(BuildContext context, WidgetRef ref, WorkoutItem item) async {
+  final l10n = AppLocalizations.of(context);
+  final name = item.horseless ? l10n.workoutNoHorse : horseName(l10n, item.horseName);
+  final favorite = item.isFavorite;
+  final picked = await showAppSheet<bool>(
+    context: context,
+    builder: (sheetContext) => AppSheetBody(
+      title: name,
+      message: workoutWhen(context, item.date, utcOffset: item.workout.utcOffset),
+      leading: WorkoutHorseAvatar(item: item, size: AppSize.iconTile),
+      children: [
+        AppMenuGroup(
+          children: [
+            AppMenuRow(
+              icon: favorite ? Icons.star_rounded : Icons.star_border_rounded,
+              label: favorite ? l10n.horseFavoriteRemove : l10n.horseFavoriteAdd,
+              onTap: () => Navigator.of(sheetContext).pop(false),
+            ),
+            AppMenuRow(
+              icon: Icons.remove_circle_outline_rounded,
+              label: l10n.workoutReceivedRemove,
+              subtitle: l10n.workoutReceivedRemoveHint,
+              danger: true,
+              onTap: () => Navigator.of(sheetContext).pop(true),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+  if (picked == null || !context.mounted) return;
+  final actions = ref.read(workoutsActionsProvider);
+  if (picked) {
+    await actions.removeReceived(item.id);
+    if (context.mounted) showAppToast(context, l10n.workoutReceivedRemoved);
+  } else {
+    await actions.setReceivedFavorite(item.id, !favorite);
+  }
+}
+
 // Compartir (cuadro 9): los cinco interruptores de la 2.3.1, solo con lo público, y un enlace por trabajo. Pide red.
 Future<void> showWorkoutShareSheet(BuildContext context, WorkoutItem item) => showAppSheet<void>(
   context: context,

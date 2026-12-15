@@ -44,6 +44,10 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
   );
 });
 
+final receivedWorkoutsSyncProvider = Provider<ReceivedWorkoutsSync>(
+  (ref) => ReceivedWorkoutsSync(ref.watch(workoutsRepositoryProvider), ref.watch(workoutsApiProvider)),
+);
+
 class SyncStatus {
   const SyncStatus({this.running = false, this.lastPullAt});
 
@@ -140,6 +144,12 @@ class SyncController extends Notifier<SyncStatus> {
       }
       if (!report.stopped) {
         await engine.pull(idUser);
+        // Lo recibido por enlace (4.7b): aparte de la bajada. Si falla, lo demás ya quedó y se intenta en la vuelta siguiente.
+        try {
+          await ref.read(receivedWorkoutsSyncProvider).run(idUser);
+        } on ApiFailure catch (failure) {
+          debugPrint('SyncController.received => $failure');
+        }
         if (ref.mounted) state = SyncStatus(running: true, lastPullAt: DateTime.now());
         // Lo que la 2.3.1 dejó sin subir en este teléfono, una vez por cuenta: con la nube ya bajada se sabe qué le falta. Lo
         // recuperado sube en la vuelta siguiente.

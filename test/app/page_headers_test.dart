@@ -37,6 +37,7 @@ void main() {
     '/live/:id': ('/live/l1', 'En vivo', 'Live'),
     '/h/:token': ('/h/tok123', 'Te compartieron un caballo', 'A horse was shared with you'),
     '/api/horse/share': ('/api/horse/share?ref=abc', 'Te compartieron un caballo', 'A horse was shared with you'),
+    '/w/:code': ('/w/tok123', 'Te compartieron un trabajo', 'A workout was shared with you'),
   };
   // Las que llevan otra cabecera: las seis principales (`theme_smoke_test.dart`), el acceso, que no cambió, y `/chronometer`, la
   // pantalla provisional que nadie abre.

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import '../../core/api/api_failure.dart';
 import '../../core/db/app_database.dart';
 import '../../core/sync/outbox.dart';
 import '../../core/sync/sync_engine.dart';
@@ -263,4 +264,39 @@ class WorkoutsChangeApplier implements ChangeApplier {
 
   @override
   Future<void> forgetOtherAccounts(String idUser) => repository.forgetOtherAccounts(idUser);
+}
+
+// Lo recibido por enlace (04-TRABAJOS 4.7b; reglas del 8-Dic): no baja por `/sync/changes`. Cada vuelta, después de la bajada,
+// sube lo que espera (el favorito y «Quitar de mi cuenta») y trae la lista entera, que reemplaza la del teléfono: así se ve al
+// día y desaparece si lo borran, si quien compartió pierde el permiso o si ya veo el caballo.
+class ReceivedWorkoutsSync {
+  ReceivedWorkoutsSync(this.repository, this.api);
+
+  final WorkoutsRepository repository;
+  final WorkoutsApi api;
+
+  Future<void> run(String idUser) async {
+    for (final row in await repository.pendingReceived(idUser)) {
+      try {
+        if (row.removing) {
+          await api.removeReceived(row.idWorkout);
+          await repository.forgetReceived(idUser, row.idWorkout);
+        } else {
+          await api.saveMine(row.idWorkout, {'isFavorite': row.isFavorite});
+          await repository.receivedFavoriteSent(idUser, row.idWorkout, row.isFavorite);
+        }
+      } on ApiFailure catch (failure) {
+        // Sin red, o el servidor caído: todo espera a la vuelta siguiente.
+        if (failure.kind != FailureKind.api) rethrow;
+        // El servidor lo rechazó (ya no lo recibo: lo borraron o el enlace dejó de servir). Se deja de esperar; la lista de
+        // abajo decide si se queda.
+        if (row.removing) {
+          await repository.forgetReceived(idUser, row.idWorkout);
+        } else {
+          await repository.receivedFavoriteSent(idUser, row.idWorkout, row.isFavorite);
+        }
+      }
+    }
+    await repository.replaceReceived(idUser, await api.received());
+  }
 }

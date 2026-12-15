@@ -21,8 +21,14 @@ void main() {
     expect((link! as LegacyHorseShareLink).route, '/api/horse/share?ref=$ref');
   });
 
-  test('un trabajo, otra página o un código mal formado van al navegador de la app', () {
-    expect(parse('$host/v2/w/$token'), isA<WebLink>());
+  test('un trabajo de la 2.5 va a «Te compartieron un trabajo», con su ruta (4.7b)', () {
+    final link = parse('$host/v2/w/$token');
+    expect(link, isA<WorkoutShareLink>());
+    expect((link! as WorkoutShareLink).route, '/w/$token');
+    expect(parse('$host/v2/w/corto'), isA<WebLink>());
+  });
+
+  test('el trabajo de la 2.3.1, otra página o un código mal formado van al navegador de la app', () {
     expect(parse('$host/api/workout/share?ref=$ref'), isA<WebLink>());
     expect(parse('$host/v2/privacypolicy'), isA<WebLink>());
     expect(parse('$host/v2/h/corto'), isA<WebLink>());

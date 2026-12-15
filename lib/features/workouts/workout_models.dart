@@ -249,6 +249,7 @@ class WorkoutItem {
     required this.mark,
     required this.idUser,
     this.removing = false,
+    this.received,
   });
 
   final WorkoutRow workout;
@@ -258,10 +259,13 @@ class WorkoutItem {
   final String idUser;
   // Borrado, esperando la red.
   final bool removing;
+  // Me lo compartieron por enlace y no veo el caballo (4.7b): solo lectura, con la píldora «Compartido · nombre».
+  final WorkoutReceived? received;
 
   String get id => workout.id;
-  bool get horseless => workout.idHorse == null || horse == null;
-  String get horseName => horse?.name ?? '';
+  // Lo recibido puede ser de un caballo que no está en el teléfono: el nombre llega con él.
+  bool get horseless => workout.idHorse == null || (horse == null && (received?.horseName ?? '').isEmpty);
+  String get horseName => horse?.name ?? received?.horseName ?? '';
   // La hora del lugar, la que se muestra.
   DateTime? get date => DateTime.tryParse(workout.date);
   // La hora exacta: para el orden, el filtro de días y la ventana (04 § 7.5).
@@ -271,9 +275,9 @@ class WorkoutItem {
   WorkoutWeather? get weather => WorkoutWeather.parse(workout.weatherData);
   int get totalMs => laps.isEmpty ? 0 : laps.last.totalMs;
   bool get mine => workout.createdBy == idUser;
-  bool get isFavorite => mark?.isFavorite ?? false;
-  bool get isNew => mark?.isNew ?? false;
-  bool get pending => workout.syncState != RowSync.synced || removing;
+  bool get isFavorite => received?.isFavorite ?? mark?.isFavorite ?? false;
+  bool get isNew => received == null && (mark?.isNew ?? false);
+  bool get pending => received == null && (workout.syncState != RowSync.synced || removing);
   bool get quarantined => workout.syncState == RowSync.quarantine;
 
   AccessLevel? get level => access == null ? null : AccessLevel.parse(access!.accessType);
@@ -283,20 +287,43 @@ class WorkoutItem {
 
   // Los permisos de Luis (8-Dic; 04-TRABAJOS § 3). El servidor manda: el teléfono solo esconde botones.
   // Editar, compartir y borrar: el Owner, cualquiera; el Trainer, los suyos; sin caballo, quien lo hizo.
-  bool get canEdit => horseless ? mine : (level == AccessLevel.owner || (level == AccessLevel.trainer && mine));
+  // Lo recibido es de solo lectura: ni se edita, ni se comparte, ni se comenta (reglas del 8-Dic).
+  bool get canEdit =>
+      received == null && (horseless ? mine : (level == AccessLevel.owner || (level == AccessLevel.trainer && mine)));
   bool get canShare => canEdit;
   bool get canDelete => canEdit;
   // Comentar: quien lo ve, menos el bloqueado. El creador escribe el suyo en el trabajo.
-  bool get canComment => !blocked;
+  bool get canComment => received == null && !blocked;
   // Asignar caballo: solo si no tiene, y quien lo puede editar.
-  bool get canAssign => horseless && mine;
+  bool get canAssign => received == null && horseless && mine;
   // Cambiar el caballo (Luis, 9-Dic; 04 §4.2b): quien lo edita. El caballo nuevo, uno donde sea Owner o Trainer (la hoja).
   bool get canChangeHorse => !horseless && canEdit;
   // Agregar a la galería: quien edita el trabajo. Quitar un archivo: quien lo subió o el Owner; sin caballo, el creador
   // (04 §4.6). El bloqueado, nada.
   bool get canAddFiles => canEdit && !blocked;
   bool canRemoveFile(WorkoutMedia file) =>
-      !blocked && (file.uploadedBy == idUser || (horseless ? mine : level == AccessLevel.owner));
+      received == null && !blocked && (file.uploadedBy == idUser || (horseless ? mine : level == AccessLevel.owner));
+}
+
+// Lo que me compartieron por enlace (04-TRABAJOS 4.7b): quién, lo que eligió y mi favorito. El trabajo va en `WorkoutItem`.
+class WorkoutReceived {
+  const WorkoutReceived({
+    required this.sharedBy,
+    required this.horseName,
+    required this.isFavorite,
+    this.photos = false,
+    this.videos = false,
+    this.audios = false,
+    this.details = false,
+  });
+
+  final String sharedBy;
+  final String horseName;
+  final bool isFavorite;
+  final bool photos;
+  final bool videos;
+  final bool audios;
+  final bool details;
 }
 
 // El filtro del carrusel (cuadro 11): se combinan entre sí.

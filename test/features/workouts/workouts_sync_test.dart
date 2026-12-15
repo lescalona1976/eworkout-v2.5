@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:drift/native.dart';
 import 'package:eworkout/core/api/api_client.dart';
+import 'package:eworkout/core/api/api_failure.dart';
 import 'package:eworkout/core/db/app_database.dart';
 import 'package:eworkout/core/sync/outbox.dart';
 import 'package:eworkout/core/sync/sync_engine.dart';
@@ -590,34 +591,37 @@ void main() {
       expect(sent.containsKey('laps'), isFalse);
     });
 
-    test('ejecutar: el mismo id recibe los lapsos, la fecha real y deja de ser agendado; el PUT lleva los lapsos', () async {
-      await seed([workoutChange(id: 'w3', date: '2026-12-09T06:30:00', isCalendar: 1, laps: const [])]);
-      final done = await workouts.execute(
-        'u1',
-        'w3',
-        date: '2026-12-09T07:02:00',
-        lapTotalsMs: const [12300, 24400],
-        fields: const {'surface': 'Dirt', 'trackCondition': 'good'},
-      );
-      expect(done, isTrue);
-      final row = (await workouts.workoutRow('w3'))!;
-      expect(row.isCalendar, isFalse);
-      expect(row.date, '2026-12-09T07:02:00');
-      expect(decodeLaps(row.laps).map((lap) => lap.totalMs), [12300, 24400]);
-      // Ya es un trabajo hecho: sale en el carrusel y no en los agendados.
-      expect((await visible()).map((item) => item.id), ['w3']);
+    test(
+      'ejecutar: el mismo id recibe los lapsos, la fecha real y deja de ser agendado; el PUT lleva los lapsos',
+      () async {
+        await seed([workoutChange(id: 'w3', date: '2026-12-09T06:30:00', isCalendar: 1, laps: const [])]);
+        final done = await workouts.execute(
+          'u1',
+          'w3',
+          date: '2026-12-09T07:02:00',
+          lapTotalsMs: const [12300, 24400],
+          fields: const {'surface': 'Dirt', 'trackCondition': 'good'},
+        );
+        expect(done, isTrue);
+        final row = (await workouts.workoutRow('w3'))!;
+        expect(row.isCalendar, isFalse);
+        expect(row.date, '2026-12-09T07:02:00');
+        expect(decodeLaps(row.laps).map((lap) => lap.totalMs), [12300, 24400]);
+        // Ya es un trabajo hecho: sale en el carrusel y no en los agendados.
+        expect((await visible()).map((item) => item.id), ['w3']);
 
-      api.on('PUT /workouts/w3', [FakeReply(200, workoutView(id: 'w3', date: '2026-12-09T07:02:00', version: 4))]);
-      await engine.push('u1');
-      final sent = body('PUT /workouts/w3');
-      expect(sent['baseVersion'], 3);
-      expect(sent['laps'], [12.3, 24.4]);
-      expect(sent['isCalendar'], 0);
-      expect(sent['date'], '2026-12-09T07:02:00');
-      final after = (await workouts.workoutRow('w3'))!;
-      expect(after.version, 4);
-      expect(decodeDirty(after.dirtyFields), isEmpty);
-    });
+        api.on('PUT /workouts/w3', [FakeReply(200, workoutView(id: 'w3', date: '2026-12-09T07:02:00', version: 4))]);
+        await engine.push('u1');
+        final sent = body('PUT /workouts/w3');
+        expect(sent['baseVersion'], 3);
+        expect(sent['laps'], [12.3, 24.4]);
+        expect(sent['isCalendar'], 0);
+        expect(sent['date'], '2026-12-09T07:02:00');
+        final after = (await workouts.workoutRow('w3'))!;
+        expect(after.version, 4);
+        expect(decodeDirty(after.dirtyFields), isEmpty);
+      },
+    );
 
     // La regla del agendador (04, 4.2c; Luis, 12-Dic): lo agendó u9 con su comentario y lo cronometro yo.
     Map<String, Object?> theirs({String comments = 'Suave'}) => {
@@ -627,7 +631,8 @@ void main() {
       ...workoutView(id: 'w3', createdBy: 'u9', comments: comments, isCalendar: 1, laps: const []),
     };
     Future<Map<String, (String, bool)>> comments() async => {
-      for (final row in await db.select(db.workoutCommentTable).get()) row.idUser: (row.comments, row.isVisibleComments),
+      for (final row in await db.select(db.workoutCommentTable).get())
+        row.idUser: (row.comments, row.isVisibleComments),
     };
 
     test('ejecutar el de otro: pasa a ser mío con mi comentario, y el suyo se queda como suyo', () async {
@@ -679,7 +684,11 @@ void main() {
       await seed([theirs()], access: 'Trainer');
       await workouts.execute('u1', 'w3', date: '2026-12-09T07:02:00', lapTotalsMs: const [12300, 24400]);
       api.on('PUT /workouts/w3', [
-        FakeReply.error(409, 'VERSION_CONFLICT', details: workoutView(id: 'w3', date: '2026-12-09T07:02:00', version: 4)),
+        FakeReply.error(
+          409,
+          'VERSION_CONFLICT',
+          details: workoutView(id: 'w3', date: '2026-12-09T07:02:00', version: 4),
+        ),
         FakeReply(200, workoutView(id: 'w3', date: '2026-12-09T07:02:00', version: 5)),
       ]);
       await engine.push('u1');
@@ -700,7 +709,11 @@ void main() {
       await seed([workoutChange(id: 'w3', date: '2026-12-09T06:30:00', isCalendar: 1, laps: const [])]);
       await workouts.execute('u1', 'w3', date: '2026-12-09T07:05:00', lapTotalsMs: const [13000, 26000]);
       api.on('PUT /workouts/w3', [
-        FakeReply.error(409, 'VERSION_CONFLICT', details: workoutView(id: 'w3', date: '2026-12-09T07:01:00', version: 4)),
+        FakeReply.error(
+          409,
+          'VERSION_CONFLICT',
+          details: workoutView(id: 'w3', date: '2026-12-09T07:01:00', version: 4),
+        ),
       ]);
       await engine.push('u1');
       // El agendado quedó con lo del otro teléfono.
@@ -721,21 +734,156 @@ void main() {
       expect(api.calls('PUT /workouts/w3'), hasLength(1));
     });
 
-    test('el Calendario agrupa por sesión; los de hoy que puedo cronometrar; los pasados quedan «no se hizo»', () async {
-      await seed([
-        workoutChange(id: 'w1', date: '2026-12-08T06:00:00'),
-        workoutChange(id: 'w3', date: '2026-12-08T19:15:00', isCalendar: 1, laps: const []),
-        workoutChange(id: 'w4', date: '2026-12-01T06:00:00', isCalendar: 1, laps: const []),
+    test(
+      'el Calendario agrupa por sesión; los de hoy que puedo cronometrar; los pasados quedan «no se hizo»',
+      () async {
+        await seed([
+          workoutChange(id: 'w1', date: '2026-12-08T06:00:00'),
+          workoutChange(id: 'w3', date: '2026-12-08T19:15:00', isCalendar: 1, laps: const []),
+          workoutChange(id: 'w4', date: '2026-12-01T06:00:00', isCalendar: 1, laps: const []),
+        ]);
+        final list = await workouts.watchCalendar('u1').first;
+        expect(list.map((item) => item.id), ['w4', 'w1', 'w3']);
+        final entries = CalendarEntry.group(list);
+        expect(entries, hasLength(3));
+        final today = DateTime(2026, 12, 8, 20);
+        expect(entries.first.missed(today), isTrue);
+        expect(entries.last.missed(today), isFalse);
+        expect(entries.last.canRun, isTrue);
+        expect(entries[1].scheduled, isFalse);
+      },
+    );
+  });
+
+  // 4.7b: lo recibido por enlace (reglas del 8-Dic, decisiones y maqueta del 14-Dic).
+  group('lo recibido por enlace', () {
+    ReceivedWorkoutsSync received() =>
+        ReceivedWorkoutsSync(workouts, WorkoutsApi(ApiClient(dio: api.dio(), hooks: _Hooks())));
+
+    Future<WorkoutReceivedRow?> row(String id, [String idUser = 'u1']) => workouts.receivedRowOf(idUser, id);
+
+    test(
+      'entra con quién lo compartió y el nombre del caballo, de solo lectura, junto a los míos y en orden',
+      () async {
+        await seed([workoutChange(id: 'w1', date: '2026-12-07T06:00:00')]);
+        api.on('GET /workouts/received', [
+          FakeReply(200, {
+            'received': [receivedJson(id: 'w9', date: '2026-12-05T06:00:00')],
+          }),
+        ]);
+        await received().run('u1');
+        final list = await visible();
+        expect(list.map((item) => item.id), ['w1', 'w9']);
+        final item = list.last;
+        expect(item.received!.sharedBy, 'Ana Rojas');
+        expect(item.horseName, 'Luna Dorada');
+        expect(item.horseless, isFalse);
+        expect(item.laps.map((lap) => lap.totalMs), [12300, 24400]);
+        expect(item.received!.photos && item.received!.details, isTrue);
+        expect([
+          item.canEdit,
+          item.canShare,
+          item.canComment,
+          item.canAddFiles,
+          item.canAssign,
+          item.isNew,
+        ], everyElement(isFalse));
+        expect(item.workout.comments, '');
+        // Nunca entra en `workout`: no pisa la copia completa de otra cuenta.
+        expect(await workouts.workoutRow('w9'), isNull);
+        // Y se abre por su id, como lo abre el enlace.
+        expect((await workouts.watchWorkout('u1', 'w9').first)?.received, isNotNull);
+      },
+    );
+
+    test('si ya lo veo por la vía normal, manda la normal y la píldora se va', () async {
+      await seed([workoutChange(id: 'w1')]);
+      api.on('GET /workouts/received', [
+        FakeReply(200, {
+          'received': [receivedJson(id: 'w1', idHorse: 'h1')],
+        }),
       ]);
-      final list = await workouts.watchCalendar('u1').first;
-      expect(list.map((item) => item.id), ['w4', 'w1', 'w3']);
-      final entries = CalendarEntry.group(list);
-      expect(entries, hasLength(3));
-      final today = DateTime(2026, 12, 8, 20);
-      expect(entries.first.missed(today), isTrue);
-      expect(entries.last.missed(today), isFalse);
-      expect(entries.last.canRun, isTrue);
-      expect(entries[1].scheduled, isFalse);
+      await received().run('u1');
+      final list = await visible();
+      expect(list, hasLength(1));
+      expect(list.single.received, isNull);
+      expect(list.single.canEdit, isTrue);
+    });
+
+    test('sin red, el favorito y «Quitar» se ven ya y esperan; al volver suben y la lista manda', () async {
+      await workouts.replaceReceived('u1', [
+        receivedJson(id: 'w9'),
+        receivedJson(id: 'w8', date: '2026-12-04T06:00:00'),
+      ]);
+      await workouts.setReceivedFavorite('u1', 'w9', true);
+      await workouts.removeReceived('u1', 'w8');
+      var list = await visible();
+      expect(list.map((item) => item.id), ['w9']);
+      expect(list.single.isFavorite, isTrue);
+      // Sin red: nada se pierde.
+      await expectLater(received().run('u1'), throwsA(isA<ApiFailure>()));
+      expect((await row('w9'))!.favoritePending, isTrue);
+      expect((await row('w8'))!.removing, isTrue);
+      // Una lista que llega antes de subir no pisa lo que espera.
+      await workouts.replaceReceived('u1', [receivedJson(id: 'w9')]);
+      expect((await row('w9'))!.isFavorite, isTrue);
+      expect(await row('w8'), isNotNull);
+      // Vuelve la red.
+      final before = api.calls('DELETE /workouts/w8/received').length;
+      api.on('PUT /workouts/w9/me', [FakeReply(200, receivedJson(id: 'w9', isFavorite: true))]);
+      api.on('DELETE /workouts/w8/received', [
+        const FakeReply(200, {'removed': true}),
+      ]);
+      api.on('GET /workouts/received', [
+        FakeReply(200, {
+          'received': [receivedJson(id: 'w9', isFavorite: true)],
+        }),
+      ]);
+      await received().run('u1');
+      expect(body('PUT /workouts/w9/me'), {'isFavorite': true});
+      expect(api.calls('DELETE /workouts/w8/received'), hasLength(before + 1));
+      expect(await row('w8'), isNull);
+      expect((await row('w9'))!.favoritePending, isFalse);
+      // Lo borraron, o quien compartió perdió el permiso: la lista ya no lo trae y se va.
+      api.on('GET /workouts/received', [
+        const FakeReply(200, {'received': <Object>[]}),
+      ]);
+      await received().run('u1');
+      list = await visible();
+      expect(list, isEmpty);
+    });
+
+    test('el servidor rechaza lo que espera (ya no lo recibo): deja de esperar y la lista decide', () async {
+      await workouts.replaceReceived('u1', [receivedJson(id: 'w9')]);
+      await workouts.setReceivedFavorite('u1', 'w9', true);
+      api.on('PUT /workouts/w9/me', [
+        const FakeReply(404, {
+          'error': {'code': 'WORKOUT_NOT_FOUND', 'message': 'Workout not found.'},
+        }),
+      ]);
+      api.on('GET /workouts/received', [
+        const FakeReply(200, {'received': <Object>[]}),
+      ]);
+      await received().run('u1');
+      expect(await row('w9'), isNull);
+    });
+
+    test('«Agregar» lo guarda ya; si lo había quitado sin red, vuelve', () async {
+      await workouts.replaceReceived('u1', [receivedJson(id: 'w9')]);
+      await workouts.removeReceived('u1', 'w9');
+      expect(await visible(), isEmpty);
+      await workouts.addReceived('u1', receivedJson(id: 'w9'));
+      expect((await visible()).single.received, isNotNull);
+      expect((await row('w9'))!.removing, isFalse);
+    });
+
+    test('cambio de cuenta: lo recibido de la otra se va, salvo lo que espera; la nueva no lo ve', () async {
+      await workouts.replaceReceived('u1', [receivedJson(id: 'w9'), receivedJson(id: 'w8')]);
+      await workouts.setReceivedFavorite('u1', 'w8', true);
+      await engine.prepareAccount('u2');
+      expect(await row('w9'), isNull);
+      expect(await row('w8'), isNotNull);
+      expect(await visible('u2'), isEmpty);
     });
   });
 }

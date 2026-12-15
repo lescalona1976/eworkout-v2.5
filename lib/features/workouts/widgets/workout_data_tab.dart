@@ -165,7 +165,8 @@ class _WorkoutDataTabState extends ConsumerState<WorkoutDataTab> {
         field(l10n.workoutFieldJockey, 'jockey', _jockey, workout.jockey),
         field(l10n.workoutFieldRacecourse, 'racecourse', _racecourse, workout.racecourse),
         const SizedBox(height: AppSpace.s),
-        _Comments(item: item),
+        // Lo recibido por enlace: no comenta ni ve comentarios (reglas del 8-Dic).
+        if (item.received == null) _Comments(item: item),
         if (item.canDelete) ...[
           const SizedBox(height: AppSpace.l),
           AppButton(

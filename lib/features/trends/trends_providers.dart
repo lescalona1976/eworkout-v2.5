@@ -11,13 +11,14 @@ import 'trends_model.dart';
 // por cambio de datos, no en cada dibujo.
 
 // Todos los que veo. El bloqueado no ve tendencias de ese caballo, aunque conserve en el carrusel los trabajos de antes (Luis, 8-Dic).
+// Lo recibido por enlace tampoco cuenta: es un trabajo suelto que me compartieron, no la historia del caballo (4.7b).
 final trendWorksProvider = Provider<AsyncValue<List<TrendWork>>>(
   (ref) => ref
       .watch(workoutsProvider)
       .whenData(
         (list) => [
           for (final item in list)
-            if (!item.blocked) TrendWork(item),
+            if (!item.blocked && item.received == null) TrendWork(item),
         ],
       ),
 );

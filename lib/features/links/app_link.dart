@@ -9,13 +9,17 @@ sealed class AppLink {
   final Uri uri;
 
   // `/v2/h/<código>` (compartir un caballo, 03-CABALLOS 4.10) y `/api/horse/share?ref=<id>` (el viejo de la 2.3.1, 4.12) van a
-  // «Aceptar». Cualquier otra ruta del dominio, al navegador de la app: el AASA de la 2.3.1 también entrega
-  // `/api/workout/share`, cuya página sigue en el API 1.
+  // «Aceptar»; `/v2/w/<código>` (compartir un trabajo, 04-TRABAJOS 4.7b), a «Te compartieron un trabajo». Cualquier otra ruta
+  // del dominio, al navegador de la app: el AASA de la 2.3.1 también entrega `/api/workout/share`, cuya página sigue en el API 1
+  // (decisión 3 del 14-Dic).
   static AppLink? parse(Uri uri) {
     if (uri.scheme != 'https' || uri.host != AppConfig.linkHost) return null;
     final path = uri.pathSegments.where((segment) => segment.isNotEmpty).toList();
     if (path.length == 3 && path[0] == 'v2' && path[1] == 'h' && _shareToken.hasMatch(path[2])) {
       return HorseShareLink(uri, path[2]);
+    }
+    if (path.length == 3 && path[0] == 'v2' && path[1] == 'w' && _shareToken.hasMatch(path[2])) {
+      return WorkoutShareLink(uri, path[2]);
     }
     final ref = uri.queryParameters['ref'] ?? '';
     if (path.length == 3 && path[0] == 'api' && path[1] == 'horse' && path[2] == 'share' && _legacyRef.hasMatch(ref)) {
@@ -36,6 +40,15 @@ class HorseShareLink extends AppLink {
   final String token;
 
   String get route => '${AppRoutes.shareLinkPrefix}$token';
+}
+
+// Compartir un trabajo: «Te compartieron un trabajo» (`WorkoutReceiveScreen`), o el trabajo directo si ya lo veo.
+class WorkoutShareLink extends AppLink {
+  const WorkoutShareLink(super.uri, this.code);
+
+  final String code;
+
+  String get route => '${AppRoutes.workoutShareLinkPrefix}$code';
 }
 
 // El enlace de caballo de la 2.3.1: la misma pantalla, con las reglas de 4.12.

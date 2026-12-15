@@ -3621,4 +3621,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trendsAllDistances => 'all distances';
+
+  @override
+  String get workoutReceiveTitle => 'A workout was shared with you';
+
+  @override
+  String workoutReceiveSummary(String date, String distance, String time) {
+    return '$date · $distance in $time';
+  }
+
+  @override
+  String get workoutReceiveSee => 'You\'ll see it in Workouts marked «Shared».';
+
+  @override
+  String workoutReceiveChose(String name, String list) {
+    return 'You see what $name chose to share: $list.';
+  }
+
+  @override
+  String get workoutReceiveLaps => 'laps';
+
+  @override
+  String get workoutReceiveDetails => '«More information»';
+
+  @override
+  String get workoutReceivePhotos => 'photos';
+
+  @override
+  String get workoutReceiveVideos => 'videos';
+
+  @override
+  String get workoutReceiveAudios => 'audio';
+
+  @override
+  String get workoutReceiveAnd => 'and';
+
+  @override
+  String get workoutReceiveReadOnly => 'Read only: you don\'t comment or see comments.';
+
+  @override
+  String get workoutReceiveNoAccess => 'It doesn\'t give you access to the horse.';
+
+  @override
+  String workoutReceiveBefore(String horse) {
+    return 'You have $horse as Guest and this workout is from before you joined. You add it as shared.';
+  }
+
+  @override
+  String workoutReceiveBlocked(String horse) {
+    return 'You\'re blocked on $horse: this link doesn\'t change that.';
+  }
+
+  @override
+  String get workoutReceiveAdd => 'Add';
+
+  @override
+  String get workoutReceiveAdded => 'Added to your workouts';
+
+  @override
+  String get workoutReceiveNotFound => 'We couldn\'t find this workout';
+
+  @override
+  String get workoutReceiveNotFoundBody => 'It may have been deleted or can no longer be shared.';
+
+  @override
+  String workoutReceivedPill(String name) {
+    return 'Shared · $name';
+  }
+
+  @override
+  String get workoutReceivedPillNoName => 'Shared';
+
+  @override
+  String get workoutReceivedRemove => 'Remove from my account';
+
+  @override
+  String get workoutReceivedRemoved => 'Removed from your account';
+
+  @override
+  String get workoutReceivedMenu => 'More workout options';
+
+  @override
+  String get linkSignInToReceiveWorkout => 'A workout was shared with you. Sign in and you\'ll see it.';
+
+  @override
+  String get workoutReceivedRemoveHint => 'It isn\'t deleted for anyone else.';
 }

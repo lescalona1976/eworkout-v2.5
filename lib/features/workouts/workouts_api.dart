@@ -46,6 +46,57 @@ class HorseChangePreview {
   }
 }
 
+// La vista previa de un enlace de trabajo con sesión (4.7b, `GET /share-links/workout/:code/me`). `outcome`: `open` (ya lo veo:
+// se abre directo), `new`, `before` (Guest, de antes de su entrada) o `blocked`.
+class WorkoutSharePreview {
+  const WorkoutSharePreview({
+    required this.outcome,
+    required this.idWorkout,
+    required this.horseName,
+    required this.date,
+    required this.utcOffset,
+    required this.distance,
+    required this.workoutTime,
+    required this.sharedBy,
+    required this.options,
+  });
+
+  factory WorkoutSharePreview.fromJson(Map<String, dynamic> json) {
+    Map<String, dynamic> map(Object? value) => value is Map ? Map<String, dynamic>.from(value) : const {};
+    final by = map(json['sharedBy']);
+    final workout = map(json['workout']);
+    final options = map(json['options']);
+    bool flag(Object? value) => value == true || value == 1;
+    return WorkoutSharePreview(
+      outcome: '${json['outcome'] ?? 'new'}',
+      idWorkout: '${json['idWorkout'] ?? ''}',
+      horseName: json['horse'] is Map ? '${map(json['horse'])['name'] ?? ''}' : null,
+      date: '${workout['date'] ?? ''}',
+      utcOffset: (workout['utcOffset'] as num?)?.toInt(),
+      distance: '${workout['distance'] ?? ''}',
+      workoutTime: '${workout['workoutTime'] ?? ''}',
+      sharedBy: '${by['firstName'] ?? ''} ${by['lastName'] ?? ''}'.trim(),
+      options: WorkoutShareOptions(
+        photos: flag(options['photos']),
+        videos: flag(options['videos']),
+        audios: flag(options['audios']),
+        details: flag(options['details']),
+      ),
+    );
+  }
+
+  final String outcome;
+  final String idWorkout;
+  // Null: el trabajo no tiene caballo.
+  final String? horseName;
+  final String date;
+  final int? utcOffset;
+  final String distance;
+  final String workoutTime;
+  final String sharedBy;
+  final WorkoutShareOptions options;
+}
+
 class WorkoutsApi {
   WorkoutsApi(this._api);
 
@@ -80,6 +131,22 @@ class WorkoutsApi {
     final json = await _api.post('/workouts/$id/share-links', body: options.toJson());
     return '${json['url'] ?? ''}';
   }
+
+  // 4.7b: recibir un trabajo por enlace. Pide red: nunca va a la cola, como aceptar un caballo.
+  Future<WorkoutSharePreview> previewShare(String code) async =>
+      WorkoutSharePreview.fromJson(await _api.get('/share-links/workout/$code/me'));
+
+  // `{outcome: 'open'}` si ya lo veo, o `{outcome: 'added', received}`. El bloqueado recibe 403 `ACCESS_BLOCKED`.
+  Future<Map<String, dynamic>> acceptShare(String code) => _api.post('/share-links/workout/$code/accept');
+
+  // Lo recibido que vale, completo: la sincronía reemplaza lo del teléfono.
+  Future<List<Map<String, dynamic>>> received() async {
+    final json = await _api.get('/workouts/received');
+    return (json['received'] as List? ?? const []).whereType<Map>().map(Map<String, dynamic>.from).toList();
+  }
+
+  // «Quitar de mi cuenta». Repetirlo es seguro.
+  Future<Map<String, dynamic>> removeReceived(String id) => _api.delete('/workouts/$id/received');
 
   // 07-CLIMA: el clima de ahora en el punto, con las 8 claves de `weatherData`. El punto sale redondeado a 2 decimales (como
   // 1 km): el API igual lo redondea, pero así tampoco queda exacto en el registro de nginx. Lanza ApiFailure (503

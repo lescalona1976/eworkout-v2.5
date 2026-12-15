@@ -9,6 +9,7 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/verify_email_screen.dart';
 import '../features/chronometer/chronometer_screen.dart';
+import '../features/workouts/screens/workout_receive_screen.dart';
 import '../features/workouts/screens/workouts_screen.dart';
 import '../features/live/live_viewer_screen.dart';
 import '../features/horses/horses_api.dart';
@@ -80,6 +81,8 @@ abstract final class AppRoutes {
   // Recibir un enlace (03-CABALLOS, 4.11 y 4.12): el nuevo `/h/<código>` y el viejo de la 2.3.1 `/api/horse/share?ref=`.
   static const shareLinkPrefix = '/h/';
   static const legacyShareLink = '/api/horse/share';
+  // Recibir un trabajo (04-TRABAJOS 4.7b): `/w/<código>`.
+  static const workoutShareLinkPrefix = '/w/';
 
   // A dónde se va al salir de la bienvenida, o directo si está apagada (eAuction, `afterWelcome`): con sesión, adentro; sin ella
   // o bloqueada con Face ID, al login. En eWorkout no hay invitado.
@@ -241,6 +244,11 @@ GoRouter buildRouter({String initialLocation = AppRoutes.splash, GlobalKey<Navig
       GoRoute(
         path: '${AppRoutes.shareLinkPrefix}:token',
         builder: (context, state) => ShareReceiveScreen(token: ShareToken(state.pathParameters['token']!)),
+      ),
+      // Recibir un trabajo: si ya lo veo se abre directo; si no, «Agregar», nunca al abrir (maqueta del 14-Dic).
+      GoRoute(
+        path: '${AppRoutes.workoutShareLinkPrefix}:code',
+        builder: (context, state) => WorkoutReceiveScreen(code: state.pathParameters['code']!),
       ),
       GoRoute(
         path: AppRoutes.legacyShareLink,

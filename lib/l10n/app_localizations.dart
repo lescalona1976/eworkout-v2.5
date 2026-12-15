@@ -6145,6 +6145,156 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'todas las distancias'**
   String get trendsAllDistances;
+
+  /// No description provided for @workoutReceiveTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Te compartieron un trabajo'**
+  String get workoutReceiveTitle;
+
+  /// No description provided for @workoutReceiveSummary.
+  ///
+  /// In es, this message translates to:
+  /// **'{date} · {distance} en {time}'**
+  String workoutReceiveSummary(String date, String distance, String time);
+
+  /// No description provided for @workoutReceiveSee.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo verás en Trabajos con la marca «Compartido».'**
+  String get workoutReceiveSee;
+
+  /// No description provided for @workoutReceiveChose.
+  ///
+  /// In es, this message translates to:
+  /// **'Ves lo que {name} eligió compartir: {list}.'**
+  String workoutReceiveChose(String name, String list);
+
+  /// No description provided for @workoutReceiveLaps.
+  ///
+  /// In es, this message translates to:
+  /// **'parciales'**
+  String get workoutReceiveLaps;
+
+  /// No description provided for @workoutReceiveDetails.
+  ///
+  /// In es, this message translates to:
+  /// **'«Más información»'**
+  String get workoutReceiveDetails;
+
+  /// No description provided for @workoutReceivePhotos.
+  ///
+  /// In es, this message translates to:
+  /// **'fotos'**
+  String get workoutReceivePhotos;
+
+  /// No description provided for @workoutReceiveVideos.
+  ///
+  /// In es, this message translates to:
+  /// **'videos'**
+  String get workoutReceiveVideos;
+
+  /// No description provided for @workoutReceiveAudios.
+  ///
+  /// In es, this message translates to:
+  /// **'audios'**
+  String get workoutReceiveAudios;
+
+  /// No description provided for @workoutReceiveAnd.
+  ///
+  /// In es, this message translates to:
+  /// **'y'**
+  String get workoutReceiveAnd;
+
+  /// No description provided for @workoutReceiveReadOnly.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo lectura: no comentas ni ves comentarios.'**
+  String get workoutReceiveReadOnly;
+
+  /// No description provided for @workoutReceiveNoAccess.
+  ///
+  /// In es, this message translates to:
+  /// **'No te da acceso al caballo.'**
+  String get workoutReceiveNoAccess;
+
+  /// No description provided for @workoutReceiveBefore.
+  ///
+  /// In es, this message translates to:
+  /// **'Tienes a {horse} como Guest y este trabajo es de antes de que entraras. Lo agregas como compartido.'**
+  String workoutReceiveBefore(String horse);
+
+  /// No description provided for @workoutReceiveBlocked.
+  ///
+  /// In es, this message translates to:
+  /// **'Estás bloqueado en {horse}: este enlace no cambia eso.'**
+  String workoutReceiveBlocked(String horse);
+
+  /// No description provided for @workoutReceiveAdd.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar'**
+  String get workoutReceiveAdd;
+
+  /// No description provided for @workoutReceiveAdded.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregado a tus trabajos'**
+  String get workoutReceiveAdded;
+
+  /// No description provided for @workoutReceiveNotFound.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos este trabajo'**
+  String get workoutReceiveNotFound;
+
+  /// No description provided for @workoutReceiveNotFoundBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Puede que lo hayan borrado o que ya no se pueda compartir.'**
+  String get workoutReceiveNotFoundBody;
+
+  /// No description provided for @workoutReceivedPill.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartido · {name}'**
+  String workoutReceivedPill(String name);
+
+  /// No description provided for @workoutReceivedPillNoName.
+  ///
+  /// In es, this message translates to:
+  /// **'Compartido'**
+  String get workoutReceivedPillNoName;
+
+  /// No description provided for @workoutReceivedRemove.
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de mi cuenta'**
+  String get workoutReceivedRemove;
+
+  /// No description provided for @workoutReceivedRemoved.
+  ///
+  /// In es, this message translates to:
+  /// **'Se quitó de tu cuenta'**
+  String get workoutReceivedRemoved;
+
+  /// No description provided for @workoutReceivedMenu.
+  ///
+  /// In es, this message translates to:
+  /// **'Más opciones del trabajo'**
+  String get workoutReceivedMenu;
+
+  /// No description provided for @linkSignInToReceiveWorkout.
+  ///
+  /// In es, this message translates to:
+  /// **'Te compartieron un trabajo. Entra con tu cuenta y lo verás.'**
+  String get linkSignInToReceiveWorkout;
+
+  /// No description provided for @workoutReceivedRemoveHint.
+  ///
+  /// In es, this message translates to:
+  /// **'No lo borra para nadie más.'**
+  String get workoutReceivedRemoveHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

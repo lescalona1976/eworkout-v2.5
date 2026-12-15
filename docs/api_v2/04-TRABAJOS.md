@@ -475,6 +475,68 @@ Lo que corrige:
   - La página del API 1 no mostraba ningún archivo, aunque la 2.3.1 ofrecía fotos, videos y audios.
   - Solo enseñaba la imagen de la pista (`surfaceUrl`, una captura que sube el teléfono), los lapsos, el entrenador, el jinete y el caballo.
 
+### 4.7b Recibir un trabajo en la app (14-Dic-2026)
+
+**Para qué:** con la app instalada, el enlace de un trabajo abre la app (regla de Luis del 14-Dic). Quien ya lo ve lo abre directo; quien no, lo agrega a su cuenta como «compartido».
+**Fuentes:** `sesiones/360_ENLACE_TRABAJO_20261214.md`, las cinco reglas del 8-Dic y las cinco decisiones del 14-Dic (doc 01), y la maqueta aprobada (`sesiones/maqueta_recibir_trabajo_entrega1_20261214.html`).
+**Par del API actual:** ninguno. La 2.3.1 guardaba el trabajo solo en el teléfono.
+
+**La base, migración 008 (`workout_received`):**
+- Una fila por persona y enlace: `idUser`, `idShare` (la fila de `shareworkout`), `idWorkout`, `isFavorite`, `createdAt` y `updatedAt`.
+- Clave (`idUser`, `idShare`); índices por `idWorkout` y por (`idUser`, `idWorkout`).
+- **El favorito vive aquí, no en `userhorseworkout`.** Esa tabla decide qué trabajos se conservan al borrar una cuenta (`me.repository`); una marca ajena no debe mantener vivo un trabajo.
+
+**Cuándo vale lo recibido:** las mismas condiciones del enlace público (4.7):
+- quien compartió tiene la cuenta activa y todavía puede editar el trabajo;
+- el trabajo está activo y no es un agendado sin correr.
+
+Además, solo cuenta si quien lo recibió **no lo ve por la vía normal** (regla del 8-Dic) y **no está bloqueado** en el caballo (decisión 2 del 14-Dic). Si deja de valer, desaparece del teléfono en la siguiente sincronización. La fila queda, y si vuelve a valer, vuelve.
+
+#### `GET /v2/share-links/workout/:code/me` (con sesión)
+
+Lo que la app muestra antes de «Agregar». No cambia nada.
+
+| `outcome` | Cuándo | La app |
+|---|---|---|
+| `open` | Lo ve por la vía normal (lo creó, Owner, Trainer, Guest en su ventana), o ya lo había agregado | Abre el trabajo |
+| `new` | No tiene el caballo, o el trabajo no tiene caballo | «Agregar» |
+| `before` | Es Guest y el trabajo es anterior a su entrada (decisión 1) | «Agregar», con el aviso |
+| `blocked` | Está bloqueado en el caballo (decisión 2) | Aviso en rojo, «Agregar» apagado |
+
+**Responde:** `{ outcome, idWorkout, horse: { name } | null, workout: { date, utcOffset, distance, actualDistanceFurlongs, workoutTime }, sharedBy: { firstName, lastName }, options }`, donde `options` son los cuatro interruptores del enlace. Un enlace que no sirve da 404 `SHARE_LINK_NOT_FOUND`, como el público.
+
+#### `POST /v2/share-links/workout/:code/accept` (con sesión)
+
+- **Bloqueado:** 403 `ACCESS_BLOCKED`.
+- **Lo ve por la vía normal:** no guarda nada y responde `{ outcome: "open" }`.
+- **En los demás casos:** guarda la fila de este enlace (repetir es seguro) y responde `{ outcome: "added", received }`, con la forma de la lista de abajo.
+  - Si ya lo había agregado con otro enlace, este suma sus interruptores (decisión 4).
+
+#### `GET /v2/workouts/received` (con sesión)
+
+La lista completa de lo recibido que vale. La app la pide en cada sincronización y la usa para reemplazar lo suyo. Es pequeña: en producción hay 96 enlaces en total.
+
+Cada elemento: `{ workout, laps, me: { isFavorite }, horse: { name } | null, sharedBy, options }`; `horse` lleva el nombre, porque quien lo recibe puede no tener el caballo en el teléfono. `workout` tiene la forma de 4.1, con lo que eligió quien compartió:
+- los archivos públicos de los tipos elegidos;
+- «Más información» (entrenador, jinete, tipo, hipódromo, pista y su estado) solo si se eligió;
+- **nunca** comentarios, el comentario del creador ni el clima.
+
+Con varios enlaces del mismo trabajo, `options` es la suma de los que valen, y `sharedBy` es quien compartió primero.
+
+#### `DELETE /v2/workouts/:id/received` (con sesión)
+
+«Quitar de mi cuenta»: borra mis filas de ese trabajo. Repetirlo es seguro. Responde `{ removed: true | false }`.
+
+#### El favorito: `PUT /v2/workouts/:id/me`
+
+Si el trabajo no se ve por la vía normal pero está recibido y vale, `isFavorite` se guarda en `workout_received`. `isNew` no aplica a lo recibido.
+
+**Lo que se limpia solo:**
+- **Borrar un trabajo** borra lo recibido de ese trabajo.
+- **Borrar una cuenta** borra lo que recibió y lo que otros recibieron por sus enlaces.
+
+**Archivo de Apple y Android:** `/v2/w/*`, con su script, como `/v2/h/*`. Los enlaces viejos `?ref=` siguen en la página del API 1 (decisión 3).
+
 ### 4.8 Sin equivalente en el API 2.0
 
 | Ruta del API actual | Por qué |

@@ -128,6 +128,8 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.error,
     required this.onError,
     required this.errorContainer,
+    required this.sharedContainer,
+    required this.onSharedContainer,
   });
 
   // La acción principal: café dorado en claro (#78590C, contraste 6,4 con blanco) y dorado claro en oscuro.
@@ -159,6 +161,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color error;
   final Color onError;
   final Color errorContainer;
+  // Lo que llegó por un enlace: la píldora azul «Compartido · nombre» (doc 01, 8-Dic; maqueta de recibir un trabajo, 14-Dic).
+  final Color sharedContainer;
+  final Color onSharedContainer;
 
   static const light = AppColors(
     primary: Color(0xFF78590C),
@@ -182,6 +187,8 @@ class AppColors extends ThemeExtension<AppColors> {
     error: Color(0xFFBA1A1A),
     onError: Color(0xFFFFFFFF),
     errorContainer: Color(0xFFFFDAD6),
+    sharedContainer: Color(0xFFE3F0FF),
+    onSharedContainer: Color(0xFF0B4A8B),
   );
 
   static const dark = AppColors(
@@ -207,6 +214,8 @@ class AppColors extends ThemeExtension<AppColors> {
     // En oscuro el rojo es claro: la letra va oscura para que contraste (el de Material 3; eAuction hace lo mismo).
     onError: Color(0xFF690005),
     errorContainer: Color(0xFF93000A),
+    sharedContainer: Color(0xFF13314F),
+    onSharedContainer: Color(0xFFB9DAFF),
   );
 
   @override
@@ -232,6 +241,8 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? error,
     Color? onError,
     Color? errorContainer,
+    Color? sharedContainer,
+    Color? onSharedContainer,
   }) => AppColors(
     primary: primary ?? this.primary,
     onPrimary: onPrimary ?? this.onPrimary,
@@ -254,6 +265,8 @@ class AppColors extends ThemeExtension<AppColors> {
     error: error ?? this.error,
     onError: onError ?? this.onError,
     errorContainer: errorContainer ?? this.errorContainer,
+    sharedContainer: sharedContainer ?? this.sharedContainer,
+    onSharedContainer: onSharedContainer ?? this.onSharedContainer,
   );
 
   @override
@@ -282,6 +295,8 @@ class AppColors extends ThemeExtension<AppColors> {
       error: mix(error, other.error),
       onError: mix(onError, other.onError),
       errorContainer: mix(errorContainer, other.errorContainer),
+      sharedContainer: mix(sharedContainer, other.sharedContainer),
+      onSharedContainer: mix(onSharedContainer, other.onSharedContainer),
     );
   }
 }

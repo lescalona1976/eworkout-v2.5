@@ -75,7 +75,9 @@ class _AppLinkHostState extends ConsumerState<AppLinkHost> {
       // En el login o el registro: se avisa una vez y el enlace espera.
       if (outside && _path != AppRoutes.splash && _path != AppRoutes.welcome && _askedToSignIn != uri) {
         _askedToSignIn = uri;
-        showAppToast(context, AppLocalizations.of(context).linkSignInToReceive, icon: Icons.lock_outline_rounded, long: true);
+        final l10n = AppLocalizations.of(context);
+        final text = link is WorkoutShareLink ? l10n.linkSignInToReceiveWorkout : l10n.linkSignInToReceive;
+        showAppToast(context, text, icon: Icons.lock_outline_rounded, long: true);
       }
       return;
     }
@@ -87,6 +89,8 @@ class _AppLinkHostState extends ConsumerState<AppLinkHost> {
         case HorseShareLink():
           unawaited(_router.push(link.route));
         case LegacyHorseShareLink():
+          unawaited(_router.push(link.route));
+        case WorkoutShareLink():
           unawaited(_router.push(link.route));
         case WebLink(:final uri):
           await launchUrl(uri, mode: LaunchMode.inAppBrowserView);

@@ -59,7 +59,8 @@ final lastWorkoutByHorseProvider = Provider<Map<String, WorkoutItem>>((ref) {
   // La lista viene del más nuevo al más viejo: el primero de cada caballo es su último trabajo.
   for (final item in list) {
     final idHorse = item.workout.idHorse;
-    if (idHorse != null) byHorse.putIfAbsent(idHorse, () => item);
+    // Lo recibido por enlace no cuenta como el último trabajo del caballo (4.7b).
+    if (idHorse != null && item.received == null) byHorse.putIfAbsent(idHorse, () => item);
   }
   return byHorse;
 });
@@ -99,16 +100,23 @@ class CalendarEntry {
   // El día del calendario: la hora del lugar, la que se muestra.
   DateTime? get day => date == null ? null : DateTime(date!.year, date!.month, date!.day);
   // Los que puedo cronometrar (para ejecutar) y borrar.
-  List<WorkoutItem> get trainable => [for (final item in items) if (item.level?.canTrain ?? item.horseless) item];
+  List<WorkoutItem> get trainable => [
+    for (final item in items)
+      if (item.level?.canTrain ?? item.horseless) item,
+  ];
   bool get canRun => scheduled && trainable.isNotEmpty;
   // La regla del agendador (Luis, 12-Dic): lo agendé yo, así que abre el cronómetro directo. Uno ajeno se confirma antes, y su
   // aviso abre el Calendario.
   bool get runsDirectly => canRun && trainable.every((item) => item.mine);
   // Los caballos de los que me llega el recordatorio: todos a los que tengo acceso, también como Guest (Luis, 12-Dic).
-  List<WorkoutItem> get followed => [for (final item in items) if (item.level?.canSee ?? item.mine) item];
+  List<WorkoutItem> get followed => [
+    for (final item in items)
+      if (item.level?.canSee ?? item.mine) item,
+  ];
   bool get canDelete => items.any((item) => item.canDelete);
   // Un agendado de un día anterior que nunca se hizo (entrega 2, punto 2): en gris, solo se borra.
-  bool missed(DateTime today) => scheduled && day != null && day!.isBefore(DateTime(today.year, today.month, today.day));
+  bool missed(DateTime today) =>
+      scheduled && day != null && day!.isBefore(DateTime(today.year, today.month, today.day));
 
   // Agrupa por sesión: misma sesión, mismo estado (agendado o hecho) y misma hora.
   static List<CalendarEntry> group(Iterable<WorkoutItem> list) {
@@ -195,7 +203,8 @@ class WorkoutsActions {
     required String date,
     required List<int> lapTotalsMs,
     required Map<String, Object?> fields,
-  }) => _repository.execute(_idUser, id, date: date, lapTotalsMs: lapTotalsMs, fields: fields, createdByName: _userName);
+  }) =>
+      _repository.execute(_idUser, id, date: date, lapTotalsMs: lapTotalsMs, fields: fields, createdByName: _userName);
 
   String get _userName {
     final user = _ref.read(sessionProvider).user;
@@ -240,6 +249,17 @@ class WorkoutsActions {
 
   Future<void> setFavorite(String id, bool value) async {
     await _repository.setFavorite(_idUser, id, value);
+    _kick();
+  }
+
+  // Lo recibido por enlace (4.7b): la estrella y «Quitar de mi cuenta», al teléfono ya; suben en la vuelta siguiente.
+  Future<void> setReceivedFavorite(String id, bool value) async {
+    await _repository.setReceivedFavorite(_idUser, id, value);
+    _kick();
+  }
+
+  Future<void> removeReceived(String id) async {
+    await _repository.removeReceived(_idUser, id);
     _kick();
   }
 

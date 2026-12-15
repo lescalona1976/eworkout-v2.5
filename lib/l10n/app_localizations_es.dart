@@ -3616,4 +3616,89 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get trendsAllDistances => 'todas las distancias';
+
+  @override
+  String get workoutReceiveTitle => 'Te compartieron un trabajo';
+
+  @override
+  String workoutReceiveSummary(String date, String distance, String time) {
+    return '$date · $distance en $time';
+  }
+
+  @override
+  String get workoutReceiveSee => 'Lo verás en Trabajos con la marca «Compartido».';
+
+  @override
+  String workoutReceiveChose(String name, String list) {
+    return 'Ves lo que $name eligió compartir: $list.';
+  }
+
+  @override
+  String get workoutReceiveLaps => 'parciales';
+
+  @override
+  String get workoutReceiveDetails => '«Más información»';
+
+  @override
+  String get workoutReceivePhotos => 'fotos';
+
+  @override
+  String get workoutReceiveVideos => 'videos';
+
+  @override
+  String get workoutReceiveAudios => 'audios';
+
+  @override
+  String get workoutReceiveAnd => 'y';
+
+  @override
+  String get workoutReceiveReadOnly => 'Solo lectura: no comentas ni ves comentarios.';
+
+  @override
+  String get workoutReceiveNoAccess => 'No te da acceso al caballo.';
+
+  @override
+  String workoutReceiveBefore(String horse) {
+    return 'Tienes a $horse como Guest y este trabajo es de antes de que entraras. Lo agregas como compartido.';
+  }
+
+  @override
+  String workoutReceiveBlocked(String horse) {
+    return 'Estás bloqueado en $horse: este enlace no cambia eso.';
+  }
+
+  @override
+  String get workoutReceiveAdd => 'Agregar';
+
+  @override
+  String get workoutReceiveAdded => 'Agregado a tus trabajos';
+
+  @override
+  String get workoutReceiveNotFound => 'No encontramos este trabajo';
+
+  @override
+  String get workoutReceiveNotFoundBody => 'Puede que lo hayan borrado o que ya no se pueda compartir.';
+
+  @override
+  String workoutReceivedPill(String name) {
+    return 'Compartido · $name';
+  }
+
+  @override
+  String get workoutReceivedPillNoName => 'Compartido';
+
+  @override
+  String get workoutReceivedRemove => 'Quitar de mi cuenta';
+
+  @override
+  String get workoutReceivedRemoved => 'Se quitó de tu cuenta';
+
+  @override
+  String get workoutReceivedMenu => 'Más opciones del trabajo';
+
+  @override
+  String get linkSignInToReceiveWorkout => 'Te compartieron un trabajo. Entra con tu cuenta y lo verás.';
+
+  @override
+  String get workoutReceivedRemoveHint => 'No lo borra para nadie más.';
 }

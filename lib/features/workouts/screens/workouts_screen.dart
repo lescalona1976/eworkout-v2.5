@@ -84,9 +84,11 @@ class _WorkoutsScreenState extends ConsumerState<WorkoutsScreen> {
     final list = workouts.value ?? const <WorkoutItem>[];
     var index = _currentId == null ? 0 : list.indexWhere((item) => item.id == _currentId);
     if (index < 0) index = 0;
-    if (list.isNotEmpty && _pages.hasClients && _pages.page?.round() != index) {
+    // También en el primer cuadro: si la lista ya estaba lista, el PageView todavía no existe y nace en la página 0 (abrir un
+    // trabajo viejo por un enlace o un aviso).
+    if (list.isNotEmpty && (!_pages.hasClients || _pages.page?.round() != index)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (_pages.hasClients) _pages.jumpToPage(index);
+        if (_pages.hasClients && _pages.page?.round() != index) _pages.jumpToPage(index);
       });
     }
     if (list.isNotEmpty) _markSeen(list[index]);
@@ -271,12 +273,22 @@ class _WorkoutPage extends ConsumerWidget {
                           workoutWhen(context, item.date, utcOffset: item.workout.utcOffset),
                           style: AppText.small.copyWith(color: colors.muted),
                         ),
-                        if (session.length > 1 || showPending) ...[
+                        if (session.length > 1 || showPending || item.received != null) ...[
                           const SizedBox(height: AppSpace.xs),
                           Wrap(
                             spacing: AppSpace.xs,
                             runSpacing: AppSpace.xs,
                             children: [
+                              // Me lo compartieron por enlace: la píldora azul con quién (reglas del 8-Dic; maqueta del 14-Dic).
+                              if (item.received case final received?)
+                                HorseTag(
+                                  icon: Icons.ios_share_rounded,
+                                  label: received.sharedBy.isEmpty
+                                      ? l10n.workoutReceivedPillNoName
+                                      : l10n.workoutReceivedPill(received.sharedBy),
+                                  background: colors.sharedContainer,
+                                  ink: colors.onSharedContainer,
+                                ),
                               if (session.length > 1)
                                 GestureDetector(
                                   onTap: () async {
@@ -310,6 +322,12 @@ class _WorkoutPage extends ConsumerWidget {
                       size: AppButtonSize.compact,
                       expand: false,
                       onPressed: () => showAssignHorseSheet(context, item),
+                    )
+                  else if (item.received != null)
+                    AppIconButton(
+                      icon: Icons.more_horiz_rounded,
+                      semanticLabel: l10n.workoutReceivedMenu,
+                      onPressed: () => showReceivedWorkoutMenu(context, ref, item),
                     )
                   else if (item.canShare)
                     AppIconButton(

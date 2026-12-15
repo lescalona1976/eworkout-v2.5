@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recibir un trabajo en la app</title>
+<meta name="claude:search" content="Maqueta de una app móvil para recibir un trabajo de caballo compartido por enlace. Muestra abrir el trabajo directo, la pantalla Agregar a mi cuenta, los avisos de Guest y bloqueado, la píldora Compartido en la lista y el menú para quitarlo, en claro y oscuro. Marcos de teléfono lado a lado.">
+<style>
+/* El marco de la maqueta (no es parte de la pantalla). */
+body{margin:0;background:#E7E1D7;color:#1F1B13;font-family:"Libre Franklin",system-ui,sans-serif;font-size:14px;line-height:1.5;padding:22px 14px 60px}
+.wrap{max-width:1320px;margin:0 auto}
+.wrap>h1{font-size:22px;margin:0 0 4px}.wrap>h2{font-size:17px;margin:30px 0 6px}
+.lead{color:#4D4639;max-width:100ch;margin:0 0 8px}
+.frames{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:12px}
+.frame{width:360px;max-width:100%}
+.cap{font-weight:700;margin-bottom:8px;min-height:62px}.cap small{display:block;font-weight:400;color:#4D4639;font-size:12.5px}
+.tagnew{display:inline-block;background:#DAA520;color:#1F1B13;border-radius:6px;padding:0 6px;font-size:11px;margin-left:4px}
+.tagtoday{display:inline-block;background:#D0C5B4;color:#1F1B13;border-radius:6px;padding:0 6px;font-size:11px;margin-left:4px}
+.q{background:#FFF3D6;border-left:4px solid #DAA520;padding:8px 12px;border-radius:8px;margin:8px 0;max-width:100ch}
+table.w{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px;margin:6px 0}
+table.w th,table.w td{padding:7px 11px;border-bottom:1px solid #D0C5B4;text-align:left;vertical-align:top}
+table.w th{background:#F7ECDF}
+
+/* ===== La pantalla «Te compartieron un caballo» (AppFormPage), como la dibuja la 2.5 ===== */
+.device{border-radius:30px;overflow:hidden;border:1px solid #CFC5B5;box-shadow:0 10px 28px rgba(0,0,0,.14);background:#FFF8F2;height:700px;position:relative;
+  --card:#fff;--ink:#1F1B13;--muted:#5E5446;--line:#E3D9C9;--mid:#F1E7D9;--primary:#78590C;--onprimary:#fff;--gold:#DAA520;--info:#5E5446;--ok:#2E6B3A;--okbg:#DCEFD9;--err:#B3261E;--errbg:#FCE4E1}
+.device.dark{background:#17130B;--card:#211D15;--ink:#EDE6DA;--muted:#B5AA98;--line:#383126;--mid:#2E281E;--primary:#E9C46A;--onprimary:#241A00;--okbg:#22361F;--ok:#9AD39B;--errbg:#4A1E1A;--err:#FFB4AB}
+.status{display:flex;justify-content:space-between;padding:10px 20px 4px;font:600 13px system-ui;color:var(--ink)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 14px 4px}
+.back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);font-size:18px}
+.page{padding:8px 18px 18px;display:grid;gap:0}
+.title{font:700 25px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);margin:4px 0 2px}
+.sub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+.horse{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.horse .ic{width:52px;height:52px;border-radius:14px;background:#F4EFE6;display:grid;place-items:center;flex:none}
+.horse .ic img{width:36px}
+.horse b{display:block;font:700 19px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.horse small{display:block;color:var(--muted);font-size:12.5px}
+.as{font:700 19px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);margin-top:16px}
+.hint{color:var(--muted);font-size:12.5px}
+.msg{margin-top:12px;border-radius:10px;padding:10px;display:flex;gap:8px;font-size:12.5px;color:var(--ink);background:var(--mid)}
+.msg i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--info);color:var(--info);display:grid;place-items:center;font-size:11px;font-weight:700}
+.msg.err{background:var(--errbg);color:var(--err)}.msg.err i{border-color:var(--err);color:var(--err)}
+.msg .steps{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.lv{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-weight:600;font-size:12.5px;color:var(--ink)}
+.lv.to{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.arrow{color:var(--muted);font-size:15px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.btn{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14.5px}
+.btn.o{border:1.5px solid var(--line);color:var(--ink)}
+.btn.p{background:var(--primary);color:var(--onprimary)}
+.btn.off{opacity:.38}
+.toast{position:absolute;left:14px;right:14px;bottom:18px;background:#322F29;color:#F7F0E6;border-radius:12px;padding:12px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.toast i{font-style:normal;color:#9AD39B}
+.detail{padding:8px 18px}
+.detail .hero{height:170px;border-radius:16px;background:linear-gradient(160deg,#C9A15A,#6E4F1D);display:grid;place-items:end start;padding:12px;color:#fff;font:700 24px "Barlow Condensed",sans-serif}
+.detail .chip{display:inline-flex;margin-top:10px;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:600;font-size:13px;color:var(--ink);background:var(--card)}
+/* Lo nuevo del trabajo */
+.wk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+.wk .top{display:flex;gap:12px;align-items:center}
+.wk .ic{width:46px;height:46px;border-radius:12px;background:#F4EFE6;display:grid;place-items:center;flex:none}.wk .ic img{width:32px}
+.wk b.n{display:block;font:700 19px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.wk small{display:block;color:var(--muted);font-size:12.5px}
+.wk .fig{display:flex;justify-content:space-between;align-items:end}
+.wk .big{font:700 30px/1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.wk table{width:100%;font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink);border-collapse:collapse}
+.wk td{padding:3px 0;border-bottom:1px solid var(--line)}.wk tr:last-child td{border-bottom:0}.wk td+td{text-align:right}
+.wk tr.h td{color:var(--muted);font-size:11.5px}.wk tr.best td{color:var(--primary);font-weight:600}
+ul.see{margin:10px 0 0;padding-left:18px;display:grid;gap:4px;font-size:13px;color:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:5px;background:#E3F0FF;color:#0B4A8B;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;justify-self:start}
+.dark .pill{background:#13314F;color:#B9DAFF}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:6px 14px}
+.hd b{font:700 21px "Barlow Condensed",sans-serif;color:var(--ink)}
+.b38{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.list{padding:6px 14px;display:grid;gap:10px}
+.dots{display:flex;justify-content:center;gap:5px;padding-top:4px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--primary)}
+.scrim{position:absolute;inset:0;background:rgba(15,12,7,.55)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:12px 16px 22px;display:grid;gap:8px}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 4px}
+.opt{display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--ink)}
+.opt:last-child{border-bottom:0}.opt.red{color:var(--err)}
+.state{display:grid;justify-items:center;text-align:center;gap:8px;padding:60px 20px;color:var(--muted)}
+.state .big{font-size:42px}.state b{color:var(--ink);font-size:16px}
+</style>
+
+</head>
+<body><div class="wrap">
+<h1>Recibir un trabajo en la app</h1>
+<p class="lead">Con la app instalada, el enlace de un trabajo abre <b>siempre la app</b>; la página web solo si la app no lo abre (tu regla del 14-Dic). Esto es lo que se ve en la app según el caso. Aplica las cinco reglas del 8-Dic y las cinco decisiones del 14-Dic. Los datos son inventados; la tarjeta del trabajo está simplificada: es la del carrusel actual de Trabajos.</p>
+<div class="frames"><div class="frame"><div class="cap">1 · Ya lo ves: abre el trabajo<span class="tagnew">NUEVO</span><small>Lo creaste, eres Owner o Trainer del caballo, eres Guest y es de tu ventana, o ya lo habías agregado. El enlace abre Trabajos en ese trabajo, sin preguntar. También sin red, si ya está en el teléfono.</small></div><div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="hd"><span class="b38">☰</span><b>Trabajos</b><span class="b38">⋯</span></div><div class="list"><div class="wk"><div class="top"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b class="n">Luna Dorada</b><small>Lunes 7 dic 2026 · 6:42 a. m.</small></div></div>
+<div class="fig"><div><div class="big">1:01.60</div><small>5F · Breezing</small></div><div style="text-align:right"><div class="big" style="font-size:22px">36,98</div><small>mph máx.</small></div></div>
+<table><tr class="h"><td>Parcial</td><td>Tiempo</td><td>Acum.</td></tr><tr><td>5</td><td>12.30</td><td>1:01.60</td></tr><tr class="best"><td>4</td><td>12.10</td><td>49.30</td></tr><tr><td>3</td><td>12.20</td><td>37.20</td></tr></table></div><div class="dots"><i></i><i class="on"></i><i></i></div></div></div></div><div class="frame"><div class="cap">2 · No tienes el caballo: «Agregar»<span class="tagnew">NUEVO</span><small>La misma pantalla de «Te compartieron un caballo». Nada se agrega al abrir. También para un trabajo sin caballo.</small></div><div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="bar"><span class="back">‹</span></div><div class="page">
+<div class="title">Te compartieron un trabajo</div><div class="sub">De Ana Rojas</div>
+<div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Lunes 7 dic 2026 · 5F en 1:01.60</small></div></div>
+<ul class="see"><li>Lo verás en Trabajos con la marca «Compartido».</li><li>Ves lo que Ana eligió compartir: parciales, «Más información» y 2 fotos.</li><li>Solo lectura: no comentas ni ves comentarios.</li><li>No te da acceso al caballo.</li></ul>
+<div class="btns"><span class="btn o">✕ Ahora no</span><span class="btn p">＋ Agregar</span></div></div></div></div><div class="frame"><div class="cap">3 · Guest, trabajo de antes de tu entrada<span class="tagnew">NUEVO</span><small>Lo agregas como compartido (decisión 1 del 14-Dic). El aviso dice por qué no lo veías.</small></div><div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="bar"><span class="back">‹</span></div><div class="page">
+<div class="title">Te compartieron un trabajo</div><div class="sub">De Ana Rojas</div>
+<div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Lunes 7 dic 2026 · 5F en 1:01.60</small></div></div>
+<div class="msg"><i>i</i><div>Tienes a Luna Dorada como Guest y este trabajo es de antes de que entraras. Lo agregas como compartido.</div></div>
+<div class="btns"><span class="btn o">✕ Ahora no</span><span class="btn p">＋ Agregar</span></div></div></div></div><div class="frame"><div class="cap">4 · Bloqueado en el caballo<span class="tagnew">NUEVO</span><small>No lo puede agregar (decisión 2). Como el enlace del caballo: aviso en rojo y «Agregar» apagado.</small></div><div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="bar"><span class="back">‹</span></div><div class="page">
+<div class="title">Te compartieron un trabajo</div><div class="sub">De Ana Rojas</div>
+<div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Lunes 7 dic 2026 · 5F en 1:01.60</small></div></div>
+<div class="msg err"><i>!</i><div>Estás bloqueado en Luna Dorada: este enlace no cambia eso.</div></div>
+<div class="btns"><span class="btn o">✕ Ahora no</span><span class="btn p off">＋ Agregar</span></div></div></div></div><div class="frame"><div class="cap">5 · Agregado: la píldora en Trabajos<span class="tagnew">NUEVO</span><small>Abre Trabajos en ese trabajo, con «Compartido · Ana Rojas» y el aviso corto. Se ve al día, con lo que Ana eligió.</small></div><div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="hd"><span class="b38">☰</span><b>Trabajos</b><span class="b38">⋯</span></div><div class="list"><div class="wk"><div class="top"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b class="n">Luna Dorada</b><small>Lunes 7 dic 2026 · 6:42 a. m.</small></div></div>
+<span class="pill">⇪ Compartido · Ana Rojas</span><div class="fig"><div><div class="big">1:01.60</div><small>5F · Breezing</small></div><div style="text-align:right"><div class="big" style="font-size:22px">36,98</div><small>mph máx.</small></div></div>
+<table><tr class="h"><td>Parcial</td><td>Tiempo</td><td>Acum.</td></tr><tr><td>5</td><td>12.30</td><td>1:01.60</td></tr><tr class="best"><td>4</td><td>12.10</td><td>49.30</td></tr><tr><td>3</td><td>12.20</td><td>37.20</td></tr></table></div></div><div class="toast"><i>✓</i>Agregado a tus trabajos</div></div></div><div class="frame"><div class="cap">6 · «⋯» de un trabajo compartido<span class="tagnew">NUEVO</span><small>Solo lectura: favorito y «Quitar de mi cuenta», en rojo. Quitarlo no lo borra para nadie más.</small></div><div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="hd"><span class="b38">☰</span><b>Trabajos</b><span class="b38">⋯</span></div><div class="list"><div class="wk"><div class="top"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b class="n">Luna Dorada</b><small>Lunes 7 dic 2026 · 6:42 a. m.</small></div></div>
+<span class="pill">⇪ Compartido · Ana Rojas</span><div class="fig"><div><div class="big">1:01.60</div><small>5F · Breezing</small></div><div style="text-align:right"><div class="big" style="font-size:22px">36,98</div><small>mph máx.</small></div></div>
+</div></div><div class="scrim"></div><div class="sheet"><div class="grab"></div><b style="font-size:16px;color:var(--ink)">Luna Dorada · 7 dic 2026</b><div class="opt">☆ Marcar favorito</div><div class="opt red">⊖ Quitar de mi cuenta</div></div></div></div><div class="frame"><div class="cap">7 · El enlace ya no sirve<span class="tagnew">NUEVO</span><small>Lo borraron, quien lo compartió perdió el permiso, o es un agendado que aún no se corre. Como «No encontramos» del caballo.</small></div><div class="device"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="bar"><span class="back">‹</span></div><div class="page"><div class="title">Te compartieron un trabajo</div><div class="state"><span class="big">⛓︎</span><b>No encontramos este trabajo</b><span>Puede que lo hayan borrado o que ya no se pueda compartir.</span></div></div></div></div><div class="frame"><div class="cap">8 · Inglés y modo oscuro<span class="tagnew">NUEVO</span><small>Los mismos bloques.</small></div><div class="device dark"><div class="status"><span>9:41</span><span>5G ▮▮▮</span></div><div class="bar"><span class="back">‹</span></div><div class="page">
+<div class="title">A workout was shared with you</div><div class="sub">From Ana Rojas</div>
+<div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Monday Dec 7, 2026 · 5F in 1:01.60</small></div></div>
+<ul class="see"><li>You'll see it in Workouts marked «Shared».</li><li>You see what Ana chose to share: laps, «More information» and 2 photos.</li><li>Read only: you don't comment or see comments.</li><li>It doesn't give you access to the horse.</li></ul>
+<div class="btns"><span class="btn o">✕ Not now</span><span class="btn p">＋ Add</span></div></div></div></div></div>
+
+<h2>Los textos nuevos</h2>
+<table class="w">
+<tr><th>Dónde</th><th>Español</th><th>Inglés</th></tr>
+<tr><td>Título</td><td>Te compartieron un trabajo</td><td>A workout was shared with you</td></tr>
+<tr><td>Lo que verás</td><td>Lo verás en Trabajos con la marca «Compartido». · Ves lo que {nombre} eligió compartir: {lista}. · Solo lectura: no comentas ni ves comentarios. · No te da acceso al caballo.</td><td>You'll see it in Workouts marked «Shared». · You see what {name} chose to share: {list}. · Read only: you don't comment or see comments. · It doesn't give you access to the horse.</td></tr>
+<tr><td>Guest, anterior</td><td>Tienes a {caballo} como Guest y este trabajo es de antes de que entraras. Lo agregas como compartido.</td><td>You have {horse} as Guest and this workout is from before you joined. You add it as shared.</td></tr>
+<tr><td>Bloqueado</td><td>Estás bloqueado en {caballo}: este enlace no cambia eso.</td><td>You're blocked on {horse}: this link doesn't change that.</td></tr>
+<tr><td>Agregado</td><td>Agregado a tus trabajos</td><td>Added to your workouts</td></tr>
+<tr><td>Menú</td><td>Quitar de mi cuenta</td><td>Remove from my account</td></tr>
+<tr><td>Píldora</td><td>Compartido · {nombre}</td><td>Shared · {name}</td></tr>
+<tr><td>Sin sesión</td><td>Te compartieron un trabajo. Entra con tu cuenta y lo verás.</td><td>A workout was shared with you. Sign in and you'll see it.</td></tr>
+</table>
+
+<h2>Para decidir</h2>
+<div class="q"><b>1. Pantalla, no hoja (marcos 2 a 4).</b> El 8-Dic aprobaste una hoja para «Agregar». Propongo la misma pantalla de «Te compartieron un caballo», que ya está en la app: el mismo lugar para recibir las dos cosas. Si prefieres la hoja, se hace como el cuadro 7 del 8-Dic.</div>
+<div class="q"><b>2. Abrir directo (marco 1).</b> Si ya lo ves, el enlace abre el trabajo sin pantalla intermedia ni aviso. ¿Va así, o prefieres un aviso corto «Ya tenías este trabajo»?</div>
+</div></body></html>
