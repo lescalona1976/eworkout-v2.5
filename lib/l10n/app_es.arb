@@ -768,6 +768,32 @@
       }
     }
   },
+  "shareUpgradeNotice": "Ya tienes a {name} como {current}. Al aceptar, pasas a {level}.",
+  "@shareUpgradeNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      },
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "shareSameNotice": "Ya tienes a {name} como {current}: este enlace no cambia nada.",
+  "@shareSameNotice": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "shareViewHorse": "Ver caballo",
   "shareBlocked": "Estás bloqueado en este caballo: el enlace no cambia eso.",
   "shareExpired": "El enlace venció. Pide uno nuevo a su dueño.",
   "shareNotFound": "El enlace no existe o ya no sirve.",

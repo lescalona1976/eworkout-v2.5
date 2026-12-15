@@ -9,6 +9,7 @@ import 'package:eworkout/design/tokens.dart';
 import 'package:eworkout/design/widgets/app_bar_back_button.dart';
 import 'package:eworkout/design/widgets/app_card_tabs.dart';
 import 'package:eworkout/design/widgets/app_menu_button.dart';
+import 'package:eworkout/design/widgets/app_message.dart';
 import 'package:eworkout/design/widgets/app_initials_circle.dart';
 import 'package:eworkout/design/widgets/app_mdi_icon.dart';
 import 'package:eworkout/design/widgets/app_text_field.dart';
@@ -635,6 +636,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l10n.shareAccepted('Canela')), findsOneWidget);
     expect(location(tester).path, '/horses/h7');
+  });
+
+  // Maqueta del aviso de subir de nivel (14-Dic): de qué nivel a cuál, y «Ver caballo» si no cambia nada.
+  Future<TestPhone> receive(
+    WidgetTester tester, {
+    required String level,
+    required String mine,
+    required String outcome,
+    List<Map<String, Object?>>? horses,
+  }) async {
+    final phone = await openHorses(
+      tester,
+      horses: horses,
+      prepare: (phone) {
+        phone.api.on('GET /share-links/tok123', [
+          FakeReply(200, {
+            'horse': horseJson(id: 'h3', name: 'Sombra Negra'),
+            'accessType': level,
+            'sharedBy': {'firstName': 'Luis', 'lastName': 'E.'},
+            'expiresAt': '2026-12-11T15:00:00.000Z',
+            'expired': false,
+            'myAccess': mine,
+            'outcome': outcome,
+          }),
+        ]);
+        phone.api.on('POST /share-links/tok123/accept', [
+          FakeReply(200, {
+            'outcome': outcome,
+            'horse': horseJson(id: 'h3', name: 'Sombra Negra'),
+            'access': accessJson(id: 'a3', accessType: level),
+          }),
+        ]);
+      },
+    );
+    GoRouter.of(tester.element(find.byType(Scaffold).last)).go('/h/tok123');
+    await tester.pumpAndSettle();
+    return phone;
+  }
+
+  testWidgets('recibir un enlace que sube: dice de qué nivel a cuál, y al aceptar confirma el nuevo', (tester) async {
+    final phone = await receive(tester, level: 'Trainer', mine: 'Guest', outcome: 'upgrade');
+    expect(find.text(l10n.shareUpgradeNotice('Sombra Negra', l10n.accessGuest, l10n.accessTrainer)), findsOneWidget);
+    final notice = find.byType(AppMessage);
+    expect(find.descendant(of: notice, matching: find.byType(AccessBadge)), findsNWidgets(2));
+    expect(find.text(l10n.shareViewHorse), findsNothing);
+    await tester.tap(find.text(l10n.shareReceiveAccept));
+    await tester.pumpAndSettle();
+    expect(phone.api.calls('POST /share-links/tok123/accept'), hasLength(1));
+    expect(find.text(l10n.shareUpgraded(l10n.accessTrainer, 'Sombra Negra')), findsOneWidget);
+    expect(location(tester).path, '/horses/h3');
+  });
+
+  testWidgets('recibir un enlace que no cambia nada: dice mi nivel y «Ver caballo» abre la ficha sin aceptar', (tester) async {
+    final phone = await receive(tester, level: 'Guest', mine: 'Trainer', outcome: 'same');
+    expect(find.text(l10n.shareSameNotice('Sombra Negra', l10n.accessTrainer)), findsOneWidget);
+    expect(find.byType(AccessBadge), findsNothing);
+    expect(find.text(l10n.shareReceiveAccept), findsNothing);
+    await tester.tap(find.text(l10n.shareViewHorse));
+    await tester.pumpAndSettle();
+    expect(phone.api.calls('POST /share-links/tok123/accept'), isEmpty);
+    expect(location(tester).path, '/horses/h3');
+  });
+
+  testWidgets('«Ver caballo» con el caballo aún sin llegar al teléfono: lo trae del servidor y abre su ficha', (tester) async {
+    final phone = await receive(tester, level: 'Guest', mine: 'Trainer', outcome: 'same', horses: const []);
+    await tester.tap(find.text(l10n.shareViewHorse));
+    await tester.pumpAndSettle();
+    expect(phone.api.calls('POST /share-links/tok123/accept'), hasLength(1));
+    expect(location(tester).path, '/horses/h3');
+    expect(find.text(l10n.horseGone), findsNothing);
   });
 
   testWidgets('buscar en local y filtrar por favoritos; la X solo limpia el texto', (tester) async {

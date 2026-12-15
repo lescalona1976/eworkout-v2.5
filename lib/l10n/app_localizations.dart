@@ -2504,6 +2504,24 @@ abstract class AppLocalizations {
   /// **'Ya tenías {name} con ese acceso o uno mayor: no cambia nada.'**
   String shareSame(String name);
 
+  /// No description provided for @shareUpgradeNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes a {name} como {current}. Al aceptar, pasas a {level}.'**
+  String shareUpgradeNotice(String name, String current, String level);
+
+  /// No description provided for @shareSameNotice.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes a {name} como {current}: este enlace no cambia nada.'**
+  String shareSameNotice(String name, String current);
+
+  /// No description provided for @shareViewHorse.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver caballo'**
+  String get shareViewHorse;
+
   /// No description provided for @shareBlocked.
   ///
   /// In es, this message translates to:

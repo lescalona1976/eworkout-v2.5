@@ -65,6 +65,7 @@ class SharePreview {
     required this.sharedBy,
     required this.expiresAt,
     required this.outcome,
+    this.myAccess,
   });
 
   factory SharePreview.fromJson(Map<String, dynamic> json) {
@@ -75,6 +76,7 @@ class SharePreview {
       sharedBy: '${by['firstName'] ?? ''} ${by['lastName'] ?? ''}'.trim(),
       expiresAt: DateTime.tryParse('${json['expiresAt'] ?? ''}'),
       outcome: '${json['outcome'] ?? 'new'}',
+      myAccess: json['myAccess'] is String ? AccessLevel.parse(json['myAccess'] as String) : null,
     );
   }
 
@@ -84,6 +86,8 @@ class SharePreview {
   final DateTime? expiresAt;
   // new, upgrade, same, blocked o expired.
   final String outcome;
+  // Mi nivel de hoy en el caballo, o null si no lo tengo: para decir de cuál a cuál subo (maqueta del 14-Dic).
+  final AccessLevel? myAccess;
 
   String get horseName => '${horse['name'] ?? ''}';
 }

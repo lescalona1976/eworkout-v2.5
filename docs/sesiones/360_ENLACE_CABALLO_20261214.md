@@ -65,3 +65,62 @@ Estaba anotado como pendiente desde el 8-Dic («antes de publicar», doc 12) y e
 
 - **Completo:** las rutas públicas del API 2.0 y de eAuction 2.0, la recepción de enlaces de eAuction (`pending_link.dart`, manifiesto, entitlements), la ruta de la 2.5 y el AASA del droplet.
 - **Solo buscado:** la página de la 2.3.1 en el API 1, 03-CABALLOS § 4.10 a 4.12 y el doc 12.
+
+## 6. Certificación 360 del aviso de subir de nivel (14-Dic-2026)
+
+**Escrito después de programarlo, a pedido de Luis.** Maqueta aprobada: `maqueta_aceptar_subir_nivel_entrega1_20261214.html`, con las dos propuestas.
+
+**Qué cambió (solo la app):**
+- `SharePreview.myAccess`: lee el nivel de hoy, que el API ya mandaba.
+- En la pantalla de «Aceptar»:
+  - **Al subir:** aviso con el nivel de hoy y el nuevo, más las dos insignias `AccessBadge`, las mismas de la lista de caballos.
+  - **Igual o mayor:** el aviso dice el nivel y el botón es «Ver caballo».
+- `AppMessage.footer`: el aviso común acepta algo bajo el texto. Opcional: las otras 36 llamadas no cambian.
+- Tres textos nuevos, en español e inglés.
+
+**Aguas arriba:**
+- La vista previa sale de `GET /share-links/:token` y `/share-links/legacy/:ref`. Las dos pasan por `preview()` del API, que devuelve `myAccess` y `outcome`. Leídos completos en `horses.service.ts`.
+- El nivel lo calcula el servidor con `shareOutcome`. El teléfono no decide nada.
+
+**Aguas abajo:**
+- Al aceptar, sin cambio: `applyServer`, la sincronización y el aviso corto «Ahora eres {nivel} de {caballo}».
+- **«Ver caballo»:**
+  - con el caballo en el teléfono, abre su ficha sin llamar al servidor;
+  - si todavía no llegó (primera sincronización a medias), lo trae por «Aceptar», que en ese caso no cambia nada, y abre la ficha. Así la ficha nunca dice «ya no está».
+- **Pruebas:** 3 nuevas en `horses_screens_test.dart` (sube; igual con el caballo en el teléfono; igual sin él) y la de «Aceptar» de siempre. **539/539**, análisis limpio.
+
+**Escenarios:**
+
+| Tengo el caballo como | Enlace de | Qué veo | Botón |
+|---|---|---|---|
+| No lo tengo | cualquiera | «Como {nivel}» y su explicación | Aceptar |
+| Guest | Trainer u Owner | «Ya tienes… como Guest. Al aceptar, pasas a…» y Guest → {nivel} | Aceptar |
+| Trainer | Owner | «…como Trainer… pasas a Owner» y Trainer → Owner | Aceptar |
+| Trainer | Guest o Trainer | «Ya tienes… como Trainer: este enlace no cambia nada.» | Ver caballo |
+| Owner (también quien lo generó) | cualquiera | «…como Owner: este enlace no cambia nada.» | Ver caballo |
+| Bloqueado | cualquiera | «Estás bloqueado…», en rojo | Aceptar, apagado |
+| Vencido | — | «El enlace venció…» | Aceptar, apagado |
+
+**Daños colaterales:**
+- Ninguna regla cambia: nunca baja ni desbloquea.
+- Un API sin `myAccess` cae a los textos de antes. No pasa hoy: el API en producción lo manda.
+
+**Perfiles:** igual para todos. Sin sesión no se ve esta pantalla: el enlace espera a que entre (`AppLinkHost`).
+
+**Sin red:**
+- La vista previa necesita la red, como antes, y muestra su error con «Reintentar».
+- «Ver caballo» con el caballo en el teléfono funciona sin red.
+- «Aceptar» sin red da su error junto al botón, como antes.
+
+**Android e iOS:** Flutter puro, sin nada nativo.
+
+**Leído completo:** `share_receive_screen.dart`, `SharePreview`, `AppMessage` y `preview()`, `accept()` y `resolveLink()` del API. **Solo buscado:** las otras llamadas a `AppMessage` (no usan `footer`).
+
+**Resuelto por precedente:**
+- La insignia del nivel es la de la lista de caballos («una pieza, un estilo»).
+- El aviso es `AppMessage`, como los demás de esta pantalla.
+- La confirmación, `showAppToast`, ya existía.
+
+**Abierto:** nada.
+
+**Falta:** la prueba de Luis en los teléfonos con la 2.5 recompilada.

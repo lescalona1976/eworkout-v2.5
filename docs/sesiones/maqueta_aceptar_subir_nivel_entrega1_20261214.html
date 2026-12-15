@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aceptar un caballo: el aviso de subir de nivel</title>
+<meta name="claude:search" content="Maqueta de una pantalla de app móvil para aceptar un caballo compartido. Compara la pantalla de hoy con la propuesta de un aviso que dice el nivel actual y el nuevo, en claro y oscuro, español e inglés. Marcos de teléfono lado a lado con textos y decisiones abiertas.">
+<style>
+/* El marco de la maqueta (no es parte de la pantalla). */
+body{margin:0;background:#E7E1D7;color:#1F1B13;font-family:"Libre Franklin",system-ui,sans-serif;font-size:14px;line-height:1.5;padding:22px 14px 60px}
+.wrap{max-width:1320px;margin:0 auto}
+.wrap>h1{font-size:22px;margin:0 0 4px}.wrap>h2{font-size:17px;margin:30px 0 6px}
+.lead{color:#4D4639;max-width:100ch;margin:0 0 8px}
+.frames{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:12px}
+.frame{width:360px;max-width:100%}
+.cap{font-weight:700;margin-bottom:8px;min-height:62px}.cap small{display:block;font-weight:400;color:#4D4639;font-size:12.5px}
+.tagnew{display:inline-block;background:#DAA520;color:#1F1B13;border-radius:6px;padding:0 6px;font-size:11px;margin-left:4px}
+.tagtoday{display:inline-block;background:#D0C5B4;color:#1F1B13;border-radius:6px;padding:0 6px;font-size:11px;margin-left:4px}
+.q{background:#FFF3D6;border-left:4px solid #DAA520;padding:8px 12px;border-radius:8px;margin:8px 0;max-width:100ch}
+table.w{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px;margin:6px 0}
+table.w th,table.w td{padding:7px 11px;border-bottom:1px solid #D0C5B4;text-align:left;vertical-align:top}
+table.w th{background:#F7ECDF}
+
+/* ===== La pantalla «Te compartieron un caballo» (AppFormPage), como la dibuja la 2.5 ===== */
+.device{border-radius:30px;overflow:hidden;border:1px solid #CFC5B5;box-shadow:0 10px 28px rgba(0,0,0,.14);background:#FFF8F2;height:700px;position:relative;
+  --card:#fff;--ink:#1F1B13;--muted:#5E5446;--line:#E3D9C9;--mid:#F1E7D9;--primary:#78590C;--onprimary:#fff;--gold:#DAA520;--info:#5E5446;--ok:#2E6B3A;--okbg:#DCEFD9;--err:#B3261E;--errbg:#FCE4E1}
+.device.dark{background:#17130B;--card:#211D15;--ink:#EDE6DA;--muted:#B5AA98;--line:#383126;--mid:#2E281E;--primary:#E9C46A;--onprimary:#241A00;--okbg:#22361F;--ok:#9AD39B;--errbg:#4A1E1A;--err:#FFB4AB}
+.status{display:flex;justify-content:space-between;padding:10px 20px 4px;font:600 13px system-ui;color:var(--ink)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 14px 4px}
+.back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink);font-size:18px}
+.page{padding:8px 18px 18px;display:grid;gap:0}
+.title{font:700 25px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);margin:4px 0 2px}
+.sub{color:var(--muted);font-size:13.5px;margin-bottom:16px}
+.horse{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.horse .ic{width:52px;height:52px;border-radius:14px;background:#F4EFE6;display:grid;place-items:center;flex:none}
+.horse .ic img{width:36px}
+.horse b{display:block;font:700 19px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink)}
+.horse small{display:block;color:var(--muted);font-size:12.5px}
+.as{font:700 19px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);margin-top:16px}
+.hint{color:var(--muted);font-size:12.5px}
+.msg{margin-top:12px;border-radius:10px;padding:10px;display:flex;gap:8px;font-size:12.5px;color:var(--ink);background:var(--mid)}
+.msg i{font-style:normal;flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--info);color:var(--info);display:grid;place-items:center;font-size:11px;font-weight:700}
+.msg.err{background:var(--errbg);color:var(--err)}.msg.err i{border-color:var(--err);color:var(--err)}
+.msg .steps{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+.lv{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 10px;font-weight:600;font-size:12.5px;color:var(--ink)}
+.lv.to{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.arrow{color:var(--muted);font-size:15px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.btn{height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;font-size:14.5px}
+.btn.o{border:1.5px solid var(--line);color:var(--ink)}
+.btn.p{background:var(--primary);color:var(--onprimary)}
+.btn.off{opacity:.38}
+.toast{position:absolute;left:14px;right:14px;bottom:18px;background:#322F29;color:#F7F0E6;border-radius:12px;padding:12px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.toast i{font-style:normal;color:#9AD39B}
+.detail{padding:8px 18px}
+.detail .hero{height:170px;border-radius:16px;background:linear-gradient(160deg,#C9A15A,#6E4F1D);display:grid;place-items:end start;padding:12px;color:#fff;font:700 24px "Barlow Condensed",sans-serif}
+.detail .chip{display:inline-flex;margin-top:10px;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-weight:600;font-size:13px;color:var(--ink);background:var(--card)}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>Aceptar un caballo: el aviso de subir de nivel</h1>
+<p class="lead">La pantalla «Te compartieron un caballo» ya existe; solo cambia el aviso. Hoy, si el enlace sube tu nivel (por ejemplo de Guest a Trainer), solo dice «Como Trainer» y no avisa que ya lo tenías ni que sube. La propuesta dice <b>con qué nivel lo tienes y a cuál pasas</b>, antes de tocar «Aceptar». Los datos son inventados.</p>
+<p class="lead">No cambia ninguna regla: nunca baja ni desbloquea. El API ya manda tu nivel de hoy (<code>myAccess</code>); la app todavía no lo lee.</p>
+
+<div class="frames">
+
+<!-- 1 -->
+<div class="frame"><div class="cap">1 · Hoy, al subir <span class="tagtoday">HOY</span><small>Ya lo tienes como Guest y el enlace es de Trainer. No dice que ya lo tenías ni que sube.</small></div>
+<div class="device">
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="bar"><span class="back">‹</span></div>
+  <div class="page">
+    <div class="title">Te compartieron un caballo</div>
+    <div class="sub">De Ana Rojas</div>
+    <div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Potranca · Alazana</small><small>Gun Runner × Golden Dawn</small></div></div>
+    <div class="as">Como Trainer</div>
+    <div class="hint">Entrena y edita los datos.</div>
+    <div class="btns"><span class="btn o">✕ Ahora no</span><span class="btn p">✓ Aceptar</span></div>
+  </div>
+</div></div>
+
+<!-- 2 -->
+<div class="frame"><div class="cap">2 · Propuesta: sube <span class="tagnew">NUEVO</span><small>El aviso dice con qué nivel lo tienes y a cuál pasas, con las dos píldoras. «Aceptar» sigue igual.</small></div>
+<div class="device">
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="bar"><span class="back">‹</span></div>
+  <div class="page">
+    <div class="title">Te compartieron un caballo</div>
+    <div class="sub">De Ana Rojas</div>
+    <div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Potranca · Alazana</small><small>Gun Runner × Golden Dawn</small></div></div>
+    <div class="as">Como Trainer</div>
+    <div class="hint">Entrena y edita los datos.</div>
+    <div class="msg"><i>i</i><div>Ya tienes a Luna Dorada como Guest. Al aceptar, pasas a Trainer.
+      <div class="steps"><span class="lv">Guest</span><span class="arrow">→</span><span class="lv to">Trainer</span></div></div></div>
+    <div class="btns"><span class="btn o">✕ Ahora no</span><span class="btn p">✓ Aceptar</span></div>
+  </div>
+</div></div>
+
+<!-- 3 -->
+<div class="frame"><div class="cap">3 · Después de aceptar <span class="tagtoday">HOY</span><small>Ya existe: abre la ficha del caballo y confirma con el aviso corto.</small></div>
+<div class="device">
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="bar"><span class="back">‹</span></div>
+  <div class="detail">
+    <div class="hero">Luna Dorada</div>
+    <span class="chip">Trainer</span>
+  </div>
+  <div class="toast"><i>✓</i>Ahora eres Trainer de Luna Dorada</div>
+</div></div>
+
+<!-- 4 -->
+<div class="frame"><div class="cap">4 · Ya lo tienes igual o mayor <span class="tagnew">MEJORA</span><small>Hoy: «Ya tenías Luna Dorada con ese acceso o uno mayor: no cambia nada», y «Aceptar» no hace nada. Propuesta: dice tu nivel y el botón es «Ver caballo».</small></div>
+<div class="device">
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="bar"><span class="back">‹</span></div>
+  <div class="page">
+    <div class="title">Te compartieron un caballo</div>
+    <div class="sub">De Ana Rojas</div>
+    <div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Potranca · Alazana</small><small>Gun Runner × Golden Dawn</small></div></div>
+    <div class="as">Como Guest</div>
+    <div class="hint">Solo ve la ficha y los trabajos desde que se lo compartieron.</div>
+    <div class="msg"><i>i</i><div>Ya tienes a Luna Dorada como Trainer: este enlace no cambia nada.</div></div>
+    <div class="btns"><span class="btn o">✕ Ahora no</span><span class="btn p">→ Ver caballo</span></div>
+  </div>
+</div></div>
+
+<!-- 5 -->
+<div class="frame"><div class="cap">5 · Bloqueado <span class="tagtoday">HOY</span><small>Sin cambio: el aviso en rojo y «Aceptar» apagado.</small></div>
+<div class="device">
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="bar"><span class="back">‹</span></div>
+  <div class="page">
+    <div class="title">Te compartieron un caballo</div>
+    <div class="sub">De Ana Rojas</div>
+    <div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Potranca · Alazana</small><small>Gun Runner × Golden Dawn</small></div></div>
+    <div class="as">Como Trainer</div>
+    <div class="hint">Entrena y edita los datos.</div>
+    <div class="msg err"><i>!</i><div>Estás bloqueado en este caballo: el enlace no cambia eso.</div></div>
+    <div class="btns"><span class="btn o">✕ Ahora no</span><span class="btn p off">✓ Aceptar</span></div>
+  </div>
+</div></div>
+
+<!-- 6 -->
+<div class="frame"><div class="cap">6 · Inglés y modo oscuro <span class="tagnew">NUEVO</span><small>El mismo aviso. Owner, Trainer y Guest no se traducen.</small></div>
+<div class="device dark">
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+  <div class="bar"><span class="back">‹</span></div>
+  <div class="page">
+    <div class="title">A horse was shared with you</div>
+    <div class="sub">From Ana Rojas</div>
+    <div class="horse"><span class="ic"><img src="maqueta_assets/caballo_karelis.png" alt=""></span><div><b>Luna Dorada</b><small>Filly · Chestnut</small><small>Gun Runner × Golden Dawn</small></div></div>
+    <div class="as">As Owner</div>
+    <div class="hint">Does everything: trains, edits, shares and manages users.</div>
+    <div class="msg"><i>i</i><div>You already have Luna Dorada as Trainer. When you accept, you become Owner.
+      <div class="steps"><span class="lv">Trainer</span><span class="arrow">→</span><span class="lv to">Owner</span></div></div></div>
+    <div class="btns"><span class="btn o">✕ Not now</span><span class="btn p">✓ Accept</span></div>
+  </div>
+</div></div>
+
+</div>
+
+<h2>Los textos nuevos</h2>
+<table class="w">
+<tr><th>Caso</th><th>Español</th><th>Inglés</th></tr>
+<tr><td>Sube</td><td>Ya tienes a {caballo} como {nivel de hoy}. Al aceptar, pasas a {nivel del enlace}.</td><td>You already have {horse} as {current}. When you accept, you become {level}.</td></tr>
+<tr><td>Igual o mayor</td><td>Ya tienes a {caballo} como {nivel de hoy}: este enlace no cambia nada.</td><td>You already have {horse} as {current}: this link changes nothing.</td></tr>
+<tr><td>Botón, igual o mayor</td><td>Ver caballo</td><td>View horse</td></tr>
+</table>
+
+<h2>Para decidir</h2>
+<div class="q"><b>1. El aviso de subir (marcos 2 y 6).</b> Con las dos píldoras «Guest → Trainer». Si prefieres solo el texto, se quitan.</div>
+<div class="q"><b>2. Igual o mayor (marco 4).</b> El aviso dice tu nivel de hoy y el botón pasa de «Aceptar», que no hace nada, a «Ver caballo», que abre su ficha. Si prefieres dejarlo como hoy, solo cambia el texto.</div>
+
+</div></body>
+</html>

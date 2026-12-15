@@ -7,10 +7,12 @@ enum AppMessageKind { success, error, info }
 // Un aviso dentro de la pantalla, el de eAuction: el error de un formulario o la confirmación de un envío. Se anuncia al lector de
 // pantalla en cuanto aparece.
 class AppMessage extends StatelessWidget {
-  const AppMessage({super.key, required this.text, this.kind = AppMessageKind.info});
+  const AppMessage({super.key, required this.text, this.kind = AppMessageKind.info, this.footer});
 
   final String text;
   final AppMessageKind kind;
+  // Lo que va bajo el texto, dentro del mismo aviso: por ejemplo, el nivel de hoy y el nuevo al aceptar un caballo.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,16 @@ class AppMessage extends StatelessWidget {
             Icon(icon, size: AppSize.iconSmall, color: tone),
             const SizedBox(width: AppSpace.s),
             Expanded(
-              child: Text(text, style: AppText.small.copyWith(color: ink)),
+              child: footer == null
+                  ? Text(text, style: AppText.small.copyWith(color: ink))
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(text, style: AppText.small.copyWith(color: ink)),
+                        const SizedBox(height: AppSpace.s),
+                        footer!,
+                      ],
+                    ),
             ),
           ],
         ),

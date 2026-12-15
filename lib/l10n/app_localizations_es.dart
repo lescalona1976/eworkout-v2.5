@@ -1345,6 +1345,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String shareUpgradeNotice(String name, String current, String level) {
+    return 'Ya tienes a $name como $current. Al aceptar, pasas a $level.';
+  }
+
+  @override
+  String shareSameNotice(String name, String current) {
+    return 'Ya tienes a $name como $current: este enlace no cambia nada.';
+  }
+
+  @override
+  String get shareViewHorse => 'Ver caballo';
+
+  @override
   String get shareBlocked => 'Estás bloqueado en este caballo: el enlace no cambia eso.';
 
   @override
