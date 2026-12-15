@@ -2,7 +2,11 @@
 
 **Para retomar, empieza aquí.** Actualizado: 14-Dic-2026 (Costa Rica).
 
-**14-Dic, el panel PHP:** escrito el traspaso para su sesión (`sesiones/HANDOFF_PANEL_API2_20261214.md`) y el script que lo sube (`scripts/droplet/subir_docs_panel.sh`). **Subido a las 14:20** a `docs/` del panel, 17 archivos. **Plan revisado y aprobado por Luis** con tres correcciones; respuesta subida a las 15:32 (`sesiones/RESPUESTA_PLAN_PANEL_20261214.md`). **El panel ya tiene en producción** el plan completo (S1 a S4, A, B y C), revisado aquí hasta `3c09dcb`. Aviso real probado en iPhone (2.5) e iPad (2.3.1); **falta Android, y hasta entonces no va ningún aviso general**. Faltan pruebas de Luis: aviso en Android, caballo con dueño y contraseña nueva vistos desde la 2.5. En vivo espera a que haya datos. **De nuestro lado:** un trabajo dado de baja en el panel no desaparece de la 2.5 (`sesiones/TRABAJO_20261214.md`); falta su 360.
+**14-Dic, el panel PHP:** escrito el traspaso para su sesión (`sesiones/HANDOFF_PANEL_API2_20261214.md`) y el script que lo sube (`scripts/droplet/subir_docs_panel.sh`). **Subido a las 14:20** a `docs/` del panel, 17 archivos. **Plan revisado y aprobado por Luis** con tres correcciones; respuesta subida a las 15:32 (`sesiones/RESPUESTA_PLAN_PANEL_20261214.md`). **El panel ya tiene en producción** el plan completo (S1 a S4, A, B y C), revisado aquí hasta `3c09dcb`. Aviso real probado en iPhone (2.5) e iPad (2.3.1); **falta Android, y hasta entonces no va ningún aviso general**. Faltan pruebas de Luis: aviso en Android, caballo con dueño y contraseña nueva vistos desde la 2.5. En vivo espera a que haya datos. **De nuestro lado:** un trabajo dado de baja en el panel no desaparecía de la 2.5.
+
+**14-Dic, la baja del panel:** estudiada (`sesiones/360_BAJA_TRABAJO_PANEL_20261214.md`) y resuelta con un trigger en la base, la **migración 007** (`trg_workout_status_off`). No cambian ni la app, ni el API, ni el panel. **Aplicada y certificada solo en `echronometer_test`:** 275/275 (268/275 sin ella). **Falta producción, con el sí de Luis:** respaldo, script como `scripts/droplet/m007_trigger_test.sh` apuntado a `echronometer`, y agregar el trigger y la suma de la 007 a `v2-migrate.sh` y `migrations.sha256`. Después, la prueba real desde el panel.
+
+**14-Dic, la firma para las tiendas:** Android firma `release` con la llave de subida de la 2.3.1 (alias `upload`, SHA1 4A:B9…73:56, la misma de eAuction), copiada a `android/key.properties` y `android/app/upload-keystore.jks`, que git ignora. Sin ellos, el release se detiene (precedente de eAuction). iOS ya tenía el mismo equipo y la firma automática. **Falta:** que Luis compile el bundle y lo suba a Play.
 
 **13-Dic:** los avisos de trabajos viejos, hechos en el API 2.0 (235/235; certificación 247/247; `api_v2/04-TRABAJOS.md`, 4.2). **La importación de la 2.3.1, hecha en la app** (473 pruebas; `sesiones/360_DATOS_231_20261212.md`, § 8 y 9), con su aviso (opción A de Luis). Bitácora: `sesiones/TRABAJO_20261213.md`.
 
@@ -18,7 +22,7 @@
 1. ~~La cabecera~~: hecha en las seis pantallas principales (`AppMenuBar`) y en las páginas internas (`AppPageBar`), 494/494. Logo y título a la izquierda; ☰ solo en Cronómetro y Trabajos (doc 01). Falta verla en los teléfonos.
    **Letra grande del teléfono:** barras, cronómetro, pantallas, hojas, acceso, ayuda y menú ☰, corregidos (519/519; `sesiones/TRABAJO_20261213.md`, 15:24 a 15:53). Falta verlo en los teléfonos.
    **El reloj del cronómetro siempre en su tamaño:** hecho (526/526; maqueta `sesiones/maqueta_reloj_entrega1_20261213.html`, bitácora del 13-Dic). Los agendados de hoy, el agendado cargado y «En vivo ahora» van en botones de un renglón y sus listas en hoja. Falta verlo en los teléfonos.
-2. **Preparar la app para las tiendas** (lista en `sesiones/TRABAJO_20261213.md`, 14:51). Espera el sí de Luis.
+2. **Preparar la app para las tiendas** (lista en `sesiones/TRABAJO_20261213.md`, 14:51). ~~La firma de Android~~, hecha el 14-Dic. Lo demás espera el sí de Luis.
 3. **Encender el borrado de archivos en la nube.** Espera el sí de Luis.
 
 **Antes de apuntar un teléfono a producción:** borrar la 2.5 e instalarla de nuevo; guarda datos de `echronometer_test`.
