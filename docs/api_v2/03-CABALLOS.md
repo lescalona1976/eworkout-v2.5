@@ -323,6 +323,8 @@ Todo se borra **a la vista**, sin depender de las cascadas: los triggers no ven 
 - vence a las **72 horas**;
 - sirve para **varias personas** mientras tanto.
 
+**Quien lo abre en el navegador** ve la página `GET /v2/h/<código>` (14-Dic; [05-PAGINAS.md](05-PAGINAS.md), § 6b): el caballo y el nivel, sin cambiar nada. Se acepta en la app.
+
 La fila va en `sharehorse` (`tokenHash` y `expiresAt`, columnas nuevas). Así el panel, las estadísticas y la limpieza de
 `idUserShared` siguen viéndolo.
 

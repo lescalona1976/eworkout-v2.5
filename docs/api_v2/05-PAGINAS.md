@@ -120,6 +120,30 @@ Lo que sirve de la tabla es que las cuatro rutas responden igual, con 200.
 
 **Límites:** WhatsApp decide el idioma de su vista previa; si no pide español, sale en inglés. Una foto muy pesada puede salir sin imagen en la vista previa.
 
+## 6b. El enlace de un caballo (`GET /v2/h/:código`, 14-Dic-2026)
+
+**Estado:** hecha y certificada en la base de prueba. **Falta publicarla en el droplet** (con el sí de Luis) y agregar `/v2/h/*` al AASA. No lleva migración.
+**Maqueta aprobada:** [../sesiones/maqueta_enlace_caballo_entrega1_20261214.html](../sesiones/maqueta_enlace_caballo_entrega1_20261214.html), con sus dos propuestas. 360: [../sesiones/360_ENLACE_CABALLO_20261214.md](../sesiones/360_ENLACE_CABALLO_20261214.md).
+
+| Archivo | Qué hace |
+|---|---|
+| `src/modules/public/horsePage.ts` | La página, sus textos, la vista previa de WhatsApp, «Este enlace venció» y «No encontramos este enlace» |
+| `HorsesService.publicShareLink` | El caballo del enlace, con las mismas reglas de `resolveLink` (03-CABALLOS, 4.11) |
+| `src/shared/mediaFiles.ts` | `mediaItems` y `profilePhoto`: la foto del caballo en cualquiera de las formas de `media`, como el teléfono |
+| `workoutPage.ts` → `horseSection` | La tarjeta «El caballo», la misma en las dos páginas |
+
+**Reglas:**
+- **La página nunca acepta ni escribe.** Aceptar es en la app. «Abrir en la app» apunta a la misma dirección, como eAuction 2.0: con la app instalada, el sistema la abre en «Aceptar».
+- **Muestra** lo que mostraba sin sesión la página de la 2.3.1: foto, nombre, sexo, pelaje, nacimiento, padres, quién lo comparte y el nivel, con lo que ese nivel podrá hacer. **Nunca** trabajos, comentarios ni usuarios.
+- **Solo los enlaces nuevos.** El viejo `/api/horse/share?ref=` lo sigue sirviendo el API 1.
+- **Vencido:** 410, con quién lo compartió y sin el caballo. **Mal copiado, caballo borrado o quien lo compartió ya no es Owner:** la misma página 404, sin decir cuál. Una falla de la base sigue siendo un 500.
+- **La hora del vencimiento** sale en la de Nueva York en el HTML y el navegador la cambia a la de quien la abre, como eAuction (`expiry`).
+- **La foto:** la primera que un navegador sabe mostrar (no HEIC), solo https y solo de nuestro bucket; si ya no está, se quita sola.
+
+**Comprobado:** 281 pruebas del API (14 nuevas, `tests/horsePage.test.ts`, con una de punta a punta: el Owner genera, la página muestra sin cambiar nada y «Aceptar» da el acceso). `certify-horses` 94/94 (5 nuevos de la página), `certify-workouts` 275/275 y `certify-pages` 65/65, con los datos de los demás intactos. **No se vio todavía en un navegador real.**
+
+**Diferencia con la maqueta:** el sexo sale con las palabras ya aprobadas en la página del trabajo («Potranca», no «Potra»).
+
 ## 7. Pendiente
 
 1. ~~**Publicar en el droplet**~~ Hecho el 13-Dic con el API 2.0. La carpeta `assets/` va junto a `dist/`: las páginas leen de ahí los textos, el logo y las insignias.
