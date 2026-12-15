@@ -319,7 +319,7 @@ void main() {
     expect(pages, ['1', '2']);
   });
 
-  testWidgets('sin red: el mensaje de eAuction, y al volver la red se vuelve a pedir', (tester) async {
+  testWidgets('sin red: el mensaje de Mis dispositivos, y al volver la red se vuelve a pedir', (tester) async {
     final phone = await open(tester);
     // Sin red y sin respuesta para la lista.
     phone.network.server = false;
@@ -327,7 +327,10 @@ void main() {
     await tester.pumpAndSettle();
     container(tester).read(routerProvider).go(AppRoutes.moreNotifications);
     await tester.pumpAndSettle();
-    expect(find.text(l10n.errorNoConnection), findsOneWidget);
+    expect(find.text(l10n.stateOfflineTitle), findsOneWidget);
+    expect(find.text(l10n.stateOfflineBody), findsOneWidget);
+    expect(find.text(l10n.retry), findsOneWidget);
+    expect(find.text(l10n.errorNoConnection), findsNothing);
     phone.api.on('GET /notifications', [
       FakeReply(200, page([notice('n1')], unread: 1)),
     ]);

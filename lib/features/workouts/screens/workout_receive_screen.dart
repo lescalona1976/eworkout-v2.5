@@ -12,6 +12,7 @@ import '../../../design/tokens.dart';
 import '../../../design/widgets/app_async_view.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_button_pair.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_nav_bar.dart';
@@ -191,10 +192,7 @@ class _WorkoutReceiveScreenState extends ConsumerState<WorkoutReceiveScreen> {
           const SizedBox(height: AppSpace.m),
           AppMessage(text: l10n.workoutReceiveBlocked(name), kind: AppMessageKind.error),
         ],
-        if (_error != null && !blocked) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-        ],
+        if (_error != null && !blocked) ...[const SizedBox(height: AppSpace.m), AppErrorMessage(text: _error!)],
         const SizedBox(height: AppSpace.xl),
         AppButtonPair(
           secondary: AppButton(

@@ -224,7 +224,10 @@ void main() {
     await tester.enterText(field(l10n.deleteAccountPassword), 'Clave-123');
     await tester.tap(find.text(l10n.deleteAccountAction));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.errorNoConnection), findsOneWidget);
+    // La versión compacta del mensaje de Mis dispositivos, junto al botón.
+    expect(find.text(l10n.stateOfflineTitle), findsOneWidget);
+    expect(find.text(l10n.stateActionOfflineBody), findsOneWidget);
+    expect(find.byIcon(Icons.wifi_off_rounded), findsOneWidget);
     expect(container.read(sessionProvider).isSignedIn, isTrue);
   });
 

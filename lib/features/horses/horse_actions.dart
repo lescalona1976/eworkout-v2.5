@@ -8,12 +8,14 @@ import '../../app/router.dart';
 import '../../core/api/api_failure.dart';
 import '../../core/files/file_uploads.dart';
 import '../../core/network/connectivity_controller.dart';
+import '../../core/network/load_state.dart';
 import '../../core/session/profile_photo.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_async_view.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_button_pair.dart';
+import '../../design/widgets/app_error_message.dart';
 import '../../design/widgets/app_menu.dart';
-import '../../design/widgets/app_message.dart';
 import '../../design/widgets/app_segmented.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_toast.dart';
@@ -213,6 +215,8 @@ class _DeleteForAllSheet extends ConsumerStatefulWidget {
 
 class _DeleteForAllSheetState extends ConsumerState<_DeleteForAllSheet> {
   ({int users, int workouts})? _impact;
+  // La carga del impacto que falló: se pinta como en «Mis dispositivos», con reintentar.
+  AppLoadState? _loadFailure;
   String? _error;
   bool _busy = false;
 
@@ -223,11 +227,12 @@ class _DeleteForAllSheetState extends ConsumerState<_DeleteForAllSheet> {
   }
 
   Future<void> _load() async {
+    if (_loadFailure != null) setState(() => _loadFailure = null);
     try {
       final impact = await ref.read(horsesApiProvider).impact(widget.item.id);
       if (mounted) setState(() => _impact = impact);
     } on ApiFailure catch (failure) {
-      if (mounted) setState(() => _error = _message(failure));
+      if (mounted) setState(() => _loadFailure = loadStateOfError(failure));
     }
   }
 
@@ -257,6 +262,10 @@ class _DeleteForAllSheetState extends ConsumerState<_DeleteForAllSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final impact = _impact;
+    // Al volver la señal, el impacto que no cargó se pide solo.
+    ref.listen<NetworkStatus>(connectivityProvider, (previous, next) {
+      if (NetworkStatus.recovered(previous, next) && _loadFailure != null) _load();
+    });
     return AppSheetBody(
       title: l10n.horseDeleteTitle(horseName(l10n, widget.item.name)),
       message: impact == null ? null : l10n.horseDeleteImpact(impact.users, impact.workouts),
@@ -273,10 +282,8 @@ class _DeleteForAllSheetState extends ConsumerState<_DeleteForAllSheet> {
       ),
       children: [
         Text(l10n.horseDeleteHint, style: AppText.small.copyWith(color: context.colors.muted)),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-        ],
+        if (_loadFailure != null) AppLoadFailure(state: _loadFailure!, onRetry: _load),
+        if (_error != null) ...[const SizedBox(height: AppSpace.m), AppErrorMessage(text: _error!)],
       ],
     );
   }
@@ -384,10 +391,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
             ),
           ),
         ],
-        if (_error != null) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-        ],
+        if (_error != null) ...[const SizedBox(height: AppSpace.m), AppErrorMessage(text: _error!)],
       ],
     );
   }

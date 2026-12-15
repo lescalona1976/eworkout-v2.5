@@ -9,6 +9,7 @@ import '../../../core/session/session_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_async_view.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_message.dart';
@@ -115,11 +116,9 @@ class DevicesScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpace.s),
                   Text(l10n.loginsHint, style: AppText.small.copyWith(color: colors.muted)),
                 ],
+                // La misma falla que la lista de arriba: sin red o sin servidor, el mensaje grande con reintentar.
                 AsyncValue(:final error?) => [
-                  AppMessage(
-                    text: error is ApiFailure ? moreFailure(ref, l10n, error) : l10n.errorGeneric,
-                    kind: AppMessageKind.error,
-                  ),
+                  AppLoadFailure(state: loadStateOfError(error), onRetry: () => ref.invalidate(meLoginsProvider)),
                 ],
                 _ => const <Widget>[],
               },
@@ -204,10 +203,7 @@ class _ReleaseSheetState extends ConsumerState<_ReleaseSheet> {
             validator: (value) => (value ?? '').isEmpty ? l10n.requiredField : null,
           ),
         ),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-        ],
+        if (_error != null) ...[const SizedBox(height: AppSpace.m), AppErrorMessage(text: _error!)],
       ],
     );
   }

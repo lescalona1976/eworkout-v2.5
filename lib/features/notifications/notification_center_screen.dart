@@ -8,11 +8,12 @@ import '../../app/router.dart';
 import '../../core/api/api_failure.dart';
 import '../../core/api/failure_messages.dart';
 import '../../core/network/connectivity_controller.dart';
+import '../../core/network/load_state.dart';
 import '../../core/session/session_controller.dart';
 import '../../design/tokens.dart';
+import '../../design/widgets/app_async_view.dart';
 import '../../design/widgets/app_button.dart';
 import '../../design/widgets/app_form_page.dart';
-import '../../design/widgets/app_message.dart';
 import '../../design/widgets/app_nav_bar.dart';
 import '../../design/widgets/app_network_image.dart';
 import '../../design/widgets/app_segmented.dart';
@@ -275,8 +276,9 @@ class _NotificationCenterScreenState extends ConsumerState<NotificationCenterScr
           },
         ),
         const SizedBox(height: AppSpace.l),
+        // Sin red o sin servidor, el mismo mensaje de «Mis dispositivos», con reintentar.
         if (_error != null && _items.isEmpty)
-          AppMessage(text: _failureText(_error!), kind: AppMessageKind.error)
+          AppLoadFailure(state: loadStateOfError(_error), onRetry: () => _load(reset: true))
         else if (_items.isEmpty && !_loading)
           Text(
             _archived ? l10n.notifEmptyArchived : l10n.notifEmpty,

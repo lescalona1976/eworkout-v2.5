@@ -13,10 +13,10 @@ import '../../../core/session/biometrics.dart';
 import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_help_button.dart';
 import '../../../design/widgets/app_link_button.dart';
-import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/app_text_field.dart';
 import '../../../design/widgets/app_text_fit.dart';
@@ -202,10 +202,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             onChanged: _busy ? null : (value) => setState(() => _biometric = value),
           ),
         const SizedBox(height: AppSpace.m),
-        if (_error != null) ...[
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-          const SizedBox(height: AppSpace.m),
-        ],
+        if (_error != null) ...[AppErrorMessage(text: _error!), const SizedBox(height: AppSpace.m)],
         AppButton(
           label: l10n.createAccount,
           icon: Icons.person_add_alt_1_outlined,

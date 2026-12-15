@@ -9,8 +9,8 @@ import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_avatar.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_form_page.dart';
-import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_photo_status.dart';
 import '../../../design/widgets/app_switch.dart';
 import '../../../design/widgets/app_text_field.dart';
@@ -191,10 +191,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onChanged: _biometric,
           ),
         ],
-        if (_error != null) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-        ],
+        if (_error != null) ...[const SizedBox(height: AppSpace.m), AppErrorMessage(text: _error!)],
         const SizedBox(height: AppSpace.l),
         AppButton(label: l10n.profileSave, icon: Icons.check_rounded, loading: _busy, onPressed: _save),
       ],

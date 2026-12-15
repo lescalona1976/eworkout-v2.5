@@ -13,6 +13,7 @@ import '../../../core/storage/preferences.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_backdrop.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_help_button.dart';
 import '../../../design/widgets/app_language_switch.dart';
 import '../../../design/widgets/app_link_button.dart';
@@ -213,7 +214,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       const SizedBox(height: AppSpace.m),
                                     ],
                                     if (_error != null) ...[
-                                      AppMessage(text: _error!, kind: AppMessageKind.error),
+                                      AppErrorMessage(text: _error!),
                                       const SizedBox(height: AppSpace.m),
                                     ],
                                     AppTextField(

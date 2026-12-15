@@ -9,7 +9,7 @@ import '../../core/api/failure_messages.dart';
 import '../../core/network/connectivity_controller.dart';
 import '../../core/session/session_controller.dart';
 import '../../design/tokens.dart';
-import '../../design/widgets/app_message.dart';
+import '../../design/widgets/app_error_message.dart';
 import '../../design/widgets/app_sheet.dart';
 import '../../design/widgets/app_text_field.dart';
 import '../../design/widgets/app_toast.dart';
@@ -125,10 +125,7 @@ class _ChangePasswordSheetState extends ConsumerState<_ChangePasswordSheet> {
             ],
           ),
         ),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-        ],
+        if (_error != null) ...[const SizedBox(height: AppSpace.m), AppErrorMessage(text: _error!)],
       ],
     );
   }
@@ -208,10 +205,7 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
             validator: (value) => AuthRules.required(l10n, value),
           ),
         ),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-        ],
+        if (_error != null) ...[const SizedBox(height: AppSpace.m), AppErrorMessage(text: _error!)],
       ],
     );
   }

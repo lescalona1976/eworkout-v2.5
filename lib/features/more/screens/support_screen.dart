@@ -6,8 +6,8 @@ import '../../../core/api/api_failure.dart';
 import '../../../core/session/session_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_form_page.dart';
-import '../../../design/widgets/app_message.dart';
 import '../../../design/widgets/app_toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../me_api.dart';
@@ -121,10 +121,7 @@ class _SupportScreenState extends ConsumerState<SupportScreen> {
         const SizedBox(height: AppSpace.s),
         Text(l10n.supportReplyTo(email), style: AppText.small.copyWith(color: colors.muted)),
         const SizedBox(height: AppSpace.l),
-        if (_error != null) ...[
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-          const SizedBox(height: AppSpace.m),
-        ],
+        if (_error != null) ...[AppErrorMessage(text: _error!), const SizedBox(height: AppSpace.m)],
         AppButton(label: l10n.supportSend, icon: Icons.send_rounded, loading: _busy, onPressed: _send),
       ],
     );

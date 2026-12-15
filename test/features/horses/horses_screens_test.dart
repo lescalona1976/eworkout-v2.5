@@ -517,6 +517,40 @@ void main() {
     expect(find.text(l10n.pendingEmpty), findsOneWidget);
   });
 
+  testWidgets('borrar para todos sin red: el mensaje de Mis dispositivos, sin borrar, y al volver la red carga solo', (
+    tester,
+  ) async {
+    final phone = await openHorses(tester);
+    final more = find.descendant(of: card('Luna Tormenta'), matching: find.byIcon(Icons.more_horiz_rounded));
+    await tester.ensureVisible(more);
+    await tester.pumpAndSettle();
+    phone.network
+      ..server = false
+      ..setInterface(false);
+    await tester.pumpAndSettle();
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.horseDeleteAll));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.stateOfflineTitle), findsOneWidget);
+    expect(find.text(l10n.stateOfflineBody), findsOneWidget);
+    expect(find.text(l10n.retry), findsOneWidget);
+    // Sin saber cuánto se pierde, no se borra.
+    await tester.tap(find.text(l10n.horseDeleteConfirm));
+    await tester.pumpAndSettle();
+    expect(phone.api.calls('DELETE /horses/h1'), isEmpty);
+    phone.api.on('GET /horses/h1/impact', [
+      const FakeReply(200, {'users': 3, 'workouts': 12}),
+    ]);
+    phone.network
+      ..server = true
+      ..setInterface(true);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.stateOfflineTitle), findsNothing);
+    expect(find.text(l10n.horseDeleteImpact(3, 12)), findsOneWidget);
+  });
+
   testWidgets('borrar para todos: la hoja roja dice cuánto se pierde y el caballo se va', (tester) async {
     final phone = await openHorses(
       tester,
@@ -559,13 +593,13 @@ void main() {
     expect(phone.api.calls('DELETE /horses/h2/me'), hasLength(1));
   });
 
-  testWidgets('usuarios sin red: «Necesita conexión», nunca «Sin usuarios»', (tester) async {
+  testWidgets('usuarios sin red: «Sin conexión» como en Mis dispositivos, nunca «Sin usuarios»', (tester) async {
     await openHorses(tester);
     await tester.ensureVisible(shortcutIn('Luna Tormenta', l10n.horseUsers));
     await tester.pumpAndSettle();
     await tester.tap(shortcutIn('Luna Tormenta', l10n.horseUsers));
     await tester.pumpAndSettle();
-    expect(find.text(l10n.horseNeedsConnectionTitle), findsOneWidget);
+    expect(find.text(l10n.stateOfflineTitle), findsOneWidget);
     expect(find.text(l10n.horseUsersEmpty), findsNothing);
   });
 

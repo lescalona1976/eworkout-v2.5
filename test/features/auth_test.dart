@@ -154,7 +154,8 @@ void main() {
       phone.network.server = false;
       await fillLogin(tester);
       await tapText(tester, l10n.signIn);
-      expect(find.text(l10n.errorServer), findsOneWidget);
+      expect(find.text(l10n.stateServerDownTitle), findsOneWidget);
+      expect(find.text(l10n.stateActionServerDownBody), findsOneWidget);
       expect(find.text(l10n.errorFirstSignInOffline), findsNothing);
       expect(find.text(l10n.networkServerDown), findsOneWidget);
     });

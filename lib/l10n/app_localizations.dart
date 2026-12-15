@@ -194,6 +194,18 @@ abstract class AppLocalizations {
   /// **'El servidor no responde'**
   String get stateServerDownTitle;
 
+  /// No description provided for @stateActionOfflineBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa tu internet y vuelve a intentar.'**
+  String get stateActionOfflineBody;
+
+  /// No description provided for @stateActionServerDownBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Intenta en unos minutos.'**
+  String get stateActionServerDownBody;
+
   /// No description provided for @stateErrorTitle.
   ///
   /// In es, this message translates to:
@@ -2383,18 +2395,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Sin usuarios.'**
   String get horseUsersEmpty;
-
-  /// No description provided for @horseNeedsConnectionTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Necesita conexión'**
-  String get horseNeedsConnectionTitle;
-
-  /// No description provided for @horseNeedsConnectionBody.
-  ///
-  /// In es, this message translates to:
-  /// **'Esto se hace en línea. Cuando vuelva la conexión, se carga solo.'**
-  String get horseNeedsConnectionBody;
 
   /// No description provided for @horseShareTitle.
   ///

@@ -17,6 +17,8 @@
   "stateOfflineTitle": "Sin conexión",
   "stateOfflineBody": "Cuando vuelva la conexión, esto se carga solo.",
   "stateServerDownTitle": "El servidor no responde",
+  "stateActionOfflineBody": "Revisa tu internet y vuelve a intentar.",
+  "stateActionServerDownBody": "Intenta en unos minutos.",
   "stateErrorTitle": "No se pudo cargar",
   "stateErrorBody": "Algo salió mal. Vuelve a intentar.",
   "retry": "Reintentar",
@@ -683,8 +685,6 @@
   "horseUsersChanged": "Acceso cambiado",
   "horseUsersRemoved": "Acceso quitado",
   "horseUsersEmpty": "Sin usuarios.",
-  "horseNeedsConnectionTitle": "Necesita conexión",
-  "horseNeedsConnectionBody": "Esto se hace en línea. Cuando vuelva la conexión, se carga solo.",
   "horseShareTitle": "Compartir {name}",
   "@horseShareTitle": {
     "placeholders": {

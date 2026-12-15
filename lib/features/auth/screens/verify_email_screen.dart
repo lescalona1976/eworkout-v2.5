@@ -12,6 +12,7 @@ import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_code_field.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_form_page.dart';
 import '../../../design/widgets/app_help_button.dart';
 import '../../../design/widgets/app_link_button.dart';
@@ -167,10 +168,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen> {
           onCompleted: (_) => _verify(),
         ),
         const SizedBox(height: AppSpace.l),
-        if (_error != null) ...[
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-          const SizedBox(height: AppSpace.m),
-        ],
+        if (_error != null) ...[AppErrorMessage(text: _error!), const SizedBox(height: AppSpace.m)],
         ListenableBuilder(
           listenable: _code,
           builder: (context, _) => AppButton(
@@ -287,10 +285,7 @@ class _ChangeEmailSheetState extends ConsumerState<_ChangeEmailSheet> {
           ),
         ),
         const SizedBox(height: AppSpace.m),
-        if (_error != null) ...[
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-          const SizedBox(height: AppSpace.m),
-        ],
+        if (_error != null) ...[AppErrorMessage(text: _error!), const SizedBox(height: AppSpace.m)],
         AppButton(label: l10n.change, icon: Icons.check_rounded, loading: _busy, onPressed: _change),
         const SizedBox(height: AppSpace.s),
         AppButton(

@@ -22,11 +22,30 @@ class AppAsyncView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return switch (state) {
       AppLoadState.loading => const Center(child: AppSpinner(size: AppSpinnerSize.large)),
       AppLoadState.data => builder(context),
       AppLoadState.empty => AppStateMessage(icon: Icons.search_off_rounded, title: emptyMessage),
+      AppLoadState.offline ||
+      AppLoadState.serverDown ||
+      AppLoadState.error => AppLoadFailure(state: state, onRetry: onRetry),
+    };
+  }
+}
+
+// La falla de una carga: sin red, servidor caído o error. Es el mensaje de «Mis dispositivos» y va igual en toda pantalla
+// u hoja que carga datos del API, también donde no se usa `AppAsyncView` (la bandeja, los inicios de sesión, el impacto de
+// borrar un caballo). Recibe el estado de `loadStateOfError`; con otro estado no pinta nada.
+class AppLoadFailure extends StatelessWidget {
+  const AppLoadFailure({super.key, required this.state, this.onRetry});
+
+  final AppLoadState state;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return switch (state) {
       AppLoadState.offline => AppStateMessage(
         icon: Icons.wifi_off_rounded,
         title: l10n.stateOfflineTitle,
@@ -45,6 +64,7 @@ class AppAsyncView extends StatelessWidget {
         body: l10n.stateErrorBody,
         onRetry: onRetry,
       ),
+      _ => const SizedBox.shrink(),
     };
   }
 }

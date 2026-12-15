@@ -119,45 +119,37 @@ class HorseUsersScreen extends ConsumerWidget {
         ref.invalidate(horseUsersProvider(id));
       }
     });
-    final networkDown = users.hasError && !users.hasValue && isNetworkFailure(users.error);
     return AppFormPage(
       title: l10n.horseUsersTitle,
       subtitle: item == null ? null : horseName(l10n, item.name),
       backLabel: l10n.back,
       onBack: () => Navigator.of(context).maybePop(),
       children: [
-        if (networkDown)
-          AppStateMessage(
-            icon: Icons.wifi_off_rounded,
-            title: l10n.horseNeedsConnectionTitle,
-            body: l10n.horseNeedsConnectionBody,
-            onRetry: () => ref.invalidate(horseUsersProvider(id)),
-          )
-        else
-          AppAsyncView(
-            state: loadStateOf<List<HorseUser>>(users, isEmpty: (list) => list.isEmpty),
-            emptyMessage: l10n.horseUsersEmpty,
-            onRetry: () => ref.invalidate(horseUsersProvider(id)),
-            builder: (context) => AppMenuGroup(
-              children: [
-                for (final user in users.requireValue)
-                  AppMenuRow(
-                    icon: Icons.person_outline_rounded,
-                    glyph: AppAvatar(
-                      photoUrl: user.photoUrl,
-                      initials: initialsOf(user.firstName, user.lastName),
-                      size: AppSize.control,
-                    ),
-                    label: _name(l10n, user),
-                    subtitle: user.firstAccessAt == null
-                        ? null
-                        : l10n.horseUsersSince(shortDate(context, user.firstAccessAt!)),
-                    trailing: AccessBadge(level: user.level),
-                    onTap: item == null ? null : () => _change(context, ref, item, user),
+        // Sin red o sin servidor, el mismo mensaje de «Mis dispositivos»; nunca «Sin usuarios».
+        AppAsyncView(
+          state: loadStateOf<List<HorseUser>>(users, isEmpty: (list) => list.isEmpty),
+          emptyMessage: l10n.horseUsersEmpty,
+          onRetry: () => ref.invalidate(horseUsersProvider(id)),
+          builder: (context) => AppMenuGroup(
+            children: [
+              for (final user in users.requireValue)
+                AppMenuRow(
+                  icon: Icons.person_outline_rounded,
+                  glyph: AppAvatar(
+                    photoUrl: user.photoUrl,
+                    initials: initialsOf(user.firstName, user.lastName),
+                    size: AppSize.control,
                   ),
-              ],
-            ),
+                  label: _name(l10n, user),
+                  subtitle: user.firstAccessAt == null
+                      ? null
+                      : l10n.horseUsersSince(shortDate(context, user.firstAccessAt!)),
+                  trailing: AccessBadge(level: user.level),
+                  onTap: item == null ? null : () => _change(context, ref, item, user),
+                ),
+            ],
           ),
+        ),
         if (item != null && item.level.canShare) ...[
           const SizedBox(height: AppSpace.l),
           AppButton(

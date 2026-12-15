@@ -11,6 +11,7 @@ import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
 import '../../../design/widgets/app_button_pair.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_initials_circle.dart';
 import '../../../design/widgets/app_menu.dart';
 import '../../../design/widgets/app_message.dart';
@@ -356,10 +357,7 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
                   ),
           ),
         ),
-        if (_error != null) ...[
-          const SizedBox(height: AppSpace.m),
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-        ],
+        if (_error != null) ...[const SizedBox(height: AppSpace.m), AppErrorMessage(text: _error!)],
       ],
     );
   }

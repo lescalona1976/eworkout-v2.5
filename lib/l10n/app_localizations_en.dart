@@ -61,6 +61,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stateServerDownTitle => 'The server isn\'t responding';
 
   @override
+  String get stateActionOfflineBody => 'Check your internet and try again.';
+
+  @override
+  String get stateActionServerDownBody => 'Try again in a few minutes.';
+
+  @override
   String get stateErrorTitle => 'Couldn\'t load';
 
   @override
@@ -1268,12 +1274,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get horseUsersEmpty => 'No users.';
-
-  @override
-  String get horseNeedsConnectionTitle => 'Needs a connection';
-
-  @override
-  String get horseNeedsConnectionBody => 'This is done online. When the connection returns, it loads by itself.';
 
   @override
   String horseShareTitle(String name) {

@@ -7,7 +7,7 @@ import '../../../core/api/failure_messages.dart';
 import '../../../core/network/connectivity_controller.dart';
 import '../../../design/tokens.dart';
 import '../../../design/widgets/app_button.dart';
-import '../../../design/widgets/app_message.dart';
+import '../../../design/widgets/app_error_message.dart';
 import '../../../design/widgets/app_sheet.dart';
 import '../../../l10n/app_localizations.dart';
 import '../auth_models.dart';
@@ -95,10 +95,7 @@ class _DeviceLimitSheetState extends ConsumerState<_DeviceLimitSheet> {
             ],
           ),
         ),
-        if (_error != null) ...[
-          AppMessage(text: _error!, kind: AppMessageKind.error),
-          const SizedBox(height: AppSpace.s),
-        ],
+        if (_error != null) ...[AppErrorMessage(text: _error!), const SizedBox(height: AppSpace.s)],
         const SizedBox(height: AppSpace.xs),
         AppButton(
           label: l10n.releaseAndSignIn,
