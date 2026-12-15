@@ -1,6 +1,6 @@
 # 360: el trabajo dado de baja en el panel sigue en los teléfonos (14-Dic-2026)
 
-**Estado:** aplicado y certificado en `echronometer_test` (18:02, con el sí de Luis). **En producción, no:** espera otro sí.
+**Estado:** en producción desde el 14-Dic a las 18:28, con el sí de Luis. Certificado antes en `echronometer_test`. Falta la prueba real desde el panel.
 
 ## 1. Qué pasa
 
@@ -92,7 +92,8 @@ SELECT 'workout', OLD.id, viewers.idUser, NULLIF(OLD.idHorse, ''), NULL
 
 ## 9. Abierto
 
-- **Producción, con el sí de Luis:** respaldo, la 007 por un script como el de pruebas, apuntado a `echronometer`. Agregar `trg_workout_status_off` y la suma de la 007 a `v2-migrate.sh` (`undo-triggers`) y a `migrations.sha256`.
+- ~~Producción~~: hecha a las 18:28 con `scripts/droplet/m007_trigger_prod.sh` (ensayo en seco, después `--apply`). Respaldo de las definiciones en `backups/`. La definición en `echronometer` es idéntica a la certificada. Los cuatro APIs siguieron en línea, sin errores en los registros. **Para quitarla:** el mismo script con `--undo`.
+- `v2-migrate.sh` no se tocó a propósito: sus listas son las 10 migraciones del despliegue del 13-Dic, y su `undo-triggers` no quita este trigger.
 - **La prueba real:** dar de baja desde el panel un trabajo de prueba y ver que sale del iPhone.
 
 ## Qué se leyó

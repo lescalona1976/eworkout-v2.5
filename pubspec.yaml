@@ -86,6 +86,8 @@ dependencies:
   firebase_messaging: 17.0.1
   # El número rojo del ícono en iOS, como la 2.3.1 (Luis, 12-Dic).
   app_badge_plus: ^1.4.0
+  # Abrir los enlaces de compartir un caballo (360_ENLACE_CABALLO_20261214), como eAuction 2.0 (decisión 44).
+  app_links: ^7.2.2
 
 dev_dependencies:
   flutter_test:

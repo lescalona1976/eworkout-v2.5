@@ -407,6 +407,7 @@
   "shareReceiveAs": "As {level}",
   "shareReceiveAccept": "Accept",
   "shareReceiveLater": "Not now",
+  "linkSignInToReceive": "A horse was shared with you. Sign in and you'll see it to accept it.",
   "shareAccepted": "{name} is on your list",
   "shareUpgraded": "You're now {level} of {name}",
   "shareSame": "You already had {name} with that access or higher: nothing changes.",

@@ -45,4 +45,10 @@ abstract final class AppConfig {
   // se vuelve a preguntar cada 10 s.
   static const healthTimeout = Duration(seconds: 5);
   static const networkRecheck = Duration(seconds: 10);
+
+  // El dominio de los enlaces que abre la app (360_ENLACE_CABALLO_20261214): el de los que genera el API 2.0 en producción y el
+  // de los viejos de la 2.3.1. Fijo: un enlace que llega de afuera nunca es el de la Mac.
+  static const linkHost = 'api.echronometer.gelfensteinfarm.com';
+  // Cuánto espera un enlace recibido sin sesión: lo que dura un enlace de caballo (03-CABALLOS, 4.10), como eAuction.
+  static const pendingLinkTtl = Duration(hours: 72);
 }

@@ -579,7 +579,7 @@ y la base solo crece. El API 2.0 vive con ellas (4.3 y 7.4).
 | `trg_workouttime_touch_update` (AFTER UPDATE en `workouttime`) | Lo mismo, para un lapso cambiado |
 | `trg_workout_tombstone` (BEFORE DELETE) | Anota la baja con la copia del trabajo **y de sus lapsos**, y una por cada usuario del caballo y el creador |
 | `trg_workout_horse_change` (AFTER UPDATE) | Si el trabajo cambia de caballo, anota la baja a quienes tenían el caballo anterior y no el nuevo |
-| `trg_workout_status_off` (AFTER UPDATE, **migración 007**, 14-Dic) | Si `status` pasa de 1 a otro valor (la baja del panel), anota la baja, sin copia, a los del caballo y al creador. Recuperarlo (`status = 1`) lo vuelve a entregar después de su baja. En `echronometer_test`; en producción, pendiente |
+| `trg_workout_status_off` (AFTER UPDATE, **migración 007**, 14-Dic) | Si `status` pasa de 1 a otro valor (la baja del panel), anota la baja, sin copia, a los del caballo y al creador. Recuperarlo (`status = 1`) lo vuelve a entregar después de su baja. En `echronometer_test` y en producción (14-Dic, 18:28) |
 
 - **No hay trigger en la baja de un lapso, a propósito.** El API actual borra lapsos con
   `DELETE FROM workouttime WHERE idWorkout IN (SELECT id FROM workout …)` (`horse.controller.js:739`, `migration.controller.js:365`).

@@ -20,6 +20,7 @@ import 'package:eworkout/features/chronometer/camera/screen_recorder.dart';
 import 'package:eworkout/features/chronometer/chrono_services.dart';
 import 'package:eworkout/features/chronometer/chrono_weather.dart';
 import 'package:eworkout/features/legacy/legacy_database.dart';
+import 'package:eworkout/features/links/pending_link.dart';
 import 'package:eworkout/features/notifications/push_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,6 +82,8 @@ class TestPhone {
   final StreamController<VolumeKey> volume = StreamController<VolumeKey>.broadcast();
   final Directory documents = Directory.systemTemp.createTempSync('eworkout_docs_');
   LegacySource legacy = const NoLegacySource();
+  // Los enlaces que «toca» el usuario fuera de la app (360_ENLACE_CABALLO_20261214): en las pruebas no hay `app_links` nativo.
+  final StreamController<Uri> links = StreamController<Uri>.broadcast();
   late AppPreferences preferences;
 
   Future<List<Override>> overrides({
@@ -114,6 +117,7 @@ class TestPhone {
       documentsDirectoryProvider.overrideWithValue(() async => documents),
       // Un teléfono donde nunca estuvo la 2.3.1, salvo en las pruebas que la ponen.
       legacySourceProvider.overrideWithValue(legacy),
+      appLinkSourceProvider.overrideWithValue(links.stream),
       routerProvider.overrideWith((ref) {
         final router = buildRouter(initialLocation: initialLocation, ref: ref);
         ref.onDispose(router.dispose);

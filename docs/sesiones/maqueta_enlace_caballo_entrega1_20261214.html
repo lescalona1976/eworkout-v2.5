@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página del caballo compartido</title>
+<meta name="claude:search" content="Maqueta de la página web que ve quien recibe el enlace para compartir un caballo: foto, nombre, padres, quién lo comparte, con qué nivel y hasta cuándo sirve, con el botón para abrirlo en la app. Seis cuadros en forma de teléfono, con datos inventados.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+/* El marco de la maqueta (no es parte de la página). */
+body{margin:0;background:#E7E1D7;color:#1F1B13;font-family:"Libre Franklin",system-ui,sans-serif;font-size:14px;line-height:1.5;padding:22px 14px 60px}
+.wrap{max-width:1320px;margin:0 auto}
+.wrap>h1{font-size:22px;margin:0 0 4px}.wrap>h2{font-size:17px;margin:30px 0 6px}
+.lead{color:#4D4639;max-width:100ch;margin:0 0 8px}
+table.w{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px;margin:6px 0}
+table.w th,table.w td{padding:7px 11px;border-bottom:1px solid #D0C5B4;text-align:left;vertical-align:top}
+table.w th{background:#F7ECDF}
+.frames{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start;margin-top:12px}
+.frame{width:390px;max-width:100%}.card svg{max-width:100%;height:auto}
+.cap{font-weight:700;margin-bottom:8px;min-height:58px}.cap small{display:block;font-weight:400;color:#4D4639;font-size:12.5px}
+.phone{border-radius:30px;overflow:hidden;border:1px solid #CFC5B5;box-shadow:0 10px 28px rgba(0,0,0,.14);height:820px;overflow-y:auto;position:relative}
+.urlbar{position:sticky;top:0;z-index:3;background:#F2F2F2;border-bottom:1px solid #ddd;font:12px system-ui;color:#555;padding:8px 12px;display:flex;gap:6px;align-items:center}
+.urlbar b{color:#111;font-weight:600}
+.q{background:#FFF3D6;border-left:4px solid #DAA520;padding:8px 12px;border-radius:8px;margin:8px 0;max-width:100ch}
+
+/* ===== La página, como la serviría el API 2.0 (molde: sharePage.ts de eAuction 2.0) ===== */
+.pg{--ground:#F6F1E8;--card:#fff;--ink:#1F1B13;--muted:#5E5446;--line:#E3D9C9;--soft:#FBF5EA;--mode:#78590C;--accent:#DAA520;--on-mode:#fff;--plate:#fff;--off:#8A8174;--focus:#0065ce;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Libre Franklin","Helvetica Neue",Arial,sans-serif;
+  background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;padding:18px 16px 30px;display:grid;gap:16px}
+.pg.dark{--ground:#15120C;--card:#211D15;--ink:#EDE6DA;--muted:#B5AA98;--line:#383126;--soft:#2A251B;--mode:#E9C46A;--accent:#DAA520;--on-mode:#241A00;--plate:#fff}
+.pg .brand{display:flex;align-items:center;gap:12px}
+.pg .brand img{width:64px;height:64px;border-radius:16px;background:var(--plate);padding:4px;box-shadow:0 1px 2px rgba(40,30,10,.12);flex:none}
+.pg .brand div{display:grid;line-height:1.15}.pg .brand b{font-family:var(--display);font-size:22px;letter-spacing:.04em}.pg .brand span{font-size:12.5px;color:var(--muted)}
+.pg .sheet{background:var(--card);border-radius:18px;padding:18px;display:grid;gap:12px;box-shadow:0 1px 2px rgba(40,30,10,.08)}
+.pg h1{font-family:var(--display);font-weight:700;font-size:27px;line-height:1.1;margin:0}
+.pg .sheet p{margin:0;color:var(--muted)}
+.pg .head{display:flex;gap:14px;align-items:center}
+.pg .tag{flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--plate);border:5px solid var(--accent);color:#111}
+.pg .tag img{width:46px;height:46px}
+.pg .tag.off{border-color:var(--off);filter:grayscale(1)}
+.pg .when{font-size:13.5px;color:var(--muted)}
+.pg .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pg .stat{background:var(--soft);border-radius:12px;padding:8px 10px;display:grid}
+.pg .stat b{font-family:var(--display);font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.pg .stat span{font-size:12px;color:var(--muted)}
+.pg .card{background:var(--card);border-radius:16px;padding:14px 16px;display:grid;gap:10px;border:1px solid var(--line)}
+.pg h2{font-family:var(--display);font-size:21px;margin:0;display:flex;align-items:center;gap:8px}
+.pg h2 img{width:26px;height:26px}
+.pg table.laps{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14.5px}
+.pg table.laps th{font:600 12px var(--body);color:var(--muted);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+.pg table.laps th:first-child,.pg table.laps td:first-child{text-align:left}
+.pg table.laps td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line)}
+.pg table.laps tr.best td{color:var(--mode);font-weight:600}
+.pg table.laps tfoot td{font-weight:600;border-bottom:0}
+.pg .track{border-radius:12px;background:var(--soft);padding:8px;display:grid;place-items:center}
+.pg dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;font-size:14px}
+.pg dt{color:var(--muted)}.pg dd{margin:0}
+.pg .ped{font-size:14px}.pg .ped b{font-weight:600}.pg .ped .x{color:var(--muted)}
+.pg .bar{display:flex;align-items:center;justify-content:space-between}
+.pg .nav{display:flex;gap:8px;align-items:center}.pg .nav span{font-size:13px;color:var(--muted);min-width:7ch;text-align:center}
+.pg .nav button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.pg .rail{display:grid;grid-auto-flow:column;grid-auto-columns:88%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+.pg .shot{scroll-snap-align:start;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#000;position:relative}
+.pg .shot img{width:100%;height:100%;object-fit:cover;display:block}
+.pg .shot .play{position:absolute;inset:0;display:grid;place-items:center}
+.pg .shot .play i{width:62px;height:62px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff;font-style:normal;font-size:26px}
+.pg .shot .lbl{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:2px 8px;border-radius:8px}
+.pg .audio{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 10px}
+.pg .audio .pb{width:38px;height:38px;border-radius:50%;background:var(--mode);color:var(--on-mode);display:grid;place-items:center;flex:none}
+.pg .audio .wave{flex:1;height:22px;background:repeating-linear-gradient(90deg,var(--muted) 0 2px,transparent 2px 5px);opacity:.45;border-radius:3px}
+.pg .audio small{color:var(--muted);font-variant-numeric:tabular-nums}
+.pg .install{display:grid;gap:8px}.pg .install>span{font-size:13.5px;color:var(--muted)}
+.pg .stores{display:flex;gap:10px;flex-wrap:wrap}
+.pg .store{height:44px;border-radius:9px;background:#000;color:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;font:600 13px system-ui}
+.pg .store small{display:block;font-size:9.5px;font-weight:400}
+.pg .note{margin:0;font-size:12.5px;color:var(--muted)}
+.pg .btn{display:block;text-align:center;font:600 16px var(--body);padding:13px 16px;border-radius:12px;background:var(--mode);color:var(--on-mode)}
+
+/* WhatsApp */
+.wa{background:#E5DDD5;border-radius:22px;padding:16px;height:420px;font-family:system-ui}
+.bubble{background:#DCF8C6;border-radius:10px;padding:5px;max-width:300px;margin-left:auto;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.og{background:#F0F0F0;border-radius:7px;overflow:hidden}
+.og img{width:100%;height:150px;object-fit:cover;display:block}
+.og div{padding:7px 9px;font-size:13px}.og b{display:block}.og span{color:#555;font-size:12px}.og em{color:#888;font-size:11px;font-style:normal}
+.bubble p{margin:6px 6px 2px;font-size:14px;color:#027eb5;word-break:break-all}
+/* Lo nuevo del caballo */
+.pg .photo{border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:var(--soft)}
+.pg .photo img{width:100%;height:100%;object-fit:cover;display:block}
+.pg .level{display:inline-flex;align-items:center;gap:6px;align-self:start;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.pg .level i{width:10px;height:10px;border-radius:50%;background:var(--accent);font-style:normal}
+.pg ul.can{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.pg .steps{margin:0;padding-left:20px;display:grid;gap:4px;font-size:14px;color:var(--muted)}
+</style></head><body><div class="wrap">
+
+<h1>La página del caballo compartido</h1>
+<p class="lead">Es lo que ve en el navegador quien recibe el enlace de un caballo y todavía no tiene la app, o lo abre en una computadora. Quien tiene la 2.5 no la ve: el enlace abre la app directo en «Aceptar». Sigue el estilo de la página del trabajo que aprobaste el 13-Dic. Los datos son inventados.</p>
+<p class="lead"><b>La página nunca acepta:</b> aceptar es en la app, con su confirmación. Muestra lo mismo que mostraba sin sesión la página de la 2.3.1: foto, nombre, sexo, color, nacimiento, padre y madre, quién lo comparte y el nivel. Nunca muestra trabajos, comentarios ni usuarios.</p>
+
+<div class="frames">
+
+<!-- 1 -->
+<div class="frame"><div class="cap">1 · El enlace sirve<small>Con foto, como Trainer. «Abrir en la app» lleva a «Aceptar»; si no la tiene, las tiendas.</small></div>
+<div class="phone"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/h/hEI4…</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag"><img src="maqueta_assets/caballo_karelis.png" alt=""></div>
+      <h1>Ana Rojas te compartió a Luna Dorada</h1></div>
+    <div class="photo"><img src="maqueta_assets/bg_16.jpg" alt=""></div>
+    <span class="level"><i></i>Como Trainer</span>
+    <p>Ábrelo en Equitime Chronometer para aceptarlo. Así lo verás en tu lista de caballos.</p>
+    <a class="btn">Abrir en la app</a>
+    <div class="when">El enlace sirve hasta el jueves 17 de diciembre, 3:00 p. m.</div>
+  </main>
+
+  <section class="card"><h2>El caballo</h2>
+    <div><b style="font-family:var(--display);font-size:22px">Luna Dorada</b><div class="when">Potra · castaña · nacida el 3 mar 2024</div></div>
+    <div class="ped"><b>Gun Runner</b> <span class="x">× <b>Golden Dawn</b></span></div></section>
+
+  <section class="card"><h2>Como Trainer podrás</h2>
+    <ul class="can"><li>ver todos sus trabajos;</li><li>cronometrarlo y editar los trabajos que hagas;</li><li>recibir sus avisos.</li></ul></section>
+
+  <div class="install"><span>¿No tienes la app? Instálala y vuelve a abrir este enlace.</span>
+    <div class="stores"><span class="store"> <span><small>Descárgalo en el</small>App Store</span></span><span class="store">▶ <span><small>Disponible en</small>Google Play</span></span></div></div>
+  <p class="note">Aquí solo ves los datos del caballo. Sus trabajos se ven en la app, después de aceptar.</p>
+</div></div></div>
+
+<!-- 2 -->
+<div class="frame"><div class="cap">2 · Sin foto, como Guest<small>Sin foto, el cuadro no sale. Sin padres anotados, tampoco su renglón. El Guest ve los trabajos desde que entra.</small></div>
+<div class="phone" style="height:720px"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/h/Qm7x…</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag"><img src="maqueta_assets/caballo_karelis.png" alt=""></div>
+      <h1>Carlos Méndez te compartió a Trueno</h1></div>
+    <span class="level"><i></i>Como Guest</span>
+    <p>Ábrelo en Equitime Chronometer para aceptarlo. Así lo verás en tu lista de caballos.</p>
+    <a class="btn">Abrir en la app</a>
+    <div class="when">El enlace sirve hasta el miércoles 16 de diciembre, 9:15 a. m.</div>
+  </main>
+  <section class="card"><h2>El caballo</h2>
+    <div><b style="font-family:var(--display);font-size:22px">Trueno</b><div class="when">Castrado · zaino</div></div></section>
+  <section class="card"><h2>Como Guest podrás</h2>
+    <ul class="can"><li>ver los trabajos que se hagan desde que aceptes.</li></ul></section>
+  <div class="install"><span>¿No tienes la app? Instálala y vuelve a abrir este enlace.</span>
+    <div class="stores"><span class="store"> <span><small>Descárgalo en el</small>App Store</span></span><span class="store">▶ <span><small>Disponible en</small>Google Play</span></span></div></div>
+</div></div></div>
+
+<!-- 3 -->
+<div class="frame"><div class="cap">3 · Venció<small>Los enlaces duran 72 horas. Dice quién lo compartió, para pedirle otro; no muestra el caballo.</small></div>
+<div class="phone" style="height:540px"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/h/hEI4…</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag off"><img src="maqueta_assets/caballo_karelis.png" alt=""></div><h1>Este enlace venció</h1></div>
+    <p>Los enlaces para compartir un caballo duran 72 horas. Pídele a Ana Rojas que te lo comparta de nuevo.</p>
+  </main>
+  <div class="install"><span>¿Quieres cronometrar tus trabajos? Descarga la app.</span>
+    <div class="stores"><span class="store"> <span><small>Descárgalo en el</small>App Store</span></span><span class="store">▶ <span><small>Disponible en</small>Google Play</span></span></div></div>
+</div></div></div>
+
+<!-- 4 -->
+<div class="frame"><div class="cap">4 · No sirve<small>Código mal copiado, caballo borrado, o quien lo compartió ya no es Owner. La página no dice cuál, como la del trabajo.</small></div>
+<div class="phone" style="height:540px"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/h/xxxx…</div>
+<div class="pg">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Cronómetro de trabajos de caballos</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag off"><img src="maqueta_assets/caballo_karelis.png" alt=""></div><h1>No encontramos este enlace</h1></div>
+    <p>Puede que el enlace esté incompleto o que ya no sirva. Si lo copiaste de un mensaje, ábrelo desde el mensaje original, o pide que te lo compartan otra vez.</p>
+  </main>
+  <div class="install"><span>¿Quieres cronometrar tus trabajos? Descarga la app.</span>
+    <div class="stores"><span class="store"> <span><small>Descárgalo en el</small>App Store</span></span><span class="store">▶ <span><small>Disponible en</small>Google Play</span></span></div></div>
+</div></div></div>
+
+<!-- 5 -->
+<div class="frame"><div class="cap">5 · Teléfono en inglés y en modo oscuro<small>Los mismos bloques. Owner y Trainer no se traducen, como en la app.</small></div>
+<div class="phone" style="height:700px"><div class="urlbar">🔒 <b>api.echronometer.gelfensteinfarm.com</b>/v2/h/hEI4…</div>
+<div class="pg dark">
+  <div class="brand"><img src="maqueta_assets/app_icon_preview.png" alt=""><div><b>EQUITIME CHRONOMETER</b><span>Horse workout stopwatch</span></div></div>
+  <main class="sheet">
+    <div class="head"><div class="tag"><img src="maqueta_assets/caballo_karelis.png" alt=""></div><h1>Ana Rojas shared Luna Dorada with you</h1></div>
+    <div class="photo"><img src="maqueta_assets/bg_16.jpg" alt=""></div>
+    <span class="level"><i></i>As Owner</span>
+    <p>Open it in Equitime Chronometer to accept it. Then you'll see it in your horse list.</p>
+    <a class="btn">Open in the app</a>
+    <div class="when">The link works until Thursday, December 17, 3:00 PM.</div>
+  </main>
+  <section class="card"><h2>As Owner you can</h2>
+    <ul class="can"><li>see all its workouts and edit any of them;</li><li>time it;</li><li>share it with others.</li></ul></section>
+</div></div></div>
+
+<!-- 6 -->
+<div class="frame"><div class="cap">6 · Cómo se ve al mandarlo por WhatsApp<small>La vista previa lleva la foto del caballo, o el logo si no tiene.</small></div>
+<div class="wa"><div class="bubble"><div class="og"><img src="maqueta_assets/bg_16.jpg" alt=""><div><b>Luna Dorada · compartido por Ana Rojas</b><span>Como Trainer · el enlace sirve hasta el 17 dic</span><br><em>api.echronometer.gelfensteinfarm.com</em></div></div>
+<p>https://api.echronometer.gelfensteinfarm.com/v2/h/hEI4-ONRpCrxEdOySY4ANg</p></div></div></div>
+
+</div>
+
+<h2>Para decidir</h2>
+<div class="q"><b>1. «Podrás…» según el nivel.</b> Ayuda a quien no conoce la app a saber qué recibe. Si prefieres una página más corta, se quita y queda solo el nivel.</div>
+<div class="q"><b>2. Vencido muestra quién lo compartió.</b> Así sabe a quién pedirle otro, como eAuction. No muestra el caballo.</div>
+
+</div></body></html>

@@ -1327,6 +1327,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareReceiveLater => 'Ahora no';
 
   @override
+  String get linkSignInToReceive => 'Te compartieron un caballo. Entra con tu cuenta y lo verás para aceptarlo.';
+
+  @override
   String shareAccepted(String name) {
     return '$name está en tu lista';
   }

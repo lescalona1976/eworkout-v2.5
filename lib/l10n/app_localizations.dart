@@ -2480,6 +2480,12 @@ abstract class AppLocalizations {
   /// **'Ahora no'**
   String get shareReceiveLater;
 
+  /// No description provided for @linkSignInToReceive.
+  ///
+  /// In es, this message translates to:
+  /// **'Te compartieron un caballo. Entra con tu cuenta y lo verás para aceptarlo.'**
+  String get linkSignInToReceive;
+
   /// No description provided for @shareAccepted.
   ///
   /// In es, this message translates to:

@@ -94,5 +94,8 @@
 	</array>
 	<key>FirebaseMessagingInstallationIdEnabled</key>
 	<true/>
+	<!-- Los enlaces los maneja app_links (360_ENLACE_CABALLO_20261214), como eAuction 2.0. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 </dict>
 </plist>

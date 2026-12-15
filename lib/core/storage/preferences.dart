@@ -58,6 +58,8 @@ class AppPreferences {
   static const _bigVideoUploadKey = 'ew2_bigVideoUpload';
   // Las cuentas borradas cuya copia falta quitar de este teléfono (`AccountWiper`): se vacía al terminar.
   static const _accountsToWipeKey = 'ew2_accountsToWipe';
+  // El enlace que llegó y todavía no se abrió (360_ENLACE_CABALLO_20261214, como eAuction `ea2_pendingLink`): `{uri, at}`.
+  static const _pendingLinkKey = 'ew2_pendingLink';
   static String _chronoDraftKeyOf(String? idUser) => idUser == null ? _chronoDraftKey : '${_chronoDraftKey}_$idUser';
 
   // La bienvenida sale en cada arranque mientras esté encendida (eAuction, maqueta 5).
@@ -120,6 +122,10 @@ class AppPreferences {
   String? liveJson(String idUser) => _prefs.getString('${_liveKey}_$idUser');
   Future<void> setLiveJson(String idUser, String? value) =>
       value == null ? _prefs.remove('${_liveKey}_$idUser') : _prefs.setString('${_liveKey}_$idUser', value);
+
+  String? get pendingLink => _prefs.getString(_pendingLinkKey);
+  Future<void> setPendingLink(String? json) =>
+      json == null ? _prefs.remove(_pendingLinkKey) : _prefs.setString(_pendingLinkKey, json);
 
   List<String> get accountsToWipe => _prefs.getStringList(_accountsToWipeKey) ?? const [];
   Future<void> setAccountsToWipe(List<String> value) =>

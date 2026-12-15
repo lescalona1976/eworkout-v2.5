@@ -740,6 +740,7 @@
   },
   "shareReceiveAccept": "Aceptar",
   "shareReceiveLater": "Ahora no",
+  "linkSignInToReceive": "Te compartieron un caballo. Entra con tu cuenta y lo verás para aceptarlo.",
   "shareAccepted": "{name} está en tu lista",
   "@shareAccepted": {
     "placeholders": {

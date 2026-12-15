@@ -50,6 +50,19 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Los enlaces los maneja app_links (360_ENLACE_CABALLO_20261214, como eAuction 2.0): sin esto, go_router recibiría
+                 /v2/h/… como ruta. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+            <!-- Los enlaces que abre la app: compartir un caballo, el de la 2.5 y el de la 2.3.1. Solo estas rutas: el enlace de un
+                 trabajo (/v2/w/), la portada y las legales siguen en el navegador. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="api.echronometer.gelfensteinfarm.com" />
+                <data android:pathPrefix="/v2/h/" />
+                <data android:path="/api/horse/share" />
+            </intent-filter>
         </activity>
         <!-- Los receptores de flutter_local_notifications: muestran el aviso programado y lo reprograman al reiniciar. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
