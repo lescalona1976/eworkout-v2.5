@@ -293,7 +293,7 @@ class _LiveViewerScreenState extends ConsumerState<LiveViewerScreen> with Single
       appBar: AppPageBar(
         title: l10n.liveTitle,
         onBack: _leave,
-        actions: [AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.chronometer))],
+        actions: [AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.live))],
       ),
       body: _gone
           ? AppStateMessage(

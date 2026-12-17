@@ -107,7 +107,7 @@ void main() {
   });
 
   testWidgets('sin red, el video avisa y se puede saltar', (tester) async {
-    video.failing.add('https://api.echronometer.gelfensteinfarm.com/assets/onboarding/videos/0_onboarding_es.mp4');
+    video.failing.add('https://api.echronometer.gelfensteinfarm.com/assets/onboarding/videos_v25/0_onboarding_es.mp4');
     await TestPhone().pump(tester, initialLocation: AppRoutes.welcome);
     await tester.pumpAndSettle();
     expect(find.text('No se pudo cargar el video.'), findsOneWidget);

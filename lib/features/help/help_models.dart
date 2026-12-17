@@ -2,20 +2,23 @@
 // abre cada pantalla.
 
 /// Qué video abre cada pantalla, por el `id` de la tabla `help`, nunca por la posición (360_AYUDA: la 2.3.1 abría corrido).
-/// Lo aprobó Luis el 9-Dic. Tendencias no tiene video: abre el índice.
+/// Lo aprobó Luis el 9-Dic. Desde el 16-Dic, el en vivo abre el 5 y Tendencias el 16.
 enum HelpTopic {
   login(0),
   register(2),
   forgot(1),
   chronometer(3),
-  // La lista de trabajos y el carrusel: el video 6 no existe en el servidor; mientras se graba, el 7.
+  // El visor del en vivo: su video, «Transmisión en vivo» (Luis, 16-Dic).
+  live(5),
+  // Los trabajos abren el carrusel (7); el 6, buscar y filtrar, queda al lado en la lista (videos de la 2.5, 16-Dic).
   workouts(7),
   horses(10),
   horse(11),
   calendar(13),
   profile(14),
   settings(15),
-  trends(null);
+  // Tendencias: el video 16, nuevo en la 2.5 (Luis, 16-Dic). Sin `id` (null), el visor abre el índice para escoger.
+  trends(16);
 
   const HelpTopic(this.idHelp);
 

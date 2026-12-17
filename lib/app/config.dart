@@ -18,9 +18,10 @@ abstract final class AppConfig {
     return parts.length == 2 ? '${parts[0]} (${parts[1]})' : appVersion;
   }
 
-  // Los 7 videos de la bienvenida, los de la 2.3.1, en español e inglés (maqueta 5, Luis 7-Dic). Hoy los sirve el API 1; al
-  // apagarlo hay que mudarlos, y antes de publicar se cambian por videos de la 2.5. Son verticales de 1080 × 1920 (ffprobe, 7-Dic).
-  static const onboardingVideoBase = 'https://api.echronometer.gelfensteinfarm.com/assets/onboarding/videos';
+  // Los 7 videos de la bienvenida de la 2.5, en español e inglés, sin audio (Luis, 16-Dic). Van en `videos_v25`, una carpeta
+  // aparte: la 2.3.1 de las tiendas sigue con los suyos en `videos`. Hoy los sirve el API 1; al apagarlo hay que mudarlos. Son
+  // verticales de 1080 × 1920.
+  static const onboardingVideoBase = 'https://api.echronometer.gelfensteinfarm.com/assets/onboarding/videos_v25';
   static const onboardingVideoCount = 7;
   static const onboardingVideoAspectRatio = 9 / 16;
 
