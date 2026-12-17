@@ -7,8 +7,8 @@ import 'package:geolocator_platform_interface/geolocator_platform_interface.dart
 
 import '../../support/fakes.dart';
 
-// Cómo se busca el punto del clima (360_UBICACION_CLIMA_20261211; Luis, 11-Dic): la última conocida si es reciente, si no la
-// de ahora con precisión media, y si se corta, la última conocida de hasta 2 horas.
+// Cómo se busca el punto del clima (360_UBICACION_CLIMA_20261211; Luis, 11-Dic; 16-Dic): la última conocida de hasta 2 horas
+// al instante, y si tiene más de 10 minutos, la de ahora por detrás; sin ninguna, se espera la de ahora con precisión media.
 void main() {
   final now = DateTime.utc(2026, 12, 11, 14);
   late _FakeGeolocator geo;
@@ -39,8 +39,8 @@ void main() {
     expect(geo.currentCalls, 0);
   });
 
-  test('si es vieja, se pide la de ahora con precisión media y 15 s', () async {
-    geo.last = at(const Duration(minutes: 40));
+  test('sin ninguna conocida de hasta 2 horas, se espera la de ahora con precisión media y 15 s', () async {
+    geo.last = at(const Duration(hours: 3));
     geo.current = () async => at(Duration.zero, lat: 10.01, lon: -84.2);
     expect(await location.current(), (lat: 10.01, lon: -84.2));
     expect(geo.currentCalls, 1);
@@ -48,10 +48,38 @@ void main() {
     expect(geo.settings?.timeLimit, const Duration(seconds: 15));
   });
 
-  test('si la de ahora se corta, sirve la última conocida de hasta 2 horas', () async {
+  test('una conocida de 13 minutos se usa al instante y la de ahora se busca por detrás (Luis, 16-Dic)', () async {
+    geo.last = at(const Duration(minutes: 13));
+    final pending = Completer<Position>();
+    geo.current = () => pending.future;
+    expect(await location.current(), (lat: 9.93, lon: -84.08));
+    expect(geo.currentCalls, 1);
+    // La que llega por detrás sirve para la próxima vez, aunque el sistema no ponga al día su última conocida.
+    pending.complete(at(Duration.zero, lat: 10.01, lon: -84.2));
+    await Future<void>.delayed(Duration.zero);
+    expect(await location.current(), (lat: 10.01, lon: -84.2));
+    expect(geo.currentCalls, 1);
+  });
+
+  test('una sola búsqueda a la vez: mientras va la de detrás no se enciende otra', () async {
+    geo.last = at(const Duration(minutes: 40));
+    final pending = Completer<Position>();
+    geo.current = () => pending.future;
+    await location.current();
+    await location.current();
+    expect(geo.currentCalls, 1);
+    pending.completeError(TimeoutException('sin ubicación', const Duration(seconds: 15)));
+    await Future<void>.delayed(Duration.zero);
+    // Si se cortó, la próxima vez se vuelve a buscar, y mientras tanto sigue sirviendo la conocida.
+    expect(await location.current(), (lat: 9.93, lon: -84.08));
+    expect(geo.currentCalls, 2);
+  });
+
+  test('si la de detrás se corta, la conocida de hasta 2 horas ya se había entregado', () async {
     geo.last = at(const Duration(minutes: 110));
     geo.current = () async => throw TimeoutException('sin ubicación', const Duration(seconds: 15));
     expect(await location.current(), (lat: 9.93, lon: -84.08));
+    await Future<void>.delayed(Duration.zero);
   });
 
   test('si se corta y la última conocida es más vieja, o no la hay: sin punto', () async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator_platform_interface/geolocator_platform_interface.dart';
@@ -67,7 +69,8 @@ abstract class ChronoLocation {
 // Cómo se busca el punto (360_UBICACION_CLIMA_20261211; Luis, 11-Dic): primero la última ubicación conocida si es reciente
 // (al instante, sin encender nada); si no, la de ahora con precisión media, como la 2.3.1 (la baja, la de menor consumo de
 // Android, no contestaba nunca en el A34); si se corta, la última conocida aunque tenga hasta 2 horas: para el clima basta,
-// el caballo no se mueve de la finca y el API redondea a 2 decimales (~1,1 km).
+// el caballo no se mueve de la finca y el API redondea a 2 decimales (~1,1 km). Desde el 16-Dic (Luis), la de hasta 2 horas
+// se usa al instante y la de ahora se busca por detrás; solo sin ninguna conocida se espera la de ahora, hasta 15 s.
 class DeviceChronoLocation implements ChronoLocation {
   DeviceChronoLocation({DateTime Function()? now}) : _now = now ?? DateTime.now;
 
@@ -111,23 +114,51 @@ class DeviceChronoLocation implements ChronoLocation {
     }
   }
 
+  // La búsqueda de la de ahora en curso: una sola a la vez, también la que va por detrás.
+  Future<Position>? _search;
+
+  // Lo último que trajo una búsqueda: en Android la última conocida del sistema no siempre se pone al día con ella.
+  Position? _found;
+
   @override
   Future<({double lat, double lon})?> current() async {
-    final last = await _lastKnown();
+    final last = _newest(await _lastKnown(), _found);
     if (last != null && _age(last) <= recentFor) return _pointOf(last);
+    // Con una conocida de hasta 2 horas no se espera (Luis, 16-Dic): el A34 casi nunca entrega la de ahora en 15 s con el
+    // permiso aproximado, y el usuario esperaba eso para terminar con el mismo punto. La de ahora se busca por detrás y sirve
+    // para la próxima vez.
+    if (last != null && _age(last) <= fallbackFor) {
+      unawaited(_searchNow().then<void>((_) {}, onError: (Object error) => _log(error, last)));
+      return _pointOf(last);
+    }
+    try {
+      return _pointOf(await _searchNow());
+    } catch (error) {
+      _log(error, null);
+      return null;
+    }
+  }
+
+  Future<Position> _searchNow() => _search ??= () async {
     try {
       final position = await _geo.getCurrentPosition(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: timeLimit),
       );
-      return _pointOf(position);
-    } catch (error) {
-      // Una línea por intento, con lo que se hizo: el reintento ya va frenado (ChronoWeather.locationRetry).
-      final usable = last != null && _age(last) <= fallbackFor;
-      debugPrint(
-        'ChronoLocation.current => $error; ${usable ? 'última conocida de hace ${_age(last).inMinutes} min' : 'sin respaldo'}',
-      );
-      return usable ? _pointOf(last) : null;
+      _found = position;
+      return position;
+    } finally {
+      _search = null;
     }
+  }();
+
+  // Una línea por intento, con lo que se hizo: el reintento ya va frenado (ChronoWeather.locationRetry).
+  void _log(Object error, Position? used) => debugPrint(
+    'ChronoLocation.current => $error; ${used != null ? 'se usó la última conocida de hace ${_age(used).inMinutes} min' : 'sin respaldo'}',
+  );
+
+  static Position? _newest(Position? a, Position? b) {
+    if (a == null || b == null) return a ?? b;
+    return a.timestamp.isAfter(b.timestamp) ? a : b;
   }
 
   Future<Position?> _lastKnown() async {

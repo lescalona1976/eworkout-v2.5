@@ -31,6 +31,8 @@
    - borrar una cuenta nueva y ver que se limpia el teléfono;
    - copiar un enlace y ver el aviso;
    - Android en release, sin la advertencia del grabador.
+   - la regla del agendador con la hora: en otro teléfono, antes de la hora sale «Desde las …» sin botón, y a la hora exacta aparece el botón;
+   - el clima en el A34, sin esperar 15 s (`sesiones/360_UBICACION_AL_INSTANTE_20261216.md`).
 2. **Decisiones de Luis antes de las tiendas:**
    - encender el borrado de archivos en la nube;
    - la lista para las tiendas: bundle a Play, TestFlight y la prueba con Iván y Karelis;
