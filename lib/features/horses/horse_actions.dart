@@ -379,7 +379,10 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
               variant: AppButtonVariant.outline,
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: link.url));
-                if (context.mounted) showAppToast(context, l10n.horseShareCopied);
+                // Copiar es el último paso: se cierra la hoja para que el aviso se vea (la hoja lo tapaba; Luis, 16-Dic).
+                if (!context.mounted) return;
+                showAppToast(context, l10n.horseShareCopied);
+                Navigator.of(context).pop();
               },
             ),
             primary: AppButton(

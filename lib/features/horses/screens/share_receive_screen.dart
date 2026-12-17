@@ -1,3 +1,7 @@
+import '../../../design/widgets/app_help_button.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -105,6 +109,7 @@ class _ShareReceiveScreenState extends ConsumerState<ShareReceiveScreen> {
       subtitle: preview.value == null || preview.value!.sharedBy.isEmpty
           ? null
           : l10n.shareReceiveFrom(preview.value!.sharedBy),
+      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.horseShare)),
       backLabel: l10n.back,
       onBack: _leave,
       children: [

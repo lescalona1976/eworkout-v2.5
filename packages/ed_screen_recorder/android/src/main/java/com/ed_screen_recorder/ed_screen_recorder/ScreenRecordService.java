@@ -630,9 +630,14 @@ public class ScreenRecordService extends Service {
         videoTempPath = null;
         audioTempPath = null;
         appAudio = null;
-        if (capture != null) capture.stop();
+        // `AppAudioCapture` es de Android 10 o más nuevo: la misma condición con que se crea (`startAppAudio`), escrita en cada
+        // llamada para que la reconozca el lint del release (traspaso de eAuction, 16-Dic). No cambia el comportamiento.
+        if (capture != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) capture.stop();
         new Thread(() -> {
-            boolean muxed = capture != null && capture.hasAudio() && VideoAudioMuxer.mux(video, audio, output);
+            boolean muxed = capture != null
+                    && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                    && capture.hasAudio()
+                    && VideoAudioMuxer.mux(video, audio, output);
             if (!muxed) {
                 VideoAudioMuxer.delete(output);
                 VideoAudioMuxer.copy(video, output);

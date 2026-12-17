@@ -1,3 +1,7 @@
+import '../../../design/widgets/app_help_button.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -122,6 +126,7 @@ class HorseUsersScreen extends ConsumerWidget {
     return AppFormPage(
       title: l10n.horseUsersTitle,
       subtitle: item == null ? null : horseName(l10n, item.name),
+      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.horseShare)),
       backLabel: l10n.back,
       onBack: () => Navigator.of(context).maybePop(),
       children: [

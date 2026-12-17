@@ -239,16 +239,15 @@ class _DayHeader extends StatelessWidget {
       -1 => '${l10n.workoutYesterday}, $weekday',
       _ => toBeginningOfSentenceCase(DateFormat.MMMMEEEEd(locale).format(day)),
     };
+    // En `Wrap` y no en `Row`: con letra grande, el conteo baja a la línea de abajo en vez de partir el día a la mitad
+    // («Wednesday», en inglés con letra × 2; 16-Dic).
     return Semantics(
       header: true,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
+      child: Wrap(
+        spacing: AppSpace.s,
+        crossAxisAlignment: WrapCrossAlignment.end,
         children: [
-          Flexible(
-            child: Text(label, style: AppText.label.copyWith(color: colors.ink)),
-          ),
-          const SizedBox(width: AppSpace.s),
+          Text(label, style: AppText.label.copyWith(color: colors.ink)),
           Text(l10n.calendarDayCount(count), style: AppText.small.copyWith(color: colors.muted)),
         ],
       ),

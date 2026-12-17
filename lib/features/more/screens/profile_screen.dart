@@ -1,3 +1,7 @@
+import '../../../design/widgets/app_help_button.dart';
+import '../../help/help_models.dart';
+import '../../help/help_viewer.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -126,6 +130,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return AppFormPage(
       title: l10n.profileTitle,
       subtitle: l10n.profileSubtitle,
+      action: AppHelpButton(semanticLabel: l10n.help, onPressed: () => openHelp(context, HelpTopic.profile)),
       backLabel: l10n.back,
       onBack: () => Navigator.of(context).maybePop(),
       children: [

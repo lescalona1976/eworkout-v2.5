@@ -14,6 +14,8 @@ enum HelpTopic {
   workouts(7),
   horses(10),
   horse(11),
+  // Usuarios del caballo y recibir un caballo por enlace: el video 17, nuevo en la 2.5 (Luis, 16-Dic).
+  horseShare(17),
   calendar(13),
   profile(14),
   settings(15),
