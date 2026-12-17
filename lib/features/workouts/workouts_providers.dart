@@ -108,6 +108,12 @@ class CalendarEntry {
   // La regla del agendador (Luis, 12-Dic): lo agendé yo, así que abre el cronómetro directo. Uno ajeno se confirma antes, y su
   // aviso abre el Calendario.
   bool get runsDirectly => canRun && trainable.every((item) => item.mine);
+  // La regla del agendador con la hora (Luis, 16-Dic; 360_AGENDADOR_HORA): solo lo cronometra quien lo agendó; los demás, desde la
+  // hora exacta del agendado, contada en la zona del lugar. Sin `utcOffset` (datos viejos), la hora como local del teléfono.
+  DateTime? get opensAt => first.instant ?? date;
+  bool canRunAt(DateTime now) => canRun && (runsDirectly || opensAt == null || !now.isBefore(opensAt!));
+  // Uno ajeno que todavía no llega a su hora: se ve, sin el botón, con «Desde las … podrás hacerlo tú».
+  bool waitsAt(DateTime now) => canRun && !canRunAt(now);
   // Los caballos de los que me llega el recordatorio: todos a los que tengo acceso, también como Guest (Luis, 12-Dic).
   List<WorkoutItem> get followed => [
     for (final item in items)

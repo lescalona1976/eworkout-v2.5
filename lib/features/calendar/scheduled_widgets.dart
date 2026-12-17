@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -56,6 +58,8 @@ Future<bool> confirmRunScheduled(BuildContext context, CalendarEntry entry) asyn
     title: l10n.scheduledRunTitle,
     message: [
       if (names.isNotEmpty) l10n.scheduledRunBy(names.join(', ')),
+      // Solo se llega aquí desde la hora (16-Dic): quien lo agendó no lo ha cronometrado.
+      l10n.scheduledLate(names.isEmpty ? l10n.scheduledSomeone : names.join(', ')),
       '$details.',
       l10n.scheduledRunYours,
     ].join('\n'),
@@ -114,10 +118,16 @@ class ScheduledCard extends ConsumerWidget {
   final DateTime? today;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ScheduledClock(entry: entry, builder: (context, now) => _build(context, ref, now));
+
+  Widget _build(BuildContext context, WidgetRef ref, DateTime now) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
-    final missed = entry.missed(today ?? DateTime.now());
+    final missed = entry.missed(today ?? now);
+    // El botón, solo si lo puedo cronometrar ya (la regla del agendador con la hora, 16-Dic).
+    final runnable = entry.canRunAt(now) && !missed;
+    final waits = entry.waitsAt(now) && !missed;
     final first = entry.first;
     // Los caballos van en negrita, para distinguirlos de la distancia y de quién lo agendó (Luis, 10-Dic).
     final distance = workoutStart(first).isEmpty ? null : l10n.workoutDistanceValue(workoutStart(first));
@@ -133,12 +143,17 @@ class ScheduledCard extends ConsumerWidget {
         color: missed ? colors.line : AppPalette.gold,
         background: missed ? colors.surfaceLow : colors.surfaceMid,
         child: Semantics(
-          button: entry.canRun && !missed,
-          label: [title, details, if (missed) l10n.scheduledMissed].join(', '),
+          button: runnable,
+          label: [
+            title,
+            details,
+            if (missed) l10n.scheduledMissed,
+            if (waits) scheduledWaitsText(context, entry),
+          ].join(', '),
           excludeSemantics: true,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: entry.canRun && !missed ? () => runScheduled(context, ref, entry) : null,
+            onTap: runnable ? () => runScheduled(context, ref, entry) : null,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.s),
               child: Row(
@@ -183,10 +198,12 @@ class ScheduledCard extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppText.small.copyWith(color: colors.muted),
                           ),
+                        if (waits)
+                          Text(scheduledWaitsText(context, entry), style: AppText.small.copyWith(color: colors.muted)),
                       ],
                     ),
                   ),
-                  if (entry.canRun && !missed) ...[
+                  if (runnable) ...[
                     const SizedBox(width: AppSpace.s),
                     Container(
                       width: AppSize.control,
@@ -236,4 +253,59 @@ class _Tag extends StatelessWidget {
       child: Text(text.toUpperCase(), style: AppText.counter.copyWith(color: colors.muted)),
     );
   }
+}
+
+// «Lo cronometra Ana. Desde las 6:30 podrás hacerlo tú.»: un agendado ajeno antes de su hora (16-Dic).
+String scheduledWaitsText(BuildContext context, CalendarEntry entry) {
+  final l10n = AppLocalizations.of(context);
+  final name = entry.first.workout.createdByName.trim();
+  return l10n.scheduledWaits(name.isEmpty ? l10n.scheduledSomeone : name, scheduledTime(context, entry.first));
+}
+
+// Vuelve a pintar cuando llega la hora de un agendado ajeno: con la pantalla abierta, el botón aparece solo, sin salir y volver
+// (360_AGENDADOR_HORA, 16-Dic). Sin espera pendiente no lleva temporizador.
+class ScheduledClock extends StatefulWidget {
+  const ScheduledClock({super.key, required this.entry, required this.builder});
+
+  final CalendarEntry entry;
+  final Widget Function(BuildContext context, DateTime now) builder;
+
+  @override
+  State<ScheduledClock> createState() => _ScheduledClockState();
+}
+
+class _ScheduledClockState extends State<ScheduledClock> {
+  Timer? _timer;
+
+  void _arm() {
+    _timer?.cancel();
+    _timer = null;
+    final now = DateTime.now();
+    final at = widget.entry.opensAt;
+    if (at == null || !widget.entry.waitsAt(now)) return;
+    _timer = Timer(at.difference(now) + const Duration(milliseconds: 50), () {
+      if (mounted) setState(_arm);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _arm();
+  }
+
+  @override
+  void didUpdateWidget(ScheduledClock oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _arm();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, DateTime.now());
 }

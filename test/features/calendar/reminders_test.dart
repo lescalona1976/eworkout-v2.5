@@ -35,6 +35,7 @@ void main() {
     String accessType = 'Owner',
     bool asked = true,
     String createdBy = 'user-1',
+    List<Map<String, Object?>> more = const [],
     void Function(TestPhone phone)? prepare,
   }) async {
     final today = DateUtils.dateOnly(DateTime.now());
@@ -56,6 +57,7 @@ void main() {
             laps: const [],
           ),
           workoutChange(id: 'w4', date: at(today.subtract(const Duration(days: 1)), 7), isCalendar: 1, laps: const []),
+          ...more,
         ]),
       ),
     ]);
@@ -151,11 +153,35 @@ void main() {
     expect(find.byType(CalendarScreen), findsOneWidget);
     expect(find.byType(ChronoScheduledChip), findsNothing);
 
-    // Tocarlo en el Calendario pregunta; «Cancelar» no hace nada y «Sí, cronometrar» lo abre.
+    // Antes de su hora no se cronometra (la regla del agendador con la hora, Luis 16-Dic): se ve, sin botón, con la línea.
+    final waits = l10n.scheduledWaits('Ana Rojas', '');
+    expect(find.textContaining(waits.substring(0, waits.indexOf('.') + 1)), findsOneWidget);
+    await tester.tap(find.textContaining('Luna Tormenta').last);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.scheduledRunTitle), findsNothing);
+    expect(find.byType(CalendarScreen), findsOneWidget);
+  });
+
+  testWidgets('uno que agendó otro, ya pasada su hora: pregunta, dice que pasó la hora, y «Sí, cronometrar» lo abre', (
+    tester,
+  ) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    await open(
+      tester,
+      more: [
+        // Hoy a las 0:00: su hora ya pasó y sigue siendo de hoy.
+        workoutChange(id: 'w5', date: at(today, 0), createdBy: 'u9', isCalendar: 1, laps: const []),
+      ],
+    );
+    await settle(tester);
+    await goCalendar(tester);
+    expect(find.textContaining(l10n.scheduledWaits('Ana Rojas', '').split('.').first), findsNothing);
+    // Tocarlo pregunta; «Cancelar» no hace nada y «Sí, cronometrar» lo abre.
     await tester.tap(find.textContaining('Luna Tormenta').last);
     await tester.pumpAndSettle();
     expect(find.text(l10n.scheduledRunTitle), findsOneWidget);
     expect(find.textContaining(l10n.scheduledRunBy('Ana Rojas')), findsOneWidget);
+    expect(find.textContaining(l10n.scheduledLate('Ana Rojas')), findsOneWidget);
     await tester.tap(find.text(l10n.cancel));
     await tester.pumpAndSettle();
     expect(find.byType(CalendarScreen), findsOneWidget);

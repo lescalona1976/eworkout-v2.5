@@ -34,7 +34,7 @@
 2. **Decisiones de Luis antes de las tiendas:**
    - encender el borrado de archivos en la nube;
    - la lista para las tiendas: bundle a Play, TestFlight y la prueba con Iván y Karelis;
-   - la pregunta abierta de quién cronometra un agendado (abajo).
+   - ~~la pregunta abierta de quién cronometra un agendado~~: resuelta el 16-Dic, con la hora (implementado, 564/564; falta verlo en los teléfonos).
 3. **Seguridad:**
    - rotar las credenciales;
    - los dos huecos del API 1 (IDOR por `idUser` y la clave en claro de `forgotPassword`), vivos mientras esté la 2.3.1.
@@ -437,6 +437,8 @@ Luis probó en un Samsung A34: el audio del video y lo demás, **bien**. Falla e
 ## Preguntas abiertas para Luis
 
 ### Quién cronometra un agendado y a dónde lleva su aviso (Luis, 11-Dic, noche; con la fase 7)
+
+**Resuelta.** El 12-Dic (doc 01, regla del agendador) y el 16-Dic, con la hora: solo quien agendó; los demás, desde la hora exacta y con confirmación (`sesiones/360_AGENDADOR_HORA_20261216.md`). Lo de abajo queda como historia.
 
 - **La regla de Luis:**
   - un agendado lo cronometra **quien lo agendó**;

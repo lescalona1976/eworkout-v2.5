@@ -142,23 +142,27 @@ class _TodayRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ScheduledClock(entry: entry, builder: _build);
+
+  Widget _build(BuildContext context, DateTime now) {
     final l10n = AppLocalizations.of(context);
     final colors = context.colors;
     final first = entry.first;
     final time = scheduledTime(context, first);
+    // Uno ajeno antes de su hora se ve, pero no se toca (la regla del agendador con la hora, 16-Dic).
+    final waits = entry.waitsAt(now);
     final horses = scheduledHorseNames(l10n, entry.trainable);
     final details = [
       if (workoutStart(first).isNotEmpty) l10n.workoutDistanceValue(workoutStart(first)),
       if (!first.mine && first.workout.createdByName.isNotEmpty) l10n.scheduledBy(first.workout.createdByName),
     ].join(' · ');
     return Semantics(
-      button: true,
-      label: [time, horses, details].join(', '),
+      button: !waits,
+      label: [time, horses, details, if (waits) scheduledWaitsText(context, entry)].join(', '),
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: onTap,
+        onTap: waits ? null : onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSize.control),
           child: Row(
@@ -175,10 +179,12 @@ class _TodayRow extends StatelessWidget {
                       style: AppText.body.copyWith(fontWeight: FontWeight.w700, color: colors.ink),
                     ),
                     if (details.isNotEmpty) Text(details, style: AppText.small.copyWith(color: colors.muted)),
+                    if (waits)
+                      Text(scheduledWaitsText(context, entry), style: AppText.small.copyWith(color: colors.muted)),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, size: AppSize.iconM, color: colors.muted),
+              if (!waits) Icon(Icons.chevron_right_rounded, size: AppSize.iconM, color: colors.muted),
             ],
           ),
         ),

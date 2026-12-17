@@ -2997,6 +2997,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String scheduledWaits(String name, String time) {
+    return 'Timed by $name. You can do it from $time.';
+  }
+
+  @override
+  String scheduledLate(String name) {
+    return 'The time has passed and $name hasn\'t timed it.';
+  }
+
+  @override
+  String get scheduledSomeone => 'the person who scheduled it';
+
+  @override
   String get scheduledRunYours => 'The workout will be under your name.';
 
   @override

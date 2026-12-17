@@ -5174,6 +5174,24 @@ abstract class AppLocalizations {
   /// **'Lo agendó {name}.'**
   String scheduledRunBy(String name);
 
+  /// No description provided for @scheduledWaits.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo cronometra {name}. Desde las {time} podrás hacerlo tú.'**
+  String scheduledWaits(String name, String time);
+
+  /// No description provided for @scheduledLate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya pasó la hora y {name} no lo ha cronometrado.'**
+  String scheduledLate(String name);
+
+  /// No description provided for @scheduledSomeone.
+  ///
+  /// In es, this message translates to:
+  /// **'quien lo agendó'**
+  String get scheduledSomeone;
+
   /// No description provided for @scheduledRunYours.
   ///
   /// In es, this message translates to:

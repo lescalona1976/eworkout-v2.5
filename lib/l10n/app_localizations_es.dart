@@ -2991,6 +2991,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String scheduledWaits(String name, String time) {
+    return 'Lo cronometra $name. Desde las $time podrás hacerlo tú.';
+  }
+
+  @override
+  String scheduledLate(String name) {
+    return 'Ya pasó la hora y $name no lo ha cronometrado.';
+  }
+
+  @override
+  String get scheduledSomeone => 'quien lo agendó';
+
+  @override
   String get scheduledRunYours => 'El trabajo quedará a tu nombre.';
 
   @override
