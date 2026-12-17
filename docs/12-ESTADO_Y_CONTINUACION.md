@@ -1,6 +1,44 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 15-Dic-2026 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 16-Dic-2026 (Costa Rica).
+
+**16-Dic: cierre (20:46).** Todo con commit y push: `b252f82` (videos) y `6ff1f35` (cuatro arreglos), 563/563. Bitácora: `sesiones/TRABAJO_20261216.md`.
+- **Videos nuevos de la bienvenida y la ayuda «?», con el look de la 2.5,** aprobados por Luis en 5 tandas.
+  - Sin audio, con textos que van saliendo y fondo estilo C, cada uno con su ilustración.
+  - Son 14 de bienvenida y 34 de ayuda (0–11 y 13–17).
+  - Se hacen con `tool/video/`: capturas con la cuenta de demostración y armado a 30 fps.
+  - Documento para eAuction en su repo (`docs/HANDOFF_VIDEOS_BIENVENIDA_Y_AYUDA_20261216.md`, ya con su commit).
+- **Publicados en carpetas nuevas `videos_v25`** (`scripts/droplet/videos_v25.sh`, con el md5 de cada archivo). La 2.3.1 sigue con sus videos en `videos`.
+  - El API 2.0 lleva `HELP_VIDEOS_BASE_URL` apuntando a `videos_v25`; se vuelve atrás con `--undo-env`.
+  - La bienvenida de la app sale de `onboarding/videos_v25`.
+- **Temas nuevos de la ayuda:** el 16, «Tendencias», y el 17, «Compartir y recibir caballos» (`scripts/droplet/help_16_17.sh`).
+  - Sus videos están en las dos carpetas: la 2.3.1 los ve al final de su lista.
+  - La fila 12 no se toca: la 2.3.1 la usa por posición para «Funciones del caballo».
+- **Cada «?» abre su video:** Tendencias el 16, el visor del en vivo el 5, Perfil el 14, y Usuarios del caballo y Recibir un caballo el 17.
+- **Arreglos:**
+  - «Copiar» un enlace cierra la hoja de compartir, de un trabajo o de un caballo, y el aviso se ve;
+  - en el Calendario, con letra grande, el conteo baja de línea en vez de partir «Wednesday»;
+  - en el grabador de Android, las dos condiciones de versión para el lint del release (traspaso de eAuction).
+- **Luis compiló: «las ayudas salen muy bien».**
+
+**Pendientes al cierre del 16-Dic** (lo de antes del 16 sigue vigente abajo):
+1. **Pruebas de Luis en los teléfonos:**
+   - el enlace de un trabajo en Android (Luis comparte y Dellys lo abre en el Samsung);
+   - el aviso de subir de nivel;
+   - la baja desde el panel;
+   - el aviso general en Android;
+   - la importación de la 2.3.1;
+   - borrar una cuenta nueva y ver que se limpia el teléfono;
+   - copiar un enlace y ver el aviso;
+   - Android en release, sin la advertencia del grabador.
+2. **Decisiones de Luis antes de las tiendas:**
+   - encender el borrado de archivos en la nube;
+   - la lista para las tiendas: bundle a Play, TestFlight y la prueba con Iván y Karelis;
+   - la pregunta abierta de quién cronometra un agendado (abajo).
+3. **Seguridad:**
+   - rotar las credenciales;
+   - los dos huecos del API 1 (IDOR por `idUser` y la clave en claro de `forgotPassword`), vivos mientras esté la 2.3.1.
+4. **Al apagar el API 1:** mudar los videos. Hoy los sirve su `express.static('assets')`, incluidos `videos_v25`.
 
 **14-Dic, noche: cierre (22:55).** Todo con commit y push (app hasta el cierre; API `a075dd5`). Bitácora: `sesiones/TRABAJO_20261214.md`.
 - **Recibir un trabajo por enlace,** hecho según la maqueta aprobada. En la app (`31a8a46`): la pantalla «Te compartieron un trabajo», que abre directo si ya lo ves; la píldora azul «Compartido · nombre» y «⋯», con favorito y «Quitar de mi cuenta». En el API, la migración 008 (`a075dd5`; certify-workouts 305/305). **En producción desde las 21:15:** la 008 con `scripts/droplet/m008_prod.sh`, el API publicado y `/v2/w/*` en el AASA (la red de Apple puede tardar hasta un día).
