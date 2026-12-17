@@ -21,6 +21,11 @@
   - en el grabador de Android, las dos condiciones de versión para el lint del release (traspaso de eAuction).
 - **Luis compiló: «las ayudas salen muy bien».**
 
+**16-Dic, después del cierre (hasta las 22:20):** todo con commit y push; `main` igual que `origin/main`.
+- **La regla del agendador, con la hora** (`c0f0769`, 564/564; `sesiones/360_AGENDADOR_HORA_20261216.md`): solo cronometra quien agendó, y los demás, desde la hora exacta. **Falta la prueba de Luis en los teléfonos.**
+- **El clima en el A34, sin esperar 15 s** (`dda85aa`, 566/566; `sesiones/360_UBICACION_AL_INSTANTE_20261216.md`): la última ubicación conocida de hasta 2 horas se usa al instante, y la de ahora se busca por detrás. **Probado por Luis a las 21:49:** «el clima sale rapidito».
+- **eAuction:** apéndice en `docs/HANDOFF_UBICACION_DEL_CLIMA_20261211.md` de su repo, sin commit allá; su código no se tocó.
+
 **Pendientes al cierre del 16-Dic** (lo de antes del 16 sigue vigente abajo):
 1. **Pruebas de Luis en los teléfonos:**
    - el enlace de un trabajo en Android (Luis comparte y Dellys lo abre en el Samsung);
