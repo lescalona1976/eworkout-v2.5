@@ -1,6 +1,6 @@
 # Estado y continuación de eWorkout 2.5
 
-**Para retomar, empieza aquí.** Actualizado: 16-Dic-2026 (Costa Rica).
+**Para retomar, empieza aquí.** Actualizado: 18-Dic-2026 (Costa Rica).
 
 **16-Dic: cierre (20:46).** Todo con commit y push: `b252f82` (videos) y `6ff1f35` (cuatro arreglos), 563/563. Bitácora: `sesiones/TRABAJO_20261216.md`.
 - **Videos nuevos de la bienvenida y la ayuda «?», con el look de la 2.5,** aprobados por Luis en 5 tandas.
@@ -25,6 +25,8 @@
 - **La regla del agendador, con la hora** (`c0f0769`, 564/564; `sesiones/360_AGENDADOR_HORA_20261216.md`): solo cronometra quien agendó, y los demás, desde la hora exacta. **Falta la prueba de Luis en los teléfonos.**
 - **El clima en el A34, sin esperar 15 s** (`dda85aa`, 566/566; `sesiones/360_UBICACION_AL_INSTANTE_20261216.md`): la última ubicación conocida de hasta 2 horas se usa al instante, y la de ahora se busca por detrás. **Probado por Luis a las 21:49:** «el clima sale rapidito».
 - **eAuction:** apéndice en `docs/HANDOFF_UBICACION_DEL_CLIMA_20261211.md` de su repo (aa3b5da). El 18-Dic, eAuction lo aplicó y avisó de la búsqueda trabada; aquí quedó arreglado ese mismo día (567/567).
+
+**18-Dic:** la búsqueda trabada de la ubicación, arreglada (traspaso de eAuction, `5e2942c`, 567/567). **La red local, quitada del `Info.plist`** (doc 01, 9-Dic). **Antes de la prueba de Android y TestFlight falta probar la importación de la 2.3.1:** la 2.5 la reemplaza en el teléfono. Recomendado, a decisión de Luis: encender el borrado de archivos en la nube y limpiar los registros de depuración. Bitácora: `sesiones/TRABAJO_20261218.md`.
 
 **Pendientes al cierre del 16-Dic** (lo de antes del 16 sigue vigente abajo):
 1. **Pruebas de Luis en los teléfonos:**

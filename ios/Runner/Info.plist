@@ -20,13 +20,6 @@
 	<string>Equitime Chronometer uses your approximate location, only while you time a workout, to record the weather at the track.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Equitime Chronometer uses your approximate location only while you time a workout, to record the weather at the track. It never uses your location in the background.</string>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Equitime Chronometer uses your local network only to connect to a test server on the same Wi-Fi.</string>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsLocalNetworking</key>
-		<true/>
-	</dict>
 	<key>CFBundleDisplayName</key>
 	<string>Equitime Chronometer</string>
 	<key>CFBundleExecutable</key>
