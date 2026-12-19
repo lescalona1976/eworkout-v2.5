@@ -26,7 +26,7 @@
 - **El clima en el A34, sin esperar 15 s** (`dda85aa`, 566/566; `sesiones/360_UBICACION_AL_INSTANTE_20261216.md`): la última ubicación conocida de hasta 2 horas se usa al instante, y la de ahora se busca por detrás. **Probado por Luis a las 21:49:** «el clima sale rapidito».
 - **eAuction:** apéndice en `docs/HANDOFF_UBICACION_DEL_CLIMA_20261211.md` de su repo (aa3b5da). El 18-Dic, eAuction lo aplicó y avisó de la búsqueda trabada; aquí quedó arreglado ese mismo día (567/567).
 
-**18-Dic:** la búsqueda trabada de la ubicación, arreglada (traspaso de eAuction, `5e2942c`, 567/567). **La red local, quitada del `Info.plist`** (doc 01, 9-Dic). **La importación de la 2.3.1, probada por Luis en el iPhone** (2.3.1 de la tienda, dos trabajos en modo avión y la 2.5 encima): llegaron los dos trabajos, la foto y la nota de voz; el video no, porque la 2.3.1 anotaba `.mov` y guardaba `.mp4`. **Arreglado y certificado con la copia real del iPhone de Luis** (570/570; `360_DATOS_231_20261212.md` § 10): también cubre el caso de Android, con la fecha que agrega el grabador. **Listo para subir a la prueba de Android y a TestFlight** (Luis, 18-Dic). Opcionales, a decisión de Luis: encender el borrado de archivos en la nube y limpiar los registros de depuración. Recomendado, a decisión de Luis: encender el borrado de archivos en la nube y limpiar los registros de depuración. Bitácora: `sesiones/TRABAJO_20261218.md`.
+**18-Dic:** la búsqueda trabada de la ubicación, arreglada (traspaso de eAuction, `5e2942c`, 567/567). **La red local, quitada del `Info.plist`** (doc 01, 9-Dic). **La importación de la 2.3.1, probada por Luis en el iPhone** (2.3.1 de la tienda, dos trabajos en modo avión y la 2.5 encima): llegaron los dos trabajos, la foto y la nota de voz; el video no, porque la 2.3.1 anotaba `.mov` y guardaba `.mp4`. **Arreglado y certificado con la copia real del iPhone de Luis** (570/570; `360_DATOS_231_20261212.md` § 10): también cubre el caso de Android, con la fecha que agrega el grabador. **Listo para subir a la prueba de Android y a TestFlight** (Luis, 18-Dic). **El borrado de archivos en la nube, encendido a las 21:38** (`scripts/droplet/borrado_nube.sh`); falta probarlo con una cuenta nueva. Opcional, a decisión de Luis: limpiar los registros de depuración. Recomendado, a decisión de Luis: encender el borrado de archivos en la nube y limpiar los registros de depuración. Bitácora: `sesiones/TRABAJO_20261218.md`.
 
 **Pendientes al cierre del 16-Dic** (lo de antes del 16 sigue vigente abajo):
 1. **Pruebas de Luis en los teléfonos:**
@@ -40,7 +40,7 @@
    - Android en release, sin la advertencia del grabador.
    - la regla del agendador con la hora: en otro teléfono, antes de la hora sale «Desde las …» sin botón, y a la hora exacta aparece el botón;
 2. **Decisiones de Luis antes de las tiendas:**
-   - encender el borrado de archivos en la nube;
+   - ~~encender el borrado de archivos en la nube~~: encendido el 18-Dic (falta probarlo con una cuenta nueva);
    - la lista para las tiendas: bundle a Play, TestFlight y la prueba con Iván y Karelis;
    - ~~la pregunta abierta de quién cronometra un agendado~~: resuelta el 16-Dic, con la hora (implementado, 564/564; falta verlo en los teléfonos).
 3. **Seguridad:**

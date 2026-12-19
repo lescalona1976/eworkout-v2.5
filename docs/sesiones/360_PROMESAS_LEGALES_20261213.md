@@ -156,3 +156,14 @@ Los archivos de los trabajos que otra persona también tiene no entran en la cue
 
 **Falta, con el sí de Luis:** encenderlo (`SPACES_ACCOUNT_DELETE_ENABLED=true` en el `.env` del droplet y reiniciar el proceso) y probarlo con una cuenta nueva.
 
+
+**Encendido el 18-Dic-2026, a las 21:38** (Luis: «Sí, enciéndelo, prepáralo, ejecútalo de una vez»):
+- **El script:** `scripts/droplet/borrado_nube.sh`, con ensayo en seco, `--apply` y `--undo`.
+- **El respaldo del `.env`:** `api_echronometer_v2/backups/.env.backup_20261218_213853_borrado_nube`.
+- **Comprobado después:**
+  - el Node con que pm2 arranca el API lee `SPACES_ACCOUNT_DELETE_ENABLED=true`;
+  - pm2 está en línea, reiniciado;
+  - `/v2/health` responde 200;
+  - el API 1 no se tocó y responde 200.
+- **El ensayo en seco** primero falló sin escribir nada: el `node` del sistema es la v18 y no conoce `--env-file`. El API corre con la v24 de `/home/lescalona/node`, y el script ahora la toma de pm2.
+- **Falta:** probarlo con una cuenta nueva. Se crea, se sube una foto y se borra la cuenta desde la app; después se comprueba que la foto ya no está en Spaces.
