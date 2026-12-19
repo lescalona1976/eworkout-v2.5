@@ -108,12 +108,49 @@ class LegacySource {
   // En otro hilo: con miles de trabajos, la pantalla no se detiene.
   static Future<LegacySnapshot> _readApart(String path) => Isolate.run(() => readLegacyDatabase(path));
 
-  // Un archivo de la 2.3.1 por su nombre: iOS cambia la ruta de la carpeta al actualizar la app.
+  // Un archivo de la 2.3.1 por su nombre: iOS cambia la ruta de la carpeta al actualizar la app. Un video que no está con su
+  // nombre exacto se busca por el mismo nombre (360_DATOS_231 § 10; prueba de Luis, 18-Dic). Si el trabajo se guardó antes de que
+  // la 2.3.1 terminara de procesar el video, quedó anotado el nombre que ella predijo, no el del archivo:
+  // - en iOS anotaba `.mov` y el grabador guardaba `.mp4`;
+  // - en Android, el grabador le agrega la fecha (`<nombre>-2026-12-18-21-06-20.mp4`).
+  // El nombre lleva un uuid: no se confunde con otro. El tipo real lo dicen sus primeros bytes, no el nombre.
   Future<File?> media(String oldPath) async {
     final name = oldPath.split('/').last;
     if (name.isEmpty) return null;
-    final file = File('${(await documents()).path}/$name');
-    return await file.exists() && await file.length() > 0 ? file : null;
+    final folder = Directory((await documents()).path);
+    final exact = File('${folder.path}/$name');
+    if (await _usable(exact)) return exact;
+    final base = videoBase(name);
+    if (base == null || !await folder.exists()) return null;
+    final twins = <File>[
+      await for (final entry in folder.list(followLinks: false))
+        if (entry is File && videoMatches(base, entry.path.split('/').last)) entry,
+    ];
+    // El más grande: si quedaron dos (el crudo y una copia a medias), el completo.
+    twins.sort((a, b) => b.lengthSync().compareTo(a.lengthSync()));
+    for (final file in twins) {
+      if (await _usable(file)) return file;
+    }
+    return null;
+  }
+
+  static Future<bool> _usable(File file) async => await file.exists() && await file.length() > 0;
+
+  /// El nombre de un video sin su terminación; null si no es `.mov` ni `.mp4`.
+  static String? videoBase(String name) {
+    final dot = name.lastIndexOf('.');
+    if (dot <= 0) return null;
+    final extension = name.substring(dot + 1).toLowerCase();
+    return extension == 'mov' || extension == 'mp4' ? name.substring(0, dot) : null;
+  }
+
+  /// Si [candidate] es el mismo video que [base]: con cualquiera de las dos terminaciones, o con la fecha que agrega el grabador
+  /// de Android (`<base>-yyyy-MM-dd-HH-mm-ss`).
+  static bool videoMatches(String base, String candidate) {
+    final other = videoBase(candidate);
+    if (other == null) return false;
+    return other == base ||
+        RegExp('^${RegExp.escape(base)}-\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}-\\d{2}\$').hasMatch(other);
   }
 
   Future<void> delete() async {

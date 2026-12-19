@@ -6,6 +6,7 @@ import 'package:eworkout/core/db/app_database.dart';
 import 'package:eworkout/core/files/file_uploads.dart';
 import 'package:eworkout/core/sync/outbox.dart';
 import 'package:eworkout/features/horses/horses_repository.dart';
+import 'package:eworkout/features/legacy/legacy_database.dart';
 import 'package:eworkout/features/legacy/legacy_import.dart';
 import 'package:eworkout/features/legacy/legacy_values.dart';
 import 'package:eworkout/features/workouts/workout_models.dart';
@@ -330,6 +331,50 @@ void main() {
       });
       expect(rows.every((row) => row.target == w1 && File('${documents.path}/${row.path}').existsSync()), isTrue);
       expect(File('${phone.documents.path}/f_1.jpg').existsSync(), isTrue);
+    });
+
+    test(
+      'un video que la 2.3.1 anotó como .mov y guardó como .mp4 se encuentra y va a la cola (Luis, 18-Dic)',
+      () async {
+        // Así quedó en el iPhone: la fila dice `.mov` y el grabador dejó un `.mp4` con el mismo nombre.
+        final mp4 = [0, 0, 0, 0x20, ...'ftypisom'.codeUnits, 0, 0, 2, 0];
+        phone.media('v_1.mp4', mp4);
+        final media = jsonEncode([
+          legacyMedia('/var/mobile/Containers/Data/Application/VIEJA/Documents/v_1.mov', type: 'video/mp4'),
+        ]);
+        phone
+          ..workout(w1, more: {'media': media})
+          ..laps(w1, ['00:00:12.30']);
+        expect((await importer().run('u1'))!.files, 1);
+        final rows = await uploads();
+        expect(rows.single.contentType, 'video/mp4');
+        expect(rows.single.target, w1);
+      },
+    );
+
+    test('un video de Android con la fecha que agrega el grabador se encuentra (360_DATOS_231 § 10)', () async {
+      final mp4 = [0, 0, 0, 0x20, ...'ftypisom'.codeUnits, 0, 0, 2, 0];
+      phone.media('v_2-2026-12-18-21-06-20.mp4', mp4);
+      final media = jsonEncode([
+        legacyMedia('/data/user/0/com.stelliscorp.eworkout/app_flutter/v_2.mp4', type: 'video/mp4'),
+      ]);
+      phone
+        ..workout(w1, more: {'media': media})
+        ..laps(w1, ['00:00:12.30']);
+      expect((await importer().run('u1'))!.files, 1);
+      expect((await uploads()).single.contentType, 'video/mp4');
+    });
+
+    test('el mismo video solo es el mismo nombre: con la otra terminación o con la fecha del grabador', () {
+      expect(LegacySource.videoBase('v_1.MOV'), 'v_1');
+      expect(LegacySource.videoBase('f_1.jpg'), isNull);
+      expect(LegacySource.videoBase('sin_punto'), isNull);
+      expect(LegacySource.videoMatches('v_1', 'v_1.mp4'), isTrue);
+      expect(LegacySource.videoMatches('v_1', 'v_1.mov'), isTrue);
+      expect(LegacySource.videoMatches('v_1', 'v_1-2026-12-18-21-06-20.mp4'), isTrue);
+      expect(LegacySource.videoMatches('v_1', 'v_10.mp4'), isFalse);
+      expect(LegacySource.videoMatches('v_1', 'v_1-copia.mp4'), isFalse);
+      expect(LegacySource.videoMatches('v_1', 'v_1.jpg'), isFalse);
     });
 
     test(

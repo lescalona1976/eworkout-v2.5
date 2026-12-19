@@ -371,12 +371,19 @@ class LegacyImporter {
         // Ya está en la nube: allá conserva su nombre.
         if (_uploadedName(cloud, file.path.split('/').last)) continue;
         final found = await source.media(file.path);
-        if (found == null) continue;
+        // Una línea por archivo que se queda: antes se saltaba en silencio (18-Dic). Solo el nombre, que es un id.
+        if (found == null) {
+          debugPrint('LegacyImporter => no está en el teléfono: ${file.path.split('/').last}');
+          continue;
+        }
         final kind = file.audio
             ? (contentType: voiceNoteContentType, extension: 'm4a')
             : sniffMedia(await _head(found));
         // Un formato que el API no acepta: se queda en el teléfono.
-        if (kind == null) continue;
+        if (kind == null) {
+          debugPrint('LegacyImporter => formato no aceptado: ${file.path.split('/').last}');
+          continue;
+        }
         out.add((
           file: file,
           idWorkout: id,
