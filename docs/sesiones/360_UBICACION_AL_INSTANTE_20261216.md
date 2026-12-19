@@ -56,3 +56,12 @@ Origen: el log de Luis en el A34 (desarrollo), 16-Dic: `ChronoLocation.current =
 - **Respaldos:** `backups/*.backup_20261216_ubicacion_al_instante`.
 - **Resultado:** analyze limpio y 566 de 566.
 - **Prueba de Luis en el A34:** el clima debe salir apenas se abre el cronómetro, aunque la última ubicación tenga más de 10 minutos.
+
+## Arreglo del 18-Dic: la búsqueda trabada (traspaso de eAuction)
+
+- **El aviso:** `docs/HANDOFF_BUSQUEDA_TRABADA_CLIMA_20261218.md`, de la sesión de eAuction al aplicar el apéndice del 16-Dic.
+- **El defecto:** si `getCurrentPosition` fallaba en el acto, el `finally` limpiaba `_search` antes de que `??=` guardara la búsqueda. La búsqueda fallida quedaba guardada, y no se volvía a buscar mientras la app siguiera abierta.
+- **El riesgo real:** con `geolocator_android 5.3.0` no pasa hoy, porque su `getCurrentPosition` es `async` y nunca falla en el acto. Aun así, el código era frágil.
+- **El arreglo** (Luis: «Sí, aplica el arreglo de la búsqueda trabada»), igual al de eAuction: `_searchNow() => _search ??= _locateNow().whenComplete(() => _search = null)`.
+- **La prueba nueva:** una falla en el acto y luego un punto. Falla con el código anterior y pasa con el nuevo.
+- **Resultado:** analyze limpio y 567 de 567. Respaldos en `backups/*.backup_20261218_busqueda_trabada`.

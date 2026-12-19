@@ -82,6 +82,18 @@ void main() {
     await Future<void>.delayed(Duration.zero);
   });
 
+  test(
+    'si la búsqueda falla en el acto, no queda trabada: la siguiente vuelve a buscar (traspaso de eAuction, 18-Dic)',
+    () async {
+      geo.throwsAtOnce = true;
+      expect(await location.current(), isNull);
+      geo.throwsAtOnce = false;
+      geo.current = () async => at(Duration.zero, lat: 10.01, lon: -84.2);
+      expect(await location.current(), (lat: 10.01, lon: -84.2));
+      expect(geo.currentCalls, 2);
+    },
+  );
+
   test('si se corta y la última conocida es más vieja, o no la hay: sin punto', () async {
     geo.current = () async => throw TimeoutException('sin ubicación', const Duration(seconds: 15));
     geo.last = at(const Duration(hours: 3));
@@ -167,6 +179,8 @@ class _WeatherApi implements WorkoutsApi {
 class _FakeGeolocator extends GeolocatorPlatform {
   Position? last;
   bool lastFails = false;
+  // Falla en el acto, sin devolver un Future.
+  bool throwsAtOnce = false;
   Future<Position> Function() current = () async => throw TimeoutException('sin ubicación');
   int currentCalls = 0;
   LocationSettings? settings;
@@ -181,6 +195,7 @@ class _FakeGeolocator extends GeolocatorPlatform {
   Future<Position> getCurrentPosition({LocationSettings? locationSettings}) {
     currentCalls++;
     settings = locationSettings;
+    if (throwsAtOnce) throw const LocationServiceDisabledException();
     return current();
   }
 }

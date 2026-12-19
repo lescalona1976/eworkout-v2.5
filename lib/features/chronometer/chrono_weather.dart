@@ -139,17 +139,17 @@ class DeviceChronoLocation implements ChronoLocation {
     }
   }
 
-  Future<Position> _searchNow() => _search ??= () async {
-    try {
-      final position = await _geo.getCurrentPosition(
-        locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: timeLimit),
-      );
-      _found = position;
-      return position;
-    } finally {
-      _search = null;
-    }
-  }();
+  // La limpieza va en `whenComplete`, que siempre corre después de que `??=` guardó la búsqueda: con un `finally` dentro, una
+  // falla en el acto limpiaba antes de guardar y la búsqueda fallida quedaba para siempre (traspaso de eAuction, 18-Dic).
+  Future<Position> _searchNow() => _search ??= _locateNow().whenComplete(() => _search = null);
+
+  Future<Position> _locateNow() async {
+    final position = await _geo.getCurrentPosition(
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: timeLimit),
+    );
+    _found = position;
+    return position;
+  }
 
   // Una línea por intento, con lo que se hizo: el reintento ya va frenado (ChronoWeather.locationRetry).
   void _log(Object error, Position? used) => debugPrint(
